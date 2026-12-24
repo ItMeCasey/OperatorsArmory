@@ -632,8 +632,8 @@ public final class Tour {
         });
         shot(10, "grenade_tip");
         then(5, () -> Minecraft.getInstance().setScreenAndShow(null));
-        for (String name : new String[] {"grenade_frag", "grenade_mini", "grenade_heavy", "grenade_impact", "grenade_flash", "grenade_smoke_red"}) {
-            then(5, () -> hold(new ItemStack(ModContent.items().get(name), 4)));
+        for (String name : new String[] {"grenade_frag", "grenade_mini", "grenade_heavy", "grenade_impact", "grenade_flash", "grenade_smoke_red", "ammo_box", "cleaning_kit", "guide_book"}) {
+            then(5, () -> hold(new ItemStack(ModContent.items().get(name))));
             shot(25, "grenade_held_" + name);
         }
         then(5, () -> hold(new ItemStack(ModContent.items().get("grenade_frag"), 8)));
@@ -643,11 +643,11 @@ public final class Tour {
         shot(10, "grenade_over_third");
         then(1, () -> Minecraft.getInstance().options.setCameraType(CameraType.FIRST_PERSON));
         then(5, () -> attack(false));
-        shot(4, "grenade_thrown");
-        shot(8, "grenade_flying");
-        shot(20, "grenade_landed");
+        shot(2, "grenade_thrown");
+        shot(4, "grenade_flying");
+        shot(24, "grenade_landed");
         // the fuse is 70 ticks from the throw
-        shot(35, "grenade_blast_1");
+        shot(37, "grenade_blast_1");
         shot(3, "grenade_blast_2");
         shot(4, "grenade_blast_3");
         shot(12, "grenade_blast_4");
@@ -655,6 +655,10 @@ public final class Tour {
         shot(15, "grenade_under");
         then(1, () -> use(false));
         shot(25, "grenade_tossed");
+        then(1, () -> onServer(player -> player.level().getEntitiesOfClass(com.itmecasey.oa.fire.ThrownGrenade.class, player.getBoundingBox().inflate(40))
+                .forEach(grenade -> player.connection.teleport(grenade.getX(), g, grenade.getZ() - 1.4, 0, 45))));
+        shot(5, "grenade_lying");
+        then(1, () -> command("tp @s 0.5 " + g + " 0.5 0 0"));
         then(80, () -> hold(new ItemStack(ModContent.items().get("grenade_flash"), 4)));
         then(20, () -> attack(true));
         then(10, () -> attack(false));

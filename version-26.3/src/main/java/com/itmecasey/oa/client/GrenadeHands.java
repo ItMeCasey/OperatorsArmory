@@ -122,10 +122,10 @@ public final class GrenadeHands {
         float low = mine ? smooth(Mth.lerp(partialTick, goneBefore, gone) * 1.6F) : 0;
         pose.translate(hand * .56, -.52 - equip * .6 - low * .8, -.72);
         if (underhand) {
-            pose.translate(-hand * .06 * t, -.1 * t, .16 * t);
-            pose.rotateDegrees(Axis.XP, 34 * t);
+            pose.translate(-hand * .14 * t, .02 * t, -.04 * t);
+            pose.rotateDegrees(Axis.XP, 48 * t);
         } else {
-            pose.translate(-hand * .02 * t, .3 * t, .2 * t);
+            pose.translate(-hand * .14 * t, .3 * t, .04 * t);
             pose.rotateDegrees(Axis.XP, 30 * t);
             pose.rotateDegrees(Axis.ZP, hand * -14 * t);
         }

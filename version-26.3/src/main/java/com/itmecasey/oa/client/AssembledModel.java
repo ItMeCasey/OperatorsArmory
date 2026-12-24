@@ -175,7 +175,9 @@ public final class AssembledModel implements ItemModel {
 
     private Layout model(Map<String, PartTree> mounted) {
         List<Layer> out = new ArrayList<>();
-        List<GunParts.Placed> placed = GunParts.place(new PartTree(root, mounted));
+        // an ammo box or a grenade is no gun part, and is just its own model
+        boolean gun = GunParts.all().containsKey(root);
+        List<GunParts.Placed> placed = gun ? GunParts.place(new PartTree(root, mounted)) : List.of(new GunParts.Placed(root, 0, 0, 0, 0, List.of(), null, null));
         Map<List<String>, Mover> moving = new HashMap<>();
         for (GunParts.Placed p : placed) {
             Part part = parts.get(p.part());
@@ -192,7 +194,7 @@ public final class AssembledModel implements ItemModel {
                         motion, around));
             }
         }
-        return new Layout(List.copyOf(out), LaserBeam.lenses(placed));
+        return new Layout(List.copyOf(out), gun ? LaserBeam.lenses(placed) : List.of());
     }
 
     private List<Layer> icon(Icon icon, Map<String, PartTree> mounted) {
