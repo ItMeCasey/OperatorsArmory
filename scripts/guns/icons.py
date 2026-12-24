@@ -82,7 +82,15 @@ def sprite(name, sc, roll=0, alone=False):
     return _sprites[key]
 
 
-def pixels(a, n, k, whole=True):
+def tones(name, sc):
+    """Like sprite, for a piece of clothing or armor on its own: also which of a pattern's three colors each pixel has (or -1), and how bright it is."""
+    V, k = LOOSE, max(3, min(8, round(12 / sc)))
+    n = 2 * int(np.ceil(np.abs((corners_at(name, 0) @ V.T)[:, :2]).max() * sc) + 3)
+    one = [(name, (0, 0, 0), 0)], V, sc * k, (n * k, n * k), (0, 0, 0), None
+    return pixels(render(*one), n, k, True, render(*one, "tones"))
+
+
+def pixels(a, n, k, whole=True, parts=None):
     """An image of n x n pixels from one drawn k times as large, cut to what is in it, and the pixel its middle is on."""
     a = a.astype(float).reshape(n, k, n, k, 4)
     on = a[..., 3] > 0
@@ -98,18 +106,26 @@ def pixels(a, n, k, whole=True):
     if not len(ys):
         return None
     y0, x0 = ys.min(), xs.min()
+    if parts is not None:
+        parts = parts.astype(float).reshape(n, k, n, k, 4)[..., :3]
+        cloth = parts.sum(-1) > 0
+        much = (parts * on[..., None]).sum((1, 3)); area = (cloth & on).sum((1, 3))
+        tone = np.where(area * 2 > cnt, much.argmax(-1), -1); gray = np.clip(much.sum(-1) / np.maximum(area, 1) * 1.45, 0, 255)
+        cut = np.s_[y0:ys.max() + 1, x0:xs.max() + 1]
+        return out[cut], (n // 2 - int(x0), n // 2 - int(y0)), tone[cut], gray[cut]
     return out[y0:ys.max() + 1, x0:xs.max() + 1], (n // 2 - int(x0), n // 2 - int(y0))
 
 
-def seen(parent, key, child, sc):
+def seen(parent, key, child, sc, colored=False):
     """What the armor part it is mounted on leaves to see of a part, and the pixel its origin is on. None when it is hidden."""
     at, k = socket(parent, key)[0], max(3, min(8, round(12 / sc)))
-    if (parent, key, child, sc) not in _sprites:
+    if (parent, key, child, sc, colored) not in _sprites:
         n = 2 * int(np.ceil(max(np.abs((corners_at(q, 0) @ LOOSE.T)[:, :2] + (LOOSE @ np.array(p, float))[:2]).max() for q, p in ((parent, (0, 0, 0)), (child, at))) * sc) + 3)
-        found = pixels(render([(parent, (0, 0, 0), 0), (child, at, 0)], LOOSE, sc * k, (n * k, n * k), (0, 0, 0), 1), n, k, False)
+        both = [(parent, (0, 0, 0), 0), (child, at, 0)], LOOSE, sc * k, (n * k, n * k), (0, 0, 0), 1
+        found = pixels(render(*both), n, k, False, render(*both, "tones") if colored else None)
         d = step(parent, key, sc)
-        _sprites[parent, key, child, sc] = found and (found[0], (found[1][0] + d[0], found[1][1] + d[1]))
-    return _sprites[parent, key, child, sc]
+        _sprites[parent, key, child, sc, colored] = found and (found[0], (found[1][0] + d[0], found[1][1] + d[1]), *found[2:])
+    return _sprites[parent, key, child, sc, colored]
 
 
 @cache

@@ -6,11 +6,14 @@ import com.itmecasey.oa.ModContent;
 import com.itmecasey.oa.OaConfig;
 import com.itmecasey.oa.gun.GunBuild;
 import com.itmecasey.oa.gun.PartTree;
+import com.itmecasey.oa.gun.Patterns;
 import com.itmecasey.oa.item.ArmorItem;
+import com.itmecasey.oa.item.ClothingItem;
 import com.itmecasey.oa.item.Magazines;
 import com.itmecasey.oa.recipe.GunsmithingRecipe;
 import com.itmecasey.oa.recipe.Pages;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -37,6 +40,7 @@ public class GunsmithMenu extends AbstractContainerMenu {
     private static final int UNMOUNT = 2;
     private static final int MOVE = 3;
     private static final int CLEAN = 4;
+    private static final int COLOR = 5;
     /** How much of a gun's wear one cleaning kit takes off. */
     public static final float CLEANS = .5F;
     private static final int MOST_AT_ONCE = 64;
@@ -135,7 +139,17 @@ public class GunsmithMenu extends AbstractContainerMenu {
 
     /** Guns, armor and armor plates. */
     private static boolean canHold(ItemStack stack) {
-        return stack.getItem() instanceof GunItem || stack.getItem() instanceof ArmorItem;
+        return stack.getItem() instanceof GunItem || stack.getItem() instanceof ArmorItem || stack.getItem() instanceof ClothingItem;
+    }
+
+    /** Whether a color or camouflage can be put on it. */
+    public static boolean canColor(ItemStack stack) {
+        return ArmorItem.isWorn(stack) || stack.getItem() instanceof ClothingItem;
+    }
+
+    /** {@code pattern}: its number in {@link Patterns#NAMES}, or -1 for the colors it was made in. */
+    public static int colorButton(int pattern) {
+        return COLOR << 2 * BITS | pattern + 1;
     }
 
     /** The wear of what is on the bench, from 0 to 1. */
@@ -202,6 +216,18 @@ public class GunsmithMenu extends AbstractContainerMenu {
         return true;
     }
 
+    private boolean color(ItemStack worn, int pattern) {
+        String name = pattern < 0 ? null : pattern < Patterns.NAMES.size() ? Patterns.NAMES.get(pattern) : "";
+        if (!atBench() || !canColor(worn) || "".equals(name) || Objects.equals(name, worn.get(ModContent.PATTERN))) {
+            return false;
+        }
+        ItemStack changed = worn.copy();
+        changed.set(ModContent.PATTERN, name);
+        setGun(changed);
+        broadcastChanges();
+        return true;
+    }
+
     @Override
     public boolean clickMenuButton(Player player, int id) {
         ItemStack gun = gun();
@@ -210,6 +236,9 @@ public class GunsmithMenu extends AbstractContainerMenu {
         }
         if (id >> 2 * BITS == CLEAN) {
             return (id & MASK) < 36 && clean(gun, inventory.getItem(id & MASK));
+        }
+        if (id >> 2 * BITS == COLOR) {
+            return color(gun, (id & MASK) - 1);
         }
         PartTree tree = GunItem.tree(gun);
         List<GunBuild.Spot> spots = GunBuild.spots(tree);

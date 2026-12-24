@@ -21,6 +21,8 @@ import com.itmecasey.oa.gun.GunBuild;
 import com.itmecasey.oa.gun.GunParts;
 import com.itmecasey.oa.gun.GunState;
 import com.itmecasey.oa.item.ArmorItem;
+import com.itmecasey.oa.item.ClothingItem;
+import com.itmecasey.oa.item.Wardrobe;
 import com.itmecasey.oa.item.Rounds;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.itmecasey.oa.gun.PartTree;
@@ -195,6 +197,9 @@ public final class Tour {
         }
         if (only.equals("armor")) {
             armorPlan();
+        }
+        if (only.equals("clothes")) {
+            clothesPlan();
         }
         if (only.equals("grenades")) {
             grenadesPlan();
@@ -788,6 +793,122 @@ public final class Tour {
             int at = x;
             then(5, () -> onServer(player -> GunsmithMenu.openBench(player, (GunsmithWorkbenchBlockEntity) player.level().getBlockEntity(pos.east(at)))));
             shot(30, "armor_bench_screen_" + at);
+        }
+    }
+
+    private static ItemStack cloth(String name, String pattern) {
+        ItemStack stack = GunParts.armor().containsKey(name) ? wearing(name) : new ItemStack(ModContent.items().get(name));
+        if (!pattern.isEmpty()) {
+            stack.set(ModContent.PATTERN, pattern);
+        }
+        return stack;
+    }
+
+    /** Puts on armor and clothing in one pattern, "" for its own colors. */
+    private static void outfit(net.minecraft.world.entity.LivingEntity body, String pattern, String... names) {
+        for (String name : names) {
+            ItemStack stack = cloth(name, pattern);
+            int slot = ClothingItem.slot(stack);
+            if (slot < 0) {
+                body.setItemSlot(stack.get(net.minecraft.core.component.DataComponents.EQUIPPABLE).slot(), stack);
+            } else {
+                Wardrobe.set(body, slot, stack);
+            }
+        }
+    }
+
+    private static void dressed(double x, double z, float turn, boolean slim, String pattern, String... names) {
+        onServer(player -> {
+            var body = net.minecraft.world.entity.EntityTypes.MANNEQUIN.create(player.level(), net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+            body.snapTo(x, g, z, 180 + turn, 0);
+            body.setYBodyRot(180 + turn);
+            body.setYHeadRot(180 + turn);
+            outfit(body, pattern, names);
+            if (slim) {
+                body.addTag("slim");
+            }
+            player.level().addFreshEntity(body);
+        });
+        if (slim) {
+            command("execute as @e[tag=slim] run data merge entity @s {profile:{model:\"slim\"}}");
+        }
+    }
+
+    private static void clothesPlan() {
+        List<String> patterns = new ArrayList<>(com.itmecasey.oa.gun.Patterns.NAMES);
+        List<String> clothes = ModContent.items().entrySet().stream().filter(e -> e.getValue() instanceof ClothingItem).map(java.util.Map.Entry::getKey).toList();
+        String[] summer = {"field_cap", "ballistic_glasses", "combat_shirt", "tactical_gloves", "combat_trousers", "combat_boots"};
+        String[] scout = {"boonie_hat", "shemagh", "field_jacket", "tactical_gloves", "combat_trousers", "combat_boots"};
+        String[] masked = {"beanie", "balaclava", "ballistic_goggles", "combat_shirt", "tactical_gloves", "combat_trousers", "combat_boots"};
+        String[] full = {"ballistic_helmet", "ballistic_goggles", "balaclava", "field_jacket", "tactical_gloves", "assault_vest", "combat_trousers_guards", "combat_boots"};
+        String[] light = {"bump_helmet_night", "shemagh", "ballistic_glasses", "combat_shirt", "tactical_gloves", "plate_carrier_loaded", "combat_trousers", "combat_boots"};
+        then(200, () -> onServer(player -> {
+            player.getInventory().clearContent();
+            for (int i = 0; i < 36; i++) {
+                ItemStack stack = i < clothes.size() ? cloth(clothes.get(i), "") : i < 20 ? cloth(clothes.get(i % clothes.size()), patterns.get(i % patterns.size()))
+                        : cloth(new String[] {"assault_vest", "ballistic_helmet_visor", "combat_trousers_guards", "combat_boots", "plate_carrier_loaded", "field_jacket", "field_cap", "soft_vest"}[(i - 20) % 8], patterns.get(6 + (i - 20) / 8 * 2));
+                player.getInventory().setItem((9 + i) % 36, stack);
+            }
+            outfit(player, "woodland", light);
+        }));
+        then(10, () -> Minecraft.getInstance().setScreenAndShow(new InventoryScreen(Minecraft.getInstance().player)));
+        for (int s : new int[] {4, 8}) {
+            then(5, () -> scale(s));
+            shot(25, "clothes_slots_" + s);
+        }
+        then(5, () -> {
+            Minecraft.getInstance().setScreenAndShow(null);
+            scale(4);
+            onServer(GearMenu::open);
+        });
+        shot(30, "clothes_gear");
+        then(5, () -> onServer(player -> {
+            Wardrobe.clear(player);
+            player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, ItemStack.EMPTY);
+        }));
+        shot(10, "clothes_gear_empty");
+        then(5, () -> {
+            Minecraft.getInstance().player.closeContainer();
+            onServer(player -> {
+                player.getInventory().clearContent();
+                outfit(player, "", "combat_shirt", "tactical_gloves");
+            });
+            String[][] sets = {summer, scout, masked, full, light};
+            for (int i = 0; i < sets.length; i++) {
+                for (int back = 0; back < 2; back++) {
+                    dressed(4 - i * 1.4 - back * 7.5, 3.6, 25 + back * 150, i == 0 || i == 3, "", sets[i]);
+                }
+            }
+            for (int i = 0; i < patterns.size(); i++) {
+                dressed(-14 - i * 1.4, 3.6, 25, false, patterns.get(i), i % 3 == 0 ? full : i % 3 == 1 ? scout : light);
+            }
+        });
+        String[][] looks = {{"sets", "1.2", "-0.4"}, {"sets_back", "-6.3", "-0.4"}, {"near_1", "3.3", "1.4"}, {"near_2", "0.5", "1.4"}, {"near_3", "-1.6", "1.4"}, {"patterns_1", "-16.8", "0"}, {"patterns_2", "-23.8", "0"}, {"camo", "-23.1", "1.4"}};
+        for (String[] look : looks) {
+            then(15, () -> command("tp @s " + look[1] + " " + (g - .2) + " " + look[2] + " 0 3"));
+            shot(20, "clothes_" + look[0]);
+        }
+        then(5, () -> command("tp @s 0.5 " + g + " -6 180 0"));
+        shot(25, "clothes_arm");
+        BlockPos pos = new BlockPos(20, g, 5);
+        then(5, () -> {
+            onServer(player -> {
+                String[] on = {"assault_vest", "field_jacket", "field_cap"};
+                for (int i = 0; i < on.length; i++) {
+                    var state = ModContent.BENCH.defaultBlockState();
+                    BlockPos at = pos.east(i * 3);
+                    player.level().setBlockAndUpdate(at, state);
+                    ModContent.BENCH.setPlacedBy(player.level(), at, state, player, ItemStack.EMPTY);
+                    ((GunsmithWorkbenchBlockEntity) player.level().getBlockEntity(at)).container().setItem(0, cloth(on[i], i == 0 ? "woodland" : ""));
+                }
+            });
+            command("tp @s 23 " + (g + 1) + " 2.2 0 38");
+        });
+        shot(40, "clothes_bench");
+        for (int i = 0; i < 3; i++) {
+            BlockPos at = pos.east(i * 3);
+            then(5, () -> onServer(player -> GunsmithMenu.openBench(player, (GunsmithWorkbenchBlockEntity) player.level().getBlockEntity(at))));
+            shot(30, "clothes_bench_screen_" + i);
         }
     }
 

@@ -16,6 +16,7 @@ import net.neoforged.neoforge.event.entity.living.LivingEvent; // core-bypass: C
 public final class NeoForgeEntry {
     public NeoForgeEntry(IEventBus bus) {
         OperatorsArmory.init();
+        WardrobeStore.init(bus);
         // core-bypass: Core has no hook for clicks on another mod's items
         NeoForge.EVENT_BUS.addListener(ItemStackedOnOtherEvent.class, event -> {
             if (HolderItem.clicked(event.getStackedOnItem(), event.getCarriedItem(), event.getSlot(), event.getClickAction(), event.getPlayer(), event.getCarriedSlotAccess())) {

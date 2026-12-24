@@ -172,6 +172,18 @@
       ]
     },
     {
+      "key": "clothing",
+      "icon": "oa:field_cap",
+      "pages": [
+        {
+          "key": "clothing.1"
+        },
+        {
+          "key": "clothing.2"
+        }
+      ]
+    },
+    {
       "key": "care",
       "icon": "oa:cleaning_kit",
       "pages": [
@@ -2873,6 +2885,175 @@
                 },
                 {
                   "item": "minecraft:leather",
+                  "count": 1
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
+            {
+              "result": "oa:combat_shirt",
+              "count": 1,
+              "cells": [
+                {
+                  "item": "#minecraft:wool",
+                  "count": 3
+                },
+                {
+                  "item": "minecraft:string",
+                  "count": 2
+                }
+              ]
+            },
+            {
+              "result": "oa:field_jacket",
+              "count": 1,
+              "cells": [
+                {
+                  "item": "#minecraft:wool",
+                  "count": 4
+                },
+                {
+                  "item": "minecraft:leather",
+                  "count": 1
+                },
+                {
+                  "item": "minecraft:string",
+                  "count": 2
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
+            {
+              "result": "oa:tactical_gloves",
+              "count": 1,
+              "cells": [
+                {
+                  "item": "minecraft:leather",
+                  "count": 2
+                },
+                {
+                  "item": "minecraft:string",
+                  "count": 1
+                }
+              ]
+            },
+            {
+              "result": "oa:field_cap",
+              "count": 1,
+              "cells": [
+                {
+                  "item": "#minecraft:wool",
+                  "count": 1
+                },
+                {
+                  "item": "minecraft:string",
+                  "count": 1
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
+            {
+              "result": "oa:boonie_hat",
+              "count": 1,
+              "cells": [
+                {
+                  "item": "#minecraft:wool",
+                  "count": 2
+                },
+                {
+                  "item": "minecraft:string",
+                  "count": 1
+                }
+              ]
+            },
+            {
+              "result": "oa:beanie",
+              "count": 1,
+              "cells": [
+                {
+                  "item": "#minecraft:wool",
+                  "count": 1
+                },
+                {
+                  "item": "minecraft:string",
+                  "count": 2
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
+            {
+              "result": "oa:balaclava",
+              "count": 1,
+              "cells": [
+                {
+                  "item": "#minecraft:wool",
+                  "count": 1
+                },
+                {
+                  "item": "minecraft:string",
+                  "count": 3
+                }
+              ]
+            },
+            {
+              "result": "oa:shemagh",
+              "count": 1,
+              "cells": [
+                {
+                  "item": "#minecraft:wool",
+                  "count": 2
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
+            {
+              "result": "oa:ballistic_glasses",
+              "count": 1,
+              "cells": [
+                {
+                  "item": "minecraft:glass_pane",
+                  "count": 1
+                },
+                {
+                  "item": "minecraft:black_dye",
+                  "count": 1
+                }
+              ]
+            },
+            {
+              "result": "oa:ballistic_goggles",
+              "count": 1,
+              "cells": [
+                {
+                  "item": "minecraft:glass_pane",
+                  "count": 1
+                },
+                {
+                  "item": "minecraft:black_dye",
+                  "count": 1
+                },
+                {
+                  "item": "minecraft:string",
                   "count": 1
                 }
               ]

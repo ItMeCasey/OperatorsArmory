@@ -47,9 +47,13 @@ public record GunPart(String id, String gun, List<String> slots, Map<String, Soc
     public record Beam(float x, float y, float z, int color) {
     }
 
-    /** Where a piece of armor is worn. */
+    /** Where a piece of armor is worn, and after those the places for clothing under it. */
     public enum Slot {
-        HEAD, CHEST, LEGS, FEET
+        HEAD, CHEST, LEGS, FEET, HAT, EYES, FACE, TOP, HANDS;
+
+        public boolean clothing() {
+            return ordinal() > FEET.ordinal();
+        }
     }
 
     /** The armor level of a part, which places on the body it covers, and how much damage it takes before nothing of the level is left. */

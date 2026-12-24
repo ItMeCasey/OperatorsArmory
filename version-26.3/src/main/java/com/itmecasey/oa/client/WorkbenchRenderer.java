@@ -6,6 +6,7 @@ import com.itmecasey.oa.bench.GunsmithWorkbenchBlockEntity;
 import com.itmecasey.oa.gun.GunPart;
 import com.itmecasey.oa.gun.GunParts;
 import com.itmecasey.oa.item.ArmorItem;
+import com.itmecasey.oa.item.ClothingItem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -63,14 +64,14 @@ final class WorkbenchRenderer implements BlockEntityRenderer<GunsmithWorkbenchBl
     public void extractRenderState(GunsmithWorkbenchBlockEntity bench, State state, float partialTicks, Vec3 camera, ModelFeatureRenderer.@Nullable CrumblingOverlay breaking) {
         BlockEntityRenderState.extractBase(bench, state, breaking);
         state.gun.clear();
-        if (!(bench.gun().getItem() instanceof GunItem) && !(bench.gun().getItem() instanceof ArmorItem)) {
+        if (!(bench.gun().getItem() instanceof GunItem) && !(bench.gun().getItem() instanceof ArmorItem) && !(bench.gun().getItem() instanceof ClothingItem)) {
             return;
         }
         Minecraft.getInstance().getItemModelResolver().updateForTopItem(state.gun, bench.gun(), ItemDisplayContext.NONE, bench.getLevel(), null, 0);
         GunBox box = GunBox.of(GunItem.tree(bench.gun()));
         state.turn = -(bench.getBlockState().getValue(GunsmithWorkbenchBlock.FACING).toYRot() + 180);
         GunPart.Slot worn = GunParts.known(GunItem.tree(bench.gun()).part()).worn();
-        state.lies = bench.gun().getItem() instanceof GunItem ? Lies.ON_ITS_SIDE : worn == GunPart.Slot.HEAD || worn == GunPart.Slot.FEET ? Lies.UPRIGHT : Lies.ON_ITS_BACK;
+        state.lies = bench.gun().getItem() instanceof GunItem ? Lies.ON_ITS_SIDE : worn == GunPart.Slot.HEAD || worn == GunPart.Slot.FEET || worn == GunPart.Slot.HAT || worn == GunPart.Slot.EYES || worn == GunPart.Slot.FACE ? Lies.UPRIGHT : Lies.ON_ITS_BACK;
         state.scale = Math.min(LARGEST, Math.min(MAT_LENGTH / Math.max(box.length(), box.width()), MAT_DEPTH / box.height()));
         state.bottom = box.bottom();
         state.back = box.back();

@@ -27,6 +27,8 @@ import com.itmecasey.oa.gun.PartTree;
 import com.itmecasey.oa.gun.Round;
 import com.itmecasey.oa.OaConfig;
 import com.itmecasey.oa.item.ArmorItem;
+import com.itmecasey.oa.item.Wardrobe;
+import com.itmecasey.oa.item.ClothingItem;
 import com.itmecasey.oa.item.Magazines;
 import com.itmecasey.oa.item.Pouches;
 import com.itmecasey.oa.item.Rounds;
@@ -319,7 +321,7 @@ final class FireTest {
         player.containerMenu = menu;
         int pouch = 4 + GearMenu.PLATES;
         long open = menu.slots.stream().filter(net.minecraft.world.inventory.Slot::isActive).count();
-        check.accept("the gear screen has the slots the vest has: " + open, open == 4 + 3 + 4 * 2 + 36);
+        check.accept("the gear screen has the slots the vest has: " + open, open == 4 + 3 + 4 * 2 + Wardrobe.SLOTS.size() + 36);
         ItemStack loaded = Rounds.full("oa:iw4_magazine", "oa:round_556_ap");
         menu.setCarried(loaded.copy());
         click(menu, pouch);
@@ -358,7 +360,7 @@ final class FireTest {
         int plates = 1;
         player.setItemSlot(EquipmentSlot.CHEST, ItemStack.EMPTY);
         menu.broadcastChanges();
-        check.accept("without a vest there are no pouches", menu.slots.stream().filter(net.minecraft.world.inventory.Slot::isActive).count() == 40 && menu.getSlot(pouch).getItem().isEmpty() && menu.getCarried().getCount() == plates);
+        check.accept("without a vest there are no pouches", menu.slots.stream().filter(net.minecraft.world.inventory.Slot::isActive).count() == 40 + Wardrobe.SLOTS.size() && menu.getSlot(pouch).getItem().isEmpty() && menu.getCarried().getCount() == plates);
         menu.setCarried(ItemStack.EMPTY);
         check.accept("a vest that is taken off keeps its pouches", Pouches.on(EquipmentSlot.CHEST, off).size() == 4
                 && Pouches.contents(off, Pouches.on(EquipmentSlot.CHEST, off).get(3)).getFirst().is(ModContent.items().get("grenade_frag")));
@@ -390,6 +392,7 @@ final class FireTest {
         Map<String, Object> read = ScriptGame.worn(player);
         check.accept("scripts can read armor: " + read.keySet(), read.keySet().equals(java.util.Set.of("chest")) && ((Map<?, ?>) read.get("chest")).get("levels") instanceof Map<?, ?> levels && levels.containsKey("back"));
 
+        clothing();
         player.getInventory().setItem(0, item("grenade_frag", 1));
         ticks(Throwers.AGAIN);
         pin(PinPayload.Act.PULL);
@@ -401,6 +404,58 @@ final class FireTest {
         player.setItemSlot(EquipmentSlot.CHEST, ItemStack.EMPTY);
         Gear.tick(player);
         hold("iw4");
+    }
+
+    private void clothing() {
+        var hand = net.minecraft.world.InteractionHand.MAIN_HAND;
+        double points = player.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR);
+        double weight = ArmorItem.weight(player);
+        int[] slots = new int[Wardrobe.SLOTS.size()];
+        ModContent.items().forEach((name, item) -> {
+            if (item instanceof ClothingItem) {
+                player.setItemInHand(hand, new ItemStack(item));
+                item.use(player.level(), player, hand);
+                int slot = ClothingItem.slot(new ItemStack(item));
+                slots[slot]++;
+                check.accept("using it puts on the " + name, Wardrobe.get(player, slot).is(item));
+            }
+        });
+        check.accept("there is something for each clothing slot: " + java.util.Arrays.toString(slots), java.util.Arrays.stream(slots).allMatch(n -> n > 0));
+        check.accept("what was there comes to the hand", player.getItemInHand(hand).isEmpty() || player.getItemInHand(hand).getItem() instanceof ClothingItem);
+        check.accept("clothing protects from nothing and weighs nothing", player.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR) == points && ArmorItem.weight(player) == weight);
+        Wardrobe.clear(player);
+        GearMenu menu = new GearMenu(1, player.getInventory(), true);
+        player.containerMenu = menu;
+        int first = 4 + GearMenu.PLATES + GearMenu.POUCHES * Pouches.MOST;
+        ItemStack shirt = item("combat_shirt", 1);
+        shirt.set(ModContent.PATTERN, "woodland");
+        menu.setCarried(shirt.copy());
+        click(menu, first);
+        check.accept("a shirt is no hat", !menu.getCarried().isEmpty() && Wardrobe.get(player, 0).isEmpty());
+        click(menu, first + 3);
+        check.accept("it goes in its own slot and keeps its color", menu.getCarried().isEmpty() && ItemStack.matches(Wardrobe.get(player, 3), shirt));
+        player.getInventory().setItem(20, item("beanie", 1));
+        int from = menu.slots.stream().filter(s -> s.container == player.getInventory() && s.getContainerSlot() == 20).findFirst().orElseThrow().index;
+        menu.quickMoveStack(player, from);
+        check.accept("shift click puts clothing on", Wardrobe.get(player, 0).is(ModContent.items().get("beanie")) && player.getInventory().getItem(20).isEmpty());
+        check.accept("scripts can read clothing: " + ScriptGame.clothes(player), ScriptGame.clothes(player).equals(Map.of("hat", Map.of("part", "oa:beanie"), "top", Map.of("part", "oa:combat_shirt", "pattern", "woodland"))));
+        player.containerMenu = player.inventoryMenu;
+
+        var saved = net.minecraft.world.level.storage.TagValueOutput.createWithContext(net.minecraft.util.ProblemReporter.DISCARDING, player.registryAccess());
+        player.saveWithoutId(saved);
+        Mob other = EntityTypes.ZOMBIE.create(player.level(), net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+        other.load(net.minecraft.world.level.storage.TagValueInput.create(net.minecraft.util.ProblemReporter.DISCARDING, player.registryAccess(), saved.buildResult()));
+        check.accept("clothing is saved with the body", ItemStack.matches(Wardrobe.get(other, 3), shirt) && Wardrobe.get(other, 0).is(ModContent.items().get("beanie")));
+
+        var rules = player.level().getGameRules();
+        boolean kept = rules.get(net.minecraft.world.level.gamerules.GameRules.KEEP_INVENTORY);
+        for (boolean keep : new boolean[] {true, false}) {
+            rules.set(net.minecraft.world.level.gamerules.GameRules.KEEP_INVENTORY, keep, player.level().getServer());
+            List<net.minecraft.world.entity.item.ItemEntity> drops = new java.util.ArrayList<>();
+            net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(new net.neoforged.neoforge.event.entity.living.LivingDropsEvent(player, player.damageSources().generic(), drops, false));
+            check.accept(keep ? "clothing stays on when the inventory is kept" : "otherwise it drops with the rest: " + drops.size(), keep ? drops.isEmpty() && !Wardrobe.get(player, 3).isEmpty() : drops.size() == 2 && Wardrobe.get(player, 3).isEmpty());
+        }
+        rules.set(net.minecraft.world.level.gamerules.GameRules.KEEP_INVENTORY, kept, player.level().getServer());
     }
 
     private void shooting() {
@@ -855,6 +910,15 @@ final class FireTest {
         check.accept("a visor goes on a helmet at the bench", Armor.level(GunItem.tree(entity.gun()), Armor.Zone.FACE) == 1 && player.getInventory().getItem(0).isEmpty() && ArmorItem.points(entity.gun()) >= points);
         check.accept("armor takes a repair kit and no cleaning kit", !menu.clickMenuButton(player, GunsmithMenu.cleanButton(5)) && menu.clickMenuButton(player, GunsmithMenu.cleanButton(4))
                 && Math.abs(ArmorItem.worst(entity.gun()) - .3) < 1e-4 && player.getInventory().getItem(4).isEmpty());
+
+        int olive = com.itmecasey.oa.gun.Patterns.NAMES.indexOf("olive");
+        check.accept("armor can be colored at the bench", menu.clickMenuButton(player, GunsmithMenu.colorButton(olive)) && "olive".equals(entity.gun().get(ModContent.PATTERN)) && Math.abs(ArmorItem.worst(entity.gun()) - .3) < 1e-4);
+        check.accept("and get its own colors back", menu.clickMenuButton(player, GunsmithMenu.colorButton(-1)) && !entity.gun().has(ModContent.PATTERN));
+        check.accept("a color that is not there does nothing", !menu.clickMenuButton(player, GunsmithMenu.colorButton(500)) && !entity.gun().has(ModContent.PATTERN));
+        entity.container().setItem(0, item("combat_shirt", 1));
+        check.accept("clothing lies on the bench and can be colored", menu.clickMenuButton(player, GunsmithMenu.colorButton(olive)) && "olive".equals(entity.gun().get(ModContent.PATTERN)));
+        entity.container().setItem(0, GunItem.loaded(GunParts.builds().get("iw4")));
+        check.accept("a gun cannot", !menu.clickMenuButton(player, GunsmithMenu.colorButton(olive)));
 
         long made = server.getRecipeManager().getRecipes().stream().filter(r -> r.value() instanceof GunsmithingRecipe).count();
         check.accept("everything can be made: " + made, made == GunParts.all().size() + Round.all().size() + Round.builtIn().size() + Grenade.builtIn().size() + 3 + (SCRIPTS ? 1 : 0) && Pages.collect(server).size() == made);

@@ -21,6 +21,7 @@ import com.itmecasey.oa.gun.GunParts;
 import com.itmecasey.oa.gun.GunStats;
 import com.itmecasey.oa.gun.PartTree;
 import com.itmecasey.oa.item.ArmorItem;
+import com.itmecasey.oa.item.ClothingItem;
 import com.itmecasey.oa.item.Rounds;
 import com.itmecasey.oa.recipe.Pages;
 import java.util.ArrayList;
@@ -101,6 +102,7 @@ public final class GunsmithScreen extends CoreContainerScreen<GunsmithMenu> impl
     private @Nullable PartTree preview;
     private List<Choice> choices = List.of();
     private GunView view;
+    private Swatches swatches;
     private AbstractWidget remove;
     private AbstractWidget parts;
     private AbstractWidget recipes;
@@ -189,6 +191,8 @@ public final class GunsmithScreen extends CoreContainerScreen<GunsmithMenu> impl
 
     @Override
     protected void initWidgets() {
+        // over the gun: it gets clicks first and is drawn last
+        swatches = addWidget(new Swatches(panelLeft() + 12, panelTop() + TOP + VIEW_H - Swatches.SIZE - 4, menu, i -> sendButton(GunsmithMenu.colorButton(i))));
         view = addRenderableWidget(new GunView(panelLeft() + 8, panelTop() + TOP, VIEW_W, VIEW_H, menu, this));
         remove = addRenderableWidget(GlyphButton.plain(panelLeft() + PARTS_X + PARTS_W - GlyphButton.SIZE, panelTop() + 149, GlyphButton.SIZE, Glyph.TRASH, () -> false, () -> {
             int index = selectedIndex();
@@ -196,6 +200,7 @@ public final class GunsmithScreen extends CoreContainerScreen<GunsmithMenu> impl
                 sendButton(GunsmithMenu.unmountButton(index));
             }
         }, Component.translatable("gui.oa.remove")));
+        addRenderableOnly(swatches);
         parts = addRenderableWidget(new ScrollArea(panelLeft() + PARTS_X, panelTop() + PARTS_Y, PARTS_W, PARTS_H, new Parts(), Component.empty()));
         recipes = addRenderableWidget(new ScrollArea(panelLeft() + 8, panelTop() + TOP, VIEW_W, VIEW_H, new Recipes(), Component.empty()));
         make = addRenderableWidget(new TextButton(panelLeft() + STATS_X, panelTop() + 132, 72, Component.translatable("gui.oa.make"), () -> make(1)));
@@ -328,6 +333,7 @@ public final class GunsmithScreen extends CoreContainerScreen<GunsmithMenu> impl
         GunBuild.Spot spot = spot();
         remove.visible = !crafting && placing == null && spot != null && spot.part() != null;
         view.visible = !crafting;
+        swatches.visible = !crafting && menu.atBench() && GunsmithMenu.canColor(menu.gun());
         parts.visible = !crafting;
         recipes.visible = crafting;
         make.visible = crafting && recipe != null;
@@ -368,6 +374,13 @@ public final class GunsmithScreen extends CoreContainerScreen<GunsmithMenu> impl
             canvas.text(heading, PARTS_X, 151, canvas.color(Color.TEXT));
         }
         if (tree == null) {
+            return;
+        }
+        Component color = swatches.name(mouseX + panelLeft(), mouseY + panelTop());
+        if (color != null) {
+            canvas.tooltip(List.of(color), mouseX, mouseY);
+        }
+        if (menu.gun().getItem() instanceof ClothingItem) {
             return;
         }
         if (remove.visible && remove.isMouseOver(mouseX, mouseY)) {

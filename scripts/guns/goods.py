@@ -31,6 +31,8 @@ RECIPES = {
     "neck_guard": (1, {LEATHER: 1, WOOL: 1, STRING: 3}), "shoulder_pads": (1, {LEATHER: 2, WOOL: 2, STRING: 4}), "groin_guard": (1, {LEATHER: 1, WOOL: 1, STRING: 3}), "magazine_pouch": (1, {LEATHER: 1, STRING: 1}), "shell_pouch": (1, {LEATHER: 1, STRING: 2}),
     "grenade_pouch": (1, {LEATHER: 2, IRON: 1}), "night_vision": (1, {IRON: 3, GLASS: 2, REDSTONE: 3, "minecraft:ender_eye": 1}), "headlamp": (1, {IRON: 1, REDSTONE: 1, "minecraft:glowstone_dust": 2}), "ear_protection": (1, {IRON: 1, WOOL: 1, POLY: 1}),
     "visor": (1, {GLASS: 3, POLY: 1}), "face_shield": (1, {GLASS: 6, IRON: 3}), "neck_flap": (1, {LEATHER: 1, STRING: 2}), "thigh_guards": (1, {IRON: 2, POLY: 2, LEATHER: 1}), "knee_guards": (1, {IRON: 2, POLY: 1, LEATHER: 1}),
+    "combat_shirt": (1, {WOOL: 3, STRING: 2}), "field_jacket": (1, {WOOL: 4, LEATHER: 1, STRING: 2}), "tactical_gloves": (1, {LEATHER: 2, STRING: 1}), "field_cap": (1, {WOOL: 1, STRING: 1}), "boonie_hat": (1, {WOOL: 2, STRING: 1}), "beanie": (1, {WOOL: 1, STRING: 2}),
+    "balaclava": (1, {WOOL: 1, STRING: 3}), "shemagh": (1, {WOOL: 2}), "ballistic_glasses": (1, {GLASS: 1, POLY: 1}), "ballistic_goggles": (1, {GLASS: 1, POLY: 1, STRING: 1}),
     "armor_repair_kit": (1, {LEATHER: 1, STRING: 4, IRON: 2, "minecraft:brick": 2}),
     "iw4_lower": (1, {IRON: 6, REDSTONE: 1}), "iw4_upper": (1, {IRON: 5}), "iw4_handle": (1, {IRON: 1}), "iw4_barrel_short": (1, {IRON: 5}), "iw4_barrel_long": (1, {IRON: 7}), "iw4_gas_block": (1, {IRON: 1}),
     "iw4_handguard_slotted": (1, {IRON: 3}), "iw4_handguard_quad": (1, {IRON: 4}), "iw4_tube": (1, {IRON: 2}), "iw4_stock_adjustable": (1, {IRON: 1, POLY: 2}), "iw4_stock_fixed": (1, {IRON: 2, POLY: 3}),

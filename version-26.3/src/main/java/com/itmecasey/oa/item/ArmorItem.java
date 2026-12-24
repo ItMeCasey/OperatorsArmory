@@ -46,7 +46,7 @@ public final class ArmorItem extends Item {
     }
 
     public static boolean is(GunPart part) {
-        return part.worn() != null || part.guard() != null;
+        return part.worn() != null && !part.worn().clothing() || part.guard() != null;
     }
 
     public static Properties properties(Properties properties, GunPart part) {
@@ -202,9 +202,18 @@ public final class ArmorItem extends Item {
         return Math.round(100 * (1 - wear));
     }
 
+    /** Names the color or camouflage, if it has one. */
+    static void pattern(ItemStack stack, Consumer<Component> lines) {
+        String pattern = stack.get(ModContent.PATTERN);
+        if (pattern != null) {
+            lines.accept(Component.translatable("pattern.oa." + pattern).withStyle(ChatFormatting.GRAY));
+        }
+    }
+
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> lines, TooltipFlag flag) {
         PartTree tree = GunItem.tree(stack);
+        pattern(stack, lines);
         for (GunParts.Placed placed : GunParts.place(tree)) {
             GunPart part = GunParts.known(placed.part());
             if (part.guard() == null) {

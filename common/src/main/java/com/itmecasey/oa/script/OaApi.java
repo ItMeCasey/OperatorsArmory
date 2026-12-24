@@ -11,6 +11,7 @@ import com.itmecasey.oa.gun.GunParts;
 import com.itmecasey.oa.gun.GunStats;
 import com.itmecasey.oa.gun.PartTree;
 import com.itmecasey.oa.gun.Round;
+import com.itmecasey.oa.gun.Patterns;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -29,6 +30,9 @@ public final class OaApi {
 
         /** The mod's armor a player wears, by slot. Null when the player is not there. */
         Map<String, Object> wornArmor(String player);
+
+        /** The mod's clothing a player wears, by slot. Null when the player is not there. */
+        Map<String, Object> wornClothing(String player);
 
         /** A part's or round's file as it is now, or null. {@code folder} is {@code gun_part}, {@code round} or {@code grenade}. */
         JsonObject file(String folder, String id);
@@ -168,10 +172,23 @@ public final class OaApi {
 
     /**
      * The mod's armor a player wears, by {@code head}, {@code chest}, {@code legs} and {@code feet}: its {@code part}, {@code parts}, {@code condition},
-     * {@code weight} and by place the {@code levels} it has now. Null when the player is not there.
+     * {@code weight}, by place the {@code levels} it has now, and its {@code pattern} if it was colored. Null when the player is not there.
      */
     public Map<String, Object> wornArmor(String player) {
         return game == null ? null : game.wornArmor(player);
+    }
+
+    /**
+     * The mod's clothing a player wears, by {@code hat}, {@code eyes}, {@code face}, {@code top} and {@code hands}: its {@code part}, and its
+     * {@code pattern} if it was colored. Null when the player is not there.
+     */
+    public Map<String, Object> wornClothing(String player) {
+        return game == null ? null : game.wornClothing(player);
+    }
+
+    /** The names of the colors and camouflage that armor and clothing can have. */
+    public List<String> patterns() {
+        return Patterns.NAMES;
     }
 
     public static Map<String, Object> stats(GunStats stats) {

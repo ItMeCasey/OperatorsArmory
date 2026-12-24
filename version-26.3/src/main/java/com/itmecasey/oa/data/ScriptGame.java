@@ -1,5 +1,9 @@
 package com.itmecasey.oa.data;
 
+import java.util.List;
+import com.itmecasey.oa.item.Wardrobe;
+import com.itmecasey.oa.item.Rounds;
+import com.itmecasey.oa.ModContent;
 import com.google.gson.JsonObject;
 import com.itmecasey.oa.GunItem;
 import com.itmecasey.oa.gun.Armor;
@@ -60,6 +64,33 @@ public final class ScriptGame implements OaApi.Game {
         return player == null ? null : worn(player);
     }
 
+    private static void pattern(ItemStack stack, Map<String, Object> out) {
+        String pattern = stack.get(ModContent.PATTERN);
+        if (pattern != null) {
+            out.put("pattern", pattern);
+        }
+    }
+
+    @Override
+    public @Nullable Map<String, Object> wornClothing(String name) {
+        ServerPlayer player = server == null ? null : server.getPlayerList().getPlayerByName(name);
+        return player == null ? null : clothes(player);
+    }
+
+    public static Map<String, Object> clothes(LivingEntity body) {
+        Map<String, Object> out = new LinkedHashMap<>();
+        List<ItemStack> worn = Wardrobe.all(body);
+        for (int i = 0; i < worn.size(); i++) {
+            if (!worn.get(i).isEmpty()) {
+                Map<String, Object> piece = new LinkedHashMap<>();
+                piece.put("part", Rounds.id(worn.get(i)));
+                pattern(worn.get(i), piece);
+                out.put(Wardrobe.SLOTS.get(i).name().toLowerCase(Locale.ROOT), piece);
+            }
+        }
+        return out;
+    }
+
     public static Map<String, Object> worn(LivingEntity body) {
         Map<String, Object> out = new LinkedHashMap<>();
         for (EquipmentSlot slot : ArmorItem.SLOTS) {
@@ -77,6 +108,7 @@ public final class ScriptGame implements OaApi.Game {
                 piece.put("condition", 1 - ArmorItem.worst(stack));
                 piece.put("weight", ArmorItem.weight(tree));
                 piece.put("levels", levels);
+                pattern(stack, piece);
                 out.put(slot.getName(), piece);
             }
         }

@@ -84,6 +84,7 @@ public final class OperatorsArmory {
         components.add(new Entry<>(ModInfo.ID, "wear", key -> ModContent.WEAR));
         components.add(new Entry<>(ModInfo.ID, "goggles", key -> ModContent.GOGGLES));
         components.add(new Entry<>(ModInfo.ID, "headlamp", key -> ModContent.HEADLAMP));
+        components.add(new Entry<>(ModInfo.ID, "pattern", key -> ModContent.PATTERN));
         components.add(new Entry<>(ModInfo.ID, "pulled", key -> ModContent.PULLED));
         BarelyCoreRegistrations.registerAll(Registries.DATA_COMPONENT_TYPE, components);
         BarelyCoreRegistrations.registerAll(Registries.RECIPE_SERIALIZER, List.of(new Entry<RecipeSerializer<?>>(ModInfo.ID, "gunsmithing", key -> ModContent.GUNSMITHING_SERIALIZER)));

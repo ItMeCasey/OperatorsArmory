@@ -177,7 +177,7 @@ def builds(gun, extra=True):
 
 def guns():
     """Every gun, and every piece of armor by the name of its root."""
-    return [p.get("gun", n) for n, p in PARTS.items() if "gun" in p or "worn" in p]
+    return [p.get("gun", n) for n, p in PARTS.items() if "gun" in p or "worn" in p and "clothes" not in p]
 
 
 def test(gun):

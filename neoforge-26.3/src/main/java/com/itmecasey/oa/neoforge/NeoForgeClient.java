@@ -1,6 +1,7 @@
 package com.itmecasey.oa.neoforge;
 
 import com.itmecasey.oa.GunItem;
+import com.itmecasey.oa.Ids;
 import com.itmecasey.oa.ModContent;
 import com.itmecasey.oa.client.ArmorLayer;
 import com.itmecasey.oa.client.AssembledModel;
@@ -8,16 +9,27 @@ import com.itmecasey.oa.client.Cases;
 import com.itmecasey.oa.client.GrenadeHands;
 import com.itmecasey.oa.client.GunHands;
 import com.itmecasey.oa.item.GrenadeItem;
+import com.itmecasey.oa.item.Wardrobe;
 import com.itmecasey.oa.client.OaClient;
 import com.mojang.blaze3d.vertex.PoseStack;
+import java.util.List;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.entity.ClientAvatarEntity;
 import net.minecraft.client.model.HumanoidModel;
+import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
+import net.minecraft.client.renderer.entity.state.AvatarRenderState;
+import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
 import net.minecraft.client.renderer.state.level.PlayerRenderState;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.util.context.ContextKey;
+import net.minecraft.world.entity.Avatar;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.PlayerModelType;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.IEventBus; // core-bypass: Core has no hook for item model types
@@ -29,14 +41,19 @@ import net.neoforged.neoforge.client.event.ComputeFovModifierEvent; // core-bypa
 import net.neoforged.neoforge.client.event.EntityRenderersEvent; // core-bypass: Core has no hook for what is drawn on players
 import net.neoforged.neoforge.client.event.InputEvent; // core-bypass: Core has no hook for it
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent; // core-bypass: Core registers keys but not their category
+import net.neoforged.neoforge.client.event.RenderArmEvent; // core-bypass: Core has no hook for the arm in front of the camera
 import net.neoforged.neoforge.client.event.RenderGuiLayerEvent; // core-bypass: Core has no hook for it
 import net.neoforged.neoforge.client.event.SubmitCustomGeometryEvent; // core-bypass: Core has no hook for drawing in the world
 import net.neoforged.neoforge.client.event.ViewportEvent; // core-bypass: Core has no hook for it
+import net.neoforged.neoforge.client.renderstate.AvatarRenderStateModifier; // core-bypass: Core has no hook for what a drawn player carries
+import net.neoforged.neoforge.client.renderstate.RegisterRenderStateModifiersEvent; // core-bypass: Core has no hook for what a drawn player carries
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers; // core-bypass: Core has no hook for it
 import net.neoforged.neoforge.common.NeoForge; // core-bypass: Core has no hooks for clicks, zoom or the crosshair
 import org.jspecify.annotations.Nullable;
 
 final class NeoForgeClient {
+    private static final ContextKey<List<ItemStack>> CLOTHES = new ContextKey<>(Ids.id("clothes"));
+
     private NeoForgeClient() {
     }
 
@@ -54,18 +71,36 @@ final class NeoForgeClient {
                 ModContent.items().values().stream().filter(GrenadeItem.class::isInstance).toArray(Item[]::new)));
         bus.addListener(EntityRenderersEvent.AddLayers.class, event -> { // core-bypass: Core has no hook for what is drawn on players
             event.getSkins().forEach(skin -> {
-                armor(event.getPlayerRenderer(skin));
-                armor(event.getMannequinRenderer(skin));
+                armor(event.getPlayerRenderer(skin), skin == PlayerModelType.SLIM);
+                armor(event.getMannequinRenderer(skin), skin == PlayerModelType.SLIM);
             });
-            armor(event.getRenderer(EntityTypes.ARMOR_STAND));
+            armor(event.getRenderer(EntityTypes.ARMOR_STAND), false);
+        });
+        // core-bypass: Core has no hook for what a drawn player carries
+        bus.addListener(RegisterRenderStateModifiersEvent.class, event -> event.registerAvatarEntityModifier(new AvatarRenderStateModifier() {
+            @Override
+            public <T extends Avatar & ClientAvatarEntity> void accept(T avatar, AvatarRenderState state) {
+                state.setRenderData(CLOTHES, Wardrobe.all(avatar));
+            }
+        }));
+        // core-bypass: Core has no hook for the arm in front of the camera
+        NeoForge.EVENT_BUS.addListener(RenderArmEvent.class, event -> {
+            LocalPlayer player = Minecraft.getInstance().player;
+            if (player != null) {
+                boolean right = event.getArm() == HumanoidArm.RIGHT;
+                ModelPart arm = event.getArmPart();
+                arm.resetPose();
+                arm.zRot = right ? .1F : -.1F;
+                ArmorLayer.arm(event.getPoseStack(), event.getSubmitNodeCollector(), event.getLightCoords(), Wardrobe.all(player), arm, right, player.getSkin().model() == PlayerModelType.SLIM);
+            }
         });
         hands();
     }
 
     @SuppressWarnings({"unchecked", "rawtypes"})
-    private static void armor(@Nullable Object renderer) {
+    private static void armor(@Nullable Object renderer, boolean slim) {
         if (renderer instanceof LivingEntityRenderer living) {
-            living.addLayer(new ArmorLayer(living));
+            living.addLayer(new ArmorLayer(living, state -> ((HumanoidRenderState) state).getRenderDataOrDefault(CLOTHES, List.of()), slim));
         }
     }
 

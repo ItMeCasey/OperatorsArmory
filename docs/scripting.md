@@ -107,7 +107,9 @@ have `distance()` and `headshot()`, and their place is the target's.
 | `statsFor({part: 'oa:zk47_receiver', parts: {barrel: 'oa:zk47_barrel'}})` | the numbers of any gun, by socket |
 | `heldGun(playerName)` | the held gun, or null without one |
 | `armor()` | the names of the complete pieces of armor, such as `plate_carrier` |
-| `wornArmor(playerName)` | the mod's armor the player wears, by `head`, `chest`, `legs` and `feet`: `part`, `parts`, `condition` (0 to 1), `weight` and `levels` by place |
+| `wornArmor(playerName)` | the mod's armor the player wears, by `head`, `chest`, `legs` and `feet`: `part`, `parts`, `condition` (0 to 1), `weight`, `levels` by place, and `pattern` if it was colored |
+| `wornClothing(playerName)` | the mod's clothing the player wears, by `hat`, `eyes`, `face`, `top` and `hands`: `part`, and `pattern` if it was colored |
+| `patterns()` | the names of the colors and camouflage |
 
 Numbers of a gun: `ergonomics`, `verticalRecoil`, `horizontalRecoil`, `velocity`, `accuracy`, `weight`, `noise`, `pattern` and `heating` (both 1 for no change).
 

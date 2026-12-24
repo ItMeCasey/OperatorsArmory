@@ -1481,6 +1481,56 @@
           "type": "minecraft:item",
           "name": "oa:knee_guards",
           "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "oa:combat_shirt",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "oa:field_jacket",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "oa:tactical_gloves",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "oa:field_cap",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "oa:boonie_hat",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "oa:beanie",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "oa:balaclava",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "oa:shemagh",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "oa:ballistic_glasses",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "oa:ballistic_goggles",
+          "weight": 4
         }
       ]
     },

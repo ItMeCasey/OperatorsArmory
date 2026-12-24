@@ -161,7 +161,17 @@
     "oa:face_shield",
     "oa:neck_flap",
     "oa:thigh_guards",
-    "oa:knee_guards"
+    "oa:knee_guards",
+    "oa:combat_shirt",
+    "oa:field_jacket",
+    "oa:tactical_gloves",
+    "oa:field_cap",
+    "oa:boonie_hat",
+    "oa:beanie",
+    "oa:balaclava",
+    "oa:shemagh",
+    "oa:ballistic_glasses",
+    "oa:ballistic_goggles"
   ],
   "touch": 0.16
 }

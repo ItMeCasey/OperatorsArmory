@@ -135,7 +135,10 @@ public final class GunView extends CoreWidget implements HoverInfo {
     }
 
     private float scale(GunBox box) {
-        return zoom * 16 * Math.min((width - 36) / Math.max(box.length(), box.width()), (height - 32) / box.height());
+        float across = Math.max(box.length(), box.width());
+        // hats and helmets are as deep as they are high, and the row of colors is under them
+        float high = GunsmithMenu.canColor(menu.gun()) ? box.height() + box.length() * .4F : box.height();
+        return zoom * 16 * Math.min((width - 36) / across, (height - 32) / high);
     }
 
     @Override

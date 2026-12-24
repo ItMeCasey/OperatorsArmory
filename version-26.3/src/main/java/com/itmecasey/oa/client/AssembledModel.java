@@ -6,6 +6,7 @@ import com.itmecasey.oa.gun.Feed;
 import com.itmecasey.oa.gun.GunPart;
 import com.itmecasey.oa.gun.GunParts;
 import com.itmecasey.oa.gun.PartTree;
+import com.itmecasey.oa.gun.Patterns;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -18,6 +19,7 @@ import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Supplier;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.model.geom.builders.UVPair;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.block.dispatch.BlockModelRotation;
 import net.minecraft.client.renderer.item.CuboidItemModelWrapper;
@@ -25,10 +27,12 @@ import net.minecraft.client.renderer.item.ItemModel;
 import net.minecraft.client.renderer.item.ItemModelResolver;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.client.renderer.item.ModelRenderProperties;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.ModelBaker;
 import net.minecraft.client.resources.model.ResolvedModel;
 import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.client.resources.model.geometry.ItemQuads;
+import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.client.resources.model.sprite.TextureSlots;
 import net.minecraft.client.resources.model.cuboid.ItemTransform;
 import net.minecraft.resources.Identifier;
@@ -89,6 +93,25 @@ public final class AssembledModel implements ItemModel {
             Vector3fc[] extents = CuboidItemModelWrapper.computeExtents(quads);
             return new Mesh(ItemQuads.split(quads), () -> extents);
         }
+
+        /** The same with the texture of a pattern, which has everything in the same place. */
+        Mesh in(TextureAtlasSprite to) {
+            return new Mesh(ItemQuads.split(quads.all().stream().map(q -> painted(q, to)).toList()), extents);
+        }
+
+        private static BakedQuad painted(BakedQuad q, TextureAtlasSprite to) {
+            BakedQuad.MaterialInfo m = q.materialInfo();
+            TextureAtlasSprite from = m.sprite();
+            return new BakedQuad(q.position0(), q.position1(), q.position2(), q.position3(), moved(q.packedUV0(), from, to), moved(q.packedUV1(), from, to), moved(q.packedUV2(), from, to), moved(q.packedUV3(), from, to), q.direction(),
+                    new BakedQuad.MaterialInfo(to, m.layer(), m.itemRenderType(), m.itemGlintRenderType(), m.itemGlintSpecialRenderType(), m.tintIndex(), m.shadeDirectionOverride(), m.lightEmission(), m.ambientOcclusion()),
+                    q.bakedNormals(), q.bakedColors());
+        }
+
+        private static long moved(long uv, TextureAtlasSprite from, TextureAtlasSprite to) {
+            float u = (UVPair.unpackU(uv) - from.getU0()) / (from.getU1() - from.getU0());
+            float v = (UVPair.unpackV(uv) - from.getV0()) / (from.getV1() - from.getV0());
+            return UVPair.pack(to.getU0() + u * (to.getU1() - to.getU0()), to.getV0() + v * (to.getV1() - to.getV0()));
+        }
     }
 
     /** {@code bones}: for armor on limbs, what of it is on which. */
@@ -99,7 +122,8 @@ public final class AssembledModel implements ItemModel {
         }
     }
 
-    private record Icon(IconSheet sheet, ModelRenderProperties look, Map<String, List<Mesh>> sprites) {
+    /** {@code colored}: the sprites in pieces that the game gives the colors of a pattern. */
+    private record Icon(IconSheet sheet, ModelRenderProperties look, Map<String, List<Mesh>> sprites, Map<String, List<Mesh>> colored) {
     }
 
     private record Layer(Mesh mesh, Matrix4fc at, Motion motion, Vector3fc around) {
@@ -111,7 +135,7 @@ public final class AssembledModel implements ItemModel {
     private record Layout(List<Layer> layers, List<LaserBeam.Lens> lenses) {
     }
 
-    private record Key(int icon, Map<String, PartTree> parts, @Nullable String bone, boolean lowered) {
+    private record Key(int icon, Map<String, PartTree> parts, @Nullable String bone, boolean lowered, @Nullable String pattern) {
     }
 
     private static @Nullable String bone;
@@ -120,10 +144,12 @@ public final class AssembledModel implements ItemModel {
     private final Map<String, Part> parts;
     private final List<Icon> alone;
     private final List<Icon> icons;
+    private final Map<String, TextureAtlasSprite> patterns;
     private final Map<Key, Layout> layouts = new ConcurrentHashMap<>();
     private volatile @Nullable Object laidOutWith;
 
-    private AssembledModel(String root, Map<String, Part> parts, List<Icon> alone, List<Icon> icons) {
+    private AssembledModel(String root, Map<String, Part> parts, List<Icon> alone, List<Icon> icons, Map<String, TextureAtlasSprite> patterns) {
+        this.patterns = patterns;
         this.root = root;
         this.parts = parts;
         this.alone = alone;
@@ -144,9 +170,12 @@ public final class AssembledModel implements ItemModel {
     public void update(ItemStackRenderState output, ItemStack item, ItemModelResolver resolver, ItemDisplayContext context, @Nullable ClientLevel level,
             @Nullable ItemOwner owner, int seed) {
         Map<String, PartTree> mounted = item.getOrDefault(ModContent.PARTS, Map.of());
-        List<Icon> icons = mounted.isEmpty() ? alone : this.icons;
+        String worn = item.get(ModContent.PATTERN);
+        String pattern = worn != null && patterns.containsKey(worn) ? worn : null;
+        // a loose part has no colored sprites, a bare vest has them with the rest of its builds
+        List<Icon> icons = mounted.isEmpty() && pattern == null ? alone : this.icons;
         int icon = context == ItemDisplayContext.GUI ? iconFor(icons, 16 * (int) Minecraft.getInstance().getWindow().getGuiScale()) : -1;
-        Key key = new Key(icon, mounted, icon < 0 ? bone : null, icon < 0 && item.getOrDefault(ModContent.GOGGLES, false));
+        Key key = new Key(icon, mounted, icon < 0 ? bone : null, icon < 0 && item.getOrDefault(ModContent.GOGGLES, false), pattern);
         output.appendModelIdentityElement(this);
         output.appendModelIdentityElement(key);
         if (layouts.size() > REMEMBERED || laidOutWith != GunParts.all()) {
@@ -154,7 +183,7 @@ public final class AssembledModel implements ItemModel {
             laidOutWith = GunParts.all();
             layouts.clear();
         }
-        Layout layout = layouts.computeIfAbsent(key, k -> icon < 0 ? model(k) : new Layout(icon(icons.get(icon), k.parts()), List.of()));
+        Layout layout = layouts.computeIfAbsent(key, k -> icon < 0 ? model(k) : new Layout(icon(icons.get(icon), k), List.of()));
         List<Layer> layers = layout.layers();
         ModelRenderProperties look = icon < 0 ? parts.get(root).look() : icons.get(icon).look();
         ItemTransform transform = look.transforms().getTransform(context);
@@ -172,12 +201,24 @@ public final class AssembledModel implements ItemModel {
             state.setUsesBlockLight(look.usesBlockLight());
             state.setParticleMaterial(look.particleMaterial());
             state.setQuads(layer.mesh().quads());
+            if (icon >= 0 && pattern != null) {
+                Patterns.ALL.get(pattern).forEach(color -> state.tintLayers().add(tint(color)));
+            }
         }
         if (!layout.lenses().isEmpty() && (context.firstPerson() || context == ItemDisplayContext.THIRD_PERSON_LEFT_HAND || context == ItemDisplayContext.THIRD_PERSON_RIGHT_HAND) && GunItem.state(item).lamp()) {
             ItemStackRenderState.LayerRenderState state = output.newLayer();
             state.setItemTransform(transform);
             state.setupSpecialModel(LaserBeam.INSTANCE, new LaserBeam.Lasers(layout.lenses(), context.firstPerson(), owner == null ? null : owner.asLivingEntity()));
         }
+    }
+
+    /** The colored sprites are drawn darker than white to keep their shading; icons.py has the same number. */
+    private static int tint(int color) {
+        int out = 0xFF;
+        for (int shift = 16; shift >= 0; shift -= 8) {
+            out = out << 8 | Math.min(255, Math.round((color >> shift & 255) * 1.43F));
+        }
+        return out;
     }
 
     /** The sheet made for this many pixels, or the next larger one. */
@@ -209,7 +250,7 @@ public final class AssembledModel implements ItemModel {
             if (mesh != null) {
                 // goggles are stored swung up
                 float swing = key.lowered() && gun && GunParts.known(p.part()).has("goggles") ? -90 : 0;
-                out.add(new Layer(mesh, new Matrix4f().translation((p.x() + 8) / 16, (p.y() + 8) / 16, (p.z() + 8) / 16)
+                out.add(new Layer(key.pattern() == null ? mesh : mesh.in(patterns.get(key.pattern())), new Matrix4f().translation((p.x() + 8) / 16, (p.y() + 8) / 16, (p.z() + 8) / 16)
                         .rotateZ((float) Math.toRadians(p.roll())).rotateX((float) Math.toRadians(swing)).translate(-part.seam().get(0) / 16, -part.seam().get(1) / 16, -part.seam().get(2) / 16),
                         motion, around));
             }
@@ -217,9 +258,10 @@ public final class AssembledModel implements ItemModel {
         return new Layout(List.copyOf(out), gun ? LaserBeam.lenses(placed) : List.of());
     }
 
-    private List<Layer> icon(Icon icon, Map<String, PartTree> mounted) {
+    private List<Layer> icon(Icon icon, Key key) {
         List<Layer> out = new ArrayList<>();
-        icon(icon, new PartTree(root, mounted), 0, icon.sheet().at().get(0), icon.sheet().at().get(1), out);
+        Icon shown = key.pattern() == null ? icon : new Icon(icon.sheet(), icon.look(), icon.colored(), Map.of());
+        icon(shown, new PartTree(root, key.parts()), 0, icon.sheet().at().get(0), icon.sheet().at().get(1), out);
         return List.copyOf(out);
     }
 
@@ -258,24 +300,26 @@ public final class AssembledModel implements ItemModel {
     }
 
     /** The sprites for one icon size: which faces of the sheet each part uses, and the pixel steps between parts. */
-    public record IconSheet(int px, Identifier sheet, Map<String, List<Integer>> sprites, List<Integer> at, Map<String, Map<String, List<Integer>>> sockets,
+    public record IconSheet(int px, Identifier sheet, Map<String, List<Integer>> sprites, Map<String, List<Integer>> colored, List<Integer> at, Map<String, Map<String, List<Integer>>> sockets,
             Map<String, List<Integer>> nudges) {
         private static final Codec<List<Integer>> PIXEL = Codec.INT.listOf(2, 2);
         static final Codec<IconSheet> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.intRange(1, 1024).fieldOf("px").forGetter(IconSheet::px),
                 Identifier.CODEC.fieldOf("sheet").forGetter(IconSheet::sheet),
                 Codec.unboundedMap(Codec.STRING, Codec.INT.listOf()).fieldOf("sprites").forGetter(IconSheet::sprites),
+                Codec.unboundedMap(Codec.STRING, Codec.INT.listOf()).optionalFieldOf("colored", Map.of()).forGetter(IconSheet::colored),
                 PIXEL.fieldOf("at").forGetter(IconSheet::at),
                 Codec.unboundedMap(Codec.STRING, Codec.unboundedMap(Codec.STRING, PIXEL)).optionalFieldOf("sockets", Map.of()).forGetter(IconSheet::sockets),
                 Codec.unboundedMap(Codec.STRING, PIXEL).optionalFieldOf("nudges", Map.of()).forGetter(IconSheet::nudges)).apply(i, IconSheet::new));
     }
 
-    public record Unbaked(String root, Map<String, PartModel> parts, List<IconSheet> alone, List<IconSheet> icons) implements ItemModel.Unbaked {
+    public record Unbaked(String root, Map<String, PartModel> parts, List<IconSheet> alone, List<IconSheet> icons, Optional<Identifier> patterns) implements ItemModel.Unbaked {
         public static final MapCodec<Unbaked> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
                 Codec.STRING.fieldOf("root").forGetter(Unbaked::root),
                 Codec.unboundedMap(Codec.STRING, PartModel.CODEC).fieldOf("parts").forGetter(Unbaked::parts),
                 IconSheet.CODEC.listOf(1, 32).fieldOf("alone").forGetter(Unbaked::alone),
-                IconSheet.CODEC.listOf(1, 32).optionalFieldOf("icons").forGetter(u -> Optional.of(u.icons()))).apply(i, (root, parts, alone, icons) -> new Unbaked(root, parts, alone, icons.orElse(alone))));
+                IconSheet.CODEC.listOf(1, 32).optionalFieldOf("icons").forGetter(u -> Optional.of(u.icons())),
+                Identifier.CODEC.optionalFieldOf("patterns").forGetter(Unbaked::patterns)).apply(i, (root, parts, alone, icons, patterns) -> new Unbaked(root, parts, alone, icons.orElse(alone), patterns)));
 
         @Override
         public MapCodec<Unbaked> type() {
@@ -301,18 +345,24 @@ public final class AssembledModel implements ItemModel {
                 p.bones().forEach((name, model) -> bones.put(name, Mesh.of(quads(baker, model))));
                 models.put(id, new Part(Mesh.of(quads(baker, p.model())), look(baker, p.model()), p.seam(), bones));
             });
-            return new AssembledModel(root, models, bake(baker, alone), bake(baker, icons));
+            Map<String, TextureAtlasSprite> sprites = new HashMap<>();
+            patterns.ifPresent(texture -> Patterns.NAMES.forEach(name -> sprites.put(name, baker.materials().get(new Material(texture.withSuffix("_" + name)), () -> "oa patterns").sprite())));
+            return new AssembledModel(root, models, bake(baker, alone), bake(baker, icons), sprites);
         }
 
         private static List<Icon> bake(ModelBaker baker, List<IconSheet> from) {
             List<Icon> sheets = new ArrayList<>();
             for (IconSheet sheet : from) {
                 List<BakedQuad> faces = quads(baker, sheet.sheet());
-                Map<String, List<Mesh>> sprites = new HashMap<>();
-                sheet.sprites().forEach((id, used) -> sprites.put(id, used.stream().map(n -> Mesh.of(List.of(faces.get(n)))).toList()));
-                sheets.add(new Icon(sheet, look(baker, sheet.sheet()), sprites));
+                sheets.add(new Icon(sheet, look(baker, sheet.sheet()), sprites(faces, sheet.sprites()), sprites(faces, sheet.colored())));
             }
             return sheets;
+        }
+
+        private static Map<String, List<Mesh>> sprites(List<BakedQuad> faces, Map<String, List<Integer>> from) {
+            Map<String, List<Mesh>> sprites = new HashMap<>();
+            from.forEach((id, used) -> sprites.put(id, used.stream().map(n -> Mesh.of(List.of(faces.get(n)))).toList()));
+            return sprites;
         }
 
         private static List<BakedQuad> quads(ModelBaker baker, Identifier id) {

@@ -74,7 +74,7 @@ public final class Armor {
             case HEAD -> List.of(Zone.HEAD, Zone.FACE, Zone.NECK);
             case CHEST -> List.of(Zone.NECK, Zone.CHEST, Zone.BACK, Zone.SIDES, Zone.GROIN);
             case LEGS -> List.of(Zone.THIGHS, Zone.SHINS);
-            case FEET -> List.of();
+            default -> List.of();
         };
     }
 
