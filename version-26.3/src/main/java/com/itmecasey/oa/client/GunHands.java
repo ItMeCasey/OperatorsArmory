@@ -292,6 +292,9 @@ public final class GunHands {
         return (float) (((modifier * 2 - 1) / (1 - slow) + 1) / 2);
     }
 
+    /** How far back the gun is moved to get it out of the picture while looking through a scope, in blocks. */
+    static final float BEHIND = 50;
+
     /** Puts the gun where it is held. Its own first person transform is applied after this. */
     public static void hold(PoseStack pose, HumanoidArm arm, ItemStack stack, float partialTick, float equip) {
         int hand = arm == HumanoidArm.RIGHT ? 1 : -1;
@@ -304,7 +307,7 @@ public final class GunHands {
         Vec3 aimed = Muzzle.aimed(tree, view).subtract(view.x() / 16, view.y() / 16, view.z() / 16);
         if (mine && scoped(partialTick)) {
             // behind the eye: only the view through the scope is left
-            pose.translate(0, 0, 50);
+            pose.translate(hand * aimed.x, aimed.y, aimed.z + BEHIND);
             return;
         }
         Vec3 at = hip.lerp(aimed, t);

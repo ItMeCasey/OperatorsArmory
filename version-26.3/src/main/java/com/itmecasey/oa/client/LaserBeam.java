@@ -75,11 +75,15 @@ public final class LaserBeam implements SpecialModelRenderer<LaserBeam.Lasers> {
 
     /** Whether a player who is out of sight has a beam that may be in sight. The beam is only drawn when its holder is. */
     public static boolean inSight(Entity entity, Frustum view, float partialTick) {
-        if (!(entity instanceof Player player) || !GunItem.isGun(player.getMainHandItem()) || !GunItem.state(player.getMainHandItem()).lamp() || !shines(GunItem.tree(player.getMainHandItem()))) {
+        if (!(entity instanceof Player player) || !shines(player.getMainHandItem()) && !shines(player.getOffhandItem())) {
             return false;
         }
         // crouching tilts the gun away from where the player looks
         return view.isVisible(player.getInterpolatedBoundingBox(partialTick).expandTowards(player.getViewVector(partialTick).scale(RANGE)).inflate(player.isCrouching() ? RANGE / 2 : 2));
+    }
+
+    private static boolean shines(ItemStack stack) {
+        return GunItem.isGun(stack) && GunItem.state(stack).lamp() && shines(GunItem.tree(stack));
     }
 
     private static boolean shines(PartTree tree) {
@@ -102,19 +106,23 @@ public final class LaserBeam implements SpecialModelRenderer<LaserBeam.Lasers> {
         }
         barrel.normalize();
         float partialTick = minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false);
-        boolean scoped = lasers.firstPerson() && GunHands.scoped(partialTick);
+        // only the gun whose scope is looked through is moved out of the picture, not one in the other hand
+        boolean scoped = lasers.firstPerson() && gun.transformPosition(new Vector3f()).dot(barrel) < -GunHands.BEHIND / 2;
         CameraRenderState camera = minecraft.gameRenderer.gameRenderState().levelRenderState.cameraRenderState;
         Matrix4f toWorld = lasers.firstPerson() ? handToWorld(minecraft, camera) : new Matrix4f();
         Vec3 way = vec(toWorld.transformDirection(new Vector3f(barrel)));
         Vec3 eye = lasers.firstPerson() || lasers.holder() == null ? minecraft.gameRenderer.mainCamera().position() : lasers.holder().getEyePosition(partialTick);
         // as large on the screen from anywhere, also when the view is magnified
-        double zoom = lasers.firstPerson() ? half(camera.hudFov) / half(70) : 1;
+        double zoom = Math.min(1, half(lasers.firstPerson() ? camera.hudFov : minecraft.gameRenderer.mainCamera().getFov()) / half(70));
         List<Ray> rays = new ArrayList<>();
         for (Lens lens : lasers.lenses()) {
-            Vector3f from = scoped ? new Vector3f() : gun.transformPosition(new Vector3f(lens.at()));
+            Vector3f from = gun.transformPosition(new Vector3f(lens.at()));
+            if (scoped) {
+                from.fma(GunHands.BEHIND, barrel);
+            }
             V start = new V(from.x, from.y, from.z);
             Vec3 real = minecraft.gameRenderer.mainCamera().position().add(vec(toWorld.transformPosition(new Vector3f(from))));
-            if (!scoped && lasers.holder() != null && hit(level, lasers.holder(), eye, real) != null) {
+            if (lasers.holder() != null && hit(level, lasers.holder(), eye, real) != null) {
                 // the lens is in or behind something: the light stops right there
                 rays.add(new Ray(start, null, size(start, zoom), lens.color()));
                 continue;
