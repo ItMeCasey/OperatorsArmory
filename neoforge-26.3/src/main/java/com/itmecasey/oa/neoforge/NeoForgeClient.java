@@ -3,6 +3,7 @@ package com.itmecasey.oa.neoforge;
 import com.itmecasey.oa.GunItem;
 import com.itmecasey.oa.ModContent;
 import com.itmecasey.oa.client.AssembledModel;
+import com.itmecasey.oa.client.Cases;
 import com.itmecasey.oa.client.GunHands;
 import com.itmecasey.oa.client.OaClient;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -23,6 +24,7 @@ import net.neoforged.neoforge.client.event.ComputeFovModifierEvent; // core-bypa
 import net.neoforged.neoforge.client.event.InputEvent; // core-bypass: Core has no hook for it
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent; // core-bypass: Core registers keys but not their category
 import net.neoforged.neoforge.client.event.RenderGuiLayerEvent; // core-bypass: Core has no hook for it
+import net.neoforged.neoforge.client.event.SubmitCustomGeometryEvent; // core-bypass: Core has no hook for drawing in the world
 import net.neoforged.neoforge.client.event.ViewportEvent; // core-bypass: Core has no hook for it
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers; // core-bypass: Core has no hook for it
 import net.neoforged.neoforge.common.NeoForge; // core-bypass: Core has no hooks for clicks, zoom or the crosshair
@@ -47,6 +49,8 @@ final class NeoForgeClient {
     /** Aiming and firing hang on the mouse, the view and the crosshair, which Core has no hooks for. */
     private static void hands() {
         IEventBus game = NeoForge.EVENT_BUS; // core-bypass: Core has no hooks for clicks, zoom or the crosshair
+        // core-bypass: Core has no hook for drawing in the world
+        game.addListener(SubmitCustomGeometryEvent.class, event -> Cases.submit(event.getPoseStack(), event.getSubmitNodeCollector(), event.getLevelRenderState().cameraRenderState.pos));
         game.addListener(InputEvent.InteractionKeyMappingTriggered.class, event -> { // core-bypass: Core has no hook for clicks
             if (event.isAttack() && GunHands.onAttack() || event.isUseItem() && GunHands.onUse()) {
                 event.setSwingHand(false);

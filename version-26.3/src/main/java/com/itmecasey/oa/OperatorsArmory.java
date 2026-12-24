@@ -18,6 +18,7 @@ import com.itmecasey.oa.script.ModJsBridge;
 import com.itmecasey.oa.script.OaApi;
 import com.itmecasey.barelycore.api.compat.BarelyCoreMods;
 import com.itmecasey.oa.fire.ActionPayload;
+import com.itmecasey.oa.fire.CasePayload;
 import com.itmecasey.oa.fire.Bullets;
 import com.itmecasey.oa.fire.InputPayload;
 import com.itmecasey.oa.fire.Shooters;
@@ -87,6 +88,7 @@ public final class OperatorsArmory {
         BarelyCorePayloads.playToServer(InputPayload.TYPE, InputPayload.CODEC, Shooters::input);
         BarelyCorePayloads.playToClient(ShotPayload.TYPE, ShotPayload.CODEC, (payload, player) -> ON_SHOT.accept(payload));
         BarelyCorePayloads.playToClient(ActionPayload.TYPE, ActionPayload.CODEC, (payload, player) -> ON_ACTION.accept(payload));
+        BarelyCorePayloads.playToClient(CasePayload.TYPE, CasePayload.CODEC, (payload, player) -> ON_CASE.accept(payload));
         BarelyCorePayloads.playToClient(GunData.Sent.TYPE, GunData.Sent.CODEC, (payload, player) -> GunData.use(payload.parts(), payload.rounds()));
         BarelyCorePayloads.playToClient(Pages.Sent.TYPE, Pages.Sent.CODEC, (payload, player) -> Pages.set(payload));
         BarelyCoreEvents.reloadListener(Ids.id("gun_data"), new GunData());
@@ -140,6 +142,8 @@ public final class OperatorsArmory {
 
     /** Set by the client half. */
     public static Consumer<ShotPayload> ON_SHOT = shot -> {
+    };
+    public static Consumer<CasePayload> ON_CASE = cases -> {
     };
     public static Consumer<ActionPayload> ON_ACTION = action -> {
     };

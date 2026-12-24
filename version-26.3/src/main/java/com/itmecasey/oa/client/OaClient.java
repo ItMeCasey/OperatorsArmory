@@ -34,10 +34,13 @@ public final class OaClient {
         key("lamp", InputConstants.KEY_H, minecraft -> GunHands.act(Act.LAMP));
         key("field_strip", InputConstants.KEY_B, minecraft -> BarelyCorePayloads.sendToServer(FieldStripPayload.INSTANCE));
         BarelyCoreClient.tick(GunHands::tick);
+        BarelyCoreClient.tick(Cases::tick);
         BarelyCoreClient.clientLeave(GunHands::reset);
+        BarelyCoreClient.clientLeave(Cases::clear);
         BarelyCoreClient.hudLayer(Ids.id("gun"), GunHud::draw);
         OperatorsArmory.ON_SHOT = GunHands::shot;
         OperatorsArmory.ON_ACTION = GunHands::action;
+        OperatorsArmory.ON_CASE = Cases::add;
         GuideBookItem.opener = () -> Minecraft.getInstance().gui.setScreen(new GuideScreen());
     }
 

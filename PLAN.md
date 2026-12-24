@@ -110,7 +110,7 @@ Chosen by Casey on 2026-12-24: all six platforms and all four attachment groups,
 - Iron sights, red dots and holographic sights are aimed through on the model, with a glowing reticle. Magnified scopes zoom the view with a scope ring and reticle.
 - Workbench: steel frame, wood top, vise and green mat, after the Minecraft-style workshop concept.
 - Guide book follows the studio standard (Arc Translocators).
-- Sounds: ElevenLabs takes, picked by Casey on a side-by-side page; estimate shown before generating. A shot and a suppressed shot for every caliber, a racking sound for every gun, and own shots, magazine, cylinder and loading sounds for the guns that work differently; `scripts/guns/sounds.py` lists them all.
+- Sounds: ElevenLabs takes, picked by Casey on a side-by-side page; estimate shown before generating. A shot and a suppressed shot for every caliber, a racking sound for every gun, and own shots, case, magazine, cylinder and loading sounds for the guns that work differently; `scripts/guns/sounds.py` lists them all.
 - Many file names in the asset pack do not match their pictures and use real model names. Art is renamed by content, to the fictional names, on import.
 
 ## Questions asked

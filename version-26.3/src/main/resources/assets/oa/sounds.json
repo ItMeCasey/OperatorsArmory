@@ -333,6 +333,39 @@
       }
     ]
   },
+  "case_rifle": {
+    "subtitle": "subtitles.oa.case_rifle",
+    "sounds": [
+      {
+        "name": "minecraft:block.chain.fall",
+        "type": "event",
+        "volume": 0.5,
+        "pitch": 1.9
+      }
+    ]
+  },
+  "case_pistol": {
+    "subtitle": "subtitles.oa.case_pistol",
+    "sounds": [
+      {
+        "name": "minecraft:block.chain.fall",
+        "type": "event",
+        "volume": 0.5,
+        "pitch": 2
+      }
+    ]
+  },
+  "case_shell": {
+    "subtitle": "subtitles.oa.case_shell",
+    "sounds": [
+      {
+        "name": "minecraft:block.chain.fall",
+        "type": "event",
+        "volume": 0.5,
+        "pitch": 1.4
+      }
+    ]
+  },
   "mode": {
     "subtitle": "subtitles.oa.mode",
     "sounds": [

@@ -21,6 +21,11 @@ public record Muzzle(Vec3 first, Vec3 third) {
         return at(gun, GunStats.muzzle(gun), aiming, player);
     }
 
+    /** Where empty cases leave the gun: the right side of the action, or the bottom of an open cylinder. */
+    static Muzzle port(PartTree gun, boolean cylinder, boolean aiming, Player player) {
+        return at(gun, cylinder ? new float[] {0, -2, .5F} : new float[] {1.7F, 0, -2}, aiming, player);
+    }
+
     /** Where the gun's seam is drawn when it is aimed, so that the sight is in front of the eye. */
     public static Vec3 aimed(PartTree gun, GunPart.Held view) {
         GunParts.Placed sight = GunStats.sight(gun);
@@ -66,6 +71,11 @@ public record Muzzle(Vec3 first, Vec3 third) {
 
     /** Where that is in the world, as the holder sees it. */
     Vec3 world(Player player) {
+        return world(player, first);
+    }
+
+    /** Where a point that is right, up and forward of the player's eyes is in the world. */
+    public static Vec3 world(Player player, Vec3 first) {
         Vec3 look = player.getLookAngle();
         Vec3 right = Math.abs(look.y) > .99 ? new Vec3(1, 0, 0) : look.cross(new Vec3(0, 1, 0)).normalize();
         return player.getEyePosition().add(right.scale(first.x)).add(right.cross(look).scale(first.y)).add(look.scale(first.z));

@@ -1,6 +1,7 @@
 package com.itmecasey.oa.neoforge.dev;
 
 import com.itmecasey.barelycore.api.client.BarelyCoreClient;
+import com.itmecasey.oa.client.Cases;
 import com.itmecasey.oa.GunItem;
 import com.itmecasey.oa.ModContent;
 import com.itmecasey.barelycore.api.network.BarelyCorePayloads;
@@ -178,6 +179,9 @@ public final class Tour {
         if (only.equals("fire") || LASER || only.equals("1")) {
             firePlan();
         }
+        if (only.equals("cases") || only.equals("1")) {
+            casesPlan();
+        }
         if (only.equals("book") || only.equals("1")) {
             bookPlan();
         }
@@ -282,6 +286,39 @@ public final class Tour {
 
     private static void act(InputPayload.Act act) {
         BarelyCorePayloads.sendToServer(new InputPayload(0, act.ordinal()));
+    }
+
+    /** Empty cases in the air and on the ground, from guns of every kind. */
+    private static void casesPlan() {
+        for (String gun : new String[] {"iw4", "g12", "ap30", "m9k", "iw10", "iw60", "r6"}) {
+            then(5, () -> {
+                hold(loaded(gun));
+                onServer(player -> player.getInventory().setItem(9, new ItemStack(ModContent.items().get("round_357_fmj"), 20)));
+                command("tp @s 0.5 " + g + " 0.5 0 12");
+            });
+            shot(gun.equals("iw4") ? 160 : 30, "cases_" + gun + "_hip");
+            then(2, () -> attack(true));
+            for (int i = 1; i <= 4; i++) {
+                shot(gun.equals("g12") && i == 1 ? 6 : 2, "cases_" + gun + "_" + i);
+            }
+            then(20, () -> attack(false));
+            if (gun.equals("r6")) {
+                for (int i = 0; i < 5; i++) {
+                    then(12, () -> attack(true));
+                    then(2, () -> attack(false));
+                }
+                then(12, () -> act(InputPayload.Act.RELOAD));
+                for (int i = 1; i <= 4; i++) {
+                    shot(3, "cases_r6_open_" + i);
+                }
+            }
+            then(20, () -> {
+                System.out.println("OA-TOUR cases " + gun + ": " + Cases.count());
+                command("tp @s 0.5 " + g + " 0.5 90 42");
+            });
+            shot(12, "cases_" + gun + "_ground");
+            then(60, () -> { });
+        }
     }
 
     private static ItemStack loaded(String build) {

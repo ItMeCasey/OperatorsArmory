@@ -30,7 +30,7 @@ def launcher(*args):
                    stdout=subprocess.DEVNULL, check=False)
 
 
-MODE = next((word for word in ("bench", "fire", "laser", "rounds", "book", "viewers") if word in sys.argv), "1")
+MODE = next((word for word in ("bench", "fire", "laser", "cases", "rounds", "book", "viewers") if word in sys.argv), "1")
 
 
 def built(folder):

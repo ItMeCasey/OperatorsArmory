@@ -15,6 +15,8 @@ SOUNDS = {
     **{f"magazine_in_{g}": ("item.crossbow.loading_end", 1, pitch, title) for g, pitch, title in (("m9k", 1.3, "Magazine clicks in"), ("ap30", 1, "Magazine clicks in"), ("iw10", .9, "Magazine clicks in"), ("iw60", .7, "Feed cover closes"))},
     "cylinder_out": ("item.crossbow.loading_start", .8, 1.5, "Cylinder opens"), "cylinder_in": ("item.crossbow.loading_end", .8, 1.5, "Cylinder closes"),
     "load_round_g12": ("block.chain.place", .7, 1.2, "Shell goes in"), "load_round_r6": ("block.chain.place", .6, 1.9, "Round clicks in"), "load_round": ("block.chain.place", .6, 1.7, "Round clicks in"),
+    # an empty case lands
+    **{f"case_{k}": ("block.chain.fall", .5, pitch, "Case lands") for k, pitch in (("rifle", 1.9), ("pistol", 2), ("shell", 1.4))},
     "mode": ("block.lever.click", .6, 1.7, "Switch clicks"), "hit": ("entity.arrow.hit", .7, 1.3, "Bullet hits"), "bench_mount": ("item.armor.equip_iron", .9, 1.2, "Part goes on"), "bench_remove": ("item.armor.equip_chain", .9, 1.1, "Part comes off"),
     "bench_make": ("block.smithing_table.use", .8, 1.1, "Workbench used"), "clean": ("item.brush.brushing.generic", 1, 1, "Gun is cleaned")}
 # without a take of its own, a sound uses another one's

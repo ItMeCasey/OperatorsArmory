@@ -348,6 +348,7 @@ final class FireTest {
         near.discard();
         ticks(1);
         check.accept("the pump is worked after a shot", Shooters.doing(player) == Shooters.Doing.CYCLE);
+        check.accept("which throws out the empty shell", GunItem.state(gun()).spent() == 0);
         pull(3);
         check.accept("nothing fires while it is", GunItem.state(gun()).chamber().isEmpty() && GunItem.state(gun()).rounds().size() == 5);
         ticks(12);
@@ -398,10 +399,12 @@ final class FireTest {
             pull(10);
         }
         check.accept("and fires six", GunItem.state(gun()).rounds().isEmpty());
+        check.accept("whose empty cases stay in it", GunItem.state(gun()).spent() == 6);
         player.getInventory().setItem(9, item("round_357_fmj", 20));
         press(0, InputPayload.Act.RELOAD.ordinal());
         ticks(120);
         check.accept("then takes six more", GunItem.state(gun()).rounds().size() == 6 && player.getInventory().getItem(9).getCount() == 14);
+        check.accept("and the empty cases are out", GunItem.state(gun()).spent() == 0);
 
         hold("iw60");
         player.setXRot(-60);

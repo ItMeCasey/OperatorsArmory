@@ -42,6 +42,8 @@ Spend: PixelLab subscription (item pictures), ElevenLabs credits (sound takes)
 - [x] Firing code for the new guns compiled, unit tests and server self test passed (w:2)
 - [~] Moving parts animated: pump, bolt, cylinder, feed cover (w:3)
 - [~] Sounds for the new guns picked by Casey: all but the IW-10 shot and the AP-30 magazine coming out (w:2)
+- [x] Empty cases fly out, land and lie on the ground, seen in the client (w:2)
+- [~] Case landing sounds: made, three wait for a pick (w:1)
 - [ ] New platforms and attachments seen working in the client (w:3)
 
 ## Branding and listing

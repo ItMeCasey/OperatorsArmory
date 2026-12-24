@@ -46,9 +46,9 @@ public final class Feed {
         return !cylinder(magazine) ? state.chamber() : state.rounds().isEmpty() ? "" : state.rounds().getLast();
     }
 
-    /** The gun after a shot. A pump or a bolt leaves the chamber empty until it is worked. */
+    /** The gun after a shot. A pump or a bolt keeps the empty case until it is worked, a cylinder until it is opened. */
     public static GunState shot(GunState state, @Nullable GunPart magazine, String mode) {
-        return cylinder(magazine) ? state.withRounds(state.rounds().subList(0, state.rounds().size() - 1)) : manual(mode) ? state.withChamber("") : state.feed();
+        return cylinder(magazine) ? state.withRounds(state.rounds().subList(0, state.rounds().size() - 1)).withSpent(state.spent() + 1) : manual(mode) ? state.withChamber("").withSpent(1) : state.feed();
     }
 
     /** A cylinder turns past a round that did not go off. */
