@@ -1,0 +1,10 @@
+{
+  "stage": "created",
+  "id": "oa",
+  "name": "Operator's Armory",
+  "repo": "ItMeCasey/OperatorsArmory",
+  "private": false,
+  "approved": "Create it",
+  "module": "neoforge-26.3",
+  "core": true
+}

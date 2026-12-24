@@ -1,0 +1,112 @@
+# Operator's Armory
+
+Build modular firearms part by part, with real ballistics, magazines and handling.
+
+- Mod id: `oa`
+- First target: NeoForge 26.3, on Barely Core. Other loaders and versions are ported after the first release, when asked.
+- License: MIT
+
+# Operator's Armory: design plan
+
+## What it does
+A modular firearm framework. Every gun is a tree of real parts on a receiver or frame; each part changes how the gun looks, handles and shoots. Foundation for a Tarkov-style extraction modpack.
+
+The one thing it must do well: building a gun part by part, seeing it change, and feeling the difference when firing it.
+
+Mod id `oa`, repository `OperatorsArmory`, public, MIT.
+
+## Content
+**Names.** Fictional brands and invented models; no real model or accessory names anywhere (ids, lang, textures, docs). Calibers stay real.
+- Ironworks IW-4 (5.56x45mm rifle), Zarya ZK-47 (7.62x39mm rifle), Marek M9C (9x19mm pistol).
+
+**IW-4 parts (14):** lower receiver (root), upper receiver, charging handle, 10.3" barrel, 14.5" barrel, gas block, buffer tube, slotted handguard, quad-rail handguard, adjustable stock, fixed stock, grip, muzzle brake, 30-round magazine.
+**ZK-47 parts (12):** receiver (root), barrel, gas tube, wood handguard, railed handguard, dust cover, railed dust cover, wood stock, folding stock, grip, magazine, muzzle brake.
+**M9C parts (4):** frame (root), slide, barrel, magazine.
+**Shared parts (9):** iron sights, holographic sight, micro red dot, low-power variable scope, suppressor, vertical foregrip, weapon light, laser module, pistol light.
+**Ammo (7 rounds and an ammo box):** 5.56 FMJ, AP, subsonic, tracer; 7.62x39 FMJ; 9x19 FMJ, JHP.
+**Other:** Gunsmith Workbench (two blocks wide), cleaning kit, guide book.
+
+## How it plays
+- **Part data.** Stats, sockets, tags and compatibility are datapack JSON. Built-in parts are registered items; new part items come from ModJS, KubeJS or an addon mod.
+- **Sockets.** 1 model unit = 15 mm, -Z forward, part origin at its mounting seam. Sockets belong to the part that carries them: the muzzle socket is on the barrel and its position comes from the barrel's length, not a fixed value per gun. The spec's fixed muzzle coordinates are reference only (they give the IW-4 a 12.1" barrel).
+- **Clearance.** A handguard longer than the barrel minus 20 mm locks the muzzle slot unless the device is `recessed_fit`. Long optics block the rail zones they cover.
+- **A gun fires** only with all its required parts. An incomplete gun is still an item that keeps its parts.
+- **Controls** (key binds can be changed): left click fires, right click held aims, R reloads, Shift+R racks, V changes fire mode, a key opens field strip. While a gun is held, left click never breaks blocks or punches.
+- **Field strip anywhere:** magazine, muzzle device, optic, light, laser, foregrip. Everything else needs the workbench.
+- **Magazines** are items holding their rounds in loaded order, mixed types allowed. Reload takes the fullest matching magazine and returns the old one; with a full inventory it drops at the player's feet.
+- **Ballistics.** Server-side projectiles with gravity, drag, barrel-length velocity and MOA spread. Bullets stop at unloaded chunks.
+- **Damage.** Penetration ignores part of vanilla armor; headshots do extra damage. PvP follows the server's setting.
+- **Noise.** Hostile mobs in the audible radius walk to where the shot came from. Suppressors and subsonic rounds shrink it.
+- **Heat, wear and jams.** Misfire, failure to eject and double feed, when durability is under 90% or heat over 80%. At zero durability the gun does not fire; it is never destroyed. The cleaning kit repairs it at the workbench.
+- **Baseline stats** are the spec's section 4 table; ammo multipliers are its section 5.
+- **Getting things.** Parts and ammo are crafted at the workbench from vanilla materials (datapack recipe type) and appear in chest loot. Crafting and loot can each be turned off.
+- **Workbench screen.** Rotating 3D gun, clickable sockets, stat bars that preview a swap, parts pulled from the inventory. The gun shows on the bench in the world. Breaking the bench drops the gun.
+- **Config** through BarelyCoreConfigs: drop and drag, heat, wear, jams, weight, noise, headshot multiplier, damage multiplier, crafting, loot, aim hold or toggle (client).
+
+## How parts slot together (models and icons)
+The most important requirement (Casey, 2026-12-24): parts must slot together correctly, in the 3D model and in the icon, the way Tinkers-style tools do.
+
+- **One source.** Each part is one scripted box model at 1 unit = 15 mm with its origin on its mounting seam, plus named sockets. The 3D model, the icon sprite and the sockets in the part JSON are all generated from it. Nothing is placed by eye and no gun has its own offsets.
+- **The pack's part sheets are shape and color reference only.** Each part was drawn to fill its own cell (a buffer tube is as wide as a receiver), so they share no scale and cannot be layered. Proportions come from the assembled pictures. The spec's socket coordinates are replaced by measured ones (its IW-4 receiver is 9 units long; the assembled art shows about 13).
+- **3D.** One custom item model, `oa:assembled_gun`, walks the part tree and adds each part's baked model as a layer, moved to its socket through the layer's own transform. The same assembly is used in hand, on the ground, in item frames, on the bench and in the workbench screen. Each part stays inside the 48-unit limit for one model; whole guns are longer (up to 71 units), so a gun can never be a single model.
+- **Icons.** Built like Tinkers layers: one sprite per part, drawn from the same model, placed at its socket's pixel, stacked in a fixed order per slot type. Every part has an outline layer and a fill layer; all outlines go under all fills, so the finished gun has one clean outline. Zoom and root position are fixed per gun, so a swap never moves or rescales the rest. Thin parts are widened so they never vanish.
+- **Icon resolution.** 32 px is too coarse. Sprites are drawn on the diagonal, at 64 px (one to one with a slot at GUI scale 4) and at 128 px for larger GUI scales and larger displays. The workbench shows the live 3D model.
+- **Loose parts** get their own centered icon from the same model, filling the slot.
+- **Checks that fail the build:** every legal socket and part pair touches at the seam; no part runs into an unrelated part in any build; no part exceeds the model limit; every icon is one connected piece inside the slot.
+- **Prototype result (2026-12-24, outside the game):** 39 simplified parts and all three guns; 55 socket and part pairs with no gaps, 516 builds with no clipping, 516 icons at 64 px in two angles with no loose or cut-off pieces. Its parts, renderer and checks move into `scripts/`. Not yet proven in the game client; that is the first thing built.
+
+## First iteration
+Build order: the assembled gun model and icon for all three guns come first and are checked in the client before any shooting code.
+
+NeoForge 26.3: all three guns with every part, round and item listed under Content, workbench, field strip, ballistics, heat, wear, jams, noise, recipes, loot, guide book, config.
+
+Also before the first release: BEI, JEI, REI and EMI where they exist (including the workbench recipe category), SMWTI or Jade for the bench, a ModJS global first and then a KubeJS bridge.
+
+## Later
+- The rest of the parts library: other barrels, handguards, stocks, muzzle devices, magazines and optics from the pack.
+- Remaining ammo types for each caliber.
+- Phase 2 and 3 brands: shotguns, bolt-actions, worn surplus parts.
+- Preset saving and the test-fire range from the concept screen.
+- Limb damage, which would be a separate medical mod. Kitted slots for slings or rigs.
+- Ports to other versions and loaders, 26.4 first.
+
+## Dependencies
+- Required: Barely Core, Arc Effects (muzzle flash, tracers, recoil, impacts).
+- Optional: BEI, JEI, REI, EMI, SMWTI, Jade, ModJS, KubeJS.
+
+## Look
+- Parts are detailed box models made with the scripted workflow of the `minecraft-model-style` skill, in the pack's shapes and its 16-material palette (gunmetal, polymer, tan, olive, wood, brass, copper). No Arc glow or hazard bands.
+- Iron sights, red dots and holographic sights are aimed through on the model, with a glowing reticle. Magnified scopes zoom the view with a scope ring and reticle.
+- Workbench: steel frame, wood top, vise and green mat, after the Minecraft-style workshop concept.
+- Guide book follows the studio standard (Arc Translocators).
+- Sounds: ElevenLabs takes, picked by Casey on a side-by-side page; estimate shown before generating.
+- Many file names in the asset pack do not match their pictures and use real model names. Art is renamed by content, to the fictional names, on import.
+
+## Questions asked
+- Q: Public or private repository? A: Public.
+- Q: Which Minecraft version? A: NeoForge 26.3 first; 26.4 as a port after the first release.
+- Q: What does it build on? A: Arc Effects, required.
+- Q: Guide book? A: Yes, craftable and given once on first join.
+- Q: Real or fictional gun names? A: Fully fictional; calibers stay real.
+- Q: How big is the first build? A: All three guns with core parts.
+- Q: How do players get parts and ammo? A: Crafting and chest loot, each can be turned off.
+- Q: How realistic by default? A: Full simulation, each system configurable.
+- Q: How do magazines work? A: Real magazine items holding their own rounds.
+- Q: Controls? A: Shooter style, hold to aim.
+- Q: Armor and hit zones? A: Vanilla armor with penetration, plus headshots.
+- Q: What does gunfire noise do? A: Hostile mobs investigate.
+- Q: How are the models made? A: Detailed boxes in the pack's colors.
+- Q: What is the workbench? A: Two blocks wide with a 3D preview screen.
+- Q: What happens at zero durability? A: Stops firing, never destroyed, repairable.
+- Q: How do optics look? A: In-world sights, zoom for magnified scopes.
+- Q: Sounds? A: ElevenLabs, Casey picks.
+- Q: What matters most in the art? A: Models and icons must slot together like Tinkers tools (Casey, 2026-12-24).
+- Q: Icon resolution? A: Higher than 32 px, to show detail (Casey, 2026-12-24).
+- Q: Name and id? A: Operator's Armory, id `oa`, repository `OperatorsArmory` (Casey's choice).
+- Q: Create it with this plan, diagonal icons at 64 and 128 px? A: Create it (Casey, 2026-12-24).
+
+## Compatibility (required for the first release)
+
+- [ ] BEI, JEI, REI, EMI (whatever this Minecraft version and loader has), or "adds no items, blocks, fluids or recipes"
+- [ ] SMWTI or Jade, or "adds no blocks or entities"
+- [ ] ModJS global, then the KubeJS bridge and datapack JSON
