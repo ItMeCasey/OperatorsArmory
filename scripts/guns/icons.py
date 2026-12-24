@@ -12,7 +12,8 @@ from draw import corners_at, render, view
 from parts import FACE, PARTS, SAMPLES, assemble, socket, spin, turned
 
 SIZES = (32, 48, 64, 80, 96, 128)
-VIEW = view(0, 0, 45)
+VIEW = view(0, 0, 45)  # guns: from the side, on the diagonal
+LOOSE = view(-45, 30)  # a part on its own: at the angle of a block item
 OUTLINE = (17, 17, 22, 255)
 # back to front
 ORDER = ["g12_side", "far laser", "far weapon_light", "far section", "g12_barrel", "m9k_barrel", "iw10_barrel", "iw60_barrel", "ap30_barrel", "shotgun_muzzle", "g12_tube", "iw4_barrel", "zk47_barrel", "m9c_barrel", "r6_barrel", "iw4_mag", "m9k_mag", "iw10_mag", "iw60_box", "ap30_mag", "zk47_mag", "m9c_mag", "iw4_gas", "iw4_tube", "iw4_handle", "muzzle", "zk47_gas_tube", "root", "r6_cylinder", "r6_grip", "g12_top", "ap30_chassis", "ap30_bolt", "ap30_stock", "g12_stock", "m9k_stock", "iw4_grip", "zk47_grip", "iw4_upper", "iw10_upper", "iw60_cover", "m9c_slide", "zk47_cover",
@@ -66,13 +67,13 @@ def joined(m, cov):
         m[np.unravel_index(np.argmax(np.where(gap, cov, 0)), m.shape)] = True
 
 
-def sprite(name, sc, roll=0):
-    """The part drawn alone at sc pixels per unit: pixels and the pixel its origin is on. Thin parts are kept at least one pixel wide."""
-    key = (name, round(sc, 5), roll)
+def sprite(name, sc, roll=0, alone=False):
+    """One part at sc pixels per unit: pixels and the pixel its origin is on. Thin parts are kept at least one pixel wide."""
+    key, V = (name, round(sc, 5), roll, alone), LOOSE if alone else VIEW
     if key not in _sprites:
         k = max(3, min(8, round(12 / sc)))
-        n = 2 * int(np.ceil(np.abs((corners_at(name, roll) @ VIEW.T)[:, :2]).max() * sc) + 3)
-        a = render([(name, (0, 0, 0), roll)], VIEW, sc * k, (n * k, n * k), (0, 0, 0)).astype(float).reshape(n, k, n, k, 4)
+        n = 2 * int(np.ceil(np.abs((corners_at(name, roll) @ V.T)[:, :2]).max() * sc) + 3)
+        a = render([(name, (0, 0, 0), roll)], V, sc * k, (n * k, n * k), (0, 0, 0)).astype(float).reshape(n, k, n, k, 4)
         on = a[..., 3] > 0
         cov, cnt = on.mean((1, 3)), np.maximum(on.sum((1, 3)), 1)
         col = (a[..., :3] * on[..., None]).sum((1, 3)) / cnt[..., None]
@@ -140,6 +141,18 @@ def fit(trees, px):
         if (hi - lo).max() <= px - 2:
             return sc, tuple(int(v) for v in np.floor((px - (hi - lo)) / 2) - lo)
         sc *= (px - 2) / ((hi - lo).max() + .5)
+
+
+def fit_alone(name, px):
+    """The zoom and the origin's pixel that make a part on its own fill the slot."""
+    p = (corners_at(name, 0) @ LOOSE.T)[:, :2]
+    sc = (px - 2) / (p.max(0) - p.min(0)).max()
+    while True:
+        s, o = sprite(name, sc, 0, True)
+        size = np.array([s.shape[1], s.shape[0]])
+        if size.max() <= px - 2:
+            return sc, tuple(int(v) for v in np.floor((px - size) / 2) + o)
+        sc *= (px - 2) / (size.max() + .5)
 
 
 def icon(t, sc, root, px):

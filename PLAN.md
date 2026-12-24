@@ -53,7 +53,7 @@ The most important requirement (Casey, 2026-12-24): parts must slot together cor
 - **Icons.** Built like Tinkers layers: one sprite per part, drawn from the same model, placed at its socket's pixel, stacked in a fixed order per slot type. Every part has an outline layer and a fill layer; all outlines go under all fills, so the finished gun has one clean outline. Zoom and root position are fixed per gun, so a swap never moves or rescales the rest. Thin parts are widened so they never vanish.
 - **Snap.** Each sprite rounds to whole pixels on its own, so parts that touch in 3D can land a pixel apart. A sprite that misses its parent moves the smallest distance that makes them touch, and what is mounted on it moves too. The rest of the gun never moves.
 - **Icon resolution.** 32 px is too coarse. Sprites are drawn on the diagonal, at 64 px (one to one with a slot at GUI scale 4) and at 128 px for larger GUI scales and larger displays. The workbench shows the live 3D model.
-- **Loose parts** get their own centered icon from the same model, filling the slot.
+- **Loose parts and other items** (magazines, rounds, boxes, the guide) get their own centered icon from the same model, in upright iso: the angle of a block item, filling the slot. Whole guns stay side-on along the diagonal. This is a rule for every item icon (Casey, 2026-12-24).
 - **Checks that fail the build:** every legal socket and part pair touches at the seam; no part runs into an unrelated part in any build; no part exceeds the model limit; every icon is one connected piece inside the slot.
 - **Prototype result (2026-12-24, outside the game):** 39 simplified parts and all three guns; 55 socket and part pairs with no gaps, 516 builds with no clipping, 516 icons at 64 px and at 128 px, in two angles, with no loose or cut-off pieces. Run `scripts/guns/check.py` and `scripts/guns/icons.py 64` or `128`. The pack is kept in `art/pack/`, which is not in git. Not yet proven in the game client; that is the first thing built.
 
@@ -126,6 +126,7 @@ Chosen by Casey on 2026-12-24: all six platforms and all four attachment groups,
 - Q: Icon resolution? A: Higher than 32 px, to show detail (Casey, 2026-12-24).
 - Q: Name and id? A: Operator's Armory, id `oa`, repository `OperatorsArmory` (Casey's choice).
 - Q: Which platforms and attachments next, in which order? A: All six platforms and all four groups, new roles first (Casey, 2026-12-24).
+- Q: Loose part icons in iso? A: Upright iso, as a rule (Casey, 2026-12-24).
 - Q: Create it with this plan, diagonal icons at 64 and 128 px? A: Create it (Casey, 2026-12-24).
 
 ## Compatibility (required for the first release)

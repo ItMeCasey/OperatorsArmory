@@ -223,13 +223,13 @@ def sheet(job):
     behind it, so a whole gun gets one outline; a loose part is one picture. Each picture is one flat face of the sheet's model."""
     gun, px, trees = job
     if gun == "loose":
-        zoom = {(n, 0): icons.fit([tree(n)], px) for n in PARTS}
+        zoom = {(n, 0): icons.fit_alone(n, px) for n in PARTS}
     else:
         sc, root = icons.fit(trees, px)
         zoom = {n: (sc, root) for n in reachable(trees[0][0])}
     made = {}
     for n, (sc, _) in zoom.items():
-        s, o = icons.sprite(n[0], sc, n[1])
+        s, o = icons.sprite(n[0], sc, n[1], gun == "loose")
         fill = np.pad(s, ((1, 1), (1, 1), (0, 0))); line = np.zeros_like(fill); line[icons.dilate(fill[..., 3] > 0)] = icons.OUTLINE
         if gun == "loose":
             made[n, 0] = np.where(fill[..., 3:] > 0, fill, line), o
