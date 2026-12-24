@@ -3,6 +3,8 @@
   "recipe.oa.gunsmithing": "Gunsmithing",
   "config.jade.plugin_oa.gunsmith_workbench": "Gunsmith Workbench",
   "recipe.oa.assembly": "Gun Assembly",
+  "recipe.oa.repair": "Gun Repair",
+  "recipe.oa.loot": "Found in Chests",
   "block.oa.gunsmith_workbench": "Gunsmith Workbench",
   "container.oa.field_strip": "Field Strip",
   "key.oa.field_strip": "Field Strip",

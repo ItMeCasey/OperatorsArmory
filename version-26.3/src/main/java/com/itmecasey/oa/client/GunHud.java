@@ -1,5 +1,7 @@
 package com.itmecasey.oa.client;
 
+import org.jspecify.annotations.Nullable;
+import com.itmecasey.oa.gun.GunParts;
 import com.itmecasey.barelycore.api.client.Canvas;
 import com.itmecasey.oa.GunItem;
 import com.itmecasey.oa.ModInfo;
@@ -58,6 +60,11 @@ final class GunHud {
         canvas.raw().text(canvas.font(), zoom, width / 2 + size / 4, height / 2 + size / 4, MUTED, false);
     }
 
+    /** The gun the missing part was last looked up for: it takes laying the whole gun out. */
+    private static @Nullable PartTree checked;
+    private static @Nullable Object checkedWith;
+    private static @Nullable Component missing;
+
     private static void rounds(Canvas canvas, LocalPlayer player, int right, int bottom) {
         ItemStack gun = player.getMainHandItem();
         GunState state = GunItem.state(gun);
@@ -77,8 +84,13 @@ final class GunHud {
             line(canvas, Component.translatable("jam.oa." + state.jam().name().toLowerCase(Locale.ROOT)), right, y, RED);
             y -= 11;
         }
-        if (!GunBuild.missing(tree).isEmpty()) {
-            line(canvas, Component.translatable("gui.oa.missing_part", GunsmithScreen.socketName(GunBuild.missing(tree).getFirst().path())), right, y, RED);
+        if (!tree.equals(checked) || checkedWith != GunParts.all()) {
+            checked = tree;
+            checkedWith = GunParts.all();
+            missing = GunBuild.missing(tree).stream().findFirst().map(spot -> GunsmithScreen.socketName(spot.path())).orElse(null);
+        }
+        if (missing != null) {
+            line(canvas, Component.translatable("gui.oa.missing_part", missing), right, y, RED);
             y -= 11;
         }
         if (OaConfig.wear.get() && state.condition() < Handling.WORN) {

@@ -17,6 +17,7 @@ import com.itmecasey.oa.gun.PartTree;
 import com.itmecasey.oa.gun.Round;
 import com.itmecasey.oa.item.Magazines;
 import com.itmecasey.oa.item.Rounds;
+import com.itmecasey.oa.recipe.Pages;
 import com.itmecasey.oa.script.ScriptEvents;
 import java.util.Collections;
 import java.util.HashMap;
@@ -115,7 +116,7 @@ public final class Shooters {
             }
             case MODE -> {
                 PartTree tree = GunItem.tree(gun);
-                int modes = GunParts.all().get(tree.part()).modes().size();
+                int modes = GunParts.known(tree.part()).modes().size();
                 if (modes > 1) {
                     GunItem.setState(gun, GunItem.state(gun).withMode((GunItem.state(gun).mode() + 1) % modes));
                     sound(player, "mode", .5F, 1);
@@ -153,7 +154,7 @@ public final class Shooters {
         } else if (state.chamber().isEmpty() && !state.rounds().isEmpty()) {
             start(player, shooter, Doing.RACK, RACK_TIME);
         } else if ((magazine == null || state.rounds().size() < magazine.capacity()) && (fullest(player.getInventory(), tree, state) >= 0 || refills(player, magazine))) {
-            start(player, shooter, Doing.RELOAD, Handling.reloadTime(GunParts.all().get(tree.part()).stat("reload"), GunStats.of(tree), state.chamber().isEmpty()));
+            start(player, shooter, Doing.RELOAD, Handling.reloadTime(GunParts.known(tree.part()).stat("reload"), GunStats.of(tree), state.chamber().isEmpty()));
         }
     }
 
@@ -193,6 +194,7 @@ public final class Shooters {
     }
 
     public static void tick(MinecraftServer server) {
+        Pages.watch(server);
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
             tick(player);
         }
@@ -228,7 +230,7 @@ public final class Shooters {
         }
         PartTree tree = GunItem.tree(gun);
         boolean auto = GunItem.mode(tree, GunItem.state(gun)).equals("auto");
-        double interval = 1200.0 / Math.max(1, GunParts.all().get(tree.part()).stat("rpm"));
+        double interval = 1200.0 / Math.max(1, GunParts.known(tree.part()).stat("rpm"));
         while ((auto && shooter.trigger || now - shooter.pulled < PULL) && shooter.next < now + 1) {
             shooter.pulled = Long.MIN_VALUE / 2;
             shooter.next = Math.max(shooter.next, now) + interval;
@@ -257,15 +259,16 @@ public final class Shooters {
     private static boolean fire(ServerPlayer player, ItemStack gun, PartTree tree, GunStats stats, boolean aiming, long now) {
         GunState state = GunItem.state(gun);
         Round round = Round.of(state.chamber());
-        float reliability = GunParts.all().get(tree.part()).stat("reliability");
-        if (state.jam() != GunState.Jam.NONE || round == null || state.condition() <= 0 || stats.velocity() <= 0 || !GunBuild.missing(tree).isEmpty()) {
+        float condition = OaConfig.wear.get() ? state.condition() : 1;
+        float reliability = GunParts.known(tree.part()).stat("reliability");
+        if (state.jam() != GunState.Jam.NONE || round == null || condition <= 0 || stats.velocity() <= 0 || !GunBuild.missing(tree).isEmpty()) {
             sound(player, "dry", .5F, 1);
             return false;
         }
         ServerLevel level = player.level();
         RandomSource random = level.getRandom();
         float heat = OaConfig.heat.get() ? state.heatNow(now) : 0;
-        GunState.Jam jam = OaConfig.jams.get() && random.nextFloat() < Handling.jamChance(state.condition(), heat, reliability) ? Handling.jam(random.nextFloat()) : GunState.Jam.NONE;
+        GunState.Jam jam = OaConfig.jams.get() && random.nextFloat() < Handling.jamChance(condition, heat, reliability) ? Handling.jam(random.nextFloat()) : GunState.Jam.NONE;
         if (jam != GunState.Jam.NONE) {
             script(player, "jam", tree, round.id(), jam.name().toLowerCase(Locale.ROOT), 0);
         }
@@ -291,7 +294,7 @@ public final class Shooters {
             after = after.withHeat(heat + HEAT * round.heat(), now);
         }
         if (OaConfig.wear.get() && !player.hasInfiniteMaterials()) {
-            after = after.withWear(after.wear() + round.wear() / Math.max(1, GunParts.all().get(tree.part()).stat("durability")));
+            after = after.withWear(after.wear() + round.wear() / Math.max(1, GunParts.known(tree.part()).stat("durability")));
         }
         GunItem.setState(gun, jam == GunState.Jam.NONE ? after.feed() : after.withChamber("").withJam(jam));
 
@@ -308,7 +311,7 @@ public final class Shooters {
         ServerLevel level = player.level();
         boolean quiet = GunStats.has(tree, "suppressor");
         float loud = stats.noise() * round.noise();
-        String name = quiet ? "shot_suppressed" : "shot_" + GunParts.all().get(tree.part()).gun();
+        String name = quiet ? "shot_suppressed" : "shot_" + GunParts.known(tree.part()).gun();
         level.playSound(null, player, ModContent.sound(name), SoundSource.PLAYERS, quiet ? Math.max(.6F, loud / 24) : Math.max(1, loud / 16), .95F + level.getRandom().nextFloat() * .1F);
         Muzzle muzzle = Muzzle.of(tree, aiming);
         if (quiet) {

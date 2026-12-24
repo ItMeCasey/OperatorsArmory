@@ -78,7 +78,7 @@ public class ArmoryJeiPlugin implements IModPlugin {
     @Override
     public void registerRecipeCatalysts(IRecipeCatalystRegistration registration) {
         if (!bei()) {
-            TYPES.values().forEach(type -> registration.addCraftingStation(type, Kind.bench().getItem()));
+            TYPES.forEach((kind, type) -> registration.addCraftingStation(type, kind.station().getItem()));
         }
     }
 
@@ -96,7 +96,7 @@ public class ArmoryJeiPlugin implements IModPlugin {
 
         Category(IGuiHelper gui, Kind kind) {
             this.kind = kind;
-            this.icon = gui.createDrawableItemStack(Kind.bench());
+            this.icon = gui.createDrawableItemStack(kind.station());
         }
 
         @Override

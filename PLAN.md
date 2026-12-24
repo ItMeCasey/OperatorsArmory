@@ -109,6 +109,6 @@ Also before the first release: BEI, JEI, REI and EMI where they exist (including
 
 ## Compatibility (required for the first release)
 
-- [ ] BEI, JEI, REI, EMI (whatever this Minecraft version and loader has), or "adds no items, blocks, fluids or recipes"
-- [ ] SMWTI or Jade, or "adds no blocks or entities"
-- [ ] ModJS global, then the KubeJS bridge and datapack JSON
+- [x] (BEI, JEI and REI seen in game; EMI has no 26.3 build) BEI, JEI, REI, EMI (whatever this Minecraft version and loader has), or "adds no items, blocks, fluids or recipes"
+- [x] (both seen in game) SMWTI or Jade, or "adds no blocks or entities"
+- [x] (ModJS run on a server; KubeJS has no 26.3 build, its helper file is unit tested) ModJS global, then the KubeJS bridge and datapack JSON

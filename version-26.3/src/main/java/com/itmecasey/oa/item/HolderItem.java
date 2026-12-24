@@ -31,8 +31,20 @@ public class HolderItem extends Item {
         return Round.of(Rounds.id(stack)) != null || stack.getItem() instanceof AmmoBoxItem;
     }
 
+    /** A click on a magazine that is another mod's or a script's item, which has no methods of ours. */
+    public static boolean clicked(ItemStack self, ItemStack other, Slot slot, ClickAction action, Player player, SlotAccess carried) {
+        if (!(self.getItem() instanceof HolderItem) && Rounds.capacity(self) > 0) {
+            return into(self, other, slot, action, player, carried);
+        }
+        return !(other.getItem() instanceof HolderItem) && Rounds.capacity(other) > 0 && onto(other, slot, action, player);
+    }
+
     @Override
     public boolean overrideOtherStackedOnMe(ItemStack self, ItemStack other, Slot slot, ClickAction action, Player player, SlotAccess carried) {
+        return into(self, other, slot, action, player, carried);
+    }
+
+    private static boolean into(ItemStack self, ItemStack other, Slot slot, ClickAction action, Player player, SlotAccess carried) {
         if (!slot.allowModification(player)) {
             return false;
         }
@@ -52,6 +64,10 @@ public class HolderItem extends Item {
 
     @Override
     public boolean overrideStackedOnOther(ItemStack self, Slot slot, ClickAction action, Player player) {
+        return onto(self, slot, action, player);
+    }
+
+    private static boolean onto(ItemStack self, Slot slot, ClickAction action, Player player) {
         ItemStack other = slot.getItem();
         if (!slot.allowModification(player) || !givesRounds(other) || Rounds.move(other, self, action == ClickAction.PRIMARY ? Integer.MAX_VALUE : 1) == 0) {
             return false;

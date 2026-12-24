@@ -38,7 +38,7 @@ OperatorsArmory.addRound('mypack:round_556_match', { caliber: '5.56x45', damage:
 OperatorsArmory.addPart('mypack:short_suppressor', { ...everything a part's file has })
 ```
 
-An added part changes the gun's numbers, mounts and rails right away. To be drawn on the gun it also needs a resource pack that lists its
+An added magazine is loaded by clicking rounds or an Ammo Box on it in the inventory. An added part changes the gun's numbers, mounts and rails right away. To be drawn on the gun it also needs a resource pack that lists its
 model in `assets/oa/items/<receiver>.json`.
 
 Fields inside `stats` are changed one by one. Every other field, lists included, is replaced. A wrong value is logged and the mod's own

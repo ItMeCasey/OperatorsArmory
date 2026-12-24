@@ -28,7 +28,6 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.boss.enderdragon.EnderDragonPart;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.block.SoundType;
@@ -39,6 +38,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 /** Every bullet in the air. They are not entities: each tick a bullet covers its stretch of the flight and stops at the first thing in it. */
 public final class Bullets {
@@ -104,13 +104,13 @@ public final class Bullets {
             double speed = b.going.length();
             double step = Math.min(Math.min(STEP, left), speed);
             Vec3 to = b.at.add(b.going.scale(step / speed));
-            if (!loaded(b.level, to) || !loaded(b.level, b.at) || to.y < b.level.getMinY() - 64) {
+            if (!loaded(b.level, b.at, to) || to.y < b.level.getMinY() - 64) {
                 flying = false;
                 break;
             }
             BlockHitResult block = b.level.clip(new ClipContext(b.at, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, b.owner));
             Vec3 end = block.getType() == HitResult.Type.MISS ? to : block.getLocation();
-            EntityHitResult entity = ProjectileUtil.getEntityHitResult(b.owner, b.at, end, new AABB(b.at, end).inflate(1), e -> canHit(b, e), Double.MAX_VALUE);
+            EntityHitResult entity = first(b, end);
             double went = b.at.distanceTo(entity != null ? entity.getLocation() : end);
             boolean wet = b.level.getFluidState(BlockPos.containing(end)).is(FluidTags.WATER);
             double drag = (OaConfig.drag.get() ? b.round.drag() : 0) + (wet ? b.round.drag() * WATER : 0);
@@ -191,8 +191,28 @@ public final class Bullets {
         }
     }
 
-    private static boolean loaded(ServerLevel level, Vec3 at) {
-        return level.hasChunk(Mth.floor(at.x) >> 4, Mth.floor(at.z) >> 4);
+    /** A stretch is shorter than a chunk, so these four are all it can touch. */
+    private static boolean loaded(ServerLevel level, Vec3 from, Vec3 to) {
+        int x0 = Mth.floor(from.x) >> 4;
+        int z0 = Mth.floor(from.z) >> 4;
+        int x1 = Mth.floor(to.x) >> 4;
+        int z1 = Mth.floor(to.z) >> 4;
+        return level.hasChunk(x0, z0) && level.hasChunk(x1, z1) && level.hasChunk(x0, z1) && level.hasChunk(x1, z0);
+    }
+
+    /** The first thing in the way, in the bullet's own dimension: its shooter may have left it. */
+    private static @Nullable EntityHitResult first(Bullet b, Vec3 end) {
+        EntityHitResult found = null;
+        double nearest = Double.MAX_VALUE;
+        for (Entity entity : b.level.getEntities(b.owner, new AABB(b.at, end).inflate(1), e -> canHit(b, e))) {
+            AABB box = entity.getBoundingBox().inflate(entity.getPickRadius());
+            Vec3 at = box.contains(b.at) ? b.at : box.clip(b.at, end).orElse(null);
+            if (at != null && at.distanceToSqr(b.at) < nearest) {
+                nearest = at.distanceToSqr(b.at);
+                found = new EntityHitResult(entity, at);
+            }
+        }
+        return found;
     }
 
     private static void land(Bullet b, BlockHitResult hit) {

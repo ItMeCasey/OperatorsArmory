@@ -31,7 +31,7 @@ public record Muzzle(Vec3 first, Vec3 third) {
         if (sight == null) {
             return new Vec3(0, -4 * s, -RELIEF);
         }
-        GunPart.Sight eye = GunParts.all().get(sight.part()).sight();
+        GunPart.Sight eye = GunParts.known(sight.part()).sight();
         return new Vec3(-(sight.x() + eye.x()) * s, -(sight.y() + eye.y()) * s, -RELIEF - (sight.z() + eye.z()) * s);
     }
 
@@ -43,7 +43,7 @@ public record Muzzle(Vec3 first, Vec3 third) {
     }
 
     public static GunPart.View view(PartTree gun) {
-        GunPart root = GunParts.all().get(gun.part());
+        GunPart root = GunParts.known(gun.part());
         return root == null || root.view() == null ? new GunPart.View(0, 3, 0, .55F) : root.view();
     }
 

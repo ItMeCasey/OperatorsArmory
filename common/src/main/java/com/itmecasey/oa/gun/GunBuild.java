@@ -49,7 +49,7 @@ public final class GunBuild {
     }
 
     private static void spots(PartTree tree, GunParts.Placed at, List<Spot> out) {
-        GunPart part = GunParts.all().get(tree.part());
+        GunPart part = GunParts.known(tree.part());
         for (String socket : part.sockets().keySet()) {
             spot(tree, at, socket, out);
         }
@@ -63,7 +63,7 @@ public final class GunBuild {
     private static void spot(PartTree tree, GunParts.Placed parent, String socket, List<Spot> out) {
         PartTree on = tree.parts().get(socket);
         GunParts.Placed at = GunParts.on(parent, socket, on == null ? "" : on.part());
-        out.add(new Spot(at.path(), tree.part(), parent.roll(), GunParts.all().get(tree.part()).socket(socket), at.x(), at.y(), at.z(), on == null ? null : on.part()));
+        out.add(new Spot(at.path(), tree.part(), parent.roll(), GunParts.known(tree.part()).socket(socket), at.x(), at.y(), at.z(), on == null ? null : on.part()));
         if (on != null && GunParts.fits(on.part(), tree.part(), socket, parent.roll())) {
             spots(on, at, out);
         }
@@ -207,7 +207,7 @@ public final class GunBuild {
     }
 
     private static float length(PartTree tree) {
-        GunPart part = GunParts.all().get(tree.part());
+        GunPart part = GunParts.known(tree.part());
         return part == null ? 0 : part.length();
     }
 }

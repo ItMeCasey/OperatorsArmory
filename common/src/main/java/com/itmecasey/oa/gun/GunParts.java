@@ -29,7 +29,11 @@ public final class GunParts {
     private static final Map<Integer, String> ON_SECTION = Map.of(90, "rail_side", 180, "rail_under", 270, "rail_side");
     /** How far parts may reach into each other before they count as clashing. */
     private static final float TOUCH;
-    private static final Map<Turned, List<GunPart.Bounds>> SOLID = new ConcurrentHashMap<>();
+    /** The most a magazine or a box can hold; longer lists cannot be saved or sent. */
+    public static final int MOST_ROUNDS = 512;
+    private static volatile Map<Turned, List<GunPart.Bounds>> solid = new ConcurrentHashMap<>();
+    /** The last version of every part there ever was. In single player the server can change the parts while a frame is drawn. */
+    private static final Map<String, GunPart> KNOWN = new ConcurrentHashMap<>();
 
     private record Turned(String part, int roll) {
     }
@@ -41,6 +45,7 @@ public final class GunParts {
             String part = id.getAsString();
             BUILT_IN.put(part, part(part, read("gun_part/" + part.substring(part.indexOf(':') + 1))));
         }
+        KNOWN.putAll(BUILT_IN);
         PARTS = Collections.unmodifiableMap(BUILT_IN);
         read("gun_builds").getAsJsonObject("builds").entrySet().forEach(e -> BUILDS.put(e.getKey(), tree(e.getValue().getAsJsonObject())));
     }
@@ -52,12 +57,17 @@ public final class GunParts {
     public record Placed(String part, float x, float y, float z, int roll, List<String> path, @Nullable String parent, @Nullable String accepts) {
         /** The space the whole part takes up on the gun. */
         public GunPart.Bounds bounds() {
-            return PARTS.get(part).bounds().turned(roll).moved(x, y, z);
+            return known(part).bounds().turned(roll).moved(x, y, z);
         }
     }
 
     public static Map<String, GunPart> all() {
         return PARTS;
+    }
+
+    /** A part that was on a gun a moment ago, also when it was just taken out of the data. */
+    public static GunPart known(String id) {
+        return KNOWN.get(id);
     }
 
     public static Map<String, GunPart> builtIn() {
@@ -75,8 +85,9 @@ public final class GunParts {
                 wrong.put(id, String.valueOf(e.getMessage()));
             }
         });
+        KNOWN.putAll(parts);
         PARTS = Collections.unmodifiableMap(parts);
-        SOLID.clear();
+        solid = new ConcurrentHashMap<>();
         return wrong;
     }
 
@@ -120,13 +131,13 @@ public final class GunParts {
 
     /** How far the part is turned on that socket, against its parent. */
     static int spin(String part, GunPart.Socket on) {
-        GunPart child = PARTS.get(part);
+        GunPart child = known(part);
         return on.faces() == null || child.clamp() == null ? 0 : Math.floorMod(on.faces().turn() - child.clamp().faces().turn(), 360);
     }
 
     /** How far a part is turned around the barrel axis on that socket of a parent turned by {@code roll}. */
     public static int roll(String parent, int roll, String socket, String part) {
-        return (roll + spin(part, PARTS.get(parent).socket(socket))) % 360;
+        return (roll + spin(part, known(parent).socket(socket))) % 360;
     }
 
     /** Every part of the gun, the root first. A part that does not fit where the tree has it is left out, with what is mounted on it. */
@@ -149,7 +160,7 @@ public final class GunParts {
 
     /** Where a part goes on a socket of a placed parent. */
     static Placed on(Placed parent, String socket, String part) {
-        GunPart.Socket s = PARTS.get(parent.part()).socket(socket);
+        GunPart.Socket s = known(parent.part()).socket(socket);
         GunPart.Bounds point = new GunPart.Bounds(s.x(), s.y(), s.z(), s.x(), s.y(), s.z()).turned(parent.roll()).moved(parent.x(), parent.y(), parent.z());
         List<String> path = new ArrayList<>(parent.path());
         path.add(socket);
@@ -179,11 +190,11 @@ public final class GunParts {
     }
 
     private static boolean inside(Placed inner, Placed outer) {
-        return inner.accepts() != null && PARTS.get(outer.part()).encloses().contains(inner.accepts());
+        return inner.accepts() != null && known(outer.part()).encloses().contains(inner.accepts());
     }
 
     private static List<GunPart.Bounds> solid(Placed at) {
-        return SOLID.computeIfAbsent(new Turned(at.part(), at.roll()), k -> PARTS.get(k.part()).solid().stream().map(b -> b.turned(k.roll())).toList());
+        return solid.computeIfAbsent(new Turned(at.part(), at.roll()), k -> known(k.part()).solid().stream().map(b -> b.turned(k.roll())).toList());
     }
 
     private static GunPart part(String id, JsonObject json) {
@@ -213,9 +224,20 @@ public final class GunParts {
         json.getAsJsonObject("stats").entrySet().forEach(e -> stats.put(e.getKey(), e.getValue().getAsFloat()));
         return new GunPart(id, json.has("gun") ? json.get("gun").getAsString() : "", List.copyOf(slots), Collections.unmodifiableMap(sockets),
                 Collections.unmodifiableMap(rails), json.has("length") ? json.get("length").getAsFloat() : 0, clamp, Set.copyOf(strings(json, "encloses")), List.copyOf(solid), bounds,
-                Collections.unmodifiableMap(stats), json.has("caliber") ? json.get("caliber").getAsString() : "", json.has("capacity") ? json.get("capacity").getAsInt() : 0,
+                Collections.unmodifiableMap(stats), json.has("caliber") ? json.get("caliber").getAsString() : "", json.has("capacity") ? capacity(json.get("capacity").getAsInt()) : 0,
                 List.copyOf(strings(json, "modes")), json.has("sight") ? sight(json.getAsJsonObject("sight")) : null, json.has("view") ? view(json.getAsJsonObject("view")) : null,
                 Set.copyOf(strings(json, "tags")));
+    }
+
+    private static int capacity(int rounds) {
+        if (rounds < 0 || rounds > MOST_ROUNDS) {
+            throw new IllegalArgumentException("capacity must be from 0 to " + MOST_ROUNDS + ", got " + rounds);
+        }
+        return rounds;
+    }
+
+    private static boolean flag(JsonObject json, String name) {
+        return json.has(name) && json.get(name).getAsBoolean();
     }
 
     static List<String> strings(JsonObject json, String name) {
@@ -238,8 +260,8 @@ public final class GunParts {
 
     private static GunPart.Socket socket(JsonObject json) {
         var at = json.getAsJsonArray("at");
-        return new GunPart.Socket(at.get(0).getAsFloat(), at.get(1).getAsFloat(), at.get(2).getAsFloat(), json.get("accepts").getAsString(), json.has("required"),
-                json.has("field_strip"), json.has("faces") ? face(json) : null);
+        return new GunPart.Socket(at.get(0).getAsFloat(), at.get(1).getAsFloat(), at.get(2).getAsFloat(), json.get("accepts").getAsString(), flag(json, "required"),
+                flag(json, "field_strip"), json.has("faces") ? face(json) : null);
     }
 
     private static GunPart.Face face(JsonObject json) {

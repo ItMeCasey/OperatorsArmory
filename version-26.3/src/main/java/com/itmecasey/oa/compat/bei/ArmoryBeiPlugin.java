@@ -25,7 +25,7 @@ public class ArmoryBeiPlugin implements IBeiPlugin {
     @Override
     public void registerCategories(ICategoryRegistration registration) {
         for (Kind kind : Kind.values()) {
-            RecipeCategory.Builder builder = RecipeCategory.builder(kind.id).title(kind.title()).station(Kind.bench()).size(kind.width(), kind.height());
+            RecipeCategory.Builder builder = RecipeCategory.builder(kind.id).title(kind.title()).station(kind.station()).size(kind.width(), kind.height());
             for (int i = 0; i < kind.inputs(); i++) {
                 builder.input(kind.inputX(i), kind.inputY(i));
             }

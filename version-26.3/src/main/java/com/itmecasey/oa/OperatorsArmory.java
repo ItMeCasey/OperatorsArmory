@@ -65,6 +65,7 @@ public final class OperatorsArmory {
 
         List<Entry<DataComponentType<?>>> components = new ArrayList<>();
         components.add(new Entry<>(ModInfo.ID, "parts", key -> ModContent.PARTS));
+        components.add(new Entry<>(ModInfo.ID, "marks", key -> ModContent.MARKS));
         components.add(new Entry<>(ModInfo.ID, "rounds", key -> ModContent.ROUNDS));
         components.add(new Entry<>(ModInfo.ID, "state", key -> ModContent.STATE));
         BarelyCoreRegistrations.registerAll(Registries.DATA_COMPONENT_TYPE, components);
@@ -87,7 +88,7 @@ public final class OperatorsArmory {
         BarelyCorePayloads.playToClient(ShotPayload.TYPE, ShotPayload.CODEC, (payload, player) -> ON_SHOT.accept(payload));
         BarelyCorePayloads.playToClient(ActionPayload.TYPE, ActionPayload.CODEC, (payload, player) -> ON_ACTION.accept(payload));
         BarelyCorePayloads.playToClient(GunData.Sent.TYPE, GunData.Sent.CODEC, (payload, player) -> GunData.use(payload.parts(), payload.rounds()));
-        BarelyCorePayloads.playToClient(Pages.Sent.TYPE, Pages.Sent.CODEC, (payload, player) -> Pages.set(payload.pages()));
+        BarelyCorePayloads.playToClient(Pages.Sent.TYPE, Pages.Sent.CODEC, (payload, player) -> Pages.set(payload));
         BarelyCoreEvents.reloadListener(Ids.id("gun_data"), new GunData());
         BarelyCoreEvents.datapackSync(player -> {
             GunData.send(player);

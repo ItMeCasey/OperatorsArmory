@@ -40,7 +40,7 @@ public class ArmoryReiPlugin implements REIClientPlugin {
     public void registerCategories(CategoryRegistry registry) {
         for (Kind kind : Kind.values()) {
             registry.add(new Category(kind));
-            registry.configure(id(kind), config -> config.addWorkstations(EntryStacks.of(Kind.bench())));
+            registry.configure(id(kind), config -> config.addWorkstations(EntryStacks.of(kind.station())));
         }
     }
 
@@ -101,7 +101,7 @@ public class ArmoryReiPlugin implements REIClientPlugin {
 
         @Override
         public Renderer getIcon() {
-            return EntryStacks.of(Kind.bench());
+            return EntryStacks.of(kind.station());
         }
 
         @Override

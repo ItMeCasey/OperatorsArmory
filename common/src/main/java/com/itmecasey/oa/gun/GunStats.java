@@ -15,7 +15,7 @@ public record GunStats(float ergonomics, float verticalRecoil, float horizontalR
         float noise = 0;
         float loud = 0;
         for (GunParts.Placed placed : GunParts.place(gun)) {
-            GunPart part = GunParts.all().get(placed.part());
+            GunPart part = GunParts.known(placed.part());
             if (part == null) {
                 continue;
             }
@@ -42,8 +42,8 @@ public record GunStats(float ergonomics, float verticalRecoil, float horizontalR
     public static GunParts.@Nullable Placed sight(PartTree gun) {
         GunParts.Placed best = null;
         for (GunParts.Placed placed : GunParts.place(gun)) {
-            GunPart part = GunParts.all().get(placed.part());
-            if (part.sight() != null && placed.roll() == 0 && (best == null || part.clamp() != null && GunParts.all().get(best.part()).clamp() == null)) {
+            GunPart part = GunParts.known(placed.part());
+            if (part.sight() != null && placed.roll() == 0 && (best == null || part.clamp() != null && GunParts.known(best.part()).clamp() == null)) {
                 best = placed;
             }
         }
@@ -54,7 +54,7 @@ public record GunStats(float ergonomics, float verticalRecoil, float horizontalR
     public static float[] muzzle(PartTree gun) {
         float[] out = {0, 0, 0};
         for (GunParts.Placed placed : GunParts.place(gun)) {
-            if (placed.bounds().z0() < out[2] && (GunParts.all().get(placed.part()).length() > 0 && placed.path().getLast().equals("barrel") || "muzzle".equals(placed.accepts()))) {
+            if (placed.bounds().z0() < out[2] && (GunParts.known(placed.part()).length() > 0 && placed.path().getLast().equals("barrel") || "muzzle".equals(placed.accepts()))) {
                 out = new float[] {placed.x(), placed.y(), placed.bounds().z0()};
             }
         }
@@ -66,7 +66,7 @@ public record GunStats(float ergonomics, float verticalRecoil, float horizontalR
     }
 
     public static GunParts.@Nullable Placed find(PartTree gun, String tag) {
-        return GunParts.place(gun).stream().filter(p -> GunParts.all().get(p.part()).has(tag)).findFirst().orElse(null);
+        return GunParts.place(gun).stream().filter(p -> GunParts.known(p.part()).has(tag)).findFirst().orElse(null);
     }
 
     /** The socket on the root that takes magazines, and is it filled. */

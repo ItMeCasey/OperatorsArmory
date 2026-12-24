@@ -16,6 +16,8 @@ import com.itmecasey.oa.gun.GunParts;
 import com.itmecasey.oa.gun.GunState;
 import com.itmecasey.oa.gun.PartTree;
 import com.itmecasey.oa.gun.Round;
+import com.itmecasey.oa.OaConfig;
+import com.itmecasey.oa.item.Magazines;
 import com.itmecasey.oa.item.Rounds;
 import com.itmecasey.oa.recipe.GunsmithingRecipe;
 import com.itmecasey.oa.recipe.Pages;
@@ -27,6 +29,8 @@ import java.util.function.BiConsumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
@@ -277,7 +281,9 @@ final class FireTest {
     private void reloading() {
         hold("iw4");
         GunItem.setState(gun(), GunItem.state(gun()).withRounds(Collections.nCopies(4, FMJ)));
-        player.getInventory().setItem(9, Rounds.full("oa:iw4_magazine", "oa:round_556_ap"));
+        ItemStack named = Rounds.full("oa:iw4_magazine", "oa:round_556_ap");
+        named.set(DataComponents.CUSTOM_NAME, Component.literal("Mine"));
+        player.getInventory().setItem(9, named);
         player.getInventory().setItem(10, Rounds.full("oa:zk47_magazine", "oa:round_762_fmj"));
         int before = rounds();
         press(0, InputPayload.Act.RELOAD.ordinal());
@@ -289,6 +295,8 @@ final class FireTest {
         check.accept("the full magazine is in", GunItem.state(gun()).rounds().size() == 30 && GunItem.state(gun()).rounds().getLast().equals("oa:round_556_ap"));
         check.accept("the old one is back with its rounds", rounds() == before
                 && java.util.stream.IntStream.range(1, 36).mapToObj(i -> player.getInventory().getItem(i)).anyMatch(s -> s.is(ModContent.items().get("iw4_magazine")) && Rounds.in(s).size() == 4));
+        ItemStack bare = Magazines.apply(gun(), GunBuild.unmount(GunItem.tree(gun()), List.of("mag")), ItemStack.EMPTY).removed().getFirst();
+        check.accept("a named magazine keeps its name on the gun", bare.getHoverName().getString().equals("Mine") && Rounds.in(bare).size() == 30);
         press(0, InputPayload.Act.RELOAD.ordinal());
         check.accept("a full gun does not reload", Shooters.doing(player) == Shooters.Doing.NOTHING);
         GunItem.setState(gun(), GunItem.state(gun()).withRounds(List.of()));
@@ -306,6 +314,7 @@ final class FireTest {
     }
 
     private void jams() {
+        var wear = OaConfig.wear;
         hold("zk47");
         GunItem.setState(gun(), GunItem.state(gun()).withJam(GunState.Jam.STOVEPIPE).withChamber(""));
         player.setXRot(-60);
@@ -333,6 +342,19 @@ final class FireTest {
             jammed += GunItem.state(gun()).jam() == GunState.Jam.NONE ? 0 : 1;
         }
         check.accept("a worn out gun jams now and then: " + jammed + " of 400", jammed > 0 && jammed < 60);
+        OaConfig.wear = () -> false;
+        hold("zk47");
+        GunItem.setState(gun(), GunItem.state(gun()).withWear(1));
+        player.setXRot(-60);
+        press(InputPayload.PULLED, -1);
+        ticks(1);
+        check.accept("without wear a worn out gun fires", GunItem.state(gun()).rounds().size() == 29);
+        OaConfig.wear = wear;
+        GunItem.setState(gun(), GunItem.state(gun()).withWear(1));
+        ticks(5);
+        press(InputPayload.PULLED, -1);
+        ticks(1);
+        check.accept("and with wear it does not", GunItem.state(gun()).rounds().size() == 29);
         player.setXRot(0);
     }
 
@@ -392,6 +414,21 @@ final class FireTest {
         check.accept("any item can be made a round", Rounds.move(sticks, magazine, 99) == 30 && Rounds.takeTop(magazine).is(Items.STICK));
         GunData.script("TEST", "round", "minecraft:stick", null);
         check.accept("and a plain item again", Rounds.move(sticks, item("iw4_magazine", 1), 9) == 0);
+        ItemStack odd = item("iw4_magazine", 1);
+        Rounds.set(odd, List.of("Bad Id", "gone:round"));
+        check.accept("rounds that do not exist do no harm", Rounds.name("Bad Id").getString().equals("Bad Id") && Rounds.takeTop(odd).isEmpty() && Rounds.in(odd).size() == 2);
+        GunData.script("TEST", "gun_part", "minecraft:brick", GunParts.shipped("gun_part", "oa:iw4_magazine").toString());
+        ItemStack brick = new ItemStack(Items.BRICK);
+        ItemStack loose = item("round_556_fmj", 20);
+        var slot = player.inventoryMenu.slots.stream().filter(s -> s.container == player.getInventory() && s.getContainerSlot() == 5).findFirst().orElseThrow();
+        player.getInventory().setItem(5, brick);
+        player.inventoryMenu.setCarried(loose);
+        player.inventoryMenu.clicked(slot.index, 0, net.minecraft.world.inventory.ContainerInput.PICKUP, player);
+        check.accept("a magazine from a script is loaded by clicking", Rounds.in(slot.getItem()).size() == 20 && player.inventoryMenu.getCarried().isEmpty());
+        player.getInventory().clearContent();
+        GunData.script("TEST", "gun_part", "minecraft:brick", GunParts.shipped("gun_part", "oa:iw4_magazine").toString().replace("\"capacity\":30", "\"capacity\":1000"));
+        check.accept("a magazine for too many rounds is refused", !GunParts.all().containsKey("minecraft:brick"));
+        GunData.script("TEST", "gun_part", "minecraft:brick", null);
         GunData.script("TEST", "gun_part", "oa:suppressor", "{\"slots\": 3}");
         check.accept("a broken part file changes nothing", GunParts.all().get("oa:suppressor").has("suppressor"));
         GunData.script("TEST", "gun_part", "oa:suppressor", null);
@@ -414,6 +451,8 @@ final class FireTest {
             }
         }
         check.accept("chests hold ammunition, parts and whole used guns: " + all + " items, " + guns + " guns", all > 300 && guns > 5 && guns < 60);
+        long kinds = Pages.loot(server).stream().filter(page -> GunItem.isGun(page.output())).count();
+        check.accept("viewers list all of it: " + Pages.loot(server).size() + ", " + kinds + " guns", kinds >= GunParts.builds().size() && Pages.loot(server).size() > 45);
         for (String chest : GunParts.lootChests()) {
             var table = server.reloadableRegistries().getLootTable(ResourceKey.create(Registries.LOOT_TABLE, Identifier.withDefaultNamespace("chests/" + chest)));
             int found = 0;

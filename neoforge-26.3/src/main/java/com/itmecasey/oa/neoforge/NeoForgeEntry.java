@@ -2,15 +2,24 @@ package com.itmecasey.oa.neoforge;
 
 import com.itmecasey.oa.ModInfo;
 import com.itmecasey.oa.OperatorsArmory;
+import com.itmecasey.oa.item.HolderItem;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus; // core-bypass: the item model event is on the mod bus
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.loading.FMLEnvironment;
+import net.neoforged.neoforge.common.NeoForge; // core-bypass: Core has no hook for clicks on another mod's items
+import net.neoforged.neoforge.event.ItemStackedOnOtherEvent; // core-bypass: Core has no hook for clicks on another mod's items
 
 @Mod(ModInfo.ID)
 public final class NeoForgeEntry {
     public NeoForgeEntry(IEventBus bus) {
         OperatorsArmory.init();
+        // core-bypass: Core has no hook for clicks on another mod's items
+        NeoForge.EVENT_BUS.addListener(ItemStackedOnOtherEvent.class, event -> {
+            if (HolderItem.clicked(event.getStackedOnItem(), event.getCarriedItem(), event.getSlot(), event.getClickAction(), event.getPlayer(), event.getCarriedSlotAccess())) {
+                event.cancelWithResult(true);
+            }
+        });
         boolean client = FMLEnvironment.getDist() == Dist.CLIENT;
         if (client) {
             NeoForgeClient.init(bus);

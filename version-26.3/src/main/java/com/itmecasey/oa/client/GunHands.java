@@ -21,7 +21,12 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.HumanoidArm;
-import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.entity.Interaction;
+import net.minecraft.world.entity.PlayerRideable;
+import net.minecraft.world.entity.decoration.ArmorStand;
+import net.minecraft.world.entity.decoration.ItemFrame;
+import net.minecraft.world.entity.npc.villager.AbstractVillager;
+import net.minecraft.world.entity.vehicle.VehicleEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.ButtonBlock;
@@ -106,7 +111,9 @@ public final class GunHands {
     private static boolean canUse(Minecraft minecraft) {
         HitResult hit = minecraft.hitResult;
         if (hit instanceof EntityHitResult entity) {
-            return !(entity.getEntity() instanceof Enemy);
+            // things whose use matters more than aiming: trades, rides, frames and stands
+            return entity.getEntity() instanceof AbstractVillager || entity.getEntity() instanceof VehicleEntity || entity.getEntity() instanceof PlayerRideable
+                    || entity.getEntity() instanceof ItemFrame || entity.getEntity() instanceof ArmorStand || entity.getEntity() instanceof Interaction;
         }
         if (!(hit instanceof BlockHitResult block) || hit.getType() == HitResult.Type.MISS || minecraft.player.isSecondaryUseActive()) {
             return false;
@@ -223,7 +230,7 @@ public final class GunHands {
 
     private static GunPart.@Nullable Sight sight(@Nullable LocalPlayer player) {
         GunParts.Placed placed = holding(player) ? GunStats.sight(GunItem.tree(player.getMainHandItem())) : null;
-        return placed == null ? null : GunParts.all().get(placed.part()).sight();
+        return placed == null ? null : GunParts.known(placed.part()).sight();
     }
 
     /** Whether the player is looking through a magnifying scope right now. */

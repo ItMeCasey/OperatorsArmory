@@ -56,8 +56,10 @@ public final class Rounds {
         return BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();
     }
 
+    /** Empty when no such item exists: ids in saved items can come from a mod that is gone. */
     public static ItemStack stack(String id, int count) {
-        return new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.parse(id)), count);
+        Identifier name = Identifier.tryParse(id);
+        return name == null ? ItemStack.EMPTY : new ItemStack(BuiltInRegistries.ITEM.getValue(name), count);
     }
 
     public static List<String> in(ItemStack stack) {
@@ -129,6 +131,9 @@ public final class Rounds {
             return ItemStack.EMPTY;
         }
         ItemStack out = stack(held.getLast(), 1);
+        if (out.isEmpty()) {
+            return out;
+        }
         String round = held.removeLast();
         while (!held.isEmpty() && held.getLast().equals(round) && out.getCount() < out.getMaxStackSize()) {
             held.removeLast();
@@ -150,7 +155,8 @@ public final class Rounds {
     }
 
     public static Component name(String id) {
-        return id.isEmpty() ? Component.empty() : stack(id, 1).getHoverName();
+        ItemStack stack = stack(id, 1);
+        return stack.isEmpty() ? Component.literal(id) : stack.getHoverName();
     }
 
     /** What is inside, the top first. */

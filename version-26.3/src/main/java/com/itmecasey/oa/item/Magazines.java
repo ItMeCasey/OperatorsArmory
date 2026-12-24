@@ -9,6 +9,9 @@ import com.itmecasey.oa.gun.GunState;
 import com.itmecasey.oa.gun.PartTree;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
+import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.world.item.ItemStack;
 import org.jspecify.annotations.Nullable;
 
@@ -36,8 +39,14 @@ public final class Magazines {
         }
         GunState state = GunItem.state(gun);
         List<ItemStack> removed = new ArrayList<>();
+        Map<String, List<DataComponentPatch>> marks = new TreeMap<>(gun.getOrDefault(ModContent.MARKS, Map.of()));
         for (String part : change.removed()) {
             ItemStack stack = GunItem.stack(new PartTree(part));
+            List<DataComponentPatch> marked = new ArrayList<>(marks.getOrDefault(part, List.of()));
+            if (!marked.isEmpty()) {
+                stack.applyComponents(marked.removeFirst());
+                marks.put(part, List.copyOf(marked));
+            }
             if (holds(part)) {
                 Rounds.set(stack, state.rounds());
                 state = state.withRounds(List.of());
@@ -46,6 +55,18 @@ public final class Magazines {
         }
         if (!used.isEmpty() && holds(Rounds.id(used))) {
             state = state.withRounds(Rounds.in(used));
+        }
+        DataComponentPatch mark = used.getComponentsPatch().forget(type -> type == ModContent.ROUNDS);
+        if (!used.isEmpty() && !mark.isEmpty()) {
+            List<DataComponentPatch> marked = new ArrayList<>(marks.getOrDefault(Rounds.id(used), List.of()));
+            marked.add(mark);
+            marks.put(Rounds.id(used), List.copyOf(marked));
+        }
+        marks.values().removeIf(List::isEmpty);
+        if (marks.isEmpty()) {
+            changed.remove(ModContent.MARKS);
+        } else {
+            changed.set(ModContent.MARKS, Map.copyOf(marks));
         }
         if (!state.equals(GunItem.state(gun))) {
             GunItem.setState(changed, state);

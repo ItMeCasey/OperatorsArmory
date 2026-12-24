@@ -16,9 +16,16 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.level.storage.loot.LootParams;
+import net.minecraft.world.level.storage.loot.LootTable;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
+import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /** What can be made at the bench, as clients know it: the bench screen and every recipe viewer read this list. The server works it out. */
@@ -30,9 +37,10 @@ public final class Pages {
     }
 
     // core-bypass: the payload type BarelyCorePayloads takes
-    public record Sent(List<Page> pages) implements CustomPacketPayload {
+    public record Sent(List<Page> pages, List<Page> loot, boolean wear) implements CustomPacketPayload {
         public static final Type<Sent> TYPE = new Type<>(Ids.id("pages"));
-        public static final StreamCodec<RegistryFriendlyByteBuf, Sent> CODEC = StreamCodec.composite(Page.CODEC.apply(ByteBufCodecs.list()), Sent::pages, Sent::new);
+        public static final StreamCodec<RegistryFriendlyByteBuf, Sent> CODEC = StreamCodec.composite(Page.CODEC.apply(ByteBufCodecs.list()), Sent::pages,
+                Page.CODEC.apply(ByteBufCodecs.list()), Sent::loot, ByteBufCodecs.BOOL.cast(), Sent::wear, Sent::new);
 
         @Override
         public Type<Sent> type() {
@@ -40,17 +48,70 @@ public final class Pages {
         }
     }
 
-    private static List<Page> pages = List.of();
+    /** Rolls of the chest table: enough to meet the rarest gun many times over. */
+    private static final int ROLLS = 3000;
+    private static volatile Sent now = new Sent(List.of(), List.of(), false);
+    private static @Nullable Object rolledFrom;
+    private static List<Page> rolled = List.of();
+    private static @Nullable List<Boolean> switches;
 
     private Pages() {
     }
 
     public static List<Page> all() {
-        return pages;
+        return now.pages();
     }
 
-    public static void set(List<Page> sent) {
-        pages = List.copyOf(sent);
+    /** What chests can hold, one page for each item. */
+    public static List<Page> loot() {
+        return now.loot();
+    }
+
+    public static boolean wear() {
+        return now.wear();
+    }
+
+    public static void set(Sent sent) {
+        now = sent;
+    }
+
+    /** Sends everything again, as after a reload, when a setting that decides what there is to show was changed. */
+    public static void watch(MinecraftServer server) {
+        List<Boolean> set = List.of(OaConfig.crafting.get(), OaConfig.loot.get(), OaConfig.wear.get());
+        if (switches != null && !switches.equals(set)) {
+            switches = set;
+            server.getPlayerList().reloadResources();
+        }
+        switches = set;
+    }
+
+    /** What the chest table gives, found by rolling it, so that it is right for datapacks that change it too. */
+    public static List<Page> loot(MinecraftServer server) {
+        if (!OaConfig.loot.get()) {
+            return List.of();
+        }
+        if (rolledFrom != server.reloadableRegistries()) {
+            ServerLevel level = server.overworld();
+            LootParams params = new LootParams.Builder(level).withParameter(LootContextParams.ORIGIN, Vec3.ZERO).create(LootContextParamSets.CHEST);
+            LootTable table = server.reloadableRegistries().getLootTable(ResourceKey.create(Registries.LOOT_TABLE, Ids.id("chests/armory")));
+            List<ItemStack> found = new ArrayList<>();
+            for (int i = 0; i < ROLLS; i++) {
+                for (ItemStack stack : table.getRandomItems(params, i)) {
+                    if (found.stream().noneMatch(other -> ItemStack.isSameItemSameComponents(other, stack))) {
+                        found.add(stack.copyWithCount(1));
+                    }
+                }
+            }
+            List<String> order = new ArrayList<>(ModContent.items().keySet());
+            found.sort(Comparator.comparingInt(stack -> order.indexOf(BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath())));
+            List<Page> out = new ArrayList<>();
+            for (ItemStack stack : found) {
+                out.add(new Page(Ids.id("loot/" + out.size()), List.of(List.of(new ItemStack(Items.CHEST))), stack));
+            }
+            rolled = List.copyOf(out);
+            rolledFrom = server.reloadableRegistries();
+        }
+        return rolled;
     }
 
     /** The recipe with this id, or null when it is not one of the bench's. */
@@ -87,6 +148,6 @@ public final class Pages {
     }
 
     public static void send(ServerPlayer player) {
-        BarelyCorePayloads.sendToPlayer(player, new Sent(collect(player.level().getServer())));
+        BarelyCorePayloads.sendToPlayer(player, new Sent(collect(player.level().getServer()), loot(player.level().getServer()), OaConfig.wear.get()));
     }
 }

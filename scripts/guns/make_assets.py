@@ -253,6 +253,9 @@ def sheet(job):
     return gun, px, image, elements, info, {n: r for (n, _), (_, r) in zoom.items()}
 
 
+PICTURES = ASSETS / "textures/gui/guide"
+
+
 def main():
     guns = icons.by_gun(); roots = {trees[0][0]: g for g, trees in guns.items()}
     seams = models(); workbench()
@@ -322,11 +325,13 @@ def main():
     put(data / "oa/damage_type/bullet.json", {"exhaustion": .1, "message_id": "oa.bullet", "scaling": "when_caused_by_living_non_player"})
     for tag in ("bypasses_armor", "bypasses_cooldown", "no_knockback"):
         put(data / f"minecraft/tags/damage_type/{tag}.json", {"values": ["oa:bullet"]})
-    put(ASSETS / "lang/en_us.json", {"itemGroup.oa": "Operator's Armory", "recipe.oa.gunsmithing": "Gunsmithing", "config.jade.plugin_oa.gunsmith_workbench": "Gunsmith Workbench", "recipe.oa.assembly": "Gun Assembly", **LANG, **guide.words(), **{f"item.oa.{n}": p["title"] for n, p in PARTS.items()}, **{f"gun.oa.{p['gun']}": p["gun_title"] for p in PARTS.values() if "gun" in p}})
+    put(ASSETS / "lang/en_us.json", {"itemGroup.oa": "Operator's Armory", "recipe.oa.gunsmithing": "Gunsmithing", "config.jade.plugin_oa.gunsmith_workbench": "Gunsmith Workbench", "recipe.oa.assembly": "Gun Assembly", "recipe.oa.repair": "Gun Repair", "recipe.oa.loot": "Found in Chests", **LANG, **guide.words(), **{f"item.oa.{n}": p["title"] for n, p in PARTS.items()}, **{f"gun.oa.{p['gun']}": p["gun_title"] for p in PARTS.values() if "gun" in p}})
     put(ROOT / "common/src/test/resources/rail_positions.json", {k: legal(t) for k, t in SAMPLES.items()})
-    stale = [f for d in (ASSETS / "models", ASSETS / "textures", ASSETS / "items", ASSETS / "blockstates", DATA) for f in d.rglob("*") if f.is_file() and f not in OUT]
+    stale = [f for d in (ASSETS / "models", ASSETS / "textures", ASSETS / "items", ASSETS / "blockstates", DATA) for f in d.rglob("*") if f.is_file() and f not in OUT and f.parent != PICTURES]
+    # scripts/guide_pictures.py cuts these out of the client tour's frames
+    lost = [PICTURES / f"{name}.png" for name in guide.pictures() if not (PICTURES / f"{name}.png").is_file()]
     if "--check" in sys.argv:
-        wrong = [f for f, v in OUT.items() if not f.is_file() or f.read_bytes().replace(b"\r\n", b"\n") != v.replace(b"\r\n", b"\n")] + stale
+        wrong = lost + [f for f, v in OUT.items() if not f.is_file() or f.read_bytes().replace(b"\r\n", b"\n") != v.replace(b"\r\n", b"\n")] + stale
         print(f"{len(OUT)} files, {len(wrong)} out of date", *wrong[:10], sep="\n"); sys.exit(bool(wrong))
     for f in stale:
         f.unlink()

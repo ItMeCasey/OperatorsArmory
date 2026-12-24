@@ -20,6 +20,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.TreeMap;
+import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -47,6 +48,12 @@ public final class ModContent {
 
     public static final DataComponentType<Map<String, PartTree>> PARTS = DataComponentType.<Map<String, PartTree>>builder()
             .persistent(PARTS_CODEC).networkSynchronized(ByteBufCodecs.fromCodec(PARTS_CODEC)).build();
+
+    private static final Codec<Map<String, List<DataComponentPatch>>> MARKS_CODEC = Codec.unboundedMap(Codec.STRING, DataComponentPatch.CODEC.listOf());
+
+    /** Names and other data mounted parts had as items, by part, so that they have them again when they come off. */
+    public static final DataComponentType<Map<String, List<DataComponentPatch>>> MARKS = DataComponentType.<Map<String, List<DataComponentPatch>>>builder()
+            .persistent(MARKS_CODEC).networkSynchronized(ByteBufCodecs.fromCodecWithRegistries(MARKS_CODEC)).ignoreSwapAnimation().build();
 
     /** The rounds in a magazine or a box, the one on top last. */
     public static final DataComponentType<List<String>> ROUNDS = DataComponentType.<List<String>>builder()

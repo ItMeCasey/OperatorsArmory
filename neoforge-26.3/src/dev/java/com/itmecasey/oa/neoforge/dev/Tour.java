@@ -454,14 +454,14 @@ public final class Tour {
             command("tp @s 1 " + g + " 2 0 35");
         });
         shot(60, "look_at");
-        ItemStack[] asked = {new ItemStack(ModContent.items().get("round_556_ap")), new ItemStack(ModContent.items().get("zk47_receiver")), loaded("iw4"), new ItemStack(ModContent.BENCH)};
-        String[] names = {"round", "receiver", "gun", "bench_uses"};
+        ItemStack[] asked = {new ItemStack(ModContent.items().get("round_556_ap")), new ItemStack(ModContent.items().get("zk47_receiver")), loaded("iw4"), new ItemStack(ModContent.BENCH), new ItemStack(ModContent.items().get("cleaning_kit")), new ItemStack(net.minecraft.world.item.Items.CHEST)};
+        String[] names = {"round", "receiver", "gun", "bench_uses", "kit_uses", "chest_uses"};
         for (int i = 0; i < asked.length; i++) {
             int n = i;
             then(10, () -> Minecraft.getInstance().setScreenAndShow(new InventoryScreen(Minecraft.getInstance().player)));
             then(20, () -> {
                 System.out.println("OA-TOUR viewer " + (GuideScreen.viewer != null) + " pages " + com.itmecasey.oa.recipe.Pages.all().size());
-                GuideScreen.viewer.accept(asked[n], n == 3);
+                GuideScreen.viewer.accept(asked[n], n >= 3);
             });
             shot(30, "viewer_" + names[i]);
             then(5, () -> Minecraft.getInstance().setScreenAndShow(null));

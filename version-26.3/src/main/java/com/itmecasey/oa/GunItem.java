@@ -77,14 +77,14 @@ public final class GunItem extends Item {
 
     /** The fire mode it is set to, such as {@code semi}. */
     public static String mode(PartTree tree, GunState state) {
-        List<String> modes = GunParts.all().get(tree.part()).modes();
+        List<String> modes = GunParts.known(tree.part()).modes();
         return modes.isEmpty() ? "semi" : modes.get(Math.floorMod(state.mode(), modes.size()));
     }
 
     @Override
     public Component getName(ItemStack stack) {
         PartTree tree = tree(stack);
-        return tree.parts().isEmpty() ? super.getName(stack) : Component.translatable("gun.oa." + GunParts.all().get(tree.part()).gun());
+        return tree.parts().isEmpty() ? super.getName(stack) : Component.translatable("gun.oa." + GunParts.known(tree.part()).gun());
     }
 
     @Override

@@ -128,7 +128,7 @@ public final class AssembledModel implements ItemModel {
             if (part != null) {
                 out.add(new Layer(part.mesh(), new Matrix4f().translation((p.x() + 8) / 16, (p.y() + 8) / 16, (p.z() + 8) / 16)
                         .rotateZ((float) Math.toRadians(p.roll())).translate(-part.seam().get(0) / 16, -part.seam().get(1) / 16, -part.seam().get(2) / 16),
-                        GunParts.all().containsKey(p.part()) && GunParts.all().get(p.part()).capacity() > 0));
+                        GunParts.all().containsKey(p.part()) && GunParts.known(p.part()).capacity() > 0));
             }
         }
         return List.copyOf(out);
