@@ -113,9 +113,11 @@ def moved(gun):
     out, used = [], set()
     bases = [t for t in map(strip, bare(gun)) if exists(t)]
     for base in list(bases):
-        for path, parent, _, _ in list(spots(base)):
-            if path[-1] in ("mount_left@2", "mount_right@2", "mount_bottom@2"):
-                bases += [put(base, path, (f"rail_section_{size}", {})) for size in ("short", "long")]
+        for side in dict.fromkeys(path[:-1] + (path[-1].split("@")[0],) for path, *_ in spots(base) if path[-1].startswith("mount_")):
+            at = {path[-1]: parent for path, parent, *_ in spots(base) if path[:-1] == side[:-1] and path[-1].startswith(side[-1] + "@")}
+            for size in ("short", "long"):  # a rail section in the middle of where it fits
+                keys = [k for k, parent in at.items() if fits(parent, k, f"rail_section_{size}")]
+                bases += [put(base, (*side[:-1], keys[(len(keys) - 1) // 2]), (f"rail_section_{size}", {}))] if keys else []
     for base in bases:
         for path, parent, roll, on in list(spots(base)):
             if "@" not in path[-1] or on:

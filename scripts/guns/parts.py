@@ -99,7 +99,7 @@ part("iw4_gas_block", "Ironworks IW-4 Gas Block", "iw4_gas", [
     *tube(.62, -.7, .7, "gun2"), b(.3, .3, .82, -.55, .6, "gun2"), b(.1, .56, .76, .5, 9.0, "steel"), b(.2, -.72, -.5, -.4, -.1, "steel"), b(.2, -.72, -.5, .15, .45, "steel")])
 
 
-def handguard(name, title, mm, quad):
+def handguard(name, title, mm, quad, slot="iw4_handguard", encloses=("iw4_barrel", "iw4_gas")):
     n = mm * MM
     r = 1.12
     e = [b(r - .3, r - .3, r, -n, 0, "gun"), b(r - .34, -r, -r + .22, -n, 0, "gun")]
@@ -127,7 +127,7 @@ def handguard(name, title, mm, quad):
         count = int((n - 1.4) / 2.15) + 1
         e += [b(.3, -r - .02, -r + .1, -n + .7 + 2.15 * i, min(-.3, -n + 2.05 + 2.15 * i), "black") for i in range(count)]
         rails = {f"mount_{k}": dict(at=(x, y, -n + 1.4), count=count, pitch=2.15, face=face, kind="mlok") for k, face, x, y in (("left", "left", -r + .03, 0), ("right", "right", r - .03, 0), ("bottom", "down", 0, -r + .03))}
-    part(name, title, "iw4_handguard", e, rails=dict(top=mounts("up", 1.7, -n, -.05, "rail_top"), **rails), length=n, encloses=("iw4_barrel", "iw4_gas"), hollow=True)
+    part(name, title, slot, e, rails=dict(top=mounts("up", 1.7, -n, -.05, "rail_top"), **rails), length=n, encloses=encloses, hollow=True)
 
 
 handguard("iw4_handguard_slotted", "MagCore Slotted Handguard", 185, False)
@@ -356,6 +356,53 @@ part("suppressor_shotgun", "HushTech Shotgun Suppressor", "shotgun_muzzle", [
     b(.09, 1.75, 2.1, -11.3, -10.9, "gun2")])
 
 
+# ================================================================= Marek M9K
+part("m9k_receiver", "Marek M9K Receiver", "root", [
+    b(.76, -1.0, 1.15, -6.0, 6.8, "gun"), b(.6, 1.05, 1.4, -5.95, 6.7, "gun"), b(.8, -.95, -.65, -5.95, 6.75, "gun2"), *rail(-5.95, 6.6, 1.85),
+    b(.7, -2.35, -.9, -4.4, 6.3, "poly"), b(.8, -4.1, -.95, -5.1, -1.3, "poly"), b(.86, -4.3, -3.85, -5.25, -1.15, "poly2"), b(.72, -3.6, -1.6, -5.4, -4.9, "poly", (-10, -1.6, -5.1)), *s(.8, .08, -3.6, -1.3, -4.5, -4.15, "poly2"), *s(.8, .08, -3.6, -1.3, -3.4, -3.05, "poly2"), *s(.8, .08, -3.6, -1.3, -2.3, -1.95, "poly2"),
+    *s(.76, .06, -.35, .8, -4.2, -.7, "black", "r"), *s(.76, .1, -.1, .55, -3.9, -1.5, "steel", "r"), *s(.76, .12, .8, 1.0, -4.3, -.6, "gun2", "r"), *s(.76, .06, -.4, .75, -4.0, 4.6, "gun2", "l"), *s(.76, .06, .1, .7, .4, 5.4, "gun2", "r"),
+    b(.24, -3.95, -3.68, -1.2, 2.6, "poly2"), b(.24, -3.85, -2.3, 2.3, 2.6, "poly2"), b(.13, -3.0, -2.2, .85, 1.2, "steel"), b(.13, -3.5, -2.9, .68, 1.02, "steel"),
+    b(.72, -2.5, -.95, 2.4, 5.2, "poly"), b(.8, -2.2, 1.1, 6.2, 7.0, "gun2"), b(.5, -1.4, .6, 6.9, 7.12, "gun"),
+    *s(.7, .22, -1.75, -1.4, 2.5, 3.6, "gun2"), *s(.7, .28, -1.82, -1.35, 2.4, 2.85, "steel"), *s(.7, .1, -2.0, -1.5, -.9, -.3, "steel"), *[r for z in (.6, 5.4) for r in s(.7, .08, -1.6, -1.3, z, z + .3, "steel")]],
+    dict(barrel=((0, 0, -6), "m9k_barrel"), handguard=((0, 0, -6), "m9k_handguard"), handle=((0, .95, 6.8), "iw4_handle"), mag=((0, -4.1, -3.2), "m9k_mag"), grip=((0, -2.35, 3.7), "iw4_grip"), stock=((0, -.2, 7.0), "m9k_stock")),
+    rails=dict(top=mounts("up", 1.7, -5.95, 6.6, "rail_top")), gun="m9k", gun_title="Marek M9K")
+
+
+def m9k_barrel(name, title, inches):
+    n = inches * 25.4 * MM * SHORT
+    part(name, title, "m9k_barrel", [*tube(.6, -1.2, 0, "steel"), *tube(.48, -n + .9, -1.0, "gun"), *tube(.36, -n, -n + 1.0, "steel"), *tube(.4, -n + .2, -n + .3, "gun2"), *tube(.4, -n + .5, -n + .6, "gun2")], dict(muzzle=((0, 0, -n + .9), "muzzle")), length=n)
+
+
+m9k_barrel("m9k_barrel_short", 'Marek M9K 6" Barrel', 6)
+m9k_barrel("m9k_barrel_long", 'Marek M9K 9" Barrel', 9)
+part("m9k_barrel_silent", "Marek M9K Silenced Barrel", "m9k_barrel", [
+    *tube(.6, -1.2, 0, "steel"), *tube(.5, -6.6, -1.0, "gun"), *tube(.98, -15.6, -6.5, "dark"), *tube(1.03, -7.3, -6.45, "gun2"), *tube(1.03, -15.7, -15.0, "gun2"), *[q for z in (-9.6, -11.5, -13.4) for q in tube(1.01, z, z + .3, "gun")], *tube(.36, -15.74, -15.6, "black")], length=15.7)
+part("m9k_handguard_poly", "Marek M9K Handguard", "m9k_handguard", [
+    b(1.0, -1.05, 1.0, -6.2, 0, "poly"), b(.8, -1.3, -1.0, -6.0, -.2, "poly"), b(.8, .95, 1.3, -6.1, -.1, "poly"), b(1.05, -1.1, 1.05, -6.35, -5.8, "poly2"), b(1.05, -1.1, 1.05, -.5, 0, "poly2"), b(.56, -.56, .56, -6.4, -6.2, "black"),
+    b(.8, -2.3, -1.2, -6.3, -5.5, "poly", (-14, -1.2, -5.9)), *[r for z in (-5.1, -3.9, -2.7, -1.5) for r in s(1.0, .06, .2, .55, z, z + .8, "black")], *[r for y in (-.8, -.45, -.1) for r in s(1.0, .1, y, y + .16, -5.5, -.8, "poly2")], *rail(-6.2, -.1, 1.85)],
+    rails=dict(top=mounts("up", 1.7, -6.2, -.1, "rail_top")), length=6.35, encloses=("m9k_barrel",), hollow=True)
+handguard("m9k_handguard_slotted", "MagCore M9K Slotted Handguard", 95, False, "m9k_handguard", ("m9k_barrel",))
+handguard("m9k_handguard_quad", "Marek M9K Quad Rail", 95, True, "m9k_handguard", ("m9k_barrel",))
+part("m9k_stock_folding", "Marek M9K Folding Stock", "m9k_stock", [
+    b(.78, -1.6, .85, 0, .9, "gun2"), *tube(.42, -.1, .9, "steel", 0, .72), b(.4, -.35, .75, .8, 11.6, "poly"), b(.46, .0, .4, 1.4, 11.0, "poly2"), b(.36, -1.7, -.9, .8, 11.6, "poly", (-17, -1.2, .9)), b(.3, -2.9, -.2, 6.4, 7.1, "poly"),
+    b(.56, -5.0, .95, 11.3, 12.3, "poly"), b(.64, -5.15, 1.05, 12.2, 12.8, "black"), *[b(.67, y, y + .22, 12.3, 12.85, "poly2") for y in (-4.4, -3.5, -2.6, -1.7, -.8, .1)]])
+part("m9k_stock_pdw", "Marek M9K Collapsing Stock", "m9k_stock", [
+    b(.82, -1.5, .85, 0, 1.6, "gun2"), b(.7, -1.2, .6, 1.5, 2.1, "gun"), b(.13, -.3, .15, 1.4, 7.6, "steel", x=.55), b(.13, -.3, .15, 1.4, 7.6, "steel", x=-.55),
+    b(.72, -3.9, .7, 7.4, 8.3, "gun"), b(.76, -4.1, .8, 8.2, 8.7, "black"), *[b(.79, y, y + .22, 8.3, 8.75, "gun2") for y in (-3.5, -2.6, -1.7, -.8, .1)], *s(.82, .12, -.9, -.4, .5, 1.1, "steel")])
+part("m9k_stock_adapter", "MagCore M9K Stock Adapter", "m9k_stock", [
+    b(.76, -1.4, .85, 0, .8, "gun"), b(.7, -.7, .8, .7, 1.3, "gun2"), *s(.76, .08, -.9, -.5, .2, .6, "steel")], dict(tube=((0, .2, 1.3), "iw4_tube")))
+
+
+def m9k_mag(name, title, n):
+    part(name, title, "m9k_mag", [
+        b(.5, -2.0, 1.5, -1.25, 1.25, "gun"), b(.49, -n, -1.8, -1.25, 1.25, "gun", (-6, -1.9, 1.25)), *s(.49, .07, -n + .3, -.2, -.75, -.45, "gun2", tilt=(-5, -1.9, 1.25)), *s(.49, .07, -n + .3, -.2, .3, .6, "gun2", tilt=(-5, -1.9, 1.25)),
+        *[r for i in range(int(n / 1.3) - 1) for r in s(.49, .04, -1.3 - 1.3 * i, -1.05 - 1.3 * i, -.15, .1, "brass", tilt=(-5, -1.9, 1.25))], b(.62, -n - .5, -n + .05, -1.45, 1.4, "poly2", (-6, -1.9, 1.25)), b(.24, 1.4, 1.75, -1.0, .8, "brass")])
+
+
+m9k_mag("m9k_magazine", "Marek M9K 30-Round Magazine", 7.4)
+m9k_mag("m9k_magazine_short", "Marek M9K 20-Round Magazine", 4.8)
+
+
 # ================================================================= bulk
 # Real proportions look like sticks next to a player whose arm is 4 units wide, so everything is thicker than life.
 WIDE, ROUND, DEEP = 1.7, 1.35, 1.35  # DEEP: handguards hang lower under the barrel
@@ -481,6 +528,7 @@ SAMPLES = {"iw4": iw4(), "iw4_long": iw4("long", "quad", "fixed", "iw4_brake", "
            "zk47": zk47(), "zk47_modern": zk47("rail", "zk47_cover_rail", "folding", "suppressor", "holo_sight", "weapon_light"), "m9c": m9c(), "m9c_full": m9c("micro_dot", "suppressor", "pistol_light")}
 # for the newer guns: how to build one, and what there is to choose from for each argument. The first of each is the standard
 CHOICES = {}
+MUZZLES, OPTICS, UNDER = ("iw4_brake", "zk47_brake", "suppressor"), ("holo_sight", "scope", "micro_dot"), ("foregrip", "weapon_light")
 
 
 def g12(barrel="short", tube="standard", pump="poly", stock="poly", muzzle=None, optic=None, under=None, saddle=False, buttstock="adjustable"):
@@ -492,4 +540,15 @@ def g12(barrel="short", tube="standard", pump="poly", stock="poly", muzzle=None,
 
 SAMPLES |= {"g12": g12(), "g12_field": g12("long", pump="wood", stock="wood"), "g12_tactical": g12("short", "extended", "rail", "adapter", "choke_breacher", "holo_sight", "foregrip", True)}
 CHOICES["g12"] = g12, dict(barrel=("short", "long"), tube=("standard", "extended"), pump=("poly", "rail", "wood"), stock=("poly", "wood", "adapter"), muzzle=(None, "choke_breacher", "suppressor_shotgun"),
-                           optic=(None, "holo_sight", "scope", "micro_dot"), under=(None, "foregrip", "weapon_light"), saddle=(False, True), buttstock=("adjustable", "fixed"))
+                           optic=(None, *OPTICS), under=(None, *UNDER), saddle=(False, True), buttstock=("adjustable", "fixed"))
+
+
+def m9k(barrel="short", hg="poly", stock="folding", muzzle=None, optic="micro_dot", under=None, mag="m9k_magazine", buttstock="adjustable"):
+    end = tree("m9k_stock_adapter", tube=tree("iw4_tube", stock=tree(f"iw4_stock_{buttstock}"))) if stock == "adapter" else tree(f"m9k_stock_{stock}") if stock else None
+    return tree("m9k_receiver", barrel=tree(f"m9k_barrel_{barrel}", **(dict(muzzle=tree(muzzle)) if muzzle and barrel != "silent" else {})), handguard=tree(f"m9k_handguard_{hg}", **({"bottom@2": tree(under)} if under and hg == "quad" else {})),
+                handle=tree("iw4_handle"), mag=tree(mag), grip=tree("iw4_grip"), **(dict(stock=end) if end else {}), **({"top@4": tree(optic)} if optic else {}))
+
+
+SAMPLES |= {"m9k": m9k(), "m9k_silent": m9k("silent", stock="pdw", optic="holo_sight"), "m9k_modern": m9k("long", "quad", "adapter", "iw4_brake", "holo_sight", "foregrip")}
+CHOICES["m9k"] = m9k, dict(barrel=("short", "long", "silent"), hg=("poly", "quad", "slotted"), stock=("folding", "pdw", "adapter", None), muzzle=(None, *MUZZLES), optic=(None, *OPTICS), under=(None, *UNDER), mag=("m9k_magazine", "m9k_magazine_short"),
+                           buttstock=("adjustable", "fixed"))
