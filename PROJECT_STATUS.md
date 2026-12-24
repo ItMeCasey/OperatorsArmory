@@ -53,6 +53,13 @@ Spend: PixelLab subscription (item pictures), ElevenLabs credits (sound takes)
 - [x] Grenade sounds picked by Casey: throw and bounce keep the game's own (w:1)
 - [ ] Casey has thrown them and approved them (w:1)
 
+## Melee
+- [x] Nine weapons: models, icons, numbers, recipes and chest loot (w:3)
+- [x] Quick and heavy hits, hits from behind, stuns, doors and the gun butt strike, server self test passed (w:4)
+- [ ] Seen in the client: slots, in the hand, wound up and hitting (w:2)
+- [~] Melee sounds: stand-ins from the game until Casey picks (w:1)
+- [ ] Casey has used them and approved them (w:1)
+
 ## Branding and listing
 - [ ] Icon picked, banners, description and listing (w:2)
 - [ ] CurseForge project created and id recorded (w:1)

@@ -188,6 +188,10 @@ public final class Tour {
         if (only.equals("rounds")) {
             roundsPlan();
         }
+        if (only.equals("melee")) {
+            meleePlan();
+            return;
+        }
         if (only.equals("grenades")) {
             grenadesPlan();
         }
@@ -716,6 +720,53 @@ public final class Tour {
             then(5, () -> command("kill @e[type=oa:grenade]"));
         }
         then(20, () -> hold(ItemStack.EMPTY));
+    }
+
+    /** Melee weapons in slots, in the hand from both views, wound up and hitting, and the gun butt. */
+    private static void meleePlan() {
+        List<String> names = com.itmecasey.oa.gun.Melee.builtIn().keySet().stream().map(id -> id.substring(3)).toList();
+        then(200, () -> {
+            scale(4);
+            command("fill -6 " + (g - 1) + " -4 6 " + (g - 1) + " 12 minecraft:smooth_stone");
+            onServer(player -> {
+                player.getInventory().clearContent();
+                for (int i = 0; i < names.size(); i++) {
+                    player.getInventory().setItem(9 + i, new ItemStack(ModContent.items().get(names.get(i))));
+                }
+            });
+        });
+        then(10, () -> Minecraft.getInstance().setScreenAndShow(new InventoryScreen(Minecraft.getInstance().player)));
+        shot(10, "melee_slots");
+        then(1, () -> {
+            InventoryScreen open = (InventoryScreen) Minecraft.getInstance().gui.screen();
+            hover((open.width - 176) / 2 + 16, (open.height - 166) / 2 + 92);
+        });
+        shot(10, "melee_tip");
+        then(5, () -> Minecraft.getInstance().setScreenAndShow(null));
+        for (String name : names) {
+            then(2, () -> hold(new ItemStack(ModContent.items().get(name))));
+            shot(18, "melee_held_" + name);
+            then(1, () -> Minecraft.getInstance().options.setCameraType(CameraType.THIRD_PERSON_FRONT));
+            shot(5, "melee_third_" + name);
+            then(1, () -> Minecraft.getInstance().options.setCameraType(CameraType.FIRST_PERSON));
+        }
+        for (String name : new String[] {"knife_combat", "sledgehammer"}) {
+            then(5, () -> hold(new ItemStack(ModContent.items().get(name))));
+            then(25, () -> use(true));
+            shot(25, "melee_up_" + name);
+            then(1, () -> Minecraft.getInstance().options.setCameraType(CameraType.THIRD_PERSON_FRONT));
+            shot(5, "melee_up_third_" + name);
+            then(1, () -> Minecraft.getInstance().options.setCameraType(CameraType.FIRST_PERSON));
+            then(5, () -> use(false));
+            shot(2, "melee_hit_1_" + name);
+            shot(2, "melee_hit_2_" + name);
+            shot(3, "melee_hit_3_" + name);
+        }
+        then(30, () -> hold(GunItem.loaded(GunParts.builds().get("iw4"))));
+        then(25, () -> act(InputPayload.Act.STRIKE));
+        shot(5, "melee_butt_1");
+        shot(3, "melee_butt_2");
+        then(30, () -> hold(ItemStack.EMPTY));
     }
 
     /** Every round and box in a slot, its tooltip, in hand from both views and on the ground. */

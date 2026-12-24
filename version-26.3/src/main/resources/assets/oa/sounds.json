@@ -471,6 +471,61 @@
       }
     ]
   },
+  "swing": {
+    "subtitle": "subtitles.oa.swing",
+    "sounds": [
+      {
+        "name": "minecraft:entity.player.attack.sweep",
+        "type": "event",
+        "volume": 0.6,
+        "pitch": 1.1
+      }
+    ]
+  },
+  "stab": {
+    "subtitle": "subtitles.oa.stab",
+    "sounds": [
+      {
+        "name": "minecraft:entity.player.attack.crit",
+        "type": "event",
+        "volume": 0.9,
+        "pitch": 0.9
+      }
+    ]
+  },
+  "blunt": {
+    "subtitle": "subtitles.oa.blunt",
+    "sounds": [
+      {
+        "name": "minecraft:entity.player.attack.knockback",
+        "type": "event",
+        "volume": 1,
+        "pitch": 0.8
+      }
+    ]
+  },
+  "pry": {
+    "subtitle": "subtitles.oa.pry",
+    "sounds": [
+      {
+        "name": "minecraft:block.iron_trapdoor.open",
+        "type": "event",
+        "volume": 1,
+        "pitch": 0.7
+      }
+    ]
+  },
+  "breach": {
+    "subtitle": "subtitles.oa.breach",
+    "sounds": [
+      {
+        "name": "minecraft:entity.zombie.break_wooden_door",
+        "type": "event",
+        "volume": 0.6,
+        "pitch": 1.1
+      }
+    ]
+  },
   "bench_make": {
     "subtitle": "subtitles.oa.bench_make",
     "sounds": [

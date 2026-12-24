@@ -33,12 +33,15 @@ public final class OaClient {
         key("reload", InputConstants.KEY_R, minecraft -> GunHands.act(minecraft.hasShiftDown() ? Act.RACK : Act.RELOAD));
         key("fire_mode", InputConstants.KEY_V, minecraft -> GunHands.act(Act.MODE));
         key("lamp", InputConstants.KEY_H, minecraft -> GunHands.act(Act.LAMP));
+        key("strike", InputConstants.KEY_G, minecraft -> GunHands.act(Act.STRIKE));
         key("field_strip", InputConstants.KEY_B, minecraft -> BarelyCorePayloads.sendToServer(FieldStripPayload.INSTANCE));
         BarelyCoreClient.tick(GunHands::tick);
         BarelyCoreClient.tick(GrenadeHands::tick);
+        BarelyCoreClient.tick(MeleeHands::tick);
         BarelyCoreClient.tick(Dazzle::tick);
         BarelyCoreClient.clientLeave(GunHands::reset);
         BarelyCoreClient.clientLeave(GrenadeHands::reset);
+        BarelyCoreClient.clientLeave(MeleeHands::reset);
         BarelyCoreClient.clientLeave(Dazzle::reset);
         BarelyCoreClient.tick(Cases::tick);
         BarelyCoreClient.clientLeave(Cases::clear);

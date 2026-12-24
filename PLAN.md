@@ -110,6 +110,26 @@ starts when the grenade leaves the hand. Choosing something else puts the pin ba
 
 Walls stop a blast. Frags break only blocks in the tag `oa:fragile`, and a config option turns that off.
 
+## Melee
+
+Nine finished weapons, chosen by Casey (2026-12-24). The attack button is the game's own attack, with each weapon's damage, speed and reach, so
+enchantments and tool use work as usual. Holding the use button winds up, and letting go is the heavy hit. Numbers are in `data/oa/melee/`.
+
+| Weapon | Quick | Heavy | Notes |
+|---|---|---|---|
+| Combat Knife | 5 | 9 stab | 22.5 from behind |
+| Karambit | 4, fastest | 7 stab | 24.5 from behind |
+| Push Dagger | 4 | 9 stab | ignores 70% of armor |
+| Tactical Tomahawk | 7 | 13 | an axe |
+| Machete | 6 | 11 | sweeps like a sword |
+| Entrenching Shovel | 6 | 10 | a shovel, knocks back |
+| Crowbar | 6 | 10 | opens doors, trapdoors and gates, iron ones too |
+| Sledgehammer | 10, slowest | 20 | breaks doors and glass |
+| Telescoping Baton | 4 | 6 | stuns for 1.5 s |
+
+A stun makes monsters lose their target and slows players. The same one cannot be stunned again for three seconds after it. Blocks are in the tags
+`oa:pried_open` and `oa:breached`. The Gun Butt Strike key (G) hits with the held gun: little damage, pushes back, stuns briefly, and stops a reload.
+
 ## Later
 - The rest of the parts library from the pack.
 - Worn surplus parts.

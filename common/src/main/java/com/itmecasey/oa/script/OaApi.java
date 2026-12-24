@@ -9,6 +9,7 @@ import com.itmecasey.oa.gun.GunPart;
 import com.itmecasey.oa.gun.Grenade;
 import com.itmecasey.oa.gun.GunParts;
 import com.itmecasey.oa.gun.GunStats;
+import com.itmecasey.oa.gun.Melee;
 import com.itmecasey.oa.gun.PartTree;
 import com.itmecasey.oa.gun.Round;
 import java.util.ArrayList;
@@ -27,7 +28,7 @@ public final class OaApi {
         /** Null when the player is not there or holds no gun. */
         Map<String, Object> heldGun(String player);
 
-        /** A part's or round's file as it is now, or null. {@code folder} is {@code gun_part}, {@code round} or {@code grenade}. */
+        /** A part's or round's file as it is now, or null. {@code folder} is {@code gun_part}, {@code round}, {@code grenade} or {@code melee}. */
         JsonObject file(String folder, String id);
 
         /** Null takes the owner's change back. */
@@ -39,6 +40,7 @@ public final class OaApi {
     private static final String PART = "gun_part";
     private static final String ROUND = "round";
     private static final String GRENADE = "grenade";
+    private static final String MELEE = "melee";
     private static volatile Game game;
 
     /** Which scripts this object was handed to; what they registered and changed is dropped together on reload. */
@@ -85,6 +87,10 @@ public final class OaApi {
         return List.copyOf(Grenade.all().keySet());
     }
 
+    public List<String> melee() {
+        return List.copyOf(Melee.all().keySet());
+    }
+
     /** The names of the complete guns, such as {@code iw4}. */
     public List<String> guns() {
         return List.copyOf(GunParts.builds().keySet());
@@ -103,6 +109,10 @@ public final class OaApi {
         return read(GRENADE, id);
     }
 
+    public Map<String, Object> melee(String id) {
+        return read(MELEE, id);
+    }
+
     /** Puts these fields over the part's own. Fields inside {@code stats} are put over one by one; a list replaces the list. */
     public void changePart(String id, Map<?, ?> fields) {
         change(PART, id, fields);
@@ -114,6 +124,10 @@ public final class OaApi {
 
     public void changeGrenade(String id, Map<?, ?> fields) {
         change(GRENADE, id, fields);
+    }
+
+    public void changeMelee(String id, Map<?, ?> fields) {
+        change(MELEE, id, fields);
     }
 
     /** Makes an item that exists a part, from everything a part's file has. */
@@ -131,6 +145,11 @@ public final class OaApi {
         needed().change(owner, GRENADE, item, json(file).toString());
     }
 
+    /** Makes an item that exists a melee weapon that can be wound up. Its quick hit stays what the item says. */
+    public void addMelee(String item, Map<?, ?> file) {
+        needed().change(owner, MELEE, item, json(file).toString());
+    }
+
     /** Takes a change back; a part these scripts added is a plain item again. */
     public void resetPart(String id) {
         needed().change(owner, PART, id, null);
@@ -142,6 +161,10 @@ public final class OaApi {
 
     public void resetGrenade(String id) {
         needed().change(owner, GRENADE, id, null);
+    }
+
+    public void resetMelee(String id) {
+        needed().change(owner, MELEE, id, null);
     }
 
     /** What a gun does: the name of a complete gun, or a map with {@code part} and, by socket, {@code parts}. */
@@ -211,7 +234,7 @@ public final class OaApi {
     private void change(String folder, String id, Map<?, ?> fields) {
         JsonObject file = needed().file(folder, id);
         if (file == null) {
-            throw new IllegalArgumentException("OperatorsArmory: unknown " + (folder.equals(PART) ? "part " : "round ") + id);
+            throw new IllegalArgumentException("OperatorsArmory: unknown " + (folder.equals(PART) ? "part" : folder) + " " + id);
         }
         JsonObject changed = file.deepCopy();
         json(fields).getAsJsonObject().entrySet().forEach(field -> {

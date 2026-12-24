@@ -312,4 +312,13 @@ public final class GunParts {
             throw new UncheckedIOException(e);
         }
     }
+
+    /** A number that may be left out, but not be outside its limits. */
+    static float number(JsonObject json, String name, float without, float least, float most) {
+        float value = json.has(name) ? json.get(name).getAsFloat() : without;
+        if (!(value >= least && value <= most)) {
+            throw new IllegalArgumentException(name + " must be from " + least + " to " + most + ", got " + value);
+        }
+        return value;
+    }
 }

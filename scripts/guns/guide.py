@@ -41,6 +41,12 @@ CHAPTERS = {
         ("grenades.2", "Blast Grenades", None, "Walls stop the blast. It breaks glass, plants and other fragile things.\n\nFrag: three and a half seconds, deadly up close.\n\nMini Frag: two seconds, a small blast, and flies the farthest.\n\nHeavy Stick: five seconds and the largest blast. Hard to throw far.\n\nImpact: goes off where it hits."),
         ("grenades.4", "Flashbangs", None, "A flashbang blinds and deafens whoever sees it go off. Turn away or get behind a wall. Monsters lose sight of you for a while."),
         ("grenades.3", "Smoke", None, "Smoke pours out for eighteen seconds. Monsters cannot see through it.\n\nIt comes in white, red, orange, yellow, green, blue and purple.")]),
+    "melee": ("Melee", "knife_combat", [
+        ("melee.1", "Quick and Heavy", None, "The attack button is a quick hit. Hold the use button to wind up, and let go for a heavy one.\n\nChoosing another item takes the weapon down again."),
+        ("melee.2", "Knives", None, "Fast and short. A heavy stab from behind does far more damage.\n\nCombat Knife: a bit of everything.\n\nKarambit: the fastest, and the worst from behind.\n\nPush Dagger: goes through armor."),
+        ("melee.3", "Tools", None, "Tactical Tomahawk: chops wood, and hits hard.\n\nMachete: long, and sweeps through several enemies.\n\nEntrenching Shovel: digs, and knocks enemies back."),
+        ("melee.4", "Breaching", None, "Crowbar: a heavy hit opens any door, trapdoor or gate, iron ones too.\n\nSledgehammer: slow, and a heavy hit breaks doors and glass.\n\nTelescoping Baton: a heavy hit stuns."),
+        ("melee.5", "Gun Butt", None, "The Gun Butt Strike key hits with the gun in your hands. It does little damage, but it pushes back and stuns for a moment. It also stops a reload.")]),
     "care": ("Care", "cleaning_kit", [
         ("care.1", "Heat", None, "Firing heats the gun. A hot gun strays more and can jam. It cools by itself when you stop."),
         ("care.2", "Wear", None, "Every shot wears the gun a little. Below 90% condition it can jam, and the lower it gets the more often.\n\nPut the gun on the workbench with a Cleaning Kit in your inventory and choose the kit from the list. One kit restores half."),

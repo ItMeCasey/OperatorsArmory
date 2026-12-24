@@ -7,6 +7,7 @@ import com.itmecasey.barelycore.api.network.BarelyCorePayloads;
 import com.itmecasey.oa.Ids;
 import com.itmecasey.oa.gun.Grenade;
 import com.itmecasey.oa.gun.GunParts;
+import com.itmecasey.oa.gun.Melee;
 import com.itmecasey.oa.gun.Round;
 import java.io.IOException;
 import java.io.Reader;
@@ -28,26 +29,27 @@ import net.minecraft.util.profiling.ProfilerFiller;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The numbers of parts, rounds and grenades, from {@code data/<namespace>/gun_part}, {@code round} and {@code grenade} in every datapack, with what
- * scripts set on top. Clients get what differs from the mod's own files.
+ * The numbers of parts, rounds, grenades and melee weapons, from {@code data/<namespace>/gun_part}, {@code round}, {@code grenade} and {@code melee} in
+ * every datapack, with what scripts set on top. Clients get what differs from the mod's own files.
  */
 public final class GunData extends SimplePreparableReloadListener<Map<String, Map<String, String>>> {
     private static final Logger LOG = Logger.getLogger("oa");
     private static final String PARTS = "gun_part";
     private static final String ROUNDS = "round";
     private static final String GRENADES = "grenade";
-    private static final String[] FOLDERS = {PARTS, ROUNDS, GRENADES};
+    private static final String MELEE = "melee";
+    private static final String[] FOLDERS = {PARTS, ROUNDS, GRENADES, MELEE};
     private static final Map<String, Map<String, String>> FROM_PACKS = new HashMap<>();
     /** By script owner, then folder, then id. */
     private static final Map<String, Map<String, Map<String, String>>> FROM_SCRIPTS = new LinkedHashMap<>();
     private static boolean unsent;
-    private static Map<String, Map<String, String>> now = Map.of(PARTS, Map.of(), ROUNDS, Map.of(), GRENADES, Map.of());
+    private static Map<String, Map<String, String>> now = Map.of(PARTS, Map.of(), ROUNDS, Map.of(), GRENADES, Map.of(), MELEE, Map.of());
 
     // core-bypass: the payload type BarelyCorePayloads takes
-    public record Sent(Map<String, String> parts, Map<String, String> rounds, Map<String, String> grenades) implements CustomPacketPayload {
+    public record Sent(Map<String, String> parts, Map<String, String> rounds, Map<String, String> grenades, Map<String, String> melee) implements CustomPacketPayload {
         public static final Type<Sent> TYPE = new Type<>(Ids.id("gun_data"));
         private static final StreamCodec<RegistryFriendlyByteBuf, Map<String, String>> FILES = ByteBufCodecs.map(HashMap::new, ByteBufCodecs.STRING_UTF8, ByteBufCodecs.STRING_UTF8);
-        public static final StreamCodec<RegistryFriendlyByteBuf, Sent> CODEC = StreamCodec.composite(FILES, Sent::parts, FILES, Sent::rounds, FILES, Sent::grenades, Sent::new);
+        public static final StreamCodec<RegistryFriendlyByteBuf, Sent> CODEC = StreamCodec.composite(FILES, Sent::parts, FILES, Sent::rounds, FILES, Sent::grenades, FILES, Sent::melee, Sent::new);
 
         @Override
         public Type<Sent> type() {
@@ -125,13 +127,14 @@ public final class GunData extends SimplePreparableReloadListener<Map<String, Ma
         }
         now = all;
         unsent = true;
-        use(all.get(PARTS), all.get(ROUNDS), all.get(GRENADES));
+        use(all.get(PARTS), all.get(ROUNDS), all.get(GRENADES), all.get(MELEE));
     }
 
-    public static void use(Map<String, String> parts, Map<String, String> rounds, Map<String, String> grenades) {
+    public static void use(Map<String, String> parts, Map<String, String> rounds, Map<String, String> grenades, Map<String, String> melee) {
         GunParts.change(read(parts)).forEach((id, why) -> LOG.warning("Operator's Armory: gun part " + id + " is wrong: " + why));
         Round.change(read(rounds)).forEach((id, why) -> LOG.warning("Operator's Armory: round " + id + " is wrong: " + why));
         Grenade.change(read(grenades)).forEach((id, why) -> LOG.warning("Operator's Armory: grenade " + id + " is wrong: " + why));
+        Melee.change(read(melee)).forEach((id, why) -> LOG.warning("Operator's Armory: melee weapon " + id + " is wrong: " + why));
     }
 
     private static Map<String, JsonObject> read(Map<String, String> files) {
@@ -141,6 +144,6 @@ public final class GunData extends SimplePreparableReloadListener<Map<String, Ma
     }
 
     public static void send(ServerPlayer player) {
-        BarelyCorePayloads.sendToPlayer(player, new Sent(now.get(PARTS), now.get(ROUNDS), now.get(GRENADES)));
+        BarelyCorePayloads.sendToPlayer(player, new Sent(now.get(PARTS), now.get(ROUNDS), now.get(GRENADES), now.get(MELEE)));
     }
 }

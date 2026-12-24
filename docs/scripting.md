@@ -55,7 +55,26 @@ OperatorsArmory.changeGrenade('oa:grenade_frag', { fuse: 50, radius: 10 })
 | `speed` | a factor on how hard it is thrown, 1 when left out |
 | `color` | the color of the smoke |
 
-The block tag `oa:fragile` is what frags break, and the entity type tag `oa:flash_immune` is what a flash does nothing to.
+Melee weapons do too, from `data/oa/melee/<weapon>.json`, with `changeMelee`, `addMelee` and `resetMelee`:
+
+```js
+OperatorsArmory.changeMelee('oa:baton', { damage: 5, heavy: { stun: 40 } })
+```
+
+| Field of a melee weapon | Meaning |
+|---|---|
+| `damage`, `speed`, `reach` | of a quick hit: damage, hits per second, blocks |
+| `heavy.blow` | `stab` or `overhead`: how it is swung |
+| `heavy.damage`, `heavy.reach` | of a heavy hit |
+| `heavy.windup`, `heavy.stun` | ticks |
+| `heavy.behind` | a factor on the damage from behind |
+| `heavy.pierce` | the share of armor that does nothing, 0 to 1 |
+| `heavy.knockback` | how much further than usual it pushes |
+| `heavy.doors` | `none`, `pry` (opens what is in the block tag `oa:pried_open`) or `break` (breaks what is in `oa:breached`) |
+
+`durability` and `tool` are fixed when the game starts. An item added with `addMelee` gets the heavy hit; its quick hit stays what the item itself says.
+
+The block tag `oa:fragile` is what frags break, and the entity type tag `oa:flash_immune` is what cannot be dazed or stunned.
 
 What decides how a gun works:
 
@@ -84,21 +103,22 @@ call `clearListeners()` first.
 |---|---|---|---|
 | `shot` | a gun fires | | |
 | `hit` | a bullet hits a mob or player | its entity type | the damage |
-| `kill` | a bullet kills one | its entity type | the damage |
+| `kill` | one of them is killed by a bullet, a grenade, a heavy hit or a gun butt | its entity type | the damage |
 | `reload` | a magazine goes in, or the last loose round | | rounds in the magazine |
 | `jam` | a gun jams | `misfire`, `stovepipe` or `double_feed` | |
 | `throw` | a grenade is thrown | | |
 | `explode` | a grenade goes off | | |
+| `strike` | a heavy melee hit or a gun butt lands | the entity type | the damage |
 
-Every event has `name()`, `player()`, `dimension()`, `x()`, `y()`, `z()`, `gun()` (its lower or frame) and `round()`. For a grenade `gun()` is empty and `round()` is the grenade. `hit` and `kill` also
+Every event has `name()`, `player()`, `dimension()`, `x()`, `y()`, `z()`, `gun()` (its lower or frame) and `round()`. For a grenade `gun()` is empty and `round()` is the grenade. For a heavy melee hit `gun()` is empty and `round()` is the weapon; for a gun butt `round()` is empty. `strike`, `hit` and `kill` also
 have `distance()` and `headshot()`, and their place is the target's.
 
 ## Reads
 
 | Call | Gives |
 |---|---|
-| `events()`, `parts()`, `rounds()`, `grenades()`, `guns()` | the names there are; `guns()` lists the complete guns, such as `iw4` |
-| `part(id)`, `round(id)`, `grenade(id)` | everything in that file as it is now, or null |
+| `events()`, `parts()`, `rounds()`, `grenades()`, `melee()`, `guns()` | the names there are; `guns()` lists the complete guns, such as `iw4` |
+| `part(id)`, `round(id)`, `grenade(id)`, `melee(id)` | everything in that file as it is now, or null |
 | `statsFor('iw4')` | the numbers of a complete gun |
 | `statsFor({part: 'oa:zk47_receiver', parts: {barrel: 'oa:zk47_barrel'}})` | the numbers of any gun, by socket |
 | `heldGun(playerName)` | the held gun, or null without one |

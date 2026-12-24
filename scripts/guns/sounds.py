@@ -21,6 +21,8 @@ SOUNDS = {
     "pin": ("item.flintandsteel.use", .6, 1.6, "Pin comes out"), "throw": ("entity.snowball.throw", .7, .7, "Grenade is thrown"), "bounce": ("block.copper.step", .8, 1.2, "Grenade bounces"),
     "frag": ("entity.generic.explode", 1, 1.25, "Grenade explodes"), "flash": ("entity.firework_rocket.large_blast", 1, 1.5, "Flashbang goes off"), "smoke": ("block.fire.extinguish", .7, .6, "Smoke hisses"), "smoke_hiss": ("block.fire.extinguish", .3, .7, "Smoke hisses"),
     "ringing": ("block.amethyst_block.resonate", .8, 2, "Ears ring"),
+    "swing": ("entity.player.attack.sweep", .6, 1.1, "Weapon swings"), "stab": ("entity.player.attack.crit", .9, .9, "Blade hits"), "blunt": ("entity.player.attack.knockback", 1, .8, "Weapon strikes"),
+    "pry": ("block.iron_trapdoor.open", 1, .7, "Door is pried open"), "breach": ("entity.zombie.break_wooden_door", .6, 1.1, "Door breaks"),
     "bench_make": ("block.smithing_table.use", .8, 1.1, "Workbench used"), "clean": ("item.brush.brushing.generic", 1, 1, "Gun is cleaned")}
 # without a take of its own, a sound uses another one's
 SHARED = {"shot_iw10": "shot_ap30", "shot_m9k": "shot_m9c", "shot_iw60": "shot_iw4", "shot_suppressed": "suppressed_5_56x45", "rack": "rack_iw4",

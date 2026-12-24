@@ -13,12 +13,15 @@ import com.itmecasey.oa.fire.Noise;
 import com.itmecasey.oa.fire.PinPayload;
 import com.itmecasey.oa.fire.Shooters;
 import com.itmecasey.oa.fire.Smokes;
+import com.itmecasey.oa.fire.Strikers;
+import com.itmecasey.oa.fire.SwingPayload;
 import com.itmecasey.oa.fire.ThrownGrenade;
 import com.itmecasey.oa.fire.Throwers;
 import com.itmecasey.oa.gun.Grenade;
 import com.itmecasey.oa.gun.GunBuild;
 import com.itmecasey.oa.gun.GunParts;
 import com.itmecasey.oa.gun.GunState;
+import com.itmecasey.oa.gun.Melee;
 import com.itmecasey.oa.gun.PartTree;
 import com.itmecasey.oa.gun.Round;
 import com.itmecasey.oa.OaConfig;
@@ -151,6 +154,7 @@ final class FireTest {
         check.accept("the script heard the reload", !SCRIPTS || Round.of("oa:round_9_jhp").damage() == 51);
         actions();
         grenades();
+        melee();
         jams();
         bench();
         data();
@@ -532,6 +536,146 @@ final class FireTest {
         }
     }
 
+    private void swing(SwingPayload.Act act) {
+        Strikers.input(new SwingPayload(act.ordinal()), player);
+    }
+
+    private void wait(int n) {
+        for (int i = 0; i < n; i++) {
+            ticks(1);
+            Strikers.tick(player);
+        }
+    }
+
+    /** A whole heavy hit, and long enough after it for the next. */
+    private void heavy(String name) {
+        player.getInventory().setItem(0, item(name, 1));
+        wait(40);
+        swing(SwingPayload.Act.RAISE);
+        swing(SwingPayload.Act.STRIKE);
+        wait(Melee.of("oa:" + name).heavy().windup() + 1);
+    }
+
+    /** What a heavy hit takes from a mob that looks at the player or away, with this on its chest. */
+    private float taken(String name, boolean away, ItemStack chest) {
+        Mob mob = target(EntityTypes.IRON_GOLEM, 2);
+        mob.setItemSlot(EquipmentSlot.CHEST, chest);
+        mob.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR).setBaseValue(chest.isEmpty() ? 0 : 16);
+        mob.setYHeadRot(away ? 0 : 180);
+        heavy(name);
+        float took = mob.getMaxHealth() - mob.getHealth();
+        mob.discard();
+        return took;
+    }
+
+    private void melee() {
+        BlockPos floor = player.blockPosition().below();
+        for (BlockPos pos : BlockPos.betweenClosed(floor.offset(-3, 0, -3), floor.offset(3, 0, 8))) {
+            level.setBlock(pos, Blocks.STONE.defaultBlockState(), 2);
+        }
+        player.setXRot(0);
+        player.setYRot(0);
+        player.getInventory().clearContent();
+        player.getInventory().setSelectedSlot(0);
+        player.getInventory().setItem(0, item("knife_combat", 1));
+        var knife = gun().get(DataComponents.ATTRIBUTE_MODIFIERS);
+        check.accept("a knife has its own damage, speed and reach", knife != null && knife.modifiers().size() == 3 && gun().getMaxDamage() == 400);
+        Mob mob = target(EntityTypes.IRON_GOLEM, 2);
+        swing(SwingPayload.Act.RAISE);
+        wait(60);
+        check.accept("a weapon stays up as long as the button is held", Strikers.raised(player) && gun().has(ModContent.RAISED) && mob.getHealth() == mob.getMaxHealth());
+        player.getInventory().setSelectedSlot(1);
+        wait(1);
+        check.accept("choosing something else lowers it", !Strikers.raised(player) && !player.getInventory().getItem(0).has(ModContent.RAISED));
+        player.getInventory().setSelectedSlot(0);
+        swing(SwingPayload.Act.RAISE);
+        swing(SwingPayload.Act.STRIKE);
+        wait(3);
+        check.accept("a quick click still winds up first", mob.getHealth() == mob.getMaxHealth());
+        wait(6);
+        check.accept("and then hits: " + mob.getHealth(), mob.getHealth() < mob.getMaxHealth() && gun().getDamageValue() == 2 && !gun().has(ModContent.RAISED));
+        mob.discard();
+
+        float front = taken("knife_karambit", false, ItemStack.EMPTY);
+        float back = taken("knife_karambit", true, ItemStack.EMPTY);
+        check.accept("from behind it hurts more: " + front + ", " + back, front > 6.5 && front < 7.5 && back > 24 && back < 25);
+        float dull = taken("machete", false, new ItemStack(Items.DIAMOND_CHESTPLATE)) / 11;
+        float sharp = taken("knife_push", false, new ItemStack(Items.DIAMOND_CHESTPLATE)) / 9;
+        check.accept("a push dagger goes through armor: " + dull + ", " + sharp, sharp > dull + .2F && sharp < 1);
+
+        mob = target(EntityTypes.ZOMBIE, 2);
+        mob.setTarget(player);
+        heavy("baton");
+        check.accept("a baton stuns", Smokes.dazed(mob) && mob.getTarget() == null && mob.isAlive());
+        wait(35);
+        mob.removeAllEffects();
+        mob.setHealth(20);
+        // mobs do not tick here, so what protects them right after a hit never runs out, and only a harder one gets through
+        heavy("crowbar");
+        check.accept("but not twice in a row", mob.getActiveEffects().isEmpty() && mob.getHealth() < 20);
+        mob.discard();
+        mob = target(EntityTypes.WARDEN, 2);
+        heavy("baton");
+        check.accept("and never a warden", mob.getHealth() < mob.getMaxHealth() && !Smokes.dazed(mob));
+        mob.discard();
+        mob = target(EntityTypes.ZOMBIE, 6);
+        heavy("sledgehammer");
+        check.accept("nothing out of reach is hit", mob.getHealth() == mob.getMaxHealth());
+        mob.discard();
+
+        BlockPos door = floor.offset(0, 1, 2);
+        check.accept("a knife leaves a door alone", !open(door, "knife_combat") && level.getBlockState(door).is(Blocks.IRON_DOOR));
+        check.accept("a crowbar opens an iron door", open(door, "crowbar"));
+        open(door, "sledgehammer");
+        check.accept("a sledgehammer breaks one", level.getBlockState(door).isAir() && level.getBlockState(door.above()).isAir());
+        mob = target(EntityTypes.ZOMBIE, 3);
+        level.setBlock(door, Blocks.STONE.defaultBlockState(), 2);
+        level.setBlock(door.above(), Blocks.STONE.defaultBlockState(), 2);
+        heavy("sledgehammer");
+        check.accept("and not a wall, nor anybody behind it", level.getBlockState(door.above()).is(Blocks.STONE) && mob.getHealth() == mob.getMaxHealth());
+        mob.discard();
+        level.setBlock(door, Blocks.AIR.defaultBlockState(), 2);
+        level.setBlock(door.above(), Blocks.AIR.defaultBlockState(), 2);
+
+        GunData.script("test", "melee", "oa:baton", "{\"damage\": 6, \"speed\": 2, \"reach\": 4, \"heavy\": {}}");
+        ItemStack baton = item("baton", 1);
+        ItemStack mine = item("machete", 1);
+        baton.inventoryTick(level, player, EquipmentSlot.MAINHAND);
+        mine.inventoryTick(level, player, EquipmentSlot.MAINHAND);
+        boolean changed = baton.hasNonDefault(DataComponents.ATTRIBUTE_MODIFIERS) && !mine.hasNonDefault(DataComponents.ATTRIBUTE_MODIFIERS);
+        GunData.forget("test");
+        baton.inventoryTick(level, player, EquipmentSlot.MAINHAND);
+        check.accept("a script can change a quick hit and take it back", changed && !baton.hasNonDefault(DataComponents.ATTRIBUTE_MODIFIERS));
+
+        hold("iw4");
+        mob = target(EntityTypes.ZOMBIE, 2);
+        press(0, InputPayload.Act.RELOAD.ordinal());
+        GunItem.setState(gun(), GunItem.state(gun()).withRounds(List.of(FMJ)));
+        press(0, InputPayload.Act.RELOAD.ordinal());
+        press(0, InputPayload.Act.STRIKE.ordinal());
+        check.accept("the gun butt stops a reload", Shooters.doing(player) == Shooters.Doing.STRIKE);
+        press(InputPayload.PULLED, -1);
+        ticks(6);
+        float hurt = mob.getMaxHealth() - mob.getHealth();
+        check.accept("and hits a little, without a shot: " + hurt, hurt > 2 && hurt < 7 && GunItem.state(gun()).rounds().size() == 1 && Smokes.dazed(mob));
+        ticks(Shooters.STRIKE_TIME);
+        check.accept("once", mob.getMaxHealth() - mob.getHealth() == hurt && Shooters.doing(player) == Shooters.Doing.NOTHING);
+        mob.discard();
+        for (BlockPos pos : BlockPos.betweenClosed(floor.offset(-3, 0, -3), floor.offset(3, 3, 8))) {
+            level.setBlock(pos, Blocks.AIR.defaultBlockState(), 2);
+        }
+    }
+
+    /** Puts a closed iron door there, hits it, and tells whether it is open. */
+    private boolean open(BlockPos door, String weapon) {
+        var closed = Blocks.IRON_DOOR.defaultBlockState();
+        level.setBlock(door, closed, 18);
+        level.setBlock(door.above(), closed.setValue(net.minecraft.world.level.block.DoorBlock.HALF, net.minecraft.world.level.block.state.properties.DoubleBlockHalf.UPPER), 18);
+        heavy(weapon);
+        var now = level.getBlockState(door);
+        return now.is(Blocks.IRON_DOOR) && now.getValue(net.minecraft.world.level.block.DoorBlock.OPEN);
+    }
+
     /** Lays one down and waits for it. */
     private ThrownGrenade explode(String name, BlockPos floor, int z) {
         ThrownGrenade grenade = new ThrownGrenade(level, player, item(name, 1));
@@ -649,7 +793,7 @@ final class FireTest {
         check.accept("a clean gun takes no kit", GunItem.state(entity.gun()).wear() == 0 && !menu.clickMenuButton(player, GunsmithMenu.cleanButton(4)));
 
         long made = server.getRecipeManager().getRecipes().stream().filter(r -> r.value() instanceof GunsmithingRecipe).count();
-        check.accept("everything can be made: " + made, made == GunParts.all().size() + Round.all().size() + Round.builtIn().size() + Grenade.builtIn().size() + 2 + (SCRIPTS ? 1 : 0) && Pages.collect(server).size() == made);
+        check.accept("everything can be made: " + made, made == GunParts.all().size() + Round.all().size() + Round.builtIn().size() + Grenade.builtIn().size() + Melee.builtIn().size() + 2 + (SCRIPTS ? 1 : 0) && Pages.collect(server).size() == made);
         player.getInventory().clearContent();
         player.containerMenu = menu;
         player.getInventory().setItem(0, new ItemStack(Items.COPPER_INGOT, 5));

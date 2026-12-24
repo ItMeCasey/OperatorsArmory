@@ -1,0 +1,15 @@
+{
+  "damage": 6,
+  "speed": 1.7,
+  "reach": 3.3,
+  "durability": 450,
+  "tool": "sword",
+  "heavy": {
+    "blow": "overhead",
+    "damage": 11,
+    "windup": 10,
+    "reach": 3.5,
+    "pierce": 0.1,
+    "knockback": 0.3
+  }
+}

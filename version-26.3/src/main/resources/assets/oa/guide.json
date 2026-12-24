@@ -142,6 +142,27 @@
       ]
     },
     {
+      "key": "melee",
+      "icon": "oa:knife_combat",
+      "pages": [
+        {
+          "key": "melee.1"
+        },
+        {
+          "key": "melee.2"
+        },
+        {
+          "key": "melee.3"
+        },
+        {
+          "key": "melee.4"
+        },
+        {
+          "key": "melee.5"
+        }
+      ]
+    },
+    {
       "key": "care",
       "icon": "oa:cleaning_kit",
       "pages": [
@@ -2262,6 +2283,156 @@
           "key": "recipes",
           "recipes": [
             {
+              "result": "oa:knife_combat",
+              "count": 1,
+              "cells": [
+                {
+                  "item": "minecraft:iron_ingot",
+                  "count": 3
+                },
+                {
+                  "item": "minecraft:black_dye",
+                  "count": 1
+                }
+              ]
+            },
+            {
+              "result": "oa:knife_karambit",
+              "count": 1,
+              "cells": [
+                {
+                  "item": "minecraft:iron_ingot",
+                  "count": 3
+                },
+                {
+                  "item": "minecraft:yellow_dye",
+                  "count": 1
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
+            {
+              "result": "oa:knife_push",
+              "count": 1,
+              "cells": [
+                {
+                  "item": "minecraft:iron_ingot",
+                  "count": 2
+                },
+                {
+                  "item": "minecraft:black_dye",
+                  "count": 1
+                }
+              ]
+            },
+            {
+              "result": "oa:tomahawk",
+              "count": 1,
+              "cells": [
+                {
+                  "item": "minecraft:iron_ingot",
+                  "count": 4
+                },
+                {
+                  "item": "minecraft:black_dye",
+                  "count": 1
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
+            {
+              "result": "oa:machete",
+              "count": 1,
+              "cells": [
+                {
+                  "item": "minecraft:iron_ingot",
+                  "count": 4
+                },
+                {
+                  "item": "#minecraft:planks",
+                  "count": 1
+                }
+              ]
+            },
+            {
+              "result": "oa:entrenching_shovel",
+              "count": 1,
+              "cells": [
+                {
+                  "item": "minecraft:iron_ingot",
+                  "count": 4
+                },
+                {
+                  "item": "minecraft:stick",
+                  "count": 1
+                },
+                {
+                  "item": "minecraft:black_dye",
+                  "count": 1
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
+            {
+              "result": "oa:crowbar",
+              "count": 1,
+              "cells": [
+                {
+                  "item": "minecraft:iron_ingot",
+                  "count": 5
+                },
+                {
+                  "item": "minecraft:red_dye",
+                  "count": 1
+                }
+              ]
+            },
+            {
+              "result": "oa:sledgehammer",
+              "count": 1,
+              "cells": [
+                {
+                  "item": "minecraft:iron_ingot",
+                  "count": 9
+                },
+                {
+                  "item": "minecraft:stick",
+                  "count": 2
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
+            {
+              "result": "oa:baton",
+              "count": 1,
+              "cells": [
+                {
+                  "item": "minecraft:iron_ingot",
+                  "count": 3
+                },
+                {
+                  "item": "minecraft:black_dye",
+                  "count": 1
+                }
+              ]
+            },
+            {
               "result": "oa:ammo_box",
               "count": 1,
               "cells": [
@@ -2274,7 +2445,12 @@
                   "count": 1
                 }
               ]
-            },
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
             {
               "result": "oa:cleaning_kit",
               "count": 1,
@@ -2296,12 +2472,7 @@
                   "count": 1
                 }
               ]
-            }
-          ]
-        },
-        {
-          "key": "recipes",
-          "recipes": [
+            },
             {
               "result": "oa:iw4_lower",
               "count": 1,
@@ -2315,7 +2486,12 @@
                   "count": 1
                 }
               ]
-            },
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
             {
               "result": "oa:iw4_upper",
               "count": 1,
@@ -2325,12 +2501,7 @@
                   "count": 5
                 }
               ]
-            }
-          ]
-        },
-        {
-          "key": "recipes",
-          "recipes": [
+            },
             {
               "result": "oa:iw4_handle",
               "count": 1,
@@ -2340,7 +2511,12 @@
                   "count": 1
                 }
               ]
-            },
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
             {
               "result": "oa:iw4_barrel_short",
               "count": 1,
@@ -2350,12 +2526,7 @@
                   "count": 5
                 }
               ]
-            }
-          ]
-        },
-        {
-          "key": "recipes",
-          "recipes": [
+            },
             {
               "result": "oa:iw4_barrel_long",
               "count": 1,
@@ -2365,7 +2536,12 @@
                   "count": 7
                 }
               ]
-            },
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
             {
               "result": "oa:iw4_gas_block",
               "count": 1,
@@ -2375,12 +2551,7 @@
                   "count": 1
                 }
               ]
-            }
-          ]
-        },
-        {
-          "key": "recipes",
-          "recipes": [
+            },
             {
               "result": "oa:iw4_handguard_slotted",
               "count": 1,
@@ -2390,7 +2561,12 @@
                   "count": 3
                 }
               ]
-            },
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
             {
               "result": "oa:iw4_handguard_quad",
               "count": 1,
@@ -2400,12 +2576,7 @@
                   "count": 4
                 }
               ]
-            }
-          ]
-        },
-        {
-          "key": "recipes",
-          "recipes": [
+            },
             {
               "result": "oa:iw4_tube",
               "count": 1,
@@ -2415,7 +2586,12 @@
                   "count": 2
                 }
               ]
-            },
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
             {
               "result": "oa:iw4_stock_adjustable",
               "count": 1,
@@ -2429,12 +2605,7 @@
                   "count": 2
                 }
               ]
-            }
-          ]
-        },
-        {
-          "key": "recipes",
-          "recipes": [
+            },
             {
               "result": "oa:iw4_stock_fixed",
               "count": 1,
@@ -2448,7 +2619,12 @@
                   "count": 3
                 }
               ]
-            },
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
             {
               "result": "oa:iw4_grip",
               "count": 1,
@@ -2462,12 +2638,7 @@
                   "count": 1
                 }
               ]
-            }
-          ]
-        },
-        {
-          "key": "recipes",
-          "recipes": [
+            },
             {
               "result": "oa:iw4_magazine",
               "count": 1,
@@ -2481,7 +2652,12 @@
                   "count": 1
                 }
               ]
-            },
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
             {
               "result": "oa:iw4_brake",
               "count": 1,
@@ -2491,12 +2667,7 @@
                   "count": 2
                 }
               ]
-            }
-          ]
-        },
-        {
-          "key": "recipes",
-          "recipes": [
+            },
             {
               "result": "oa:zk47_receiver",
               "count": 1,
@@ -2510,7 +2681,12 @@
                   "count": 1
                 }
               ]
-            },
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
             {
               "result": "oa:zk47_barrel",
               "count": 1,
@@ -2520,12 +2696,7 @@
                   "count": 7
                 }
               ]
-            }
-          ]
-        },
-        {
-          "key": "recipes",
-          "recipes": [
+            },
             {
               "result": "oa:zk47_gas_tube",
               "count": 1,
@@ -2539,7 +2710,12 @@
                   "count": 1
                 }
               ]
-            },
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
             {
               "result": "oa:zk47_handguard_wood",
               "count": 1,
@@ -2553,12 +2729,7 @@
                   "count": 3
                 }
               ]
-            }
-          ]
-        },
-        {
-          "key": "recipes",
-          "recipes": [
+            },
             {
               "result": "oa:zk47_handguard_rail",
               "count": 1,
@@ -2568,7 +2739,12 @@
                   "count": 4
                 }
               ]
-            },
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
             {
               "result": "oa:zk47_cover",
               "count": 1,
@@ -2578,12 +2754,7 @@
                   "count": 2
                 }
               ]
-            }
-          ]
-        },
-        {
-          "key": "recipes",
-          "recipes": [
+            },
             {
               "result": "oa:zk47_cover_rail",
               "count": 1,
@@ -2593,7 +2764,12 @@
                   "count": 3
                 }
               ]
-            },
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
             {
               "result": "oa:zk47_stock_wood",
               "count": 1,
@@ -2607,12 +2783,7 @@
                   "count": 4
                 }
               ]
-            }
-          ]
-        },
-        {
-          "key": "recipes",
-          "recipes": [
+            },
             {
               "result": "oa:zk47_stock_folding",
               "count": 1,
@@ -2622,7 +2793,12 @@
                   "count": 4
                 }
               ]
-            },
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
             {
               "result": "oa:zk47_grip",
               "count": 1,
@@ -2636,12 +2812,7 @@
                   "count": 1
                 }
               ]
-            }
-          ]
-        },
-        {
-          "key": "recipes",
-          "recipes": [
+            },
             {
               "result": "oa:zk47_magazine",
               "count": 1,
@@ -2651,7 +2822,12 @@
                   "count": 2
                 }
               ]
-            },
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
             {
               "result": "oa:zk47_brake",
               "count": 1,
@@ -2661,12 +2837,7 @@
                   "count": 1
                 }
               ]
-            }
-          ]
-        },
-        {
-          "key": "recipes",
-          "recipes": [
+            },
             {
               "result": "oa:m9c_frame",
               "count": 1,
@@ -2684,7 +2855,12 @@
                   "count": 1
                 }
               ]
-            },
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
             {
               "result": "oa:m9c_slide",
               "count": 1,
@@ -2694,12 +2870,7 @@
                   "count": 4
                 }
               ]
-            }
-          ]
-        },
-        {
-          "key": "recipes",
-          "recipes": [
+            },
             {
               "result": "oa:m9c_barrel",
               "count": 1,
@@ -2709,7 +2880,12 @@
                   "count": 2
                 }
               ]
-            },
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
             {
               "result": "oa:m9c_magazine",
               "count": 1,
@@ -2719,12 +2895,7 @@
                   "count": 1
                 }
               ]
-            }
-          ]
-        },
-        {
-          "key": "recipes",
-          "recipes": [
+            },
             {
               "result": "oa:suppressor",
               "count": 1,
@@ -2738,7 +2909,12 @@
                   "count": 1
                 }
               ]
-            },
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
             {
               "result": "oa:holo_sight",
               "count": 1,
@@ -2760,12 +2936,7 @@
                   "count": 1
                 }
               ]
-            }
-          ]
-        },
-        {
-          "key": "recipes",
-          "recipes": [
+            },
             {
               "result": "oa:scope",
               "count": 1,
@@ -2783,7 +2954,12 @@
                   "count": 2
                 }
               ]
-            },
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
             {
               "result": "oa:micro_dot",
               "count": 1,
@@ -2801,12 +2977,7 @@
                   "count": 1
                 }
               ]
-            }
-          ]
-        },
-        {
-          "key": "recipes",
-          "recipes": [
+            },
             {
               "result": "oa:rear_sight",
               "count": 1,
@@ -2816,7 +2987,12 @@
                   "count": 1
                 }
               ]
-            },
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
             {
               "result": "oa:front_sight",
               "count": 1,
@@ -2826,12 +3002,7 @@
                   "count": 1
                 }
               ]
-            }
-          ]
-        },
-        {
-          "key": "recipes",
-          "recipes": [
+            },
             {
               "result": "oa:laser",
               "count": 1,
@@ -2853,7 +3024,12 @@
                   "count": 1
                 }
               ]
-            },
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
             {
               "result": "oa:laser_yellow",
               "count": 1,
@@ -2875,12 +3051,7 @@
                   "count": 1
                 }
               ]
-            }
-          ]
-        },
-        {
-          "key": "recipes",
-          "recipes": [
+            },
             {
               "result": "oa:laser_green",
               "count": 1,
@@ -2902,7 +3073,12 @@
                   "count": 1
                 }
               ]
-            },
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
             {
               "result": "oa:laser_cyan",
               "count": 1,
@@ -2924,12 +3100,7 @@
                   "count": 1
                 }
               ]
-            }
-          ]
-        },
-        {
-          "key": "recipes",
-          "recipes": [
+            },
             {
               "result": "oa:laser_blue",
               "count": 1,
@@ -2951,7 +3122,12 @@
                   "count": 1
                 }
               ]
-            },
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
             {
               "result": "oa:laser_purple",
               "count": 1,
@@ -2973,12 +3149,7 @@
                   "count": 1
                 }
               ]
-            }
-          ]
-        },
-        {
-          "key": "recipes",
-          "recipes": [
+            },
             {
               "result": "oa:foregrip",
               "count": 1,
@@ -2992,7 +3163,12 @@
                   "count": 1
                 }
               ]
-            },
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
             {
               "result": "oa:weapon_light",
               "count": 1,
@@ -3010,12 +3186,7 @@
                   "count": 2
                 }
               ]
-            }
-          ]
-        },
-        {
-          "key": "recipes",
-          "recipes": [
+            },
             {
               "result": "oa:pistol_light",
               "count": 1,
@@ -3033,7 +3204,12 @@
                   "count": 1
                 }
               ]
-            },
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
             {
               "result": "oa:rail_section_short",
               "count": 1,
@@ -3043,12 +3219,7 @@
                   "count": 1
                 }
               ]
-            }
-          ]
-        },
-        {
-          "key": "recipes",
-          "recipes": [
+            },
             {
               "result": "oa:rail_section_long",
               "count": 1,
@@ -3058,7 +3229,12 @@
                   "count": 2
                 }
               ]
-            },
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
             {
               "result": "oa:g12_receiver",
               "count": 1,
@@ -3072,12 +3248,7 @@
                   "count": 1
                 }
               ]
-            }
-          ]
-        },
-        {
-          "key": "recipes",
-          "recipes": [
+            },
             {
               "result": "oa:g12_barrel_short",
               "count": 1,
@@ -3087,7 +3258,12 @@
                   "count": 5
                 }
               ]
-            },
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
             {
               "result": "oa:g12_barrel_long",
               "count": 1,
@@ -3097,12 +3273,7 @@
                   "count": 7
                 }
               ]
-            }
-          ]
-        },
-        {
-          "key": "recipes",
-          "recipes": [
+            },
             {
               "result": "oa:g12_tube_standard",
               "count": 1,
@@ -3112,7 +3283,12 @@
                   "count": 2
                 }
               ]
-            },
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
             {
               "result": "oa:g12_tube_extended",
               "count": 1,
@@ -3122,12 +3298,7 @@
                   "count": 3
                 }
               ]
-            }
-          ]
-        },
-        {
-          "key": "recipes",
-          "recipes": [
+            },
             {
               "result": "oa:g12_pump_poly",
               "count": 1,
@@ -3141,7 +3312,12 @@
                   "count": 1
                 }
               ]
-            },
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
             {
               "result": "oa:g12_pump_wood",
               "count": 1,
@@ -3155,12 +3331,7 @@
                   "count": 2
                 }
               ]
-            }
-          ]
-        },
-        {
-          "key": "recipes",
-          "recipes": [
+            },
             {
               "result": "oa:g12_pump_rail",
               "count": 1,
@@ -3170,7 +3341,12 @@
                   "count": 3
                 }
               ]
-            },
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
             {
               "result": "oa:g12_stock_poly",
               "count": 1,
@@ -3184,12 +3360,7 @@
                   "count": 3
                 }
               ]
-            }
-          ]
-        },
-        {
-          "key": "recipes",
-          "recipes": [
+            },
             {
               "result": "oa:g12_stock_wood",
               "count": 1,
@@ -3203,7 +3374,12 @@
                   "count": 4
                 }
               ]
-            },
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
             {
               "result": "oa:g12_stock_adapter",
               "count": 1,
@@ -3213,12 +3389,7 @@
                   "count": 2
                 }
               ]
-            }
-          ]
-        },
-        {
-          "key": "recipes",
-          "recipes": [
+            },
             {
               "result": "oa:g12_top_rail",
               "count": 1,
@@ -3228,7 +3399,12 @@
                   "count": 1
                 }
               ]
-            },
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
             {
               "result": "oa:g12_shell_carrier",
               "count": 1,
@@ -3242,12 +3418,7 @@
                   "count": 1
                 }
               ]
-            }
-          ]
-        },
-        {
-          "key": "recipes",
-          "recipes": [
+            },
             {
               "result": "oa:choke_breacher",
               "count": 1,
@@ -3257,7 +3428,12 @@
                   "count": 2
                 }
               ]
-            },
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
             {
               "result": "oa:suppressor_shotgun",
               "count": 1,
@@ -3271,12 +3447,7 @@
                   "count": 2
                 }
               ]
-            }
-          ]
-        },
-        {
-          "key": "recipes",
-          "recipes": [
+            },
             {
               "result": "oa:m9k_receiver",
               "count": 1,
@@ -3290,7 +3461,12 @@
                   "count": 1
                 }
               ]
-            },
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
             {
               "result": "oa:m9k_barrel_short",
               "count": 1,
@@ -3300,12 +3476,7 @@
                   "count": 3
                 }
               ]
-            }
-          ]
-        },
-        {
-          "key": "recipes",
-          "recipes": [
+            },
             {
               "result": "oa:m9k_barrel_long",
               "count": 1,
@@ -3315,7 +3486,12 @@
                   "count": 4
                 }
               ]
-            },
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
             {
               "result": "oa:m9k_barrel_silent",
               "count": 1,
@@ -3329,12 +3505,7 @@
                   "count": 1
                 }
               ]
-            }
-          ]
-        },
-        {
-          "key": "recipes",
-          "recipes": [
+            },
             {
               "result": "oa:m9k_handguard_poly",
               "count": 1,
@@ -3348,7 +3519,12 @@
                   "count": 2
                 }
               ]
-            },
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
             {
               "result": "oa:m9k_handguard_slotted",
               "count": 1,
@@ -3358,12 +3534,7 @@
                   "count": 2
                 }
               ]
-            }
-          ]
-        },
-        {
-          "key": "recipes",
-          "recipes": [
+            },
             {
               "result": "oa:m9k_handguard_quad",
               "count": 1,
@@ -3373,7 +3544,12 @@
                   "count": 3
                 }
               ]
-            },
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
             {
               "result": "oa:m9k_stock_folding",
               "count": 1,
@@ -3383,12 +3559,7 @@
                   "count": 3
                 }
               ]
-            }
-          ]
-        },
-        {
-          "key": "recipes",
-          "recipes": [
+            },
             {
               "result": "oa:m9k_stock_pdw",
               "count": 1,
@@ -3402,7 +3573,12 @@
                   "count": 1
                 }
               ]
-            },
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
             {
               "result": "oa:m9k_stock_adapter",
               "count": 1,
@@ -3412,12 +3588,7 @@
                   "count": 1
                 }
               ]
-            }
-          ]
-        },
-        {
-          "key": "recipes",
-          "recipes": [
+            },
             {
               "result": "oa:m9k_magazine",
               "count": 1,
@@ -3427,7 +3598,12 @@
                   "count": 2
                 }
               ]
-            },
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
             {
               "result": "oa:m9k_magazine_short",
               "count": 1,
@@ -3437,12 +3613,7 @@
                   "count": 1
                 }
               ]
-            }
-          ]
-        },
-        {
-          "key": "recipes",
-          "recipes": [
+            },
             {
               "result": "oa:ap30_action",
               "count": 1,
@@ -3456,7 +3627,12 @@
                   "count": 1
                 }
               ]
-            },
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
             {
               "result": "oa:ap30_bolt",
               "count": 1,
@@ -3466,12 +3642,7 @@
                   "count": 3
                 }
               ]
-            }
-          ]
-        },
-        {
-          "key": "recipes",
-          "recipes": [
+            },
             {
               "result": "oa:ap30_barrel_short",
               "count": 1,
@@ -3481,7 +3652,12 @@
                   "count": 7
                 }
               ]
-            },
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
             {
               "result": "oa:ap30_barrel_long",
               "count": 1,
@@ -3491,12 +3667,7 @@
                   "count": 9
                 }
               ]
-            }
-          ]
-        },
-        {
-          "key": "recipes",
-          "recipes": [
+            },
             {
               "result": "oa:ap30_chassis",
               "count": 1,
@@ -3510,7 +3681,12 @@
                   "count": 2
                 }
               ]
-            },
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
             {
               "result": "oa:ap30_chassis_walnut",
               "count": 1,
@@ -3524,12 +3700,7 @@
                   "count": 6
                 }
               ]
-            }
-          ]
-        },
-        {
-          "key": "recipes",
-          "recipes": [
+            },
             {
               "result": "oa:ap30_stock",
               "count": 1,
@@ -3543,7 +3714,12 @@
                   "count": 2
                 }
               ]
-            },
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
             {
               "result": "oa:ap30_stock_adapter",
               "count": 1,
@@ -3553,12 +3729,7 @@
                   "count": 1
                 }
               ]
-            }
-          ]
-        },
-        {
-          "key": "recipes",
-          "recipes": [
+            },
             {
               "result": "oa:ap30_magazine",
               "count": 1,
@@ -3568,7 +3739,12 @@
                   "count": 2
                 }
               ]
-            },
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
             {
               "result": "oa:ap30_magazine_short",
               "count": 1,
@@ -3578,12 +3754,7 @@
                   "count": 1
                 }
               ]
-            }
-          ]
-        },
-        {
-          "key": "recipes",
-          "recipes": [
+            },
             {
               "result": "oa:iw10_lower",
               "count": 1,
@@ -3597,7 +3768,12 @@
                   "count": 1
                 }
               ]
-            },
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
             {
               "result": "oa:iw10_upper",
               "count": 1,
@@ -3607,12 +3783,7 @@
                   "count": 6
                 }
               ]
-            }
-          ]
-        },
-        {
-          "key": "recipes",
-          "recipes": [
+            },
             {
               "result": "oa:iw10_barrel_short",
               "count": 1,
@@ -3622,7 +3793,12 @@
                   "count": 6
                 }
               ]
-            },
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
             {
               "result": "oa:iw10_barrel_long",
               "count": 1,
@@ -3632,12 +3808,7 @@
                   "count": 8
                 }
               ]
-            }
-          ]
-        },
-        {
-          "key": "recipes",
-          "recipes": [
+            },
             {
               "result": "oa:iw10_handguard_slotted",
               "count": 1,
@@ -3647,7 +3818,12 @@
                   "count": 4
                 }
               ]
-            },
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
             {
               "result": "oa:iw10_handguard_quad",
               "count": 1,
@@ -3657,12 +3833,7 @@
                   "count": 5
                 }
               ]
-            }
-          ]
-        },
-        {
-          "key": "recipes",
-          "recipes": [
+            },
             {
               "result": "oa:iw10_magazine",
               "count": 1,
@@ -3676,7 +3847,12 @@
                   "count": 1
                 }
               ]
-            },
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
             {
               "result": "oa:iw10_magazine_short",
               "count": 1,
@@ -3690,12 +3866,7 @@
                   "count": 1
                 }
               ]
-            }
-          ]
-        },
-        {
-          "key": "recipes",
-          "recipes": [
+            },
             {
               "result": "oa:iw60_receiver",
               "count": 1,
@@ -3709,7 +3880,12 @@
                   "count": 2
                 }
               ]
-            },
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
             {
               "result": "oa:iw60_cover",
               "count": 1,
@@ -3719,12 +3895,7 @@
                   "count": 3
                 }
               ]
-            }
-          ]
-        },
-        {
-          "key": "recipes",
-          "recipes": [
+            },
             {
               "result": "oa:iw60_cover_rail",
               "count": 1,
@@ -3734,7 +3905,12 @@
                   "count": 4
                 }
               ]
-            },
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
             {
               "result": "oa:iw60_barrel_short",
               "count": 1,
@@ -3744,12 +3920,7 @@
                   "count": 8
                 }
               ]
-            }
-          ]
-        },
-        {
-          "key": "recipes",
-          "recipes": [
+            },
             {
               "result": "oa:iw60_barrel_long",
               "count": 1,
@@ -3759,7 +3930,12 @@
                   "count": 10
                 }
               ]
-            },
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
             {
               "result": "oa:iw60_handguard_poly",
               "count": 1,
@@ -3773,12 +3949,7 @@
                   "count": 2
                 }
               ]
-            }
-          ]
-        },
-        {
-          "key": "recipes",
-          "recipes": [
+            },
             {
               "result": "oa:iw60_handguard_rail",
               "count": 1,
@@ -3788,7 +3959,12 @@
                   "count": 4
                 }
               ]
-            },
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
             {
               "result": "oa:iw60_box",
               "count": 1,
@@ -3802,12 +3978,7 @@
                   "count": 1
                 }
               ]
-            }
-          ]
-        },
-        {
-          "key": "recipes",
-          "recipes": [
+            },
             {
               "result": "oa:iw60_box_large",
               "count": 1,
@@ -3821,7 +3992,12 @@
                   "count": 2
                 }
               ]
-            },
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
             {
               "result": "oa:r6_frame",
               "count": 1,
@@ -3835,12 +4011,7 @@
                   "count": 1
                 }
               ]
-            }
-          ]
-        },
-        {
-          "key": "recipes",
-          "recipes": [
+            },
             {
               "result": "oa:r6_cylinder",
               "count": 1,
@@ -3850,7 +4021,12 @@
                   "count": 3
                 }
               ]
-            },
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
             {
               "result": "oa:r6_cylinder_heavy",
               "count": 1,
@@ -3860,12 +4036,7 @@
                   "count": 4
                 }
               ]
-            }
-          ]
-        },
-        {
-          "key": "recipes",
-          "recipes": [
+            },
             {
               "result": "oa:r6_barrel_short",
               "count": 1,
@@ -3875,7 +4046,12 @@
                   "count": 1
                 }
               ]
-            },
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
             {
               "result": "oa:r6_barrel_medium",
               "count": 1,
@@ -3885,12 +4061,7 @@
                   "count": 2
                 }
               ]
-            }
-          ]
-        },
-        {
-          "key": "recipes",
-          "recipes": [
+            },
             {
               "result": "oa:r6_barrel_long",
               "count": 1,
@@ -3900,7 +4071,12 @@
                   "count": 3
                 }
               ]
-            },
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
             {
               "result": "oa:r6_grip_wood",
               "count": 1,
@@ -3914,12 +4090,7 @@
                   "count": 1
                 }
               ]
-            }
-          ]
-        },
-        {
-          "key": "recipes",
-          "recipes": [
+            },
             {
               "result": "oa:r6_grip_rubber",
               "count": 1,
@@ -3933,7 +4104,12 @@
                   "count": 1
                 }
               ]
-            },
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
             {
               "result": "oa:flash_hider",
               "count": 1,
@@ -3943,12 +4119,7 @@
                   "count": 1
                 }
               ]
-            }
-          ]
-        },
-        {
-          "key": "recipes",
-          "recipes": [
+            },
             {
               "result": "oa:compensator",
               "count": 1,
@@ -3958,7 +4129,12 @@
                   "count": 2
                 }
               ]
-            },
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
             {
               "result": "oa:suppressor_compact",
               "count": 1,
@@ -3972,12 +4148,7 @@
                   "count": 1
                 }
               ]
-            }
-          ]
-        },
-        {
-          "key": "recipes",
-          "recipes": [
+            },
             {
               "result": "oa:bipod",
               "count": 1,
@@ -3987,7 +4158,12 @@
                   "count": 3
                 }
               ]
-            },
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
             {
               "result": "oa:angled_grip",
               "count": 1,
@@ -4001,12 +4177,7 @@
                   "count": 1
                 }
               ]
-            }
-          ]
-        },
-        {
-          "key": "recipes",
-          "recipes": [
+            },
             {
               "result": "oa:stubby_grip",
               "count": 1,
@@ -4020,7 +4191,12 @@
                   "count": 1
                 }
               ]
-            },
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
             {
               "result": "oa:tube_dot",
               "count": 1,
@@ -4038,12 +4214,7 @@
                   "count": 1
                 }
               ]
-            }
-          ]
-        },
-        {
-          "key": "recipes",
-          "recipes": [
+            },
             {
               "result": "oa:prism_scope",
               "count": 1,
@@ -4061,7 +4232,12 @@
                   "count": 1
                 }
               ]
-            },
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
             {
               "result": "oa:long_scope",
               "count": 1,
@@ -4079,12 +4255,7 @@
                   "count": 3
                 }
               ]
-            }
-          ]
-        },
-        {
-          "key": "recipes",
-          "recipes": [
+            },
             {
               "result": "oa:magnifier",
               "count": 1,
@@ -4102,7 +4273,12 @@
                   "count": 1
                 }
               ]
-            },
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
             {
               "result": "oa:pistol_laser",
               "count": 1,
@@ -4124,12 +4300,7 @@
                   "count": 1
                 }
               ]
-            }
-          ]
-        },
-        {
-          "key": "recipes",
-          "recipes": [
+            },
             {
               "result": "oa:pistol_laser_yellow",
               "count": 1,
@@ -4151,7 +4322,12 @@
                   "count": 1
                 }
               ]
-            },
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
             {
               "result": "oa:pistol_laser_green",
               "count": 1,
@@ -4173,12 +4349,7 @@
                   "count": 1
                 }
               ]
-            }
-          ]
-        },
-        {
-          "key": "recipes",
-          "recipes": [
+            },
             {
               "result": "oa:pistol_laser_cyan",
               "count": 1,
@@ -4200,7 +4371,12 @@
                   "count": 1
                 }
               ]
-            },
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
             {
               "result": "oa:pistol_laser_blue",
               "count": 1,
@@ -4222,12 +4398,7 @@
                   "count": 1
                 }
               ]
-            }
-          ]
-        },
-        {
-          "key": "recipes",
-          "recipes": [
+            },
             {
               "result": "oa:pistol_laser_purple",
               "count": 1,
@@ -4249,7 +4420,12 @@
                   "count": 1
                 }
               ]
-            },
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
             {
               "result": "oa:pistol_combo",
               "count": 1,
@@ -4271,12 +4447,7 @@
                   "count": 1
                 }
               ]
-            }
-          ]
-        },
-        {
-          "key": "recipes",
-          "recipes": [
+            },
             {
               "result": "oa:iw4_magazine_short",
               "count": 1,
@@ -4290,7 +4461,12 @@
                   "count": 1
                 }
               ]
-            },
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
             {
               "result": "oa:iw4_drum",
               "count": 1,
@@ -4304,12 +4480,7 @@
                   "count": 1
                 }
               ]
-            }
-          ]
-        },
-        {
-          "key": "recipes",
-          "recipes": [
+            },
             {
               "result": "oa:zk47_drum",
               "count": 1,
@@ -4319,7 +4490,12 @@
                   "count": 5
                 }
               ]
-            },
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
             {
               "result": "oa:m9c_magazine_long",
               "count": 1,
@@ -4329,12 +4505,7 @@
                   "count": 2
                 }
               ]
-            }
-          ]
-        },
-        {
-          "key": "recipes",
-          "recipes": [
+            },
             {
               "result": "oa:iw4_barrel_rifle",
               "count": 1,
@@ -4344,7 +4515,12 @@
                   "count": 8
                 }
               ]
-            },
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
             {
               "result": "oa:iw4_handguard_long",
               "count": 1,
@@ -4354,12 +4530,7 @@
                   "count": 4
                 }
               ]
-            }
-          ]
-        },
-        {
-          "key": "recipes",
-          "recipes": [
+            },
             {
               "result": "oa:iw4_stock_skeleton",
               "count": 1,
@@ -4373,7 +4544,12 @@
                   "count": 1
                 }
               ]
-            },
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
             {
               "result": "oa:iw4_stock_precision",
               "count": 1,

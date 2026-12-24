@@ -20,6 +20,7 @@ import goods
 import flat
 import grenades
 import guide
+import melee
 import rounds
 import sounds
 from draw import CORNERS, FACES, GLOWS, bounds, grown, paint, size
@@ -105,6 +106,11 @@ def display(name):
                  "ground": at((0, 0, 90), .26 if gun not in PISTOLS else .4, mid, (0, 1, 0)), "fixed": at((0, -90, 0), min(.95, 21.0 / long), mid), "gui": at((25, -50, 0), 14.0 / long, mid)}
     else:
         lo, hi = CORNERS[name].min(0), CORNERS[name].max(0); mid = (lo + hi) / 2; k = min(.8, 10 / (hi - lo).max())
+        if name in melee.HOLDS:
+            turn, first, across, third = melee.HOLDS[name]
+            views = {"thirdperson": at(across, third, (0, 0, 0), (0, 0, .4)), "firstperson": at(turn, first, (0, 0, 0), (0, 2.2, 0)), "ground": at((0, 0, 90), min(.5, 12 / (hi - lo).max()), mid, (0, 1, 0)),
+                     "fixed": at((45, -90, 0), min(1.2, 19 / (hi - lo).max()), mid), "gui": at((25, -50, 0), k, mid)}
+            return {("firstperson_righthand" if v == "firstperson" else "thirdperson_righthand" if v == "thirdperson" else v): q for v, q in views.items()}
         views = {"thirdperson": at((0, 0, 0), min(k, .4), mid, (0, 2, 0)), "firstperson": at((0, -20, 0), min(k, .6), mid, (0, 3, 0)), "ground": at((0, 0, 0), min(k, .4), mid, (0, 1, 0)),
                  "fixed": at((0, -90, 0), min(1.2, 16 / (hi - lo).max()), mid), "gui": at((25, -50, 0), k, mid)}
     return {("firstperson_righthand" if k == "firstperson" else "thirdperson_righthand" if k == "thirdperson" else k): v for k, v in views.items()}
@@ -156,10 +162,10 @@ def workbench():
 
 
 LANG = {
-    "block.oa.gunsmith_workbench": "Gunsmith Workbench", "container.oa.field_strip": "Field Strip", "key.oa.field_strip": "Field Strip", "key.oa.reload": "Reload", "key.oa.fire_mode": "Fire Mode", "key.oa.lamp": "Light and Laser", "key.category.oa.main": "Operator's Armory",
+    "block.oa.gunsmith_workbench": "Gunsmith Workbench", "container.oa.field_strip": "Field Strip", "key.oa.field_strip": "Field Strip", "key.oa.reload": "Reload", "key.oa.fire_mode": "Fire Mode", "key.oa.lamp": "Light and Laser", "key.oa.strike": "Gun Butt Strike", "key.category.oa.main": "Operator's Armory",
     **{f"socket.oa.{k}": v for k, v in dict(upper="Upper Receiver", mag="Magazine", grip="Grip", tube="Buffer Tube", barrel="Barrel", handguard="Handguard", handle="Charging Handle", optic="Optic",
                                              muzzle="Muzzle", gas="Gas Block", top="Top Rail", bottom="Bottom Rail", left="Left Rail", right="Right Rail", rail="Rail", mount_left="Left Mount", mount_right="Right Mount", mount_bottom="Bottom Mount", under="Underbarrel", stock="Stock", gas_tube="Gas Tube", cover="Dust Cover", slide="Slide", shell_tube="Tube Magazine", pump="Pump", side="Side Mount", bolt="Bolt", chassis="Chassis", cylinder="Cylinder").items()},
-    **{f"stat.oa.{k}": v for k, v in dict(ergonomics="Ergonomics", vertical_recoil="Vertical Recoil", horizontal_recoil="Horizontal Recoil", velocity="Velocity", accuracy="Accuracy", weight="Weight", noise="Noise", condition="Condition", damage="Damage", penetration="Armor Penetration", recoil="Recoil", heat="Heat", wear="Wear", fuse="Fuse", radius="Radius", duration="Duration").items()},
+    **{f"stat.oa.{k}": v for k, v in dict(ergonomics="Ergonomics", vertical_recoil="Vertical Recoil", horizontal_recoil="Horizontal Recoil", velocity="Velocity", accuracy="Accuracy", weight="Weight", noise="Noise", condition="Condition", damage="Damage", penetration="Armor Penetration", recoil="Recoil", heat="Heat", wear="Wear", fuse="Fuse", radius="Radius", duration="Duration", heavy="Heavy Hit", behind="From Behind", stun="Stun").items()},
     **{f"mode.oa.{k}": v for k, v in dict(auto="Auto", burst="Burst", semi="Semi", pump="Pump", bolt="Bolt", double="Double Action").items()}, **{f"jam.oa.{k}": v for k, v in dict(misfire="Misfire", stovepipe="Stovepipe", double_feed="Double Feed").items()},
     **{f"subtitles.oa.{k}": v[3] for k, v in sounds.SOUNDS.items()}, "death.attack.oa.bullet": "%1$s was shot by %2$s", "death.attack.oa.bullet.item": "%1$s was shot by %2$s using %3$s", "death.attack.oa.grenade": "%1$s was blown up by %2$s", "death.attack.oa.grenade.item": "%1$s was blown up by %2$s using %3$s", "entity.oa.grenade": "Grenade",
     "gui.oa.condition": "%s%%", "gui.oa.build": "Build", "gui.oa.craft": "Craft", "gui.oa.make": "Make", "gui.oa.make_all": "Make All", "gui.oa.guide": "Operator's Armory Guide", "gui.oa.previous": "Previous", "gui.oa.next": "Next", "gui.oa.missing_part": "No %s",
@@ -346,7 +352,14 @@ def main():
     for n, numbers in grenades.GRENADES.items():
         put(DATA.parent / f"grenade/{n}.json", numbers)
     put(DATA.parent / "grenades.json", {"grenades": [oa(n) for n in grenades.GRENADES]})
+    for n, numbers in melee.MELEE.items():
+        put(DATA.parent / f"melee/{n}.json", numbers)
+    put(DATA.parent / "melees.json", {"melee": [oa(n) for n in melee.MELEE]})
     data = ROOT / "version-26.3/src/main/resources/data"
+    for tag, names in melee.TAGS.items():
+        put(data / f"minecraft/tags/item/{tag}.json", {"values": [oa(n) for n in names]})
+    put(data / "oa/tags/block/pried_open.json", {"values": ["#minecraft:doors", "#minecraft:trapdoors", "#minecraft:fence_gates"]})
+    put(data / "oa/tags/block/breached.json", {"values": ["#oa:pried_open", "#oa:fragile"]})
     for n, (count, cost) in goods.RECIPES.items():
         put(data / f"oa/recipe/gunsmithing/{n}.json", {"type": "oa:gunsmithing", "ingredients": [{"item": k, "count": v} for k, v in cost.items()], "result": {"id": oa(n), **({"count": count} if count > 1 else {})}})
     missing = [n for n in (*PARTS, *rounds.TITLES) if n not in goods.RECIPES and n != "guide_book"]
@@ -375,7 +388,7 @@ def main():
         put(data / f"minecraft/tags/damage_type/{tag}.json", {"values": ["oa:bullet"]})
     put(ASSETS / "lang/en_us.json", {"itemGroup.oa": "Operator's Armory", "recipe.oa.gunsmithing": "Gunsmithing", "config.jade.plugin_oa.gunsmith_workbench": "Gunsmith Workbench", "recipe.oa.assembly": "Gun Assembly", "recipe.oa.repair": "Gun Repair", "recipe.oa.loot": "Found in Chests", **LANG, **guide.words(), **{f"item.oa.{n}": p["title"] for n, p in PARTS.items()}, **{f"item.oa.{n}": title for n, title in rounds.TITLES.items()}, **{f"gun.oa.{p['gun']}": p["gun_title"] for p in PARTS.values() if "gun" in p}})
     put(ROOT / "common/src/test/resources/rail_positions.json", rails)
-    stale = [f for d in (ASSETS / "models", ASSETS / "textures", ASSETS / "items", ASSETS / "blockstates", DATA, DATA.parent / "round", DATA.parent / "grenade", data / "oa/recipe") for f in d.rglob("*") if f.is_file() and f not in OUT and f.parent != PICTURES]
+    stale = [f for d in (ASSETS / "models", ASSETS / "textures", ASSETS / "items", ASSETS / "blockstates", DATA, DATA.parent / "round", DATA.parent / "grenade", DATA.parent / "melee", data / "oa/recipe") for f in d.rglob("*") if f.is_file() and f not in OUT and f.parent != PICTURES]
     # scripts/guide_pictures.py cuts these out of the client tour's frames
     lost = [PICTURES / f"{name}.png" for name in guide.pictures() if not (PICTURES / f"{name}.png").is_file()]
     if "--check" in sys.argv:

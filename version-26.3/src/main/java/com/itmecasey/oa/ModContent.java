@@ -7,12 +7,14 @@ import com.itmecasey.oa.fire.ThrownGrenade;
 import com.itmecasey.oa.gun.Grenade;
 import com.itmecasey.oa.gun.GunParts;
 import com.itmecasey.oa.gun.GunState;
+import com.itmecasey.oa.gun.Melee;
 import com.itmecasey.oa.gun.PartTree;
 import com.itmecasey.oa.gun.Round;
 import com.itmecasey.oa.guide.GuideBookItem;
 import com.itmecasey.oa.item.AmmoBoxItem;
 import com.itmecasey.oa.item.GrenadeItem;
 import com.itmecasey.oa.item.HolderItem;
+import com.itmecasey.oa.item.MeleeItem;
 import com.itmecasey.oa.item.RoundItem;
 import com.itmecasey.oa.item.Rounds;
 import com.itmecasey.oa.recipe.GunsmithingRecipe;
@@ -95,6 +97,10 @@ public final class ModContent {
     public static final DataComponentType<Boolean> PULLED = DataComponentType.<Boolean>builder()
             .persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL).ignoreSwapAnimation().build();
 
+    /** On a melee weapon that is wound up for a heavy hit. */
+    public static final DataComponentType<Boolean> RAISED = DataComponentType.<Boolean>builder()
+            .persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL).ignoreSwapAnimation().build();
+
     public static final RecipeSerializer<GunsmithingRecipe> GUNSMITHING_SERIALIZER = new RecipeSerializer<>(GunsmithingRecipe.CODEC, GunsmithingRecipe.STREAM);
     public static final RecipeType<GunsmithingRecipe> GUNSMITHING = new RecipeType<>() {
         @Override
@@ -106,7 +112,11 @@ public final class ModContent {
     public static final ResourceKey<DamageType> GRENADE = ResourceKey.create(Registries.DAMAGE_TYPE, id("grenade"));
     /** What a frag grenade breaks. */
     public static final TagKey<Block> FRAGILE = TagKey.create(Registries.BLOCK, id("fragile"));
-    /** What a flashbang does nothing to. */
+    /** What a heavy hit with a crowbar opens. */
+    public static final TagKey<Block> PRIED_OPEN = TagKey.create(Registries.BLOCK, id("pried_open"));
+    /** What a heavy hit with a sledgehammer breaks. */
+    public static final TagKey<Block> BREACHED = TagKey.create(Registries.BLOCK, id("breached"));
+    /** What cannot be dazed or stunned. */
     public static final TagKey<EntityType<?>> FLASH_IMMUNE = TagKey.create(Registries.ENTITY_TYPE, id("flash_immune"));
 
     private static final Map<String, SoundEvent> SOUNDS = new LinkedHashMap<>();
@@ -140,6 +150,10 @@ public final class ModContent {
         for (String grenade : Grenade.builtIn().keySet()) {
             String name = grenade.substring(grenade.indexOf(':') + 1);
             ITEMS.put(name, new GrenadeItem(properties(name).stacksTo(8)));
+        }
+        for (Melee melee : Melee.builtIn().values()) {
+            String name = melee.id().substring(melee.id().indexOf(':') + 1);
+            ITEMS.put(name, new MeleeItem(MeleeItem.properties(properties(name), melee)));
         }
         ITEMS.put("cleaning_kit", new Item(properties("cleaning_kit").stacksTo(16)));
     }
