@@ -1,0 +1,15 @@
+{
+  "slots": [
+    "zk47_cover"
+  ],
+  "sockets": {
+    "optic": {
+      "at": [
+        0.0,
+        1.7,
+        6.2
+      ],
+      "accepts": "optic"
+    }
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "slots": [
+    "root"
+  ],
+  "sockets": {
+    "upper": {
+      "at": [
+        0.0,
+        -1.2,
+        0.0
+      ],
+      "accepts": "iw4_upper"
+    },
+    "mag": {
+      "at": [
+        0.0,
+        -4.4,
+        -3.3
+      ],
+      "accepts": "iw4_mag"
+    },
+    "grip": {
+      "at": [
+        0.0,
+        -3.6,
+        3.6
+      ],
+      "accepts": "iw4_grip"
+    },
+    "tube": {
+      "at": [
+        0.0,
+        0.0,
+        7.0
+      ],
+      "accepts": "iw4_tube"
+    }
+  },
+  "gun": "iw4"
+}

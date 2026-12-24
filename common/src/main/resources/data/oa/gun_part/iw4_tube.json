@@ -1,0 +1,15 @@
+{
+  "slots": [
+    "iw4_tube"
+  ],
+  "sockets": {
+    "stock": {
+      "at": [
+        0.0,
+        0.0,
+        2.6
+      ],
+      "accepts": "iw4_stock"
+    }
+  }
+}

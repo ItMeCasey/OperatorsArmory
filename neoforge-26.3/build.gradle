@@ -17,7 +17,9 @@ java.toolchain.languageVersion = JavaLanguageVersion.of(25)
 sourceSets {
     main {
         java.srcDir '../common/src/main/java'
+        java.srcDir '../version-26.3/src/main/java'
         resources.srcDir '../common/src/main/resources'
+        resources.srcDir '../version-26.3/src/main/resources'
         // The headless self test only exists with -PdevTools; release jars never contain it.
         if (project.hasProperty('devTools')) {
             java.srcDir 'src/dev/java'
@@ -36,6 +38,9 @@ neoForge {
         }
         client {
             client()
+            if (System.getenv('OA_TOUR')) {
+                programArguments.addAll '--width', '3840', '--height', '2160'
+            }
         }
         server {
             server()
@@ -66,6 +71,7 @@ dependencies {
     implementation "com.itmecasey:arceffects:${minecraft_version}-neoforge-${arceffects_version}"
     testImplementation platform('org.junit:junit-bom:5.11.4')
     testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'com.google.code.gson:gson:2.10.1'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
 

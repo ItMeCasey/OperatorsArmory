@@ -1,0 +1,64 @@
+{
+  "slots": [
+    "root"
+  ],
+  "sockets": {
+    "barrel": {
+      "at": [
+        0.0,
+        0.2,
+        -7.5
+      ],
+      "accepts": "zk47_barrel"
+    },
+    "gas_tube": {
+      "at": [
+        0.0,
+        1.55,
+        -7.5
+      ],
+      "accepts": "zk47_gas_tube"
+    },
+    "handguard": {
+      "at": [
+        0.0,
+        0.0,
+        -7.5
+      ],
+      "accepts": "zk47_handguard"
+    },
+    "cover": {
+      "at": [
+        0.0,
+        0.55,
+        -6.0
+      ],
+      "accepts": "zk47_cover"
+    },
+    "stock": {
+      "at": [
+        0.0,
+        -0.75,
+        9.5
+      ],
+      "accepts": "zk47_stock"
+    },
+    "grip": {
+      "at": [
+        0.0,
+        -2.3,
+        5.6
+      ],
+      "accepts": "zk47_grip"
+    },
+    "mag": {
+      "at": [
+        0.0,
+        -2.3,
+        -3.6
+      ],
+      "accepts": "zk47_mag"
+    }
+  },
+  "gun": "zk47"
+}

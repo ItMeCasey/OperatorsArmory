@@ -1,0 +1,16 @@
+{
+  "slots": [
+    "zk47_barrel"
+  ],
+  "sockets": {
+    "muzzle": {
+      "at": [
+        0.0,
+        0.0,
+        -21.233
+      ],
+      "accepts": "muzzle"
+    }
+  },
+  "length": 22.133
+}

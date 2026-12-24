@@ -1,0 +1,16 @@
+{
+  "slots": [
+    "m9c_barrel"
+  ],
+  "sockets": {
+    "muzzle": {
+      "at": [
+        0.0,
+        0.0,
+        -6.6
+      ],
+      "accepts": "muzzle"
+    }
+  },
+  "length": 7.5
+}

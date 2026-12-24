@@ -1,0 +1,47 @@
+{
+  "slots": [
+    "iw4_upper"
+  ],
+  "sockets": {
+    "barrel": {
+      "at": [
+        0.0,
+        1.2,
+        -6.0
+      ],
+      "accepts": "iw4_barrel"
+    },
+    "handguard": {
+      "at": [
+        0.0,
+        1.2,
+        -6.0
+      ],
+      "accepts": "iw4_handguard"
+    },
+    "handle": {
+      "at": [
+        0.0,
+        2.15,
+        6.8
+      ],
+      "accepts": "iw4_handle"
+    },
+    "optic": {
+      "at": [
+        0.0,
+        2.9,
+        -0.6
+      ],
+      "accepts": "optic"
+    },
+    "rear_sight": {
+      "at": [
+        0.0,
+        2.9,
+        5.0
+      ],
+      "accepts": "rear_sight"
+    }
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "slots": [
+    "m9c_slide"
+  ],
+  "sockets": {
+    "optic": {
+      "at": [
+        0.0,
+        1.7,
+        1.7
+      ],
+      "accepts": "pistol_optic"
+    },
+    "barrel": {
+      "at": [
+        0.0,
+        0.8,
+        -1.6
+      ],
+      "accepts": "m9c_barrel"
+    }
+  }
+}

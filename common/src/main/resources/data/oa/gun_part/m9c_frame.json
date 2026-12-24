@@ -1,0 +1,32 @@
+{
+  "slots": [
+    "root"
+  ],
+  "sockets": {
+    "slide": {
+      "at": [
+        0.0,
+        -0.35,
+        0.0
+      ],
+      "accepts": "m9c_slide"
+    },
+    "mag": {
+      "at": [
+        0.0,
+        -5.85,
+        3.3
+      ],
+      "accepts": "m9c_mag"
+    },
+    "under": {
+      "at": [
+        0.0,
+        -1.6,
+        -5.5
+      ],
+      "accepts": "pistol_rail"
+    }
+  },
+  "gun": "m9c"
+}

@@ -1,0 +1,16 @@
+{
+  "slots": [
+    "zk47_handguard"
+  ],
+  "sockets": {
+    "under": {
+      "at": [
+        0.0,
+        -2.16,
+        -8.0
+      ],
+      "accepts": "under"
+    }
+  },
+  "length": 11.5
+}

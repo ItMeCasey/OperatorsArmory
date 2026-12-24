@@ -1,0 +1,32 @@
+{
+  "slots": [
+    "iw4_handguard"
+  ],
+  "sockets": {
+    "top": {
+      "at": [
+        0.0,
+        1.7,
+        -10.033
+      ],
+      "accepts": "front_top"
+    },
+    "front_sight": {
+      "at": [
+        0.0,
+        1.7,
+        -11.583
+      ],
+      "accepts": "front_sight"
+    },
+    "under": {
+      "at": [
+        0.0,
+        -1.485,
+        -9.133
+      ],
+      "accepts": "under"
+    }
+  },
+  "length": 12.333
+}

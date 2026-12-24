@@ -1,57 +1,164 @@
-"""Draws part models without the game: orthographic, depth tested, no smoothing. Used for icons and for looking at a gun."""
-import math, itertools, sys, os
+"""Paints the parts and draws them without the game: orthographic, depth tested, no smoothing. The icons are drawn with it, from the same
+painted faces the 3D models use."""
+import math
+import zlib
+
 import numpy as np
-from PIL import Image, ImageDraw, ImageFilter
-from parts import *
-COL=dict(gun=(72,76,86),gun2=(54,57,66),dark=(46,48,56),black=(22,23,28),steel=(136,142,154),poly=(50,51,55),poly2=(63,64,69),wood=(150,82,38),wood2=(172,100,50),
-         tan=(158,136,100),glass=(120,170,190),red=(255,70,50),lamp=(235,240,250))
-FACES=[((0,0,1),(1,0,0),(0,1,0)),((0,0,-1),(1,0,0),(0,1,0)),((1,0,0),(0,0,1),(0,1,0)),((-1,0,0),(0,0,1),(0,1,0)),((0,1,0),(1,0,0),(0,0,1)),((0,-1,0),(1,0,0),(0,0,1))]
-def quads(bx, off=(0,0,0)):
-    a=np.array(bx["a"],float); c=np.array(bx["b"],float); s=c-a; off=np.array(off,float)
-    M=np.eye(3); piv=np.zeros(3)
-    if bx["rot"]:
-        t=math.radians(-bx["rot"][0]); M=np.array([[1,0,0],[0,math.cos(t),-math.sin(t)],[0,math.sin(t),math.cos(t)]]); piv=np.array([0,bx["rot"][1],bx["rot"][2]])
-    for n,u,v in FACES:
-        n,u,v=map(lambda q:np.array(q,float),(n,u,v)); o=a+np.maximum(n,0)*s; U=u*s; V=v*s
-        yield M@(o-piv)+piv+off, M@U, M@V, M@n, COL[bx["m"]], bx["m"]
-def view(yaw,pitch,roll=0):
-    """Screen axes for a camera on the gun's right side: muzzle to the right."""
-    base=np.array([[0,0,-1],[0,1,0],[1,0,0]],float)
-    y,p,r=map(math.radians,(yaw,pitch,roll))
-    Y=np.array([[math.cos(y),0,math.sin(y)],[0,1,0],[-math.sin(y),0,math.cos(y)]]); P=np.array([[1,0,0],[0,math.cos(p),-math.sin(p)],[0,math.sin(p),math.cos(p)]])
-    R=np.array([[math.cos(r),-math.sin(r),0],[math.sin(r),math.cos(r),0],[0,0,1]]); return R@P@Y@base
-def render(items,V,scale,size,center,grain=True,bevel=True):
-    """items: [(boxes, offset)]. center: the world point drawn at the image middle. Orthographic, z-buffered, no smoothing."""
-    W,H=size; rgb=np.zeros((H,W,4),np.uint8); zb=np.full((H,W),-1e9); L=np.array([-.25,.75,.6]); L/=np.linalg.norm(L); c0=np.array(center,float)
-    for boxes,off in items:
-        for bx in boxes:
-            for o,U,Vv,n,col,m in quads(bx,off):
-                nn=V@n
-                if nn[2]<=1e-6: continue
-                p=V@(o-c0); u=V@U; v=V@Vv; px=np.array([W/2+p[0]*scale,H/2-p[1]*scale]); ux,uy=u[0]*scale,-u[1]*scale; vx,vy=v[0]*scale,-v[1]*scale
-                det=ux*vy-uy*vx
-                if abs(det)<1e-9: continue
-                xs=[px[0],px[0]+ux,px[0]+vx,px[0]+ux+vx]; ys=[px[1],px[1]+uy,px[1]+vy,px[1]+uy+vy]
-                x0,x1=max(0,int(min(xs))),min(W,int(max(xs))+2); y0,y1=max(0,int(min(ys))),min(H,int(max(ys))+2)
-                if x0>=x1 or y0>=y1: continue
-                X,Y=np.meshgrid(np.arange(x0,x1)+.5-px[0],np.arange(y0,y1)+.5-px[1]); a=(X*vy-Y*vx)/det; b_=(Y*ux-X*uy)/det
-                z=p[2]+a*u[2]+b_*v[2]; k=(a>=0)&(a<1)&(b_>=0)&(b_<1)&(z>zb[y0:y1,x0:x1])
-                if not k.any(): continue
-                li=.62+.5*max(0,float(nn@L)); lu,lv=np.linalg.norm(U),np.linalg.norm(Vv); sh=np.full(a.shape,li)
-                if m in("red","lamp"): sh[:]=1
-                elif bevel:
-                    tu,tv=a*lu,b_*lv; e=.13; sh=np.where((tu<e)|(tv<e),sh*.78,sh); sh=np.where((lv-tv<e)|(lu-tu<e),sh*1.2,sh)
-                    if grain:
-                        g=(np.sin(np.floor(tu*4)*12.9898+np.floor(tv*4)*78.233+lu*7)*43758.5453)%1; sh=sh*(.94+.12*g)
-                c=np.clip(np.array(col)[None,None,:]*sh[...,None],0,255).astype(np.uint8)
-                rgb[y0:y1,x0:x1,:3][k]=c[k]; rgb[y0:y1,x0:x1,3][k]=255; zb[y0:y1,x0:x1][k]=z[k]
-    return Image.fromarray(rgb),zb
-def world(tree): return [(PARTS[n]["boxes"],p) for n,_,p,_,_ in assemble(tree)]
-def aabb(bx,off=(0,0,0)):
-    pts=[]
-    for o,U,V,n,_,_ in quads(bx,off): pts+= [o,o+U,o+V,o+U+V]
-    pts=np.array(pts); return pts.min(0),pts.max(0)
-def bounds(tree):
-    r=[aabb(x,o) for bs,o in world(tree) for x in bs]; return np.min([q[0] for q in r],0),np.max([q[1] for q in r],0)
-def outline(im,col=(12,12,16,255)):
-    a=im.getchannel("A"); big=a.filter(ImageFilter.MaxFilter(3)); out=Image.new("RGBA",im.size); out.paste(Image.new("RGBA",im.size,col),(0,0),big); out.alpha_composite(im); return out
+
+from parts import PARTS, assemble
+
+PPU = 4  # texture pixels per unit
+# color, grain, edge strength, pattern
+MATERIALS = {
+    "gun": ((104, 110, 124), 5, 1.25, ""), "gun2": ((60, 64, 75), 4, 1.1, ""), "dark": ((52, 54, 64), 3, .8, ""), "black": ((21, 22, 27), 2, .3, ""),
+    "steel": ((154, 161, 173), 6, 1.0, ""), "poly": ((62, 63, 68), 3, 1.1, "stipple"), "poly2": ((92, 93, 99), 3, 1.0, ""), "tan": ((172, 150, 111), 5, 1.0, ""), "tan2": ((132, 112, 80), 4, .8, ""),
+    "wood": ((158, 88, 42), 5, .8, "wood"), "wood2": ((120, 62, 30), 5, .5, "wood"), "brass": ((214, 172, 84), 7, 1.0, ""), "copper": ((198, 116, 78), 7, 1.0, ""),
+    "glass": ((132, 186, 208), 0, 0, "glass"), "red": ((255, 58, 40), 0, 0, ""), "lamp": ((255, 250, 228), 0, 0, "")}
+GLOWS = {"red", "lamp"}
+_painted = {}
+
+
+def paint(m, w, h):
+    """One face, h rows by w columns, RGBA. The first row is the top edge."""
+    if (m, w, h) in _painted:
+        return _painted[m, w, h]
+    base, grain, edge, pattern = MATERIALS[m]
+    rng = np.random.default_rng(zlib.crc32(f"{m}{w}x{h}".encode()))
+    lum = rng.integers(-grain, grain + 1, (h, w)).astype(float)
+    if pattern == "wood":  # streaks along the longer side
+        n, k = (h, w) if w >= h else (w, h)
+        rows = np.repeat(rng.integers(-15, 12, (n, 1)), k, 1) + 7 * np.sin(np.arange(k) / 9.0 + rng.random((n, 1)) * 2)
+        lum += rows if w >= h else rows.T
+    if pattern == "stipple":
+        lum += ((np.add.outer(np.arange(h), np.arange(w)) % 2) * 4) - 2
+    if edge and w > 3 and h > 3:
+        lum[0, :] += 34 * edge; lum[1:-1, 0] += 14 * edge; lum[-1, :] -= 26 * edge; lum[1:-1, -1] -= 14 * edge
+    elif edge and h > 2:
+        lum[0, :] += 24 * edge; lum[-1, :] -= 16 * edge
+    if m in ("gun", "gun2") and w * h > 200:  # a few scratches on large plates
+        for _ in range(w * h // 170):
+            lum[rng.integers(1, h - 1), rng.integers(1, w - 1)] += 20
+    out = np.zeros((h, w, 4), np.uint8)
+    out[..., :3] = np.clip(np.array(base) + lum[..., None], 0, 255); out[..., 3] = 90 if pattern == "glass" else 255
+    _painted[m, w, h] = out
+    return out
+
+
+# face: normal, the axis its texture runs along, the axis it runs up
+FACES = {"south": ((0, 0, 1), (1, 0, 0), (0, 1, 0)), "north": ((0, 0, -1), (-1, 0, 0), (0, 1, 0)), "east": ((1, 0, 0), (0, 0, -1), (0, 1, 0)), "west": ((-1, 0, 0), (0, 0, 1), (0, 1, 0)),
+         "up": ((0, 1, 0), (1, 0, 0), (0, 0, -1)), "down": ((0, -1, 0), (1, 0, 0), (0, 0, 1))}
+
+
+def grown(name):
+    """The part's boxes with every later box a hair larger than the one before, so no two faces share a plane."""
+    out = []
+    for i, x in enumerate(PARTS[name]["boxes"]):
+        e = .0035 * (i % 24)
+        out.append(dict(x, a=tuple(v - e for v in x["a"]), b=tuple(v + e for v in x["b"])))
+    return out
+
+
+def size(x, face):
+    """Texture pixels of a face: columns, rows."""
+    _, u, v = FACES[face]
+    s = [c - a for a, c in zip(x["a"], x["b"])]
+    return tuple(max(1, round(sum(abs(k) * q for k, q in zip(d, s)) * PPU)) for d in (u, v))
+
+
+def turn(x):
+    """The box's own rotation as a matrix and the point it turns around."""
+    if not x["rot"]:
+        return np.eye(3), np.zeros(3)
+    axis, deg, at = x["rot"]
+    t = math.radians(deg); c, s = math.cos(t), math.sin(t)
+    m = {"x": [[1, 0, 0], [0, c, -s], [0, s, c]], "y": [[c, 0, s], [0, 1, 0], [-s, 0, c]], "z": [[c, -s, 0], [s, c, 0], [0, 0, 1]]}[axis]
+    return np.array(m), np.array(at, float)
+
+
+def quads(x):
+    """For each face: lower left corner, edge along, edge up, normal, face name."""
+    a, c = np.array(x["a"], float), np.array(x["b"], float)
+    m, p = turn(x)
+    for f, (n, u, v) in FACES.items():
+        n, u, v = np.array(n, float), np.array(u, float), np.array(v, float)
+        k = n + np.where(u != 0, -u, 0) + np.where(v != 0, -v, 0)  # which corner the face starts at
+        o = np.where(k > 0, c, a)
+        yield m @ (o - p) + p, m @ (u * (c - a)), m @ (v * (c - a)), m @ n, f
+
+
+def view(yaw, pitch, roll=0):
+    """Screen axes for a camera on the gun's right side: the muzzle points right."""
+    y, p, r = map(math.radians, (yaw, pitch, roll))
+    Y = np.array([[math.cos(y), 0, math.sin(y)], [0, 1, 0], [-math.sin(y), 0, math.cos(y)]])
+    P = np.array([[1, 0, 0], [0, math.cos(p), -math.sin(p)], [0, math.sin(p), math.cos(p)]])
+    R = np.array([[math.cos(r), -math.sin(r), 0], [math.sin(r), math.cos(r), 0], [0, 0, 1]])
+    return R @ P @ Y @ np.array([[0, 0, -1], [0, 1, 0], [1, 0, 0]], float)
+
+
+LIGHT = np.array([-.25, .75, .6]) / np.linalg.norm([-.25, .75, .6])
+
+
+def render(items, V, scale, wh, center):
+    """items: (part name, world offset). Returns an RGBA array; `center` is the world point in the middle of the image."""
+    W, H = wh
+    img = np.zeros((H, W, 4), np.uint8); zb = np.full((H, W), -1e9); mid = np.array(center, float)
+    for name, off in items:
+        for x in grown(name):
+            for o, U, Vv, n, f in quads(x):
+                nn = V @ n
+                if nn[2] <= 1e-6 or x["m"] == "glass" and abs(nn[2]) < .2:
+                    continue
+                p, u, v = V @ (o + np.array(off) - mid), V @ U, V @ Vv
+                px, py = W / 2 + p[0] * scale, H / 2 - p[1] * scale
+                ux, uy, vx, vy = u[0] * scale, -u[1] * scale, v[0] * scale, -v[1] * scale
+                det = ux * vy - uy * vx
+                if abs(det) < 1e-9:
+                    continue
+                xs, ys = (px, px + ux, px + vx, px + ux + vx), (py, py + uy, py + vy, py + uy + vy)
+                x0, x1, y0, y1 = max(0, int(min(xs))), min(W, int(max(xs)) + 2), max(0, int(min(ys))), min(H, int(max(ys)) + 2)
+                if x0 >= x1 or y0 >= y1:
+                    continue
+                X, Y = np.arange(x0, x1) + .5 - px, (np.arange(y0, y1) + .5 - py)[:, None]
+                s, t = (X * vy - Y * vx) / det, (Y * ux - X * uy) / det
+                z = p[2] + s * u[2] + t * v[2]
+                k = (s >= 0) & (s < 1) & (t >= 0) & (t < 1) & (z > zb[y0:y1, x0:x1])
+                if not k.any():
+                    continue
+                w, h = size(x, f); tex = paint(x["m"], w, h)
+                c = tex[np.clip(((1 - t[k]) * h).astype(int), 0, h - 1), np.clip((s[k] * w).astype(int), 0, w - 1), :3].astype(float)
+                if x["m"] not in GLOWS:
+                    c *= .66 + .48 * max(0, float(nn @ LIGHT))
+                img[y0:y1, x0:x1, :3][k] = np.clip(c, 0, 255); img[y0:y1, x0:x1, 3][k] = 255; zb[y0:y1, x0:x1][k] = z[k]
+    return img
+
+
+def corners(name):
+    return np.array([c for x in PARTS[name]["boxes"] for o, u, v, _, _ in quads(x) for c in (o, o + u, o + v, o + u + v)])
+
+
+CORNERS = {n: corners(n) for n in PARTS}
+
+
+def bounds(t):
+    p = np.concatenate([CORNERS[r[0]] + np.array(r[2]) for r in assemble(t)])
+    return p.min(0), p.max(0)
+
+
+if __name__ == "__main__":  # python draw.py out.png : every sample gun from the side and at an angle
+    import sys
+    from concurrent.futures import ProcessPoolExecutor
+
+    from PIL import Image
+
+    from parts import SAMPLES
+    jobs = []
+    for t in SAMPLES.values():
+        lo, hi = bounds(t); k = 780 / max(hi[2] - lo[2], 30)
+        for V, q in ((view(0, 0), k), (view(-32, 20), k * 1.05)):
+            jobs.append(([(r[0], r[2]) for r in assemble(t)], V, q, (800, 400), (lo + hi) / 2))
+    with ProcessPoolExecutor(6) as ex:
+        ims = list(ex.map(render, *zip(*jobs)))
+    sheet = Image.new("RGBA", (1600, 400 * len(SAMPLES)), (120, 126, 136, 255))
+    for i, im in enumerate(ims):
+        sheet.alpha_composite(Image.fromarray(im), (i % 2 * 800, i // 2 * 400))
+    sheet.convert("RGB").save(sys.argv[1])

@@ -1,0 +1,216 @@
+package com.itmecasey.oa.client;
+
+import com.itmecasey.oa.ModContent;
+import com.itmecasey.oa.gun.GunParts;
+import com.itmecasey.oa.gun.PartTree;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Supplier;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.block.dispatch.BlockModelRotation;
+import net.minecraft.client.renderer.item.CuboidItemModelWrapper;
+import net.minecraft.client.renderer.item.ItemModel;
+import net.minecraft.client.renderer.item.ItemModelResolver;
+import net.minecraft.client.renderer.item.ItemStackRenderState;
+import net.minecraft.client.renderer.item.ModelRenderProperties;
+import net.minecraft.client.resources.model.ModelBaker;
+import net.minecraft.client.resources.model.ResolvedModel;
+import net.minecraft.client.resources.model.geometry.BakedQuad;
+import net.minecraft.client.resources.model.geometry.ItemQuads;
+import net.minecraft.client.resources.model.sprite.TextureSlots;
+import net.minecraft.client.resources.model.cuboid.ItemTransform;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.ItemOwner;
+import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.world.item.ItemStack;
+import org.joml.Matrix4f;
+import org.joml.Matrix4fc;
+import org.joml.Vector3fc;
+import org.jspecify.annotations.Nullable;
+
+/**
+ * A gun drawn from the parts mounted on it. In the world every part's model goes to its socket; in a slot every part's sprite goes to its
+ * socket's pixel, on the sheet drawn for that GUI scale, so one sprite pixel is one screen pixel.
+ */
+public final class AssembledModel implements ItemModel {
+    private static final int REMEMBERED = 512;
+
+    private record Mesh(ItemQuads quads, Supplier<Vector3fc[]> extents) {
+        static Mesh of(List<BakedQuad> quads) {
+            Vector3fc[] extents = CuboidItemModelWrapper.computeExtents(quads);
+            return new Mesh(ItemQuads.split(quads), () -> extents);
+        }
+    }
+
+    private record Part(Mesh mesh, ModelRenderProperties look, List<Float> seam) {
+    }
+
+    private record Icon(IconSheet sheet, ModelRenderProperties look, Map<String, List<Mesh>> sprites) {
+    }
+
+    private record Layer(Mesh mesh, Matrix4fc at) {
+    }
+
+    private record Key(int icon, Map<String, PartTree> parts) {
+    }
+
+    private final String root;
+    private final Map<String, Part> parts;
+    private final List<Icon> alone;
+    private final List<Icon> icons;
+    private final Map<Key, List<Layer>> layouts = new ConcurrentHashMap<>();
+
+    private AssembledModel(String root, Map<String, Part> parts, List<Icon> alone, List<Icon> icons) {
+        this.root = root;
+        this.parts = parts;
+        this.alone = alone;
+        this.icons = icons;
+    }
+
+    @Override
+    public void update(ItemStackRenderState output, ItemStack item, ItemModelResolver resolver, ItemDisplayContext context, @Nullable ClientLevel level,
+            @Nullable ItemOwner owner, int seed) {
+        Map<String, PartTree> mounted = item.getOrDefault(ModContent.PARTS, Map.of());
+        List<Icon> icons = mounted.isEmpty() ? alone : this.icons;
+        int icon = context == ItemDisplayContext.GUI ? iconFor(icons, 16 * (int) Minecraft.getInstance().getWindow().getGuiScale()) : -1;
+        Key key = new Key(icon, mounted);
+        output.appendModelIdentityElement(this);
+        output.appendModelIdentityElement(key);
+        if (layouts.size() > REMEMBERED) {
+            layouts.clear();
+        }
+        List<Layer> layers = layouts.computeIfAbsent(key, k -> icon < 0 ? model(k.parts()) : icon(icons.get(icon), k.parts()));
+        ModelRenderProperties look = icon < 0 ? parts.get(root).look() : icons.get(icon).look();
+        ItemTransform transform = look.transforms().getTransform(context);
+        output.ensureCapacity(layers.size());
+        for (Layer layer : layers) {
+            ItemStackRenderState.LayerRenderState state = output.newLayer();
+            state.setExtents(layer.mesh().extents());
+            state.setItemTransform(transform);
+            state.setLocalTransform(layer.at());
+            state.setUsesBlockLight(look.usesBlockLight());
+            state.setParticleMaterial(look.particleMaterial());
+            state.setQuads(layer.mesh().quads());
+        }
+    }
+
+    /** The sheet made for this many pixels, or the next larger one. */
+    private static int iconFor(List<Icon> icons, int px) {
+        for (int i = 0; i < icons.size(); i++) {
+            if (icons.get(i).sheet().px() >= px) {
+                return i;
+            }
+        }
+        return icons.size() - 1;
+    }
+
+    private List<Layer> model(Map<String, PartTree> mounted) {
+        List<Layer> out = new ArrayList<>();
+        for (GunParts.Placed p : GunParts.place(new PartTree(root, mounted))) {
+            Part part = parts.get(p.part());
+            if (part != null) {
+                out.add(new Layer(part.mesh(), new Matrix4f().translation((p.x() + 8 - part.seam().get(0)) / 16, (p.y() + 8 - part.seam().get(1)) / 16,
+                        (p.z() + 8 - part.seam().get(2)) / 16)));
+            }
+        }
+        return List.copyOf(out);
+    }
+
+    private List<Layer> icon(Icon icon, Map<String, PartTree> mounted) {
+        List<Layer> out = new ArrayList<>();
+        icon(icon, new PartTree(root, mounted), icon.sheet().at().get(0), icon.sheet().at().get(1), out);
+        return List.copyOf(out);
+    }
+
+    private static void icon(Icon icon, PartTree tree, int x, int y, List<Layer> out) {
+        float px = icon.sheet().px();
+        for (Mesh mesh : icon.sprites().getOrDefault(tree.part(), List.of())) {
+            out.add(new Layer(mesh, new Matrix4f().translation(x / px - .5F, .5F - y / px, 0)));
+        }
+        tree.parts().forEach((socket, child) -> {
+            List<Integer> step = icon.sheet().sockets().getOrDefault(tree.part(), Map.of()).get(socket);
+            if (step != null && GunParts.fits(child.part(), tree.part(), socket)) {
+                List<Integer> nudge = icon.sheet().nudges().getOrDefault(tree.part() + "/" + socket + "/" + child.part(), List.of(0, 0));
+                icon(icon, child, x + step.get(0) + nudge.get(0), y + step.get(1) + nudge.get(1), out);
+            }
+        });
+    }
+
+    /** One part's model, and where in it the part's seam is. */
+    public record PartModel(Identifier model, List<Float> seam) {
+        static final Codec<PartModel> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Identifier.CODEC.fieldOf("model").forGetter(PartModel::model),
+                Codec.FLOAT.listOf(3, 3).fieldOf("seam").forGetter(PartModel::seam)).apply(i, PartModel::new));
+    }
+
+    /** The sprites for one icon size: which faces of the sheet each part uses, and the pixel steps between parts. */
+    public record IconSheet(int px, Identifier sheet, Map<String, List<Integer>> sprites, List<Integer> at, Map<String, Map<String, List<Integer>>> sockets,
+            Map<String, List<Integer>> nudges) {
+        private static final Codec<List<Integer>> PIXEL = Codec.INT.listOf(2, 2);
+        static final Codec<IconSheet> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.intRange(1, 1024).fieldOf("px").forGetter(IconSheet::px),
+                Identifier.CODEC.fieldOf("sheet").forGetter(IconSheet::sheet),
+                Codec.unboundedMap(Codec.STRING, Codec.INT.listOf()).fieldOf("sprites").forGetter(IconSheet::sprites),
+                PIXEL.fieldOf("at").forGetter(IconSheet::at),
+                Codec.unboundedMap(Codec.STRING, Codec.unboundedMap(Codec.STRING, PIXEL)).optionalFieldOf("sockets", Map.of()).forGetter(IconSheet::sockets),
+                Codec.unboundedMap(Codec.STRING, PIXEL).optionalFieldOf("nudges", Map.of()).forGetter(IconSheet::nudges)).apply(i, IconSheet::new));
+    }
+
+    public record Unbaked(String root, Map<String, PartModel> parts, List<IconSheet> alone, List<IconSheet> icons) implements ItemModel.Unbaked {
+        public static final MapCodec<Unbaked> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
+                Codec.STRING.fieldOf("root").forGetter(Unbaked::root),
+                Codec.unboundedMap(Codec.STRING, PartModel.CODEC).fieldOf("parts").forGetter(Unbaked::parts),
+                IconSheet.CODEC.listOf(1, 32).fieldOf("alone").forGetter(Unbaked::alone),
+                IconSheet.CODEC.listOf(1, 32).optionalFieldOf("icons").forGetter(u -> Optional.of(u.icons()))).apply(i, (root, parts, alone, icons) -> new Unbaked(root, parts, alone, icons.orElse(alone))));
+
+        @Override
+        public MapCodec<Unbaked> type() {
+            return CODEC;
+        }
+
+        @Override
+        public void resolveDependencies(Resolver resolver) {
+            parts.values().forEach(p -> resolver.markDependency(p.model()));
+            alone.forEach(s -> resolver.markDependency(s.sheet()));
+            icons.forEach(s -> resolver.markDependency(s.sheet()));
+        }
+
+        @Override
+        public ItemModel bake(ItemModel.BakingContext context, Matrix4fc transformation) {
+            ModelBaker baker = context.blockModelBaker();
+            Map<String, Part> models = new HashMap<>();
+            parts.forEach((id, p) -> models.put(id, new Part(Mesh.of(quads(baker, p.model())), look(baker, p.model()), p.seam())));
+            return new AssembledModel(root, models, bake(baker, alone), bake(baker, icons));
+        }
+
+        private static List<Icon> bake(ModelBaker baker, List<IconSheet> from) {
+            List<Icon> sheets = new ArrayList<>();
+            for (IconSheet sheet : from) {
+                List<BakedQuad> faces = quads(baker, sheet.sheet());
+                Map<String, List<Mesh>> sprites = new HashMap<>();
+                sheet.sprites().forEach((id, used) -> sprites.put(id, used.stream().map(n -> Mesh.of(List.of(faces.get(n)))).toList()));
+                sheets.add(new Icon(sheet, look(baker, sheet.sheet()), sprites));
+            }
+            return sheets;
+        }
+
+        private static List<BakedQuad> quads(ModelBaker baker, Identifier id) {
+            ResolvedModel model = baker.getModel(id);
+            return model.bakeTopGeometry(model.getTopTextureSlots(), baker, BlockModelRotation.IDENTITY).getAll();
+        }
+
+        private static ModelRenderProperties look(ModelBaker baker, Identifier id) {
+            ResolvedModel model = baker.getModel(id);
+            TextureSlots slots = model.getTopTextureSlots();
+            return ModelRenderProperties.fromResolvedModel(baker, model, slots);
+        }
+    }
+}
