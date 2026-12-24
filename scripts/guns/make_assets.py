@@ -15,12 +15,20 @@ from PIL import Image
 
 import bench
 import icons
-from check import CLIP, LOCAL, legal
+from check import CLIP, LOCAL, exists, legal
 import goods
 import guide
 from draw import CORNERS, FACES, GLOWS, bounds, grown, paint, size
 from parts import FACE, PARTS, SAMPLES, fits, places, spin, tree
 from stats import FIELD, GUNS, MAGAZINES, REQUIRED, SIGHTS, STATS, TAGS
+
+# Parts that are laid out but have no stats yet stay out of the mod.
+for _name in [n for n, p in PARTS.items() if p["slot"] != "item" and n not in STATS]:
+    del PARTS[_name]
+for _name in [k for k, t in SAMPLES.items() if not exists(t)]:
+    del SAMPLES[_name]
+_known = {"section", "laser", "item", *PARTS, *(p["slot"] for p in PARTS.values())}
+icons.ORDER[:] = [k for k in icons.ORDER if k.split()[-1] in _known]
 
 ROOT = Path(__file__).resolve().parents[2]
 ASSETS = ROOT / "version-26.3/src/main/resources/assets/oa"

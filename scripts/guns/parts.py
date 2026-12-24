@@ -282,6 +282,80 @@ section("rail_section_short", "MagCore Short Rail Section", 2.7)
 section("rail_section_long", "MagCore Long Rail Section", 4.9)
 
 
+# ================================================================= Garrison G-12
+part("g12_receiver", "Garrison G-12 Receiver", "root", [
+    b(.78, -2.4, 1.2, -6.5, 6.0, "gun"), b(.62, 1.1, 1.5, -6.4, 5.4, "gun"), b(.7, .3, 1.42, 4.6, 5.9, "gun", (-24, 1.4, 4.7)), b(.82, -2.45, -1.95, -6.4, 5.9, "gun2"), b(.84, -2.3, 1.1, -6.55, -5.7, "gun2"), b(.82, -2.2, .9, 5.3, 6.05, "gun2"),
+    *s(.78, .06, -.35, .95, -4.2, .6, "black", "r"), *s(.78, .1, -.1, .75, -3.9, -.5, "steel", "r"), *s(.78, .14, .75, 1.0, -4.3, .7, "gun2", "r"), *s(.78, .12, -.6, -.35, -4.3, .7, "gun2", "r"), *s(.78, .22, .1, .5, -.4, .35, "gun2", "r"),
+    *s(.78, .06, -.9, .7, -4.4, 4.2, "gun2", "l"), *[r for y, z in ((-1.5, -4.9), (-1.5, 1.2), (-1.5, 4.7), (.3, 4.4)) for r in s(.78, .08, y, y + .34, z, z + .34, "steel")],
+    b(.5, -2.52, -2.3, -5.4, .6, "black"), b(.42, -2.58, -2.3, -4.9, .2, "steel"),
+    b(.5, -2.9, -2.3, .9, 5.7, "gun2"), b(.24, -4.35, -4.05, 1.7, 5.0, "gun2"), b(.24, -4.2, -2.6, 1.4, 1.75, "gun2"), b(.24, -4.2, -2.6, 4.9, 5.25, "gun2"), b(.13, -3.5, -2.6, 3.35, 3.7, "steel"), b(.13, -4.0, -3.3, 3.15, 3.5, "steel"),
+    b(.8, -2.72, -2.5, 4.55, 4.85, "steel"), b(.2, 1.4, 1.62, 4.0, 4.7, "gun2")],
+    dict(barrel=((0, 0, -6.5), "g12_barrel"), tube=((0, -1.65, -6.5), "g12_tube"), stock=((0, -.7, 6.0), "g12_stock"), top=((0, 1.45, 0), "g12_top"), side=((-1.33, -.3, -.4), "g12_side")), gun="g12", gun_title="Garrison G-12")
+
+
+def g12_barrel(name, title, inches, rib):
+    n = inches * 25.4 * MM * SHORT
+    e = [*tube(.7, -1.4, 0, "gun2"), *tube(.58, -n, -1.2, "gun"), *tube(.62, -n, -n + .5, "gun2"), *tube(.4, -n - .03, -n + .2, "black"), b(.42, -2.0, -.5, -17.0, -16.0, "gun2"), b(.46, -1.95, -1.3, -16.8, -16.2, "steel")]
+    if rib:
+        e += [b(.24, 1.0, 1.22, -n + .1, -.6, "gun2"), *[b(.16, .6, 1.05, -z, -z + .5, "gun2") for z in range(2, int(n), 3)], b(.08, 1.2, 1.45, -n + .3, -n + .55, "brass")]
+    else:
+        e += [b(.3, .6, .95, -n + .5, -n + 1.7, "gun2"), b(.09, .9, 1.5, -n + .7, -n + 1.2, "gun2"), b(.05, 1.3, 1.44, -n + 1.18, -n + 1.24, "lamp2")]
+    part(name, title, "g12_barrel", e, dict(muzzle=((0, 0, -n + .2), "shotgun_muzzle")), length=n, encloses=("g12_tube",))
+
+
+g12_barrel("g12_barrel_short", 'Garrison G-12 18.5" Barrel', 18.5, False)
+g12_barrel("g12_barrel_long", 'Garrison G-12 26" Vent Rib Barrel', 26, True)
+
+
+def g12_tube(name, title, n):
+    part(name, title, "g12_tube", [*tube(.56, -n + .9, 0, "gun2"), *tube(.64, -n, -n + 1.1, "gun"), *tube(.5, -n - .2, -n + .1, "gun2"), *[b(.52, -.66, .66, z, z + .12, "steel") for z in (-n + .3, -n + .6)],
+         *([b(.72, -.5, .5, -n + 1.4, -n + 2.3, "gun"), b(.3, .5, 1.05, -n + 1.45, -n + 2.25, "gun")] if n > 20 else [])], dict(pump=((0, 0, -1.9), "g12_pump")), length=n)
+
+
+g12_tube("g12_tube_standard", "Garrison G-12 5-Shell Tube", 16.0 + 1.9)
+g12_tube("g12_tube_extended", "Garrison G-12 8-Shell Tube", 24.4)
+
+
+def g12_pump(name, title, m, m2, railed=False):
+    n = 9.4
+    e = [b(1.0, -1.35, -.72, -n, 0, m)]
+    for side in (1, -1):
+        e += [b(.26, -1.2, .95, -n, 0, m, x=side * .74), b(.2, .9, 1.12, -n + .3, -.3, m, x=side * .72), *[b(.1, -.85, .7, -n + .9 + 1.1 * i, -n + 1.45 + 1.1 * i, m2, x=side * 1.0) for i in range(7)],
+              b(.08, -.95, .8, -n + .5, -n + .75, "gun2", x=side * 1.0), b(.08, -.95, .8, -.75, -.5, "gun2", x=side * 1.0)]
+    e += [b(.06, -.3, .3, -.2, 1.6, "steel", x=.62), b(.06, -.3, .3, -.2, 1.6, "steel", x=-.62), b(.5, -.6, -.5, -.3, 1.5, "steel")]
+    if railed:
+        e += rail(-n + .2, -.2, -1.85, down=True)
+    part(name, title, "g12_pump", e, rails=dict(bottom=mounts("down", -1.7, -n + .2, -.2, "rail_under")) if railed else {}, hollow=True)
+
+
+g12_pump("g12_pump_poly", "Garrison G-12 Pump", "poly", "poly2")
+g12_pump("g12_pump_wood", "Garrison G-12 Wood Pump", "wood", "wood2")
+g12_pump("g12_pump_rail", "Garrison G-12 Railed Pump", "gun", "gun2", True)
+
+
+def g12_stock(name, title, m, m2):
+    part(name, title, "g12_stock", [
+        b(.66, -1.6, 1.0, -.15, 1.0, "gun2"), b(.62, -1.75, .85, .4, 3.4, m), b(.6, -2.6, -.6, .5, 3.4, m, (14, -.6, 1.6)), b(.63, -2.2, -1.2, 1.0, 3.2, m2, (14, -.6, 1.6)),
+        b(.66, -1.7, .75, 1.6, 14.2, m, (-5, .7, 1.6)), b(.68, -3.0, -.9, 3.4, 14.2, m, (-9, -.9, 3.4)), b(.67, -3.6, -1.9, 9.6, 14.0, m, (-7, -.9, 5)), b(.5, .7, .92, 5.0, 13.6, m, (-4, .7, 3)),
+        *s(.68, .06, -1.1, -.7, 5.0, 13.0, m2, tilt=(-7, .7, 1.6)), *s(.68, .06, -2.3, -2.0, 6.4, 13.0, m2, tilt=(-8, -.9, 3.4)), b(.74, -5.5, .1, 13.9, 14.3, "gun2"), b(.78, -5.6, .2, 14.2, 15.0, "black"),
+        *[b(.8, y, y + .22, 14.3, 15.06, "poly2") for y in (-4.9, -4.0, -3.1, -2.2, -1.3, -.4)], b(.2, -5.0, -4.3, 11.4, 12.1, "steel")])
+
+
+g12_stock("g12_stock_poly", "Garrison G-12 Stock", "poly", "poly2")
+g12_stock("g12_stock_wood", "Garrison G-12 Wood Stock", "wood", "wood2")
+part("g12_stock_adapter", "MagCore G-12 Stock Adapter", "g12_stock", [
+    b(.7, -1.6, 1.1, 0, 2.0, "gun"), b(.66, -.5, 1.2, 1.8, 3.5, "gun"), b(.76, -.05, 1.3, 2.7, 3.6, "gun2"), b(.6, -2.05, -1.2, -.1, 2.4, "gun2"), b(.5, -1.5, -.3, 1.8, 3.2, "gun2", (-30, -1.4, 1.9)), *s(.7, .1, -.7, -.2, .7, 1.2, "steel"), *s(.7, .06, -1.4, -1.1, .2, 1.8, "gun2")],
+    dict(grip=((0, -2.0, 1.35), "iw4_grip"), tube=((0, .7, 3.6), "iw4_tube")))
+part("g12_top_rail", "Garrison G-12 Receiver Rail", "g12_top", [b(.5, -.1, .3, -6.0, 5.0, "gun2"), *rail(-6.1, 5.1, .75)], rails=dict(top=mounts("up", .6, -6.1, 5.1, "rail_top")))
+part("g12_shell_carrier", "Garrison G-12 Shell Carrier", "g12_side", [
+    b(.06, -.75, .75, -3.3, 3.3, "gun2", x=-.03), b(.2, -.45, .25, -3.3, 3.3, "poly", x=-.24), *[q for i in range(6) for q in (b(.2, -.8, 1.5, -3.1 + 1.06 * i, -2.3 + 1.06 * i, "red2", x=-.36), b(.22, -1.3, -.75, -3.14 + 1.06 * i, -2.26 + 1.06 * i, "brass", x=-.36))]])
+part("choke_breacher", "HushTech Breacher Choke", "shotgun_muzzle", [
+    *tube(.74, -2.6, 0, "gun2"), *tube(.8, -.6, -.2, "gun"), *[r for z in (-1.0, -1.7) for r in s(.62, .14, -.4, .4, z - .3, z, "black")], *[b(.16, y, y + .4, -3.1, -2.5, "gun2", x=x) for x in (-.42, .42) for y in (-.88, -.2, .48)], *tube(.45, -2.64, -2.5, "black")])
+part("suppressor_shotgun", "HushTech Shotgun Suppressor", "shotgun_muzzle", [
+    *tube(.76, -1.0, 0, "gun2"), b(.78, -.95, 1.75, -11.5, -.8, "dark"), b(.82, -1.0, 1.8, -1.8, -.9, "gun2"), b(.82, -1.0, 1.8, -11.6, -10.8, "gun2"), *[b(.8, -.98, 1.78, z, z + .3, "gun") for z in (-8.6, -6.3, -4.0)], *tube(.42, -11.64, -11.4, "black"),
+    b(.09, 1.75, 2.1, -11.3, -10.9, "gun2")])
+
+
 # ================================================================= bulk
 # Real proportions look like sticks next to a player whose arm is 4 units wide, so everything is thicker than life.
 WIDE, ROUND, DEEP = 1.7, 1.35, 1.35  # DEEP: handguards hang lower under the barrel
@@ -405,3 +479,17 @@ def m9c(optic=None, muzzle=None, light=None):
 
 SAMPLES = {"iw4": iw4(), "iw4_long": iw4("long", "quad", "fixed", "iw4_brake", "scope", None, "foregrip"), "iw4_rails": iw4("long", "slotted", "adjustable", "iw4_brake", "micro_dot", None, "foregrip", "laser", "weapon_light"), "iw4_irons": iw4("long", optic=None, muzzle="iw4_brake"),
            "zk47": zk47(), "zk47_modern": zk47("rail", "zk47_cover_rail", "folding", "suppressor", "holo_sight", "weapon_light"), "m9c": m9c(), "m9c_full": m9c("micro_dot", "suppressor", "pistol_light")}
+# for the newer guns: how to build one, and what there is to choose from for each argument. The first of each is the standard
+CHOICES = {}
+
+
+def g12(barrel="short", tube="standard", pump="poly", stock="poly", muzzle=None, optic=None, under=None, saddle=False, buttstock="adjustable"):
+    p = tree(f"g12_pump_{pump}", **({"bottom@3": tree(under)} if under and pump == "rail" else {}))
+    end = tree("g12_stock_adapter", grip=tree("iw4_grip"), tube=tree("iw4_tube", stock=tree(f"iw4_stock_{buttstock}"))) if stock == "adapter" else tree(f"g12_stock_{stock}")
+    return tree("g12_receiver", barrel=tree(f"g12_barrel_{barrel}", **(dict(muzzle=tree(muzzle)) if muzzle else {})), tube=tree(f"g12_tube_{tube}", pump=p), stock=end,
+                **(dict(top=tree("g12_top_rail", **{"top@4": tree(optic)})) if optic else {}), **(dict(side=tree("g12_shell_carrier")) if saddle else {}))
+
+
+SAMPLES |= {"g12": g12(), "g12_field": g12("long", pump="wood", stock="wood"), "g12_tactical": g12("short", "extended", "rail", "adapter", "choke_breacher", "holo_sight", "foregrip", True)}
+CHOICES["g12"] = g12, dict(barrel=("short", "long"), tube=("standard", "extended"), pump=("poly", "rail", "wood"), stock=("poly", "wood", "adapter"), muzzle=(None, "choke_breacher", "suppressor_shotgun"),
+                           optic=(None, "holo_sight", "scope", "micro_dot"), under=(None, "foregrip", "weapon_light"), saddle=(False, True), buttstock=("adjustable", "fixed"))

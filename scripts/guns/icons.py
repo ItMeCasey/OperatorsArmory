@@ -15,8 +15,8 @@ SIZES = (32, 48, 64, 80, 96, 128)
 VIEW = view(0, 0, 45)
 OUTLINE = (17, 17, 22, 255)
 # back to front
-ORDER = ["far laser", "far weapon_light", "far section", "iw4_barrel", "zk47_barrel", "m9c_barrel", "iw4_mag", "zk47_mag", "m9c_mag", "iw4_gas", "iw4_tube", "iw4_handle", "muzzle", "zk47_gas_tube", "root", "iw4_grip", "zk47_grip", "iw4_upper", "m9c_slide", "zk47_cover",
-         "iw4_stock", "zk47_stock", "iw4_handguard", "zk47_handguard", "section", "foregrip", "weapon_light", "pistol_light", "scope", "holo_sight", "micro_dot", "rear_sight", "front_sight", "laser",
+ORDER = ["g12_side", "far laser", "far weapon_light", "far section", "g12_barrel", "shotgun_muzzle", "g12_tube", "iw4_barrel", "zk47_barrel", "m9c_barrel", "iw4_mag", "zk47_mag", "m9c_mag", "iw4_gas", "iw4_tube", "iw4_handle", "muzzle", "zk47_gas_tube", "root", "g12_top", "g12_stock", "iw4_grip", "zk47_grip", "iw4_upper", "m9c_slide", "zk47_cover",
+         "iw4_stock", "zk47_stock", "iw4_handguard", "zk47_handguard", "g12_pump", "section", "foregrip", "weapon_light", "pistol_light", "scope", "holo_sight", "micro_dot", "rear_sight", "front_sight", "laser",
          "near section", "near weapon_light", "near laser", "item"]
 _sprites, _nudge = {}, {}
 
@@ -26,7 +26,7 @@ def order(name, roll=0):
     if "mount" not in PARTS[name]:
         return ORDER.index(PARTS[name]["slot"])
     side = {90: "far ", 270: "near "}.get((FACE[PARTS[name]["mount"]] + roll) % 360, "")
-    return ORDER.index(side + ("section" if PARTS[name]["slot"] == "mlok" else "laser" if name.startswith("laser") else name))
+    return ORDER.index(side + ("section" if PARTS[name]["slot"] == "mlok" else "laser" if name.startswith("laser") else PARTS[name].get("like", name)))
 
 
 def dilate(m):
@@ -134,25 +134,32 @@ def loose(m):
 
 
 def by_gun():
+    from check import builds, guns
+    return {gun: builds(gun) for gun in guns()}
+
+
+def test(job):
+    gun, px = job
     from check import builds
-    out = {}
-    for t in builds():
-        out.setdefault(PARTS[t[0]]["gun"], []).append(t)
-    return out
+    trees = builds(gun); sc, root = fit(trees, px)
+    return gun, len(trees), (sc, root), sum(loose(icon(t, sc, root, px)[1]) for t in trees)
 
 
-if __name__ == "__main__":
-    px, bad, fits = int(sys.argv[1]), 0, {}
-    for gun, trees in by_gun().items():
-        fits[gun] = sc, root = fit(trees, px)
-        n = sum(loose(icon(t, sc, root, px)[1]) for t in trees)
-        bad += n
-        print(f"{px} px {gun}: {len(trees)} icons at {sc:.2f} px per unit, {n} with a loose piece", flush=True)
+if __name__ == "__main__":  # python icons.py px [out.png [gun ...]]
+    from concurrent.futures import ProcessPoolExecutor
+
+    from check import guns
+    px, bad, fits, only = int(sys.argv[1]), 0, {}, sys.argv[3:] or guns()
+    with ProcessPoolExecutor(min(6, len(only))) as ex:
+        for gun, count, fits[gun], n in ex.map(test, [(g, px) for g in only]):
+            bad += n
+            print(f"{px} px {gun}: {count} icons at {fits[gun][0]:.2f} px per unit, {n} with a loose piece", flush=True)
     if len(sys.argv) > 2:
         from PIL import Image
-        sheet = Image.new("RGBA", (len(SAMPLES) * 266, 266), (139, 139, 139, 255))
-        for i, t in enumerate(SAMPLES.values()):
+        shown = [t for t in SAMPLES.values() if PARTS[t[0]]["gun"] in only]
+        sheet = Image.new("RGBA", (min(6, len(shown)) * 266, -(-len(shown) // 6) * 266), (139, 139, 139, 255))
+        for i, t in enumerate(shown):
             im = Image.fromarray(icon(t, *fits[PARTS[t[0]]["gun"]], px)[0]).resize((256, 256), Image.NEAREST if px in (32, 64, 128) else Image.BOX)
-            sheet.alpha_composite(im, (i * 266 + 5, 5))
+            sheet.alpha_composite(im, (i % 6 * 266 + 5, i // 6 * 266 + 5))
         sheet.save(sys.argv[2])
     sys.exit(bad > 0)

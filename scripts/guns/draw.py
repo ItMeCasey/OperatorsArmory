@@ -163,13 +163,14 @@ def bounds(t):
     return p.min(0), p.max(0)
 
 
-if __name__ == "__main__":  # python draw.py out.png : every sample gun from the side and at an angle
+if __name__ == "__main__":  # python draw.py out.png [gun or sample ...] : the sample guns from the side and at an angle
     import sys
     from concurrent.futures import ProcessPoolExecutor
 
     from PIL import Image
 
     from parts import SAMPLES
+    SAMPLES = {k: t for k, t in SAMPLES.items() if not sys.argv[2:] or k in sys.argv[2:] or PARTS[t[0]]["gun"] in sys.argv[2:]}
     jobs = []
     for t in SAMPLES.values():
         lo, hi = bounds(t); k = 780 / max(hi[2] - lo[2], 30)
