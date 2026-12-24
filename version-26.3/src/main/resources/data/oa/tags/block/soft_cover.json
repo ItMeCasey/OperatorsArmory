@@ -79,6 +79,10 @@
     {
       "id": "minecraft:dried_kelp_block",
       "required": false
+    },
+    {
+      "id": "oa:paper_target",
+      "required": false
     }
   ]
 }

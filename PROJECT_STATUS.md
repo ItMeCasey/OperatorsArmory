@@ -61,6 +61,16 @@ Spend: PixelLab subscription (item pictures), ElevenLabs credits (sound takes)
 - [x] Melee sounds picked by Casey, ten in all; the gun butt keeps the game's own (w:1)
 - [ ] Casey has used them and approved them (w:1)
 
+## Movement, cover and builds
+- [x] Chosen by Casey and written in PLAN.md (w:1)
+- [x] Bullets go through wood, wool, glass and thin metal, server self test passed (w:3)
+- [x] Leaning, stamina, gun resting, magazine check and quick keys, unit and server self tests passed (w:4)
+- [x] Saved builds in the workbench, server self test passed (w:3)
+- [x] Paper and steel targets that show the hits, server self test passed (w:3)
+- [ ] Seen in the client: leaning, bars, targets and the saved builds screen (w:2)
+- [ ] Steel target sound picked by Casey; it plays a stand-in from the game (w:1)
+- [ ] Casey has used them and approved them (w:1)
+
 ## Armor
 - [x] Plan written with Casey in ARMOR.md (w:1)
 - [x] Armor levels, body zones, wear and a piercing number for every round, unit and server self tests passed (w:4)

@@ -5,6 +5,7 @@ import com.itmecasey.oa.ModContent;
 import com.itmecasey.oa.bench.CraftPayload;
 import com.itmecasey.oa.bench.GunsmithMenu;
 import com.itmecasey.oa.bench.GunsmithRef;
+import com.itmecasey.oa.bench.RefitPayload;
 import com.itmecasey.oa.data.GunData;
 import com.itmecasey.oa.data.ScriptGame;
 import com.itmecasey.oa.fire.Bullets;
@@ -19,6 +20,7 @@ import com.itmecasey.oa.fire.Strikers;
 import com.itmecasey.oa.fire.SwingPayload;
 import com.itmecasey.oa.fire.ThrownGrenade;
 import com.itmecasey.oa.fire.Throwers;
+import com.itmecasey.oa.gun.Armor;
 import com.itmecasey.oa.gun.Grenade;
 import com.itmecasey.oa.gun.GunBuild;
 import com.itmecasey.oa.gun.GunParts;
@@ -30,6 +32,8 @@ import com.itmecasey.oa.OaConfig;
 import com.itmecasey.oa.item.ArmorItem;
 import com.itmecasey.oa.item.Magazines;
 import com.itmecasey.oa.item.Rounds;
+import com.itmecasey.oa.range.TargetBlock;
+import com.itmecasey.oa.range.TargetBlockEntity;
 import com.itmecasey.oa.recipe.GunsmithingRecipe;
 import com.itmecasey.oa.recipe.Pages;
 import java.util.Collections;
@@ -40,6 +44,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.function.BiConsumer;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.core.component.DataComponents;
@@ -157,6 +162,7 @@ final class FireTest {
         shooting();
         through();
         handling();
+        range();
         armor();
         reloading();
         check.accept("the script heard the reload", !SCRIPTS || Round.of("oa:round_9_jhp").damage() == 51);
@@ -1000,6 +1006,78 @@ final class FireTest {
             }
         }
         check.accept("a moved part keeps its name", moved != null && named.equals("Second"));
+    }
+
+    private TargetBlockEntity place(TargetBlock block, BlockPos pos, Direction facing) {
+        var state = block.defaultBlockState().setValue(TargetBlock.FACING, facing);
+        level.setBlock(pos, state, 2);
+        block.setPlacedBy(level, pos, state, player, ItemStack.EMPTY);
+        return (TargetBlockEntity) level.getBlockEntity(pos);
+    }
+
+    private void range() {
+        hold("iw4");
+        BlockPos pos = player.blockPosition().offset(0, 0, 6);
+        for (TargetBlock block : List.of(ModContent.PAPER_TARGET, ModContent.STEEL_TARGET)) {
+            String name = block.steel() ? "steel" : "paper";
+            Mob behind = target(EntityTypes.IRON_GOLEM, 9);
+            for (Direction facing : new Direction[] {Direction.NORTH, Direction.SOUTH}) {
+                TargetBlockEntity target = place(block, pos, facing);
+                Vec3 head = Vec3.atBottomCenterOf(pos).add(0, 27.4 / 16, 0);
+                look(head);
+                shot(behind, 0);
+                check.accept(name + " facing " + facing + " takes a hit to the head: " + target.zone() + " " + target.damage() + " " + target.meters(),
+                        target.marks().size() == 1 && target.zone() != null && target.zone().slot() == Armor.Zone.HEAD.slot() && target.meters() > 5 && target.meters() < 6.5);
+                double hurt = target.damage();
+                look(Vec3.atBottomCenterOf(pos).add(.1, 19 / 16.0, 0));
+                float took = shot(behind, 0);
+                check.accept(name + " shows where and how far apart: " + target.marks() + " " + target.group(), target.marks().size() == 2 && target.zone() == Armor.Zone.CHEST && target.damage() < hurt
+                        && target.group() > 45 && target.group() < 60 && (target.marks().getLast().across() > 0) == (facing == Direction.NORTH));
+                check.accept(name + (block.steel() ? " stops the bullet" : " lets the bullet through") + ": " + took, block.steel() == (took == 0));
+                level.destroyBlock(pos.above(), true);
+                check.accept(name + " is gone as a whole", level.getBlockState(pos).isAir());
+            }
+            behind.discard();
+        }
+        level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, new net.minecraft.world.phys.AABB(pos).inflate(6)).forEach(Entity::discard);
+        // eight pellets or so are one shot
+        hold("g12");
+        TargetBlockEntity target = place(ModContent.PAPER_TARGET, pos, Direction.NORTH);
+        look(Vec3.atBottomCenterOf(pos).add(0, 18 / 16.0, 0));
+        press(0, -1);
+        ticks(20);
+        press(InputPayload.AIM | InputPayload.PULLED, -1);
+        ticks(4);
+        check.accept("all pellets of a shell count together: " + target.marks().size() + " " + target.damage(), target.marks().size() > 4 && target.damage() > Round.of("oa:round_12_buck").damage() * 3);
+        level.destroyBlock(pos, false);
+        refit();
+    }
+
+    private void refit() {
+        BlockPos pos = player.blockPosition().offset(2, 0, 0);
+        level.setBlock(pos, ModContent.BENCH.defaultBlockState(), 2);
+        player.getInventory().clearContent();
+        GunsmithMenu menu = new GunsmithMenu(1, player.getInventory(), new GunsmithRef(Optional.of(pos), -1));
+        player.containerMenu = menu;
+        ItemStack before = GunItem.loaded(GunParts.builds().get("iw4"));
+        menu.slots.getFirst().set(before.copy());
+        PartTree wanted = GunBuild.mount(GunBuild.unmount(GunItem.tree(before), List.of("mag")).gun(), List.of("upper", "barrel"), "oa:iw4_barrel_long") instanceof GunBuild.Change change ? change.gun() : null;
+        check.accept("there is another build to make", wanted != null);
+        GunsmithMenu.refit(new RefitPayload(wanted), player);
+        check.accept("a build with a part missing changes nothing", ItemStack.matches(menu.gun(), before) && player.getInventory().isEmpty());
+        player.getInventory().setItem(5, item("iw4_barrel_long", 2));
+        GunsmithMenu.refit(new RefitPayload(wanted), player);
+        check.accept("a saved build is put together: " + GunItem.tree(menu.gun()).equals(wanted), GunItem.tree(menu.gun()).equals(wanted) && player.getInventory().getItem(5).getCount() == 1);
+        check.accept("what came off is in the inventory, the magazine with its rounds", java.util.stream.IntStream.range(0, 36).mapToObj(i -> player.getInventory().getItem(i))
+                .anyMatch(s -> s.is(ModContent.items().get("iw4_magazine")) && Rounds.in(s).size() == 30));
+        GunsmithMenu.refit(new RefitPayload(GunItem.tree(before)), player);
+        check.accept("and back again", GunItem.tree(menu.gun()).equals(GunItem.tree(before)) && GunItem.state(menu.gun()).rounds().size() == 30 && player.getInventory().getItem(5).getCount() == 2);
+        GunsmithMenu.refit(new RefitPayload(GunParts.builds().get("zk47")), player);
+        check.accept("a build of another gun does nothing", GunItem.tree(menu.gun()).equals(GunItem.tree(before)));
+        menu.slots.getFirst().set(ItemStack.EMPTY);
+        player.containerMenu = player.inventoryMenu;
+        level.setBlock(pos, Blocks.AIR.defaultBlockState(), 2);
+        player.getInventory().clearContent();
     }
 
     private void bench() {

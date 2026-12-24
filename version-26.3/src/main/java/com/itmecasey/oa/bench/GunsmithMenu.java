@@ -6,10 +6,14 @@ import com.itmecasey.oa.ModContent;
 import com.itmecasey.oa.OaConfig;
 import com.itmecasey.oa.gun.GunBuild;
 import com.itmecasey.oa.gun.GunState;
+import com.itmecasey.oa.gun.GunParts;
 import com.itmecasey.oa.gun.PartTree;
+import com.itmecasey.oa.gun.Refit;
 import com.itmecasey.oa.item.Magazines;
+import com.itmecasey.oa.item.Rounds;
 import com.itmecasey.oa.recipe.GunsmithingRecipe;
 import com.itmecasey.oa.recipe.Pages;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import net.minecraft.core.BlockPos;
@@ -40,6 +44,7 @@ public class GunsmithMenu extends AbstractContainerMenu {
     /** How much of a gun's wear one cleaning kit takes off. */
     public static final float CLEANS = .5F;
     private static final int MOST_AT_ONCE = 64;
+    private static final int MOST_PARTS = 100;
     /** A button number is what to do, the spot, and an inventory slot or a second spot. */
     private static final int BITS = 13;
     private static final int MASK = (1 << BITS) - 1;
@@ -154,6 +159,63 @@ public class GunsmithMenu extends AbstractContainerMenu {
             menu.sound("bench_make");
             menu.broadcastChanges();
         }
+    }
+
+    /** Turns the gun on the bench into another build of the same gun. All of it or nothing: every part has to be there. */
+    public static void refit(RefitPayload wanted, ServerPlayer player) {
+        if (!(player.containerMenu instanceof GunsmithMenu menu) || !menu.atBench() || !menu.stillValid(player) || player.isSpectator()) {
+            return;
+        }
+        ItemStack gun = menu.gun();
+        if (gun.isEmpty() || !GunItem.tree(gun).part().equals(wanted.gun().part())) {
+            return;
+        }
+        Refit refit = Refit.between(GunItem.tree(gun), wanted.gun());
+        if (refit.on().size() > MOST_PARTS || refit.on().isEmpty() && refit.off().isEmpty()) {
+            return;
+        }
+        ItemStack changed = gun.copy();
+        List<ItemStack> loose = new ArrayList<>();
+        for (List<String> path : refit.off()) {
+            Magazines.Changed next = Magazines.apply(changed, GunBuild.unmount(GunItem.tree(changed), path), ItemStack.EMPTY, path);
+            changed = next.gun();
+            loose.addAll(next.removed());
+        }
+        int[] taken = new int[36];
+        for (Refit.Step step : refit.on()) {
+            ItemStack used = menu.take(step.part(), loose, taken, player.hasInfiniteMaterials());
+            GunBuild.Change change = used.isEmpty() ? null : GunBuild.mount(GunItem.tree(changed), step.path(), step.part());
+            if (change == null) {
+                return;
+            }
+            Magazines.Changed next = Magazines.apply(changed, change, used, step.path());
+            changed = next.gun();
+            loose.addAll(next.removed());
+        }
+        for (int i = 0; i < taken.length; i++) {
+            menu.inventory.getItem(i).shrink(taken[i]);
+        }
+        menu.setGun(changed);
+        loose.forEach(part -> menu.inventory.placeItemBackInInventory(part, Prediction.SERVER_ONLY));
+        menu.sound("bench_mount");
+        menu.broadcastChanges();
+    }
+
+    /** One of these: from what just came off, or from the inventory. {@code taken} counts what is used of each slot. */
+    private ItemStack take(String part, List<ItemStack> loose, int[] taken, boolean free) {
+        for (int i = 0; i < loose.size(); i++) {
+            if (Rounds.id(loose.get(i)).equals(part)) {
+                return loose.remove(i);
+            }
+        }
+        for (int i = 0; i < taken.length; i++) {
+            ItemStack stack = inventory.getItem(i);
+            if (stack.getCount() > taken[i] && Rounds.id(stack).equals(part)) {
+                taken[i]++;
+                return stack.copyWithCount(1);
+            }
+        }
+        return free && GunParts.all().containsKey(part) ? GunItem.stack(new PartTree(part)) : ItemStack.EMPTY;
     }
 
     private void sound(String name) {

@@ -8,6 +8,7 @@ import com.itmecasey.oa.OaConfig;
 import com.itmecasey.oa.gun.Armor;
 import com.itmecasey.oa.gun.Flight;
 import com.itmecasey.oa.gun.Round;
+import com.itmecasey.oa.range.TargetBlock;
 import com.itmecasey.oa.script.ScriptEvents;
 import java.util.ArrayList;
 import java.util.List;
@@ -158,7 +159,7 @@ public final class Bullets {
                 hit(b, entity.getEntity(), entity.getLocation(), now * 20);
                 flying = false;
             } else if (block.getType() != HitResult.Type.MISS) {
-                land(b, block);
+                land(b, block, now * 20);
                 double behind = through(b, block, now * 20);
                 flying = behind >= 0;
                 // the way through the block is part of this tick's stretch
@@ -372,9 +373,12 @@ public final class Bullets {
         return entity instanceof ServerPlayer player ? Shooters.shift(player) : 0;
     }
 
-    private static void land(Bullet b, BlockHitResult hit) {
+    private static void land(Bullet b, BlockHitResult hit, double metersPerSecond) {
         BlockState state = b.level.getBlockState(hit.getBlockPos());
         Vec3 at = hit.getLocation();
+        if (state.getBlock() instanceof TargetBlock target) {
+            target.hit(b.level, hit.getBlockPos(), state, at, Flight.damage(b.round, metersPerSecond) * OaConfig.damage.get(), OaConfig.headshot.get(), b.flown);
+        }
         Vec3 out = Vec3.atLowerCornerOf(hit.getDirection().getUnitVec3i());
         b.level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, state), true, false, at.x + out.x * .15, at.y + out.y * .15, at.z + out.z * .15, 7, .03, .03, .03, .06);
         int color = state.getMapColor(b.level, hit.getBlockPos()).col;

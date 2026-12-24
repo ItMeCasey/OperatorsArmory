@@ -34,6 +34,7 @@ public final class OaClient {
         BarelyCoreClient.configScreen(ModInfo.ID);
         BarelyCoreClient.screen(GunsmithMenu.TYPE, GunsmithScreen::new);
         BarelyCoreClient.blockEntityRenderer(ModContent::benchType, context -> new WorkbenchRenderer());
+        BarelyCoreClient.blockEntityRenderer(ModContent::targetType, context -> new TargetRenderer(context.font()));
         BarelyCoreClient.entityRenderer(ModContent::grenadeType, ThrownGrenadeRenderer::new);
         key("reload", InputConstants.KEY_R, minecraft -> GunHands.act(minecraft.hasShiftDown() ? Act.RACK : Act.RELOAD));
         key("fire_mode", InputConstants.KEY_V, minecraft -> GunHands.act(Act.MODE));

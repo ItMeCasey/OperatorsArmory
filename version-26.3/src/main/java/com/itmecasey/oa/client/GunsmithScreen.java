@@ -3,6 +3,7 @@ package com.itmecasey.oa.client;
 import com.itmecasey.barelycore.api.client.Canvas;
 import com.itmecasey.barelycore.api.client.MouseKey;
 import com.itmecasey.barelycore.api.client.Panels;
+import com.itmecasey.barelycore.api.client.TextField;
 import com.itmecasey.barelycore.api.client.screen.CoreContainerScreen;
 import com.itmecasey.barelycore.api.client.widget.GlyphButton;
 import com.itmecasey.barelycore.api.client.widget.ScrollArea;
@@ -14,21 +15,26 @@ import com.itmecasey.barelycore.api.theme.Theme.Color;
 import com.itmecasey.oa.GunItem;
 import com.itmecasey.oa.bench.CraftPayload;
 import com.itmecasey.oa.bench.GunsmithMenu;
+import com.itmecasey.oa.bench.RefitPayload;
 import com.itmecasey.oa.gun.GunBuild;
 import com.itmecasey.oa.gun.GunPart;
 import com.itmecasey.oa.gun.GunParts;
 import com.itmecasey.oa.gun.GunStats;
 import com.itmecasey.oa.gun.PartTree;
+import com.itmecasey.oa.gun.Refit;
 import com.itmecasey.oa.item.Rounds;
 import com.itmecasey.oa.recipe.Pages;
 import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.function.ToDoubleFunction;
 import net.minecraft.client.gui.components.AbstractWidget;
+import net.minecraft.client.input.KeyEvent;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -74,7 +80,24 @@ public final class GunsmithScreen extends CoreContainerScreen<GunsmithMenu> impl
     private static final int COLUMNS = 13;
     private static final int COST_ROW = 18;
     private static final int COST_Y = 38;
-    private static final List<TabBar.Tab> TABS = List.of(new TabBar.Tab(Glyph.ANVIL, Component.translatable("gui.oa.build")), new TabBar.Tab(Glyph.CRAFT_ALL, Component.translatable("gui.oa.craft")));
+    private static final int NEEDS_Y = 38;
+    private static final int NEEDS_H = 90;
+    private static final int LONGEST_NAME = 40;
+
+    private enum Mode {
+        BUILD(new TabBar.Tab(Glyph.ANVIL, Component.translatable("gui.oa.build"))), CRAFT(new TabBar.Tab(Glyph.CRAFT_ALL, Component.translatable("gui.oa.craft"))),
+        SAVED(new TabBar.Tab(Glyph.SAVE, Component.translatable("gui.oa.saved")));
+
+        private final TabBar.Tab tab;
+
+        Mode(TabBar.Tab tab) {
+            this.tab = tab;
+        }
+    }
+
+    /** A part a saved build needs beside what stays on the gun. {@code have} counts those that would come off the gun too. */
+    private record Need(ItemStack part, int count, int have) {
+    }
 
     /** A part in the inventory, and where it can go now. {@code gun} is the gun with it on the first of those spots, or null when there is none. A cleaning kit goes on no spot. */
     private record Choice(ItemStack stack, int slot, List<GunBuild.Spot> spots, @Nullable PartTree gun) {
@@ -101,7 +124,15 @@ public final class GunsmithScreen extends CoreContainerScreen<GunsmithMenu> impl
     private AbstractWidget recipes;
     private AbstractWidget make;
     private AbstractWidget makeAll;
-    private boolean crafting;
+    private AbstractWidget saves;
+    private AbstractWidget needs;
+    private AbstractWidget refit;
+    private AbstractWidget forget;
+    private AbstractWidget save;
+    private TextField name;
+    private Mode mode = Mode.BUILD;
+    private @Nullable String chosen;
+    private List<Need> needed = List.of();
     private Pages.@Nullable Page recipe;
     private boolean cleaning;
     private @Nullable ItemStack hovered;
@@ -195,14 +226,93 @@ public final class GunsmithScreen extends CoreContainerScreen<GunsmithMenu> impl
         recipes = addRenderableWidget(new ScrollArea(panelLeft() + 8, panelTop() + TOP, VIEW_W, VIEW_H, new Recipes(), Component.empty()));
         make = addRenderableWidget(new TextButton(panelLeft() + STATS_X, panelTop() + 132, 72, Component.translatable("gui.oa.make"), () -> make(1)));
         makeAll = addRenderableWidget(new TextButton(panelLeft() + STATS_X + 76, panelTop() + 132, 72, Component.translatable("gui.oa.make_all"), () -> make(64)));
-        if (menu.atBench() && !Pages.all().isEmpty()) {
-            addRenderableWidget(new TabBar(panelLeft() + STATS_X, panelTop() + 3, TABS.size() * TabBar.TAB_WIDTH, TABS, () -> crafting ? 1 : 0, tab -> crafting = tab == 1));
+        saves = addRenderableWidget(new ScrollArea(panelLeft() + 8, panelTop() + TOP, VIEW_W, VIEW_H, new Saved(), Component.empty()));
+        needs = addRenderableWidget(new ScrollArea(panelLeft() + STATS_X, panelTop() + NEEDS_Y, STATS_W, NEEDS_H, new Needs(), Component.empty()));
+        refit = addRenderableWidget(new TextButton(panelLeft() + STATS_X, panelTop() + 132, 72, Component.translatable("gui.oa.refit"), () -> {
+            Saves.Save build = chosen();
+            if (build != null) {
+                BarelyCorePayloads.sendToServer(new RefitPayload(build.gun()));
+            }
+        }));
+        forget = addRenderableWidget(GlyphButton.plain(panelLeft() + STATS_X + STATS_W - GlyphButton.SIZE, panelTop() + 132, GlyphButton.SIZE, Glyph.TRASH, () -> false, () -> {
+            Saves.remove(chosen);
+            chosen = null;
+        }, Component.translatable("gui.oa.delete")));
+        String typed = name == null ? "" : name.getValue();
+        name = addRenderableWidget(new TextField(panelLeft() + PARTS_X, panelTop() + PARTS_Y, PARTS_W - 78, Component.translatable("gui.oa.name"), text -> {
+        }));
+        name.setMaxLength(LONGEST_NAME);
+        name.setValue(typed);
+        save = addRenderableWidget(new TextButton(panelLeft() + PARTS_X + PARTS_W - 72, panelTop() + PARTS_Y, 72, Component.translatable("gui.oa.save"), this::save));
+        if (menu.atBench()) {
+            List<Mode> modes = Pages.all().isEmpty() ? List.of(Mode.BUILD, Mode.SAVED) : List.of(Mode.values());
+            addRenderableWidget(new TabBar(panelLeft() + STATS_X, panelTop() + 3, modes.size() * TabBar.TAB_WIDTH, modes.stream().map(m -> m.tab).toList(), () -> modes.indexOf(mode), tab -> mode = modes.get(tab)));
         }
+    }
+
+    /** Saves the gun on the bench under the name in the box, or under its own. */
+    private void save() {
+        PartTree tree = tree();
+        if (tree != null) {
+            String typed = name.getValue().strip();
+            chosen = typed.isEmpty() ? Saves.free(menu.gun().getHoverName().getString()) : typed;
+            Saves.put(chosen, tree);
+            name.setValue("");
+        }
+    }
+
+    /** Shows the saved builds, with this one chosen. */
+    public void saved(@Nullable String build) {
+        mode = Mode.SAVED;
+        chosen = build;
+    }
+
+    private Saves.@Nullable Save chosen() {
+        return Saves.all().stream().filter(s -> s.name().equals(chosen)).findFirst().orElse(null);
+    }
+
+    private static boolean known(PartTree tree) {
+        return GunParts.all().containsKey(tree.part()) && tree.parts().values().stream().allMatch(GunsmithScreen::known);
+    }
+
+    /** What it takes to turn the gun on the bench into this one, or null when it is another gun. */
+    private @Nullable List<Need> needs(PartTree wanted) {
+        PartTree tree = tree();
+        if (tree == null || !tree.part().equals(wanted.part()) || !known(wanted)) {
+            return null;
+        }
+        Refit change = Refit.between(tree, wanted);
+        Map<String, Integer> count = new LinkedHashMap<>();
+        change.on().forEach(step -> count.merge(step.part(), 1, Integer::sum));
+        List<Need> out = new ArrayList<>();
+        count.forEach((part, n) -> {
+            ItemStack stack = GunItem.stack(new PartTree(part));
+            out.add(new Need(stack, n, have(List.of(stack)) + (int) change.spare().stream().filter(part::equals).count()));
+        });
+        return out;
+    }
+
+    private boolean ready(@Nullable List<Need> needs) {
+        return needs != null && (inventory.player.hasInfiniteMaterials() || needs.stream().allMatch(n -> n.have() >= n.count()));
+    }
+
+    /** The letters typed into the name do not press the game's keys. */
+    @Override
+    public boolean keyPressed(KeyEvent event) {
+        if (name.visible && name.canConsumeInput() && !event.isEscape()) {
+            if (event.isConfirmation()) {
+                save();
+            } else {
+                name.keyPressed(event);
+            }
+            return true;
+        }
+        return super.keyPressed(event);
     }
 
     /** Shows the crafting tab, on this recipe if there is one. */
     public void craft(@Nullable Identifier id) {
-        crafting = true;
+        mode = Mode.CRAFT;
         recipe = Pages.all().stream().filter(p -> p.id().equals(id)).findFirst().orElse(null);
     }
 
@@ -321,14 +431,26 @@ public final class GunsmithScreen extends CoreContainerScreen<GunsmithMenu> impl
     protected void updateWidgets() {
         update();
         GunBuild.Spot spot = spot();
-        remove.visible = !crafting && placing == null && spot != null && spot.part() != null;
-        view.visible = !crafting;
-        parts.visible = !crafting;
-        recipes.visible = crafting;
-        make.visible = crafting && recipe != null;
+        remove.visible = mode == Mode.BUILD && placing == null && spot != null && spot.part() != null;
+        view.visible = mode == Mode.BUILD;
+        parts.visible = mode == Mode.BUILD;
+        recipes.visible = mode == Mode.CRAFT;
+        make.visible = mode == Mode.CRAFT && recipe != null;
         makeAll.visible = make.visible;
         make.active = make.visible && canMake(recipe);
         makeAll.active = make.active;
+        boolean saved = mode == Mode.SAVED;
+        Saves.Save build = saved ? chosen() : null;
+        List<Need> needs = build == null ? null : needs(build.gun());
+        needed = needs == null ? List.of() : needs;
+        saves.visible = saved;
+        this.needs.visible = build != null;
+        refit.visible = build != null;
+        refit.active = ready(needs) && !build.gun().equals(tree());
+        forget.visible = build != null;
+        name.visible = saved;
+        save.visible = saved;
+        save.active = tree() != null;
         cleaning = false;
         hovered = null;
         preview = null;
@@ -349,8 +471,13 @@ public final class GunsmithScreen extends CoreContainerScreen<GunsmithMenu> impl
 
     @Override
     protected void drawOver(Canvas canvas, int mouseX, int mouseY) {
-        if (crafting) {
-            costs(canvas);
+        if (mode != Mode.BUILD) {
+            if (mode == Mode.CRAFT) {
+                costs(canvas);
+            } else if (chosen() != null) {
+                Component heading = Component.literal(canvas.font().plainSubstrByWidth(chosen, STATS_W));
+                canvas.text(heading, STATS_X, TOP + 4, canvas.color(Color.TEXT));
+            }
             if (hovered != null) {
                 canvas.tooltip(List.of(hovered.getHoverName()), mouseX, mouseY);
             }
@@ -499,6 +626,71 @@ public final class GunsmithScreen extends CoreContainerScreen<GunsmithMenu> impl
                 placing = part;
             }
             return true;
+        }
+    }
+
+    /** The saved builds. Those that can be put together now are lit. */
+    private final class Saved implements ScrollArea.Content {
+        @Override
+        public int height() {
+            return Saves.all().size() * ROW;
+        }
+
+        @Override
+        public void draw(Canvas canvas, int x, int y, int width, int mouseX, int mouseY) {
+            List<Saves.Save> all = Saves.all();
+            for (int i = 0; i < all.size(); i++) {
+                Saves.Save build = all.get(i);
+                int top = y + i * ROW;
+                if (build.name().equals(chosen)) {
+                    canvas.fill(x, top, x + width, top + ROW, canvas.color(Color.BUTTON));
+                    canvas.fill(x - 1, top, x + 1, top + ROW, canvas.color(Color.ACCENT));
+                }
+                if (mouseX >= x && mouseX < x + width && mouseY >= top && mouseY < top + ROW) {
+                    canvas.fill(x, top, x + width, top + ROW, canvas.color(Color.HOVER));
+                }
+                if (known(build.gun())) {
+                    canvas.fakeItem(GunItem.stack(build.gun()), x + 1, top + 1);
+                }
+                String text = canvas.font().plainSubstrByWidth(build.name(), width - 24);
+                canvas.text(Component.literal(text), x + 21, top + 5, canvas.color(ready(needs(build.gun())) ? Color.TEXT : Color.TEXT_MUTED));
+            }
+        }
+
+        @Override
+        public boolean click(double x, double y, MouseKey key) {
+            int row = (int) Math.floor(y / ROW);
+            if (key != MouseKey.LEFT || row < 0 || row >= Saves.all().size()) {
+                return false;
+            }
+            chosen = Saves.all().get(row).name();
+            return true;
+        }
+    }
+
+    /** The parts the chosen build needs, and how many of them are there. */
+    private final class Needs implements ScrollArea.Content {
+        @Override
+        public int height() {
+            return needed.size() * COST_ROW;
+        }
+
+        @Override
+        public void draw(Canvas canvas, int x, int y, int width, int mouseX, int mouseY) {
+            for (int i = 0; i < needed.size(); i++) {
+                Need need = needed.get(i);
+                int row = y + i * COST_ROW;
+                canvas.fakeItem(need.part(), x, row);
+                Component amount = Component.literal(need.have() + "/" + need.count());
+                canvas.text(amount, x + width - canvas.textWidth(amount) - 2, row + 4, need.have() >= need.count() ? canvas.color(Color.TEXT) : WORSE);
+                String text = canvas.font().plainSubstrByWidth(need.part().getHoverName().getString(), width - 26 - canvas.textWidth(amount));
+                canvas.text(Component.literal(text), x + 20, row + 4, canvas.color(Color.TEXT_MUTED));
+            }
+        }
+
+        @Override
+        public boolean click(double x, double y, MouseKey key) {
+            return false;
         }
     }
 

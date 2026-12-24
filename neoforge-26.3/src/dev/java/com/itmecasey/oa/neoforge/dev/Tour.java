@@ -192,6 +192,9 @@ public final class Tour {
         if (only.equals("melee")) {
             meleePlan();
         }
+        if (only.equals("handling")) {
+            handlingPlan();
+        }
         if (only.equals("armor")) {
             armorPlan();
         }
@@ -813,6 +816,98 @@ public final class Tour {
     }
 
     /** Melee weapons in slots, in the hand from both views, wound up and hitting, and the gun butt. */
+    private static void lean(String side, boolean down) {
+        net.minecraft.client.KeyMapping.get("key.oa.lean_" + side).setDown(down);
+    }
+
+    private static void target(com.itmecasey.oa.range.TargetBlock block, BlockPos pos) {
+        onServer(player -> {
+            player.level().setBlockAndUpdate(pos, block.defaultBlockState());
+            block.setPlacedBy(player.level(), pos, block.defaultBlockState(), player, ItemStack.EMPTY);
+        });
+    }
+
+    /** Leaning, tired legs and arms, the targets and the saved builds. */
+    private static void handlingPlan() {
+        then(200, () -> {
+            scale(4);
+            command("fill -6 " + (g - 1) + " -4 6 " + (g - 1) + " 12 minecraft:smooth_stone");
+            command("effect clear @s");
+            command("tp @s 0.5 " + g + " 0.5 0 0");
+            hold(GunItem.loaded(GunParts.builds().get("iw4")));
+            target(ModContent.PAPER_TARGET, new BlockPos(0, g, 6));
+            target(ModContent.STEEL_TARGET, new BlockPos(2, g, 6));
+        });
+        shot(30, "handling_plain");
+        for (String side : new String[] {"left", "right"}) {
+            then(5, () -> lean(side, true));
+            shot(15, "handling_lean_" + side);
+            then(1, () -> Minecraft.getInstance().options.setCameraType(CameraType.THIRD_PERSON_FRONT));
+            shot(8, "handling_lean_third_" + side);
+            then(1, () -> {
+                Minecraft.getInstance().options.setCameraType(CameraType.FIRST_PERSON);
+                lean(side, false);
+            });
+        }
+        then(15, () -> use(true));
+        for (int i = 0; i < 4; i++) {
+            double yaw = i * .9 - 1.2;
+            then(12, () -> command("tp @s 0.5 " + g + " 0.5 " + yaw + " 3"));
+            then(6, () -> Minecraft.getInstance().options.keyAttack.setDown(true));
+            then(2, () -> Minecraft.getInstance().options.keyAttack.setDown(false));
+        }
+        then(20, () -> command("tp @s 0.5 " + g + " 0.5 -17 3"));
+        then(6, () -> Minecraft.getInstance().options.keyAttack.setDown(true));
+        then(8, () -> Minecraft.getInstance().options.keyAttack.setDown(false));
+        then(10, () -> use(false));
+        shot(15, "handling_targets");
+        then(5, () -> command("tp @s 1.5 " + g + " 3.8 0 5"));
+        shot(15, "handling_targets_near");
+        then(5, () -> command("tp @s 1.5 " + g + " 9 180 5"));
+        shot(15, "handling_targets_back");
+        then(5, () -> command("tp @s 0.5 " + g + " -3.5 0 0"));
+        then(5, () -> {
+            command("setblock 0 " + g + " -3 minecraft:air");
+            command("setblock 0 " + g + " -2 minecraft:smooth_stone");
+        });
+        then(5, () -> command("tp @s 0.5 " + g + " -2.6 0 0"));
+        shot(15, "handling_rested");
+        then(1, () -> onServer(player -> {
+            var stamina = com.itmecasey.oa.fire.Exertion.of(player);
+            for (int i = 0; i < 9; i++) {
+                stamina.jump(5);
+            }
+            stamina.strike(.8F);
+        }));
+        shot(8, "handling_tired");
+        then(5, () -> {
+            onServer(player -> {
+                player.getInventory().setItem(3, new ItemStack(ModContent.items().get("paper_target")));
+                player.getInventory().setItem(4, new ItemStack(ModContent.items().get("steel_target")));
+            });
+        });
+        shot(20, "handling_items");
+        BlockPos pos = new BlockPos(4, g, 2);
+        then(5, () -> onServer(player -> {
+            player.level().setBlockAndUpdate(pos, ModContent.BENCH.defaultBlockState());
+            ModContent.BENCH.setPlacedBy(player.level(), pos, ModContent.BENCH.defaultBlockState(), player, ItemStack.EMPTY);
+            GunsmithWorkbenchBlockEntity bench = (GunsmithWorkbenchBlockEntity) player.level().getBlockEntity(pos);
+            bench.container().setItem(0, GunItem.stack(GunParts.builds().get("iw4")));
+            player.getInventory().setItem(12, new ItemStack(ModContent.items().get("iw4_barrel_long")));
+            player.teleportTo(4, g, 0);
+            GunsmithMenu.openBench(player, bench);
+        }));
+        then(15, () -> {
+            GunParts.builds().forEach((name, build) -> {
+                if (name.startsWith("iw4") || name.equals("zk47")) {
+                    com.itmecasey.oa.client.Saves.put(name, build);
+                }
+            });
+            screen().saved("iw4_long");
+        });
+        shot(15, "handling_saved");
+    }
+
     private static void meleePlan() {
         List<String> names = com.itmecasey.oa.gun.Melee.builtIn().keySet().stream().map(id -> id.substring(3)).toList();
         then(200, () -> {

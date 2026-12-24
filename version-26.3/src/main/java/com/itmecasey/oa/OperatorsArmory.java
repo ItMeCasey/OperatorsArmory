@@ -10,6 +10,7 @@ import com.itmecasey.barelycore.api.network.BarelyCorePayloads;
 import com.itmecasey.oa.bench.FieldStripPayload;
 import com.itmecasey.oa.bench.GunsmithMenu;
 import com.itmecasey.oa.bench.GunsmithRef;
+import com.itmecasey.oa.bench.RefitPayload;
 import com.itmecasey.oa.bench.CraftPayload;
 import com.itmecasey.oa.data.GunData;
 import com.itmecasey.oa.data.ScriptGame;
@@ -66,8 +67,10 @@ public final class OperatorsArmory {
     }
 
     public static void init() {
-        BarelyCoreRegistrations.registerAll(Registries.BLOCK, List.of(new Entry<Block>(ModInfo.ID, "gunsmith_workbench", key -> ModContent.BENCH)));
-        BarelyCoreRegistrations.registerAll(Registries.BLOCK_ENTITY_TYPE, List.of(new Entry<BlockEntityType<?>>(ModInfo.ID, "gunsmith_workbench", key -> ModContent.benchType())));
+        BarelyCoreRegistrations.registerAll(Registries.BLOCK, List.of(new Entry<Block>(ModInfo.ID, "gunsmith_workbench", key -> ModContent.BENCH),
+                new Entry<Block>(ModInfo.ID, "paper_target", key -> ModContent.PAPER_TARGET), new Entry<Block>(ModInfo.ID, "steel_target", key -> ModContent.STEEL_TARGET)));
+        BarelyCoreRegistrations.registerAll(Registries.BLOCK_ENTITY_TYPE, List.of(new Entry<BlockEntityType<?>>(ModInfo.ID, "gunsmith_workbench", key -> ModContent.benchType()),
+                new Entry<BlockEntityType<?>>(ModInfo.ID, "target", key -> ModContent.targetType())));
 
         BarelyCoreRegistrations.registerAll(Registries.ENTITY_TYPE, List.of(new Entry<EntityType<?>>(ModInfo.ID, "grenade", key -> ModContent.grenadeType())));
 
@@ -102,6 +105,7 @@ public final class OperatorsArmory {
         BarelyCorePayloads.playToServer(FieldStripPayload.TYPE, FieldStripPayload.CODEC, (payload, player) -> GunsmithMenu.openFieldStrip(player));
 
         BarelyCorePayloads.playToServer(CraftPayload.TYPE, CraftPayload.CODEC, GunsmithMenu::make);
+        BarelyCorePayloads.playToServer(RefitPayload.TYPE, RefitPayload.CODEC, GunsmithMenu::refit);
         BarelyCorePayloads.playToServer(InputPayload.TYPE, InputPayload.CODEC, Shooters::input);
         BarelyCorePayloads.playToServer(PinPayload.TYPE, PinPayload.CODEC, Throwers::input);
         BarelyCorePayloads.playToServer(SwingPayload.TYPE, SwingPayload.CODEC, Strikers::input);
@@ -188,7 +192,7 @@ public final class OperatorsArmory {
     };
 
     private static List<String> itemNames() {
-        List<String> names = new ArrayList<>(List.of("gunsmith_workbench", "guide_book"));
+        List<String> names = new ArrayList<>(List.of("gunsmith_workbench", "paper_target", "steel_target", "guide_book"));
         GunParts.builtIn().keySet().forEach(id -> names.add(id.substring(id.indexOf(':') + 1)));
         Round.builtIn().keySet().forEach(id -> names.add(id.substring(id.indexOf(':') + 1)));
         Round.builtIn().keySet().forEach(id -> names.add(Round.box(id)));

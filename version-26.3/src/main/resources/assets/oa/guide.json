@@ -70,6 +70,9 @@
           "picture": "strip"
         },
         {
+          "key": "building.5"
+        },
+        {
           "key": "building.4"
         }
       ]
@@ -114,6 +117,21 @@
         {
           "key": "shooting.4",
           "picture": "laser"
+        },
+        {
+          "key": "shooting.7"
+        },
+        {
+          "key": "shooting.8"
+        },
+        {
+          "key": "shooting.9"
+        },
+        {
+          "key": "shooting.10"
+        },
+        {
+          "key": "shooting.11"
         },
         {
           "key": "shooting.6"
@@ -223,6 +241,95 @@
                 {
                   "item": "minecraft:iron_ingot",
                   "count": 1
+                }
+              ]
+            },
+            {
+              "result": "oa:paper_target",
+              "count": 1,
+              "cells": [
+                {
+                  "item": "minecraft:paper",
+                  "count": 1
+                },
+                {
+                  "item": "minecraft:paper",
+                  "count": 1
+                },
+                {
+                  "item": "",
+                  "count": 0
+                },
+                {
+                  "item": "minecraft:paper",
+                  "count": 1
+                },
+                {
+                  "item": "minecraft:paper",
+                  "count": 1
+                },
+                {
+                  "item": "",
+                  "count": 0
+                },
+                {
+                  "item": "minecraft:stick",
+                  "count": 1
+                },
+                {
+                  "item": "minecraft:stick",
+                  "count": 1
+                },
+                {
+                  "item": "",
+                  "count": 0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
+            {
+              "result": "oa:steel_target",
+              "count": 1,
+              "cells": [
+                {
+                  "item": "minecraft:iron_ingot",
+                  "count": 1
+                },
+                {
+                  "item": "minecraft:iron_ingot",
+                  "count": 1
+                },
+                {
+                  "item": "",
+                  "count": 0
+                },
+                {
+                  "item": "minecraft:iron_ingot",
+                  "count": 1
+                },
+                {
+                  "item": "minecraft:iron_ingot",
+                  "count": 1
+                },
+                {
+                  "item": "",
+                  "count": 0
+                },
+                {
+                  "item": "minecraft:iron_bars",
+                  "count": 1
+                },
+                {
+                  "item": "minecraft:iron_bars",
+                  "count": 1
+                },
+                {
+                  "item": "",
+                  "count": 0
                 }
               ]
             },

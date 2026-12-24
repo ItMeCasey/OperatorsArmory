@@ -24,6 +24,7 @@ import guide
 import melee
 import rounds
 import sounds
+import targets
 from draw import CORNERS, FACES, GLOWS, bounds, grown, paint, size
 from parts import FACE, PARTS, SAMPLES, fits, places, spin, tree
 from stats import FIELD, GUNS, MAGAZINES, REQUIRED, SIGHTS, STATS, TAGS
@@ -159,11 +160,42 @@ def workbench():
         {"type": "minecraft:item", "name": oa(name), "condition": {"type": "minecraft:match_block", "blocks": oa(name), "state": {"half": "left"}}}]}], "random_sequence": f"oa:blocks/{name}"})
     put(data / f"oa/recipe/{name}.json", {"type": "minecraft:crafting_shaped", "category": "misc", "pattern": ["IGI", "PPP", "IDI"],
         "key": {"I": "minecraft:iron_ingot", "G": "minecraft:green_carpet", "P": "#minecraft:planks", "D": "minecraft:barrel"}, "result": {"id": oa(name)}})
-    put(data / "minecraft/tags/block/mineable/axe.json", {"values": [oa(name)]})
+    put(data / "minecraft/tags/block/mineable/axe.json", {"values": [oa(name)] + [oa(n) for n, t in targets.TARGETS.items() if t[4] == "axe"]})
+
+
+def firing_range():
+    """The targets: a model for each of their two blocks, one for the item, and their block files."""
+    data = ROOT / "version-26.3/src/main/resources/data"
+    for name, (boxes, _, pattern, key, tool) in targets.TARGETS.items():
+        texture, whole = f"oa:block/{name}", grown(boxes()); lower, upper = targets.halves(whole)
+        side, spots = pack({(x["m"], *size(x, f)): size(x, f) for x in (*lower, *upper, *whole) for f in FACES})
+        sheet = np.zeros((side, side, 4), np.uint8)
+        for (m, w, h), (x, y) in spots.items():
+            sheet[y:y + h, x:x + w] = paint(m, w, h)
+        picture(ASSETS / f"textures/block/{name}.png", sheet)
+        for half, e in (("lower", lower), ("upper", upper)):
+            put(ASSETS / f"models/block/{name}_{half}.json", {"parent": "minecraft:block/block", "textures": {"target": texture, "particle": texture}, "elements": [element(x, np.zeros(3), spots, 16 / side, "#target") for x in e]})
+        def at(rot, scale, y):  # the middle of the target is 8 over the middle of the model
+            return {"rotation": rot, "translation": n3(np.array([0, y, 0]) - rotation(*rot) @ np.array([0, 8 * scale, 0])), "scale": [scale] * 3}
+        put(ASSETS / f"models/item/{name}.json", {"parent": "minecraft:block/block", "textures": {"target": texture, "particle": texture},
+            "display": {"gui": at([25, 205, 0], .46, 0), "ground": at([0, 0, 0], .25, 3), "fixed": at([0, 180, 0], .48, 0), "thirdperson_righthand": at([75, 45, 0], .28, 2.5),
+                        "firstperson_righthand": at([0, 215, 0], .3, 3), "firstperson_lefthand": at([0, 145, 0], .3, 3)},
+            "elements": [element(x, np.zeros(3), spots, 16 / side, "#target") for x in whole]})
+        put(ASSETS / f"items/{name}.json", {"model": {"type": "minecraft:model", "model": f"oa:item/{name}"}})
+        turns = {"north": 0, "east": 90, "south": 180, "west": 270}
+        put(ASSETS / f"blockstates/{name}.json", {"variants": {f"facing={d},half={h}": {"model": f"oa:block/{name}_{h}", **({"y": y} if y else {})} for d, y in turns.items() for h in ("lower", "upper")}})
+        put(data / f"oa/loot_table/blocks/{name}.json", {"type": "minecraft:block", "pools": [{"rolls": 1, "condition": {"type": "minecraft:survives_explosion"}, "entries": [
+            {"type": "minecraft:item", "name": oa(name), "condition": {"type": "minecraft:match_block", "blocks": oa(name), "state": {"half": "lower"}}}]}], "random_sequence": f"oa:blocks/{name}"})
+        put(data / f"oa/recipe/{name}.json", {"type": "minecraft:crafting_shaped", "category": "misc", "pattern": pattern, "key": key, "result": {"id": oa(name)}})
+        if tool != "axe":  # the bench's file has those
+            put(data / f"minecraft/tags/block/mineable/{tool}.json", {"values": [oa(name)]})
 
 
 LANG = {
-    "block.oa.gunsmith_workbench": "Gunsmith Workbench", "container.oa.field_strip": "Field Strip", "key.oa.field_strip": "Field Strip", "key.oa.reload": "Reload", "key.oa.fire_mode": "Fire Mode", "key.oa.lamp": "Light and Laser", "key.oa.strike": "Gun Butt Strike", "key.oa.lean_left": "Lean Left", "key.oa.lean_right": "Lean Right", "key.oa.check": "Check Magazine", "key.oa.grenade": "Quick Grenade", "key.oa.melee": "Quick Melee", "gui.oa.rested": "Rested", "key.category.oa.main": "Operator's Armory",
+    "block.oa.gunsmith_workbench": "Gunsmith Workbench", "container.oa.field_strip": "Field Strip", "key.oa.field_strip": "Field Strip", "key.oa.reload": "Reload", "key.oa.fire_mode": "Fire Mode", "key.oa.lamp": "Light and Laser", "key.oa.strike": "Gun Butt Strike", "key.oa.lean_left": "Lean Left", "key.oa.lean_right": "Lean Right", "key.oa.check": "Check Magazine", "key.oa.grenade": "Quick Grenade", "key.oa.melee": "Quick Melee", "gui.oa.rested": "Rested", **{f"block.oa.{k}": v[1] for k, v in targets.TARGETS.items()},
+    "gui.oa.saved": "Saved Builds", "gui.oa.save": "Save", "gui.oa.name": "Name", "gui.oa.refit": "Assemble", "gui.oa.delete": "Delete",
+    "gui.oa.target.damage": "%s: %s damage", "gui.oa.target.distance": "%s m", "gui.oa.target.group": "%s hits within %s cm",
+    **{f"zone.oa.{k}": v for k, v in dict(head="Head", face="Face", neck="Neck", chest="Chest", back="Back", sides="Side", groin="Groin", thighs="Thigh", shins="Shin", none="Miss").items()}, "key.category.oa.main": "Operator's Armory",
     **{f"socket.oa.{k}": v for k, v in dict(upper="Upper Receiver", mag="Magazine", grip="Grip", tube="Buffer Tube", barrel="Barrel", handguard="Handguard", handle="Charging Handle", optic="Optic",
                                              muzzle="Muzzle", gas="Gas Block", top="Top Rail", bottom="Bottom Rail", left="Left Rail", right="Right Rail", rail="Rail", mount_left="Left Mount", mount_right="Right Mount", mount_bottom="Bottom Mount", under="Underbarrel", stock="Stock", gas_tube="Gas Tube", cover="Dust Cover", slide="Slide", shell_tube="Tube Magazine", pump="Pump", side="Side Mount", bolt="Bolt", chassis="Chassis", cylinder="Cylinder").items()},
     **{f"stat.oa.{k}": v for k, v in dict(ergonomics="Ergonomics", vertical_recoil="Vertical Recoil", horizontal_recoil="Horizontal Recoil", velocity="Velocity", accuracy="Accuracy", weight="Weight", noise="Noise", armor_level="Armor Level", condition="Condition", damage="Damage", penetration="Armor Penetration", recoil="Recoil", heat="Heat", wear="Wear", fuse="Fuse", radius="Radius", duration="Duration", heavy="Heavy Hit", behind="From Behind", stun="Stun").items()},
@@ -301,7 +333,7 @@ def main():
         rails = [ex.submit(legal, t) for t in SAMPLES.values()]
         slow = sorted(((g, px, t) for px in icons.SIZES for g, t in (*guns.items(), ("loose", []))), key=lambda j: -(len(j[2]) + 200 * j[1] * (j[0] == "loose")))  # the longest first
         drawing = [ex.submit(sheet, j) for j in slow]
-        seams = models(); workbench()
+        seams = models(); workbench(); firing_range()
         done = sorted((f.result() for f in drawing), key=lambda d: (d[1], [*guns, "loose"].index(d[0])))
         rails = dict(zip(SAMPLES, [f.result() for f in rails]))
     def model(n):
@@ -385,9 +417,11 @@ def main():
     for chest, chance in goods.LOOT_CHESTS.items():
         put(data / f"oa/loot_table/extra/{chest}.json", {"type": "minecraft:chest", "pools": [{"rolls": 1, "condition": {"type": "minecraft:all_of", "terms": [{"type": "oa:loot_enabled"}, {"type": "minecraft:random_chance", "chance": chance}]},
             "entries": [{"type": "minecraft:loot_table", "value": "oa:chests/armory"}]}], "random_sequence": f"oa:extra/{chest}"})
-    grid = json.loads((data / "oa/recipe/gunsmith_workbench.json").read_text())
-    cells = [("", 0) if c == " " else (grid["key"][c], 1) for row in grid["pattern"] for c in row.ljust(3)]
-    put(ASSETS / "guide.json", guide.book(("gunsmith_workbench", 1, cells)))
+    blocks = []
+    for n in ("gunsmith_workbench", *targets.TARGETS):
+        grid = json.loads(OUT[data / f"oa/recipe/{n}.json"])
+        blocks.append((n, 1, [("", 0) if c == " " else (grid["key"][c], 1) for row in grid["pattern"] for c in row.ljust(3)]))
+    put(ASSETS / "guide.json", guide.book(blocks))
     put(ASSETS / "sounds.json", sounds.index(ASSETS / "sounds"))
     picture(ASSETS / "textures/gui/scope.png", scope())
     put(ASSETS / "equipment/worn.json", {"layers": {}})  # ArmorLayer.java draws it instead
@@ -402,7 +436,7 @@ def main():
         "minecraft:tall_grass", "minecraft:fern", "minecraft:large_fern", "minecraft:vine", "minecraft:cobweb", "minecraft:decorated_pot", "minecraft:lantern", "minecraft:soul_lantern"]})
     # what bullets go through; tags of other mods count too, and a missing one is no error
     for cover, values in (("soft", ["#minecraft:leaves", "#minecraft:wool", "#minecraft:wool_slabs", "#minecraft:wool_stairs", "#minecraft:wool_carpets", "#minecraft:beds", "minecraft:hay_block", "minecraft:sponge", "minecraft:wet_sponge", "minecraft:melon", "minecraft:pumpkin",
-                                    "minecraft:carved_pumpkin", "minecraft:jack_o_lantern", "minecraft:cactus", "minecraft:bamboo", "minecraft:cake", "minecraft:snow", "minecraft:snow_block", "minecraft:honeycomb_block", "minecraft:dried_kelp_block"]),
+                                    "minecraft:carved_pumpkin", "minecraft:jack_o_lantern", "minecraft:cactus", "minecraft:bamboo", "minecraft:cake", "minecraft:snow", "minecraft:snow_block", "minecraft:honeycomb_block", "minecraft:dried_kelp_block", "oa:paper_target"]),
                           ("wood", ["#minecraft:planks", "#minecraft:logs", "#minecraft:wooden_doors", "#minecraft:wooden_trapdoors", "#minecraft:wooden_stairs", "#minecraft:wooden_slabs", "#minecraft:wooden_fences", "#minecraft:fence_gates",
                                     "#minecraft:all_signs", "#c:bookshelves", "#c:chests/wooden", "#c:barrels/wooden", "minecraft:crafting_table", "minecraft:composter", "minecraft:ladder", "minecraft:loom", "minecraft:lectern",
                                     "minecraft:cartography_table", "minecraft:fletching_table", "minecraft:note_block", "minecraft:jukebox", "minecraft:beehive", "minecraft:bee_nest"]),

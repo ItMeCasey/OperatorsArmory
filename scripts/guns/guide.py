@@ -22,6 +22,7 @@ CHAPTERS = {
         ("building.1", "Sockets", "socket", "Click a socket or a mounted part in the view to choose it. The list shows what you carry that fits. Point at a part to see how the numbers change."),
         ("building.2", "Rails", "rails", "A rail has numbered positions. Choose a part from the list and click where it goes. Click it again to choose it, and another position to slide it there."),
         ("building.3", "Field Strip", "strip", "The Field Strip key opens the gun in your hand. Sights, muzzle devices, magazines and what sits on the rails can be changed anywhere. The rest needs the workbench."),
+        ("building.5", "Saved Builds", None, "The third tab of the workbench keeps builds under a name. Saves are yours alone and work in every world.\n\nPut a gun of the same kind on the bench and choose a save to see which parts it still needs. Assemble swaps them all at once."),
         ("building.4", "The Numbers", None, "Ergonomics: quicker aiming and reloading, tighter fire from the hip.\n\nRecoil: how far a shot moves your view up and to the side.\n\nVelocity: faster bullets fall less and hit harder.\n\nAccuracy: how far shots stray, in minutes of angle. Lower is better.\n\nWeight: slows you down.\n\nNoise: how far away monsters hear a shot.")]),
     "ammo": ("Ammunition", "round_556_fmj", [
         ("ammo.1", "Magazines", "magazine", "Click a magazine with rounds to load them, or hold the magazine and hold the use button. Right click it with an empty hand to take rounds out."),
@@ -34,7 +35,12 @@ CHAPTERS = {
         ("shooting.2", "Scopes", "scope", "Turn the mouse wheel while aiming to change how far a scope magnifies. Bullets take time to arrive and fall on the way."),
         ("shooting.3", "Reloading", None, "Reload puts in the fullest magazine you carry and gives the old one back. A round stays in the chamber, so reload before the gun is empty.\n\nTubes and cylinders are filled round by round. Fire to stop early.\n\nCrouch or hold Shift with the Reload key to work the action by hand.\n\nFire Mode changes between automatic, bursts and single shots, where the gun has them."),
         ("shooting.4", "Lights and Lasers", "laser", "The Light and Laser key turns on what is mounted. A laser makes fire from the hip tighter. Lasers come in six colors, and a gun takes as many as fit on it."),
-        ("shooting.6", "Bipods and Magnifiers", None, "A bipod steadies the gun while you crouch and stand still.\n\nA magnifier behind a sight that does not magnify makes it three times as strong."),
+        ("shooting.7", "Leaning and Resting", None, "Hold Lean Left or Lean Right to look and shoot around a corner. Only what you show can be hit.\n\nStand still with something right under the front of the gun, like a wall one block high or a window sill, and it shoots straighter."),
+        ("shooting.8", "Legs and Arms", None, "Sprinting and jumping tire your legs. When they give out you cannot sprint until they have rested.\n\nAiming and heavy hits tire your arms. Tired arms shake, and hit weakly.\n\nHeavy guns and armor tire both faster. Resting the gun spares your arms."),
+        ("shooting.9", "Rounds Left", None, "Check Magazine looks at how full the magazine is. The number is shown for a moment, and after every reload.\n\nQuick Grenade and Quick Melee take one out of the hotbar and put it back."),
+        ("shooting.10", "Cover", None, "Strong rounds go through wood, wool, leaves and thin metal, and do less behind it. Weak ones stay in a block of planks.\n\nGlass breaks. Stone, earth and solid metal stop everything."),
+        ("shooting.11", "Firing Range", None, "Paper and steel targets show where a shot landed, what it would do to someone without armor, how far it flew and how close together the hits are. Use a target to clean it."),
+        ("shooting.6", "Bipods and Magnifiers", None, "A bipod steadies the gun while you stand still and crouch or rest it on something.\n\nA magnifier behind a sight that does not magnify makes it three times as strong."),
         ("shooting.5", "Noise", None, "Monsters that hear a shot come to see what it was. A suppressor makes a gun much quieter, and subsonic rounds more so.")]),
     "grenades": ("Grenades", "grenade_frag", [
         ("grenades.1", "Throwing", None, "Hold a grenade in your hand. Hold the attack button to pull the pin and take aim, and let go to throw. The use button does the same with a short toss from below.\n\nThe fuse starts when it leaves your hand. Choosing another item puts the pin back."),
@@ -56,21 +62,21 @@ CHAPTERS = {
 WORKBENCH = ("gunsmith_workbench", 1)
 
 
-def recipes(workbench):
+def recipes(blocks):
     """Every recipe of the mod as (result, count, nine cells of (item or tag, count))."""
-    out = [workbench, ("guide_book", 1, [("minecraft:book", 1), ("minecraft:gunpowder", 1)])]
+    out = [*blocks, ("guide_book", 1, [("minecraft:book", 1), ("minecraft:gunpowder", 1)])]
     out += [(n, count, list(cost.items())) for n, (count, cost) in goods.RECIPES.items()]
     missing = [n for n in PARTS if n not in [r[0] for r in out]]
     assert not missing, missing
     return [{"result": f"oa:{n}", "count": c, "cells": [{"item": k, "count": v} for k, v in cells]} for n, c, cells in out]
 
 
-def book(workbench):
+def book(blocks):
     chapters = []
     for key, (_, icon, pages) in CHAPTERS.items():
         shown = [{"key": k, **({"picture": p} if p else {})} for k, _, p, _ in pages]
         if key == "recipes":
-            every = recipes(workbench)
+            every = recipes(blocks)
             shown = [{"key": "recipes", "recipes": every[i:i + 2]} for i in range(0, len(every), 2)]
         chapters.append({"key": key, "icon": f"oa:{icon}", "pages": shown})
     return {"chapters": chapters}

@@ -18,6 +18,9 @@ import com.itmecasey.oa.item.HolderItem;
 import com.itmecasey.oa.item.MeleeItem;
 import com.itmecasey.oa.item.RoundItem;
 import com.itmecasey.oa.item.Rounds;
+import com.itmecasey.oa.item.TreeCodec;
+import com.itmecasey.oa.range.TargetBlock;
+import com.itmecasey.oa.range.TargetBlockEntity;
 import com.itmecasey.oa.recipe.GunsmithingRecipe;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -50,12 +53,8 @@ import net.minecraft.world.level.material.PushReaction;
 
 /** Every block, item and component. Only touch once the game has opened its registries. */
 public final class ModContent {
-    private static final Codec<PartTree> TREE = Codec.recursive("oa gun part", self -> RecordCodecBuilder.create(i -> i.group(
-            Codec.STRING.fieldOf("part").forGetter(PartTree::part),
-            Codec.unboundedMap(Codec.STRING, self).optionalFieldOf("parts", Map.of()).forGetter(PartTree::parts)).apply(i, PartTree::new)));
-
     /** What is mounted on each socket of the item. */
-    public static final Codec<Map<String, PartTree>> PARTS_CODEC = Codec.unboundedMap(Codec.STRING, TREE).xmap(TreeMap::new, m -> m);
+    public static final Codec<Map<String, PartTree>> PARTS_CODEC = Codec.unboundedMap(Codec.STRING, TreeCodec.CODEC).xmap(TreeMap::new, m -> m);
 
     public static final DataComponentType<Map<String, PartTree>> PARTS = DataComponentType.<Map<String, PartTree>>builder()
             .persistent(PARTS_CODEC).networkSynchronized(ByteBufCodecs.fromCodec(PARTS_CODEC)).build();
@@ -135,12 +134,22 @@ public final class ModContent {
     public static final GunsmithWorkbenchBlock BENCH = new GunsmithWorkbenchBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, id(WORKBENCH)))
             .strength(2.5F).sound(SoundType.WOOD).noOcclusion().pushReaction(PushReaction.IMMOVEABLE));
 
+    public static final TargetBlock PAPER_TARGET = new TargetBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, id("paper_target")))
+            .strength(1).sound(SoundType.WOOD).noOcclusion().pushReaction(PushReaction.IMMOVEABLE), false);
+    public static final TargetBlock STEEL_TARGET = new TargetBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, id("steel_target")))
+            .strength(2.5F, 6).requiresCorrectToolForDrops().sound(SoundType.METAL).noOcclusion().pushReaction(PushReaction.IMMOVEABLE), true);
+
     private static final Map<String, Item> ITEMS = new LinkedHashMap<>();
     private static BlockEntityType<GunsmithWorkbenchBlockEntity> benchType;
+    private static BlockEntityType<TargetBlockEntity> targetType;
     private static EntityType<ThrownGrenade> grenadeType;
 
     static {
         ITEMS.put(WORKBENCH, new BlockItem(BENCH, new Item.Properties().setId(ResourceKey.create(Registries.ITEM, id(WORKBENCH))).useBlockDescriptionPrefix()));
+        for (TargetBlock target : List.of(PAPER_TARGET, STEEL_TARGET)) {
+            String name = target.steel() ? "steel_target" : "paper_target";
+            ITEMS.put(name, new BlockItem(target, new Item.Properties().setId(ResourceKey.create(Registries.ITEM, id(name))).useBlockDescriptionPrefix()));
+        }
         SoundNames.ALL.forEach(name -> SOUNDS.put(name, SoundEvent.createVariableRangeEvent(id(name))));
         ITEMS.put("guide_book", new GuideBookItem(properties("guide_book").stacksTo(1)));
         GunParts.builtIn().values().forEach(part -> {
@@ -192,6 +201,13 @@ public final class ModContent {
             benchType = BarelyCoreRegistrations.blockEntityType(GunsmithWorkbenchBlockEntity::new, BENCH);
         }
         return benchType;
+    }
+
+    public static synchronized BlockEntityType<TargetBlockEntity> targetType() {
+        if (targetType == null) {
+            targetType = BarelyCoreRegistrations.blockEntityType(TargetBlockEntity::new, PAPER_TARGET, STEEL_TARGET);
+        }
+        return targetType;
     }
 
     public static synchronized EntityType<ThrownGrenade> grenadeType() {
