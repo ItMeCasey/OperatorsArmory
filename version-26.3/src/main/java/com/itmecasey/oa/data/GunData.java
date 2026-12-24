@@ -5,6 +5,7 @@ import com.google.gson.JsonParseException;
 import com.google.gson.JsonParser;
 import com.itmecasey.barelycore.api.network.BarelyCorePayloads;
 import com.itmecasey.oa.Ids;
+import com.itmecasey.oa.gun.Grenade;
 import com.itmecasey.oa.gun.GunParts;
 import com.itmecasey.oa.gun.Round;
 import java.io.IOException;
@@ -27,24 +28,26 @@ import net.minecraft.util.profiling.ProfilerFiller;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The numbers of parts and rounds, from {@code data/<namespace>/gun_part} and {@code data/<namespace>/round} in every datapack, with what
+ * The numbers of parts, rounds and grenades, from {@code data/<namespace>/gun_part}, {@code round} and {@code grenade} in every datapack, with what
  * scripts set on top. Clients get what differs from the mod's own files.
  */
 public final class GunData extends SimplePreparableReloadListener<Map<String, Map<String, String>>> {
     private static final Logger LOG = Logger.getLogger("oa");
     private static final String PARTS = "gun_part";
     private static final String ROUNDS = "round";
+    private static final String GRENADES = "grenade";
+    private static final String[] FOLDERS = {PARTS, ROUNDS, GRENADES};
     private static final Map<String, Map<String, String>> FROM_PACKS = new HashMap<>();
     /** By script owner, then folder, then id. */
     private static final Map<String, Map<String, Map<String, String>>> FROM_SCRIPTS = new LinkedHashMap<>();
     private static boolean unsent;
-    private static Map<String, Map<String, String>> now = Map.of(PARTS, Map.of(), ROUNDS, Map.of());
+    private static Map<String, Map<String, String>> now = Map.of(PARTS, Map.of(), ROUNDS, Map.of(), GRENADES, Map.of());
 
     // core-bypass: the payload type BarelyCorePayloads takes
-    public record Sent(Map<String, String> parts, Map<String, String> rounds) implements CustomPacketPayload {
+    public record Sent(Map<String, String> parts, Map<String, String> rounds, Map<String, String> grenades) implements CustomPacketPayload {
         public static final Type<Sent> TYPE = new Type<>(Ids.id("gun_data"));
         private static final StreamCodec<RegistryFriendlyByteBuf, Map<String, String>> FILES = ByteBufCodecs.map(HashMap::new, ByteBufCodecs.STRING_UTF8, ByteBufCodecs.STRING_UTF8);
-        public static final StreamCodec<RegistryFriendlyByteBuf, Sent> CODEC = StreamCodec.composite(FILES, Sent::parts, FILES, Sent::rounds, Sent::new);
+        public static final StreamCodec<RegistryFriendlyByteBuf, Sent> CODEC = StreamCodec.composite(FILES, Sent::parts, FILES, Sent::rounds, FILES, Sent::grenades, Sent::new);
 
         @Override
         public Type<Sent> type() {
@@ -55,7 +58,7 @@ public final class GunData extends SimplePreparableReloadListener<Map<String, Ma
     @Override
     protected Map<String, Map<String, String>> prepare(ResourceManager manager, ProfilerFiller profiler) {
         Map<String, Map<String, String>> out = new HashMap<>();
-        for (String folder : new String[] {PARTS, ROUNDS}) {
+        for (String folder : FOLDERS) {
             Map<String, String> files = new TreeMap<>();
             FileToIdConverter names = FileToIdConverter.json(folder);
             names.listMatchingResources(manager).forEach((file, resource) -> {
@@ -115,19 +118,20 @@ public final class GunData extends SimplePreparableReloadListener<Map<String, Ma
 
     private static synchronized void rebuild() {
         Map<String, Map<String, String>> all = new HashMap<>();
-        for (String folder : new String[] {PARTS, ROUNDS}) {
+        for (String folder : FOLDERS) {
             Map<String, String> files = new LinkedHashMap<>(FROM_PACKS.getOrDefault(folder, Map.of()));
             FROM_SCRIPTS.values().forEach(owner -> files.putAll(owner.getOrDefault(folder, Map.of())));
             all.put(folder, files);
         }
         now = all;
         unsent = true;
-        use(all.get(PARTS), all.get(ROUNDS));
+        use(all.get(PARTS), all.get(ROUNDS), all.get(GRENADES));
     }
 
-    public static void use(Map<String, String> parts, Map<String, String> rounds) {
+    public static void use(Map<String, String> parts, Map<String, String> rounds, Map<String, String> grenades) {
         GunParts.change(read(parts)).forEach((id, why) -> LOG.warning("Operator's Armory: gun part " + id + " is wrong: " + why));
         Round.change(read(rounds)).forEach((id, why) -> LOG.warning("Operator's Armory: round " + id + " is wrong: " + why));
+        Grenade.change(read(grenades)).forEach((id, why) -> LOG.warning("Operator's Armory: grenade " + id + " is wrong: " + why));
     }
 
     private static Map<String, JsonObject> read(Map<String, String> files) {
@@ -137,6 +141,6 @@ public final class GunData extends SimplePreparableReloadListener<Map<String, Ma
     }
 
     public static void send(ServerPlayer player) {
-        BarelyCorePayloads.sendToPlayer(player, new Sent(now.get(PARTS), now.get(ROUNDS)));
+        BarelyCorePayloads.sendToPlayer(player, new Sent(now.get(PARTS), now.get(ROUNDS), now.get(GRENADES)));
     }
 }

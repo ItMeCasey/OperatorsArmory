@@ -1,0 +1,8 @@
+{
+  "kind": "frag",
+  "fuse": 40,
+  "radius": 5,
+  "damage": 24,
+  "noise": 72,
+  "speed": 1.15
+}

@@ -1,0 +1,16 @@
+{
+  "grenades": [
+    "oa:grenade_frag",
+    "oa:grenade_mini",
+    "oa:grenade_heavy",
+    "oa:grenade_impact",
+    "oa:grenade_flash",
+    "oa:grenade_smoke_white",
+    "oa:grenade_smoke_red",
+    "oa:grenade_smoke_orange",
+    "oa:grenade_smoke_yellow",
+    "oa:grenade_smoke_green",
+    "oa:grenade_smoke_blue",
+    "oa:grenade_smoke_purple"
+  ]
+}

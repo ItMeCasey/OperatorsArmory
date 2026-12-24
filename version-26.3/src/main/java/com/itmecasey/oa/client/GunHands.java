@@ -115,7 +115,7 @@ public final class GunHands {
         return !interacting;
     }
 
-    private static boolean canUse(Minecraft minecraft) {
+    static boolean canUse(Minecraft minecraft) {
         HitResult hit = minecraft.hitResult;
         if (hit instanceof EntityHitResult entity) {
             // things whose use matters more than aiming: trades, rides, frames and stands

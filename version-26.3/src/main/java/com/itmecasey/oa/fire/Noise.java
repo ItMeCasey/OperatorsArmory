@@ -37,7 +37,10 @@ public final class Noise {
     }
 
     static void heard(ServerLevel level, LivingEntity from, double radius) {
-        Vec3 at = from.position();
+        heard(level, from.position(), radius);
+    }
+
+    static void heard(ServerLevel level, Vec3 at, double radius) {
         long until = level.getGameTime() + LOOKING;
         for (Mob mob : level.getEntitiesOfClass(Mob.class, AABB.ofSize(at, radius * 2, Math.min(radius, 48) * 2, radius * 2))) {
             if (mob instanceof Enemy && mob instanceof PathfinderMob walker && free(walker) && walker.distanceToSqr(at) <= radius * radius && (SEARCHING.containsKey(walker) || SEARCHING.size() < MOST)) {

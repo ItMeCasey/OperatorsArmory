@@ -1,0 +1,19 @@
+{
+  "values": [
+    "#c:glass_blocks",
+    "#c:glass_panes",
+    "#minecraft:flowers",
+    "#minecraft:flower_pots",
+    "#minecraft:candles",
+    "#minecraft:saplings",
+    "minecraft:short_grass",
+    "minecraft:tall_grass",
+    "minecraft:fern",
+    "minecraft:large_fern",
+    "minecraft:vine",
+    "minecraft:cobweb",
+    "minecraft:decorated_pot",
+    "minecraft:lantern",
+    "minecraft:soul_lantern"
+  ]
+}

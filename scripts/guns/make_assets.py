@@ -18,6 +18,7 @@ import icons
 from check import CLIP, LOCAL, exists, legal
 import goods
 import flat
+import grenades
 import guide
 import rounds
 import sounds
@@ -158,11 +159,11 @@ LANG = {
     "block.oa.gunsmith_workbench": "Gunsmith Workbench", "container.oa.field_strip": "Field Strip", "key.oa.field_strip": "Field Strip", "key.oa.reload": "Reload", "key.oa.fire_mode": "Fire Mode", "key.oa.lamp": "Light and Laser", "key.category.oa.main": "Operator's Armory",
     **{f"socket.oa.{k}": v for k, v in dict(upper="Upper Receiver", mag="Magazine", grip="Grip", tube="Buffer Tube", barrel="Barrel", handguard="Handguard", handle="Charging Handle", optic="Optic",
                                              muzzle="Muzzle", gas="Gas Block", top="Top Rail", bottom="Bottom Rail", left="Left Rail", right="Right Rail", rail="Rail", mount_left="Left Mount", mount_right="Right Mount", mount_bottom="Bottom Mount", under="Underbarrel", stock="Stock", gas_tube="Gas Tube", cover="Dust Cover", slide="Slide", shell_tube="Tube Magazine", pump="Pump", side="Side Mount", bolt="Bolt", chassis="Chassis", cylinder="Cylinder").items()},
-    **{f"stat.oa.{k}": v for k, v in dict(ergonomics="Ergonomics", vertical_recoil="Vertical Recoil", horizontal_recoil="Horizontal Recoil", velocity="Velocity", accuracy="Accuracy", weight="Weight", noise="Noise", condition="Condition", damage="Damage", penetration="Armor Penetration", recoil="Recoil", heat="Heat", wear="Wear").items()},
+    **{f"stat.oa.{k}": v for k, v in dict(ergonomics="Ergonomics", vertical_recoil="Vertical Recoil", horizontal_recoil="Horizontal Recoil", velocity="Velocity", accuracy="Accuracy", weight="Weight", noise="Noise", condition="Condition", damage="Damage", penetration="Armor Penetration", recoil="Recoil", heat="Heat", wear="Wear", fuse="Fuse", radius="Radius", duration="Duration").items()},
     **{f"mode.oa.{k}": v for k, v in dict(auto="Auto", burst="Burst", semi="Semi", pump="Pump", bolt="Bolt", double="Double Action").items()}, **{f"jam.oa.{k}": v for k, v in dict(misfire="Misfire", stovepipe="Stovepipe", double_feed="Double Feed").items()},
-    **{f"subtitles.oa.{k}": v[3] for k, v in sounds.SOUNDS.items()}, "death.attack.oa.bullet": "%1$s was shot by %2$s", "death.attack.oa.bullet.item": "%1$s was shot by %2$s using %3$s",
+    **{f"subtitles.oa.{k}": v[3] for k, v in sounds.SOUNDS.items()}, "death.attack.oa.bullet": "%1$s was shot by %2$s", "death.attack.oa.bullet.item": "%1$s was shot by %2$s using %3$s", "death.attack.oa.grenade": "%1$s was blown up by %2$s", "death.attack.oa.grenade.item": "%1$s was blown up by %2$s using %3$s", "entity.oa.grenade": "Grenade",
     "gui.oa.condition": "%s%%", "gui.oa.build": "Build", "gui.oa.craft": "Craft", "gui.oa.make": "Make", "gui.oa.make_all": "Make All", "gui.oa.guide": "Operator's Armory Guide", "gui.oa.previous": "Previous", "gui.oa.next": "Next", "gui.oa.missing_part": "No %s",
-    "gui.oa.velocity": "%s m/s", "gui.oa.accuracy": "%s MOA", "gui.oa.weight": "%s kg", "gui.oa.noise": "%s blocks", "gui.oa.missing": "Missing", "gui.oa.remove": "Remove", "gui.oa.empty": "Empty"}
+    "gui.oa.velocity": "%s m/s", "gui.oa.accuracy": "%s MOA", "gui.oa.weight": "%s kg", "gui.oa.noise": "%s blocks", "gui.oa.missing": "Missing", "gui.oa.remove": "Remove", "gui.oa.empty": "Empty", "gui.oa.impact": "Impact"}
 
 
 def held(size):
@@ -174,7 +175,7 @@ def held(size):
 
 def models():
     """One model per part, all painted into one texture. Returns where each part's seam is inside its model."""
-    boxes = {n: grown(n) for n in PARTS}
+    boxes = {**{n: grown(n) for n in PARTS}, **{f"{n}_live": grown(e) for n, e in grenades.LIVE.items()}}
     patches = {(x["m"], *size(x, f)): None for e in boxes.values() for x in e for f in FACES}
     side, spots = pack({k: k[1:] for k in patches})
     sheet = np.zeros((side, side, 4), np.uint8)
@@ -183,12 +184,13 @@ def models():
     picture(ASSETS / "textures/item/part/parts.png", sheet)
     unit, seams = 16 / side, {}
     for name, e in boxes.items():
-        lo, hi = CORNERS[name].min(0), CORNERS[name].max(0)
+        whole = name.removesuffix("_live")
+        lo, hi = CORNERS[whole].min(0), CORNERS[whole].max(0)
         seam = np.round(8 - (lo + hi) / 2, 2)  # a model may only reach from -16 to 32
         seams[name] = n3(seam); out = []
         for x in e:
             out.append(element(x, seam, spots, unit, "#parts"))
-        put(ASSETS / f"models/item/part/{name}.json", {"textures": {"parts": "oa:item/part/parts", "particle": "oa:item/part/parts"}, "display": display(name), "elements": out})
+        put(ASSETS / f"models/item/part/{name}.json", {"textures": {"parts": "oa:item/part/parts", "particle": "oa:item/part/parts"}, "display": display(whole), "elements": out})
     return seams
 
 
@@ -294,7 +296,10 @@ def main():
         pictures = {"alone": [d[4] | {"at": d[5][n], "sprites": {oa(n): d[4]["sprites"][oa(n)]}} for d in done if d[0] == "loose"]}
         if n in roots:
             pictures["icons"] = [d[4] for d in done if d[0] == roots[n]]
-        put(ASSETS / f"items/{n}.json", {"model": {"type": "oa:assembled", "root": oa(n), "parts": {oa(q): model(q) for q in show}, **pictures}})
+        whole = {"type": "oa:assembled", "root": oa(n), "parts": {oa(q): model(q) for q in show}, **pictures}
+        if n in grenades.LIVE:
+            whole = {"type": "minecraft:condition", "property": "minecraft:has_component", "component": "oa:pulled", "on_true": whole | {"parts": {oa(n): model(f"{n}_live")}}, "on_false": whole}
+        put(ASSETS / f"items/{n}.json", {"model": whole})
         if p["slot"] == "item":
             continue
         data = {"slots": list(p["fits"]), "sockets": {k: {"at": n3(at), "accepts": kind, **({"required": True} if k in REQUIRED.get(n, ()) else {}), **({"field_strip": True} if kind in FIELD else {})} for k, (at, kind) in p["sockets"].items()}}
@@ -338,6 +343,9 @@ def main():
     for n, (caliber, numbers) in rounds.ROUNDS.items():
         put(DATA.parent / f"round/{n}.json", {"caliber": caliber, **numbers})
     put(DATA.parent / "rounds.json", {"rounds": [oa(n) for n in rounds.ROUNDS]})
+    for n, numbers in grenades.GRENADES.items():
+        put(DATA.parent / f"grenade/{n}.json", numbers)
+    put(DATA.parent / "grenades.json", {"grenades": [oa(n) for n in grenades.GRENADES]})
     data = ROOT / "version-26.3/src/main/resources/data"
     for n, (count, cost) in goods.RECIPES.items():
         put(data / f"oa/recipe/gunsmithing/{n}.json", {"type": "oa:gunsmithing", "ingredients": [{"item": k, "count": v} for k, v in cost.items()], "result": {"id": oa(n), **({"count": count} if count > 1 else {})}})
@@ -357,11 +365,17 @@ def main():
     picture(ASSETS / "textures/misc/white.png", np.full((4, 4, 4), 255, np.uint8))
     put(DATA.parent / "loot_chests.json", {"chests": list(goods.LOOT_CHESTS)})
     put(data / "oa/damage_type/bullet.json", {"exhaustion": .1, "message_id": "oa.bullet", "scaling": "when_caused_by_living_non_player"})
-    for tag in ("bypasses_armor", "bypasses_cooldown", "no_knockback"):
+    put(data / "oa/damage_type/grenade.json", {"exhaustion": .1, "message_id": "oa.grenade", "scaling": "when_caused_by_living_non_player"})
+    for tag in ("bypasses_cooldown", "is_explosion", "no_knockback"):
+        put(data / f"minecraft/tags/damage_type/{tag}.json", {"values": ["oa:bullet", "oa:grenade"] if tag != "is_explosion" else ["oa:grenade"]})
+    put(data / "oa/tags/block/fragile.json", {"values": ["#c:glass_blocks", "#c:glass_panes", "#minecraft:flowers", "#minecraft:flower_pots", "#minecraft:candles", "#minecraft:saplings", "minecraft:short_grass",
+        "minecraft:tall_grass", "minecraft:fern", "minecraft:large_fern", "minecraft:vine", "minecraft:cobweb", "minecraft:decorated_pot", "minecraft:lantern", "minecraft:soul_lantern"]})
+    put(data / "oa/tags/entity_type/flash_immune.json", {"values": ["minecraft:warden", "minecraft:wither", "minecraft:ender_dragon"]})
+    for tag in ("bypasses_armor",):
         put(data / f"minecraft/tags/damage_type/{tag}.json", {"values": ["oa:bullet"]})
     put(ASSETS / "lang/en_us.json", {"itemGroup.oa": "Operator's Armory", "recipe.oa.gunsmithing": "Gunsmithing", "config.jade.plugin_oa.gunsmith_workbench": "Gunsmith Workbench", "recipe.oa.assembly": "Gun Assembly", "recipe.oa.repair": "Gun Repair", "recipe.oa.loot": "Found in Chests", **LANG, **guide.words(), **{f"item.oa.{n}": p["title"] for n, p in PARTS.items()}, **{f"item.oa.{n}": title for n, title in rounds.TITLES.items()}, **{f"gun.oa.{p['gun']}": p["gun_title"] for p in PARTS.values() if "gun" in p}})
     put(ROOT / "common/src/test/resources/rail_positions.json", rails)
-    stale = [f for d in (ASSETS / "models", ASSETS / "textures", ASSETS / "items", ASSETS / "blockstates", DATA, DATA.parent / "round", data / "oa/recipe") for f in d.rglob("*") if f.is_file() and f not in OUT and f.parent != PICTURES]
+    stale = [f for d in (ASSETS / "models", ASSETS / "textures", ASSETS / "items", ASSETS / "blockstates", DATA, DATA.parent / "round", DATA.parent / "grenade", data / "oa/recipe") for f in d.rglob("*") if f.is_file() and f not in OUT and f.parent != PICTURES]
     # scripts/guide_pictures.py cuts these out of the client tour's frames
     lost = [PICTURES / f"{name}.png" for name in guide.pictures() if not (PICTURES / f"{name}.png").is_file()]
     if "--check" in sys.argv:

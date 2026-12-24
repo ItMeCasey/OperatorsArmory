@@ -14,18 +14,21 @@ public final class OaConfig {
     public static Supplier<Boolean> jams = () -> true;
     public static Supplier<Boolean> weight = () -> true;
     public static Supplier<Double> noise = () -> 1.0;
+    public static Supplier<Boolean> fragile = () -> true;
+    public static Supplier<Boolean> smokeHides = () -> true;
     public static Supplier<Boolean> crafting = () -> true;
     public static Supplier<Boolean> loot = () -> true;
     public static Supplier<Boolean> bookOnFirstJoin = () -> true;
     public static Supplier<Boolean> hud = () -> true;
     public static Supplier<Boolean> toggleAim = () -> false;
+    public static Supplier<Boolean> darkFlash = () -> false;
 
     private OaConfig() {
     }
 
     public static void register() {
         BarelyCoreConfigs.Builder b = BarelyCoreConfigs.builder(ModInfo.ID, BarelyCoreConfigs.Side.SYNCED, "oa-common.toml");
-        damage = b.comment("How much damage bullets do, as a factor.").define("damage", 1.0, 0.0, 100.0);
+        damage = b.comment("How much damage bullets and grenades do, as a factor.").define("damage", 1.0, 0.0, 100.0);
         headshot = b.comment("How many times more a hit to the head does.").define("headshot", 2.0, 1.0, 100.0);
         drop = b.comment("Bullets fall as they fly.").define("bulletDrop", true);
         drag = b.comment("Bullets lose speed and damage as they fly.").define("bulletDrag", true);
@@ -34,7 +37,9 @@ public final class OaConfig {
         wear = b.comment("Guns wear out as they are fired.").define("wear", true);
         jams = b.comment("Worn and hot guns can jam.").define("jams", true);
         weight = b.comment("Heavy guns slow whoever holds them.").define("weight", true);
-        noise = b.comment("How far monsters hear a shot, as a factor. 0 turns it off.").define("noise", 1.0, 0.0, 10.0);
+        noise = b.comment("How far monsters hear a shot or a grenade, as a factor. 0 turns it off.").define("noise", 1.0, 0.0, 10.0);
+        fragile = b.comment("Frag grenades break glass, plants and other fragile blocks.").define("grenadesBreakFragileBlocks", true);
+        smokeHides = b.comment("Monsters cannot see through smoke.").define("smokeHides", true);
         crafting = b.comment("Guns, parts and ammunition can be made at the Gunsmith Workbench.").define("crafting", true);
         loot = b.comment("Guns, parts and ammunition are found in chests.").define("chestLoot", true);
         bookOnFirstJoin = b.comment("Give every player the guide book once.").define("bookOnFirstJoin", true);
@@ -45,6 +50,7 @@ public final class OaConfig {
         BarelyCoreConfigs.Builder b = BarelyCoreConfigs.builder(ModInfo.ID, BarelyCoreConfigs.Side.CLIENT, "oa-client.toml");
         hud = b.comment("Show the rounds left, the round loaded and the fire mode.").define("hud", true);
         toggleAim = b.comment("Aim with one click instead of holding the button.").define("toggleAim", false);
+        darkFlash = b.comment("A flashbang turns the screen dark instead of white.").define("darkFlash", false);
         b.register();
     }
 }

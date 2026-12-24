@@ -2,6 +2,7 @@ package com.itmecasey.oa.neoforge;
 
 import com.itmecasey.oa.ModInfo;
 import com.itmecasey.oa.OperatorsArmory;
+import com.itmecasey.oa.fire.Smokes;
 import com.itmecasey.oa.item.HolderItem;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus; // core-bypass: the item model event is on the mod bus
@@ -9,6 +10,7 @@ import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.neoforge.common.NeoForge; // core-bypass: Core has no hook for clicks on another mod's items
 import net.neoforged.neoforge.event.ItemStackedOnOtherEvent; // core-bypass: Core has no hook for clicks on another mod's items
+import net.neoforged.neoforge.event.entity.living.LivingEvent; // core-bypass: Core has no hook for what a monster can see
 
 @Mod(ModInfo.ID)
 public final class NeoForgeEntry {
@@ -18,6 +20,12 @@ public final class NeoForgeEntry {
         NeoForge.EVENT_BUS.addListener(ItemStackedOnOtherEvent.class, event -> {
             if (HolderItem.clicked(event.getStackedOnItem(), event.getCarriedItem(), event.getSlot(), event.getClickAction(), event.getPlayer(), event.getCarriedSlotAccess())) {
                 event.cancelWithResult(true);
+            }
+        });
+        // core-bypass: Core has no hook for what a monster can see
+        NeoForge.EVENT_BUS.addListener(LivingEvent.LivingVisibilityEvent.class, event -> {
+            if (Smokes.hidden(event.getEntity(), event.getLookingEntity())) {
+                event.modifyVisibility(0);
             }
         });
         boolean client = FMLEnvironment.getDist() == Dist.CLIENT;

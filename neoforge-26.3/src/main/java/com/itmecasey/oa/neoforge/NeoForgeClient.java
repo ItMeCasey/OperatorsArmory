@@ -4,7 +4,9 @@ import com.itmecasey.oa.GunItem;
 import com.itmecasey.oa.ModContent;
 import com.itmecasey.oa.client.AssembledModel;
 import com.itmecasey.oa.client.Cases;
+import com.itmecasey.oa.client.GrenadeHands;
 import com.itmecasey.oa.client.GunHands;
+import com.itmecasey.oa.item.GrenadeItem;
 import com.itmecasey.oa.client.OaClient;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.model.HumanoidModel;
@@ -43,6 +45,9 @@ final class NeoForgeClient {
         // core-bypass: Core has no hook for how an item is held
         bus.addListener(RegisterClientExtensionsEvent.class, event -> event.registerItem(new GunHold(),
                 ModContent.items().values().stream().filter(GunItem.class::isInstance).toArray(Item[]::new)));
+        // core-bypass: Core has no hook for how an item is held
+        bus.addListener(RegisterClientExtensionsEvent.class, event -> event.registerItem(new GrenadeHold(),
+                ModContent.items().values().stream().filter(GrenadeItem.class::isInstance).toArray(Item[]::new)));
         hands();
     }
 
@@ -52,7 +57,7 @@ final class NeoForgeClient {
         // core-bypass: Core has no hook for drawing in the world
         game.addListener(SubmitCustomGeometryEvent.class, event -> Cases.submit(event.getPoseStack(), event.getSubmitNodeCollector(), event.getLevelRenderState().cameraRenderState.pos));
         game.addListener(InputEvent.InteractionKeyMappingTriggered.class, event -> { // core-bypass: Core has no hook for clicks
-            if (event.isAttack() && GunHands.onAttack() || event.isUseItem() && GunHands.onUse()) {
+            if (event.isAttack() && (GunHands.onAttack() || GrenadeHands.onAttack()) || event.isUseItem() && (GunHands.onUse() || GrenadeHands.onUse())) {
                 event.setSwingHand(false);
                 event.setCanceled(true);
             }
@@ -76,6 +81,20 @@ final class NeoForgeClient {
                 event.setCanceled(true);
             }
         });
+    }
+
+    /** A grenade with its pin out is held back, ready to throw. */
+    private static final class GrenadeHold implements IClientItemExtensions {
+        @Override
+        public HumanoidModel.@Nullable ArmPose getArmPose(LivingEntity entity, InteractionHand hand, ItemStack stack) {
+            return Boolean.FALSE.equals(stack.get(ModContent.PULLED)) ? HumanoidModel.ArmPose.THROW_TRIDENT : null;
+        }
+
+        @Override
+        public boolean applyForgeHandTransform(PoseStack pose, PlayerRenderState player, HumanoidArm arm, ItemStack stack, float partialTick, float equip, float swing) {
+            GrenadeHands.hold(pose, arm, stack, partialTick, equip);
+            return true;
+        }
     }
 
     /** A gun is held level in both hands; a bare receiver is carried like any item. */

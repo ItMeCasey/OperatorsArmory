@@ -38,6 +38,25 @@ OperatorsArmory.addRound('mypack:round_556_match', { caliber: '5.56x45', damage:
 OperatorsArmory.addPart('mypack:short_suppressor', { ...everything a part's file has })
 ```
 
+Grenades work the same way, from `data/oa/grenade/<grenade>.json`, with `changeGrenade`, `addGrenade` and `resetGrenade`:
+
+```js
+OperatorsArmory.changeGrenade('oa:grenade_frag', { fuse: 50, radius: 10 })
+```
+
+| Field of a grenade | Meaning |
+|---|---|
+| `kind` | `frag`, `flash` or `smoke` |
+| `fuse` | ticks from the throw until it goes off |
+| `impact` | `true`: it also goes off at the first hard hit |
+| `radius`, `damage` | blocks it reaches, and the damage at its center |
+| `duration` | ticks a flash or the smoke lasts |
+| `noise` | how far monsters hear it, in blocks |
+| `speed` | a factor on how hard it is thrown, 1 when left out |
+| `color` | the color of the smoke |
+
+The block tag `oa:fragile` is what frags break, and the entity type tag `oa:flash_immune` is what a flash does nothing to.
+
 What decides how a gun works:
 
 | Field | On | Meaning |
@@ -68,16 +87,18 @@ call `clearListeners()` first.
 | `kill` | a bullet kills one | its entity type | the damage |
 | `reload` | a magazine goes in, or the last loose round | | rounds in the magazine |
 | `jam` | a gun jams | `misfire`, `stovepipe` or `double_feed` | |
+| `throw` | a grenade is thrown | | |
+| `explode` | a grenade goes off | | |
 
-Every event has `name()`, `player()`, `dimension()`, `x()`, `y()`, `z()`, `gun()` (its lower or frame) and `round()`. `hit` and `kill` also
+Every event has `name()`, `player()`, `dimension()`, `x()`, `y()`, `z()`, `gun()` (its lower or frame) and `round()`. For a grenade `gun()` is empty and `round()` is the grenade. `hit` and `kill` also
 have `distance()` and `headshot()`, and their place is the target's.
 
 ## Reads
 
 | Call | Gives |
 |---|---|
-| `events()`, `parts()`, `rounds()`, `guns()` | the names there are; `guns()` lists the complete guns, such as `iw4` |
-| `part(id)`, `round(id)` | everything in that file as it is now, or null |
+| `events()`, `parts()`, `rounds()`, `grenades()`, `guns()` | the names there are; `guns()` lists the complete guns, such as `iw4` |
+| `part(id)`, `round(id)`, `grenade(id)` | everything in that file as it is now, or null |
 | `statsFor('iw4')` | the numbers of a complete gun |
 | `statsFor({part: 'oa:zk47_receiver', parts: {barrel: 'oa:zk47_barrel'}})` | the numbers of any gun, by socket |
 | `heldGun(playerName)` | the held gun, or null without one |

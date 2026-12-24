@@ -18,6 +18,9 @@ SOUNDS = {
     # an empty case lands
     **{f"case_{k}": ("block.chain.fall", .5, pitch, "Case lands") for k, pitch in (("rifle", 1.9), ("pistol", 2), ("shell", 1.4))},
     "mode": ("block.lever.click", .6, 1.7, "Switch clicks"), "hit": ("entity.arrow.hit", .7, 1.3, "Bullet hits"), "bench_mount": ("item.armor.equip_iron", .9, 1.2, "Part goes on"), "bench_remove": ("item.armor.equip_chain", .9, 1.1, "Part comes off"),
+    "pin": ("item.flintandsteel.use", .6, 1.6, "Pin comes out"), "throw": ("entity.snowball.throw", .7, .7, "Grenade is thrown"), "bounce": ("block.copper.step", .8, 1.2, "Grenade bounces"),
+    "frag": ("entity.generic.explode", 1, 1.25, "Grenade explodes"), "flash": ("entity.firework_rocket.large_blast", 1, 1.5, "Flashbang goes off"), "smoke": ("block.fire.extinguish", .7, .6, "Smoke hisses"),
+    "ringing": ("block.amethyst_block.resonate", .8, 2, "Ears ring"),
     "bench_make": ("block.smithing_table.use", .8, 1.1, "Workbench used"), "clean": ("item.brush.brushing.generic", 1, 1, "Gun is cleaned")}
 # without a take of its own, a sound uses another one's
 SHARED = {"shot_iw10": "shot_ap30", "shot_m9k": "shot_m9c", "shot_iw60": "shot_iw4", "shot_suppressed": "suppressed_5_56x45", "rack": "rack_iw4",

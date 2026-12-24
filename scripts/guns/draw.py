@@ -6,6 +6,7 @@ import zlib
 import numpy as np
 
 import goods  # noqa: F401  adds its items to PARTS
+from draw_colors import SMOKES
 from parts import PARTS, assemble, turned
 
 PPU = 4  # texture pixels per unit
@@ -21,6 +22,7 @@ MATERIALS = {
 # the light of each laser: its lens, and the plain stripe that shows the color on the body
 LASERS = {"red": (255, 58, 40), "yellow": (255, 206, 40), "green": (58, 240, 78), "cyan": (52, 226, 255), "blue": (62, 96, 255), "purple": (186, 74, 255)}
 MATERIALS |= {f"beam_{k}": (v, 0, 0, "") for k, v in LASERS.items()} | {f"mark_{k}": (tuple(int(q * .82) for q in v), 3, .5, "") for k, v in LASERS.items()}
+MATERIALS |= {f"smoke_{k}": (v, 4, .7, "") for k, (_, v) in SMOKES.items()}
 GLOWS = {"red", "lamp", *(f"beam_{k}" for k in LASERS)}
 _painted = {}
 

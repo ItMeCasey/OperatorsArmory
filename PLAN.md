@@ -94,6 +94,22 @@ Chosen by Casey on 2026-12-24: all six platforms and all four attachment groups,
 - IW-4: 20-round magazine, 60-round drum, 20" barrel, long slotted handguard (only with the 20" barrel), skeleton stock, precision stock. ZK-47: 75-round drum. M9C: 33-round magazine.
 - A drum's round faces look forward and back, because the rounds lie along the barrel (Casey, 2026-12-24).
 
+## Grenades
+
+Hold the attack button to pull the pin and wind up, let go to throw overhand. The use button does the same for an underhand toss. The fuse
+starts when the grenade leaves the hand. Choosing something else puts the pin back. Numbers are in `data/oa/grenade/`.
+
+| Grenade | Fuse | Radius | Notes |
+|---|---|---|---|
+| Frag | 3.5 s | 8 | damage 32 |
+| Mini Frag | 2 s | 5 | damage 24, flies farthest |
+| Heavy Stick | 5 s | 11 | damage 46, hard to throw far |
+| Impact | first hard hit | 6 | damage 28 |
+| Flashbang | 1.5 s | 16 | blinds and deafens players, dazes monsters |
+| Smoke | 1.5 s | 5 | 18 s, seven colors, monsters cannot see through it |
+
+Walls stop a blast. Frags break only blocks in the tag `oa:fragile`, and a config option turns that off.
+
 ## Later
 - The rest of the parts library from the pack.
 - Worn surplus parts.
