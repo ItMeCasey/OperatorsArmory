@@ -19,10 +19,12 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload; // core-bypass: the payload type BarelyCorePayloads takes
 import net.minecraft.resources.FileToIdConverter;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimplePreparableReloadListener;
 import net.minecraft.util.profiling.ProfilerFiller;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The numbers of parts and rounds, from {@code data/<namespace>/gun_part} and {@code data/<namespace>/round} in every datapack, with what
@@ -33,7 +35,9 @@ public final class GunData extends SimplePreparableReloadListener<Map<String, Ma
     private static final String PARTS = "gun_part";
     private static final String ROUNDS = "round";
     private static final Map<String, Map<String, String>> FROM_PACKS = new HashMap<>();
-    private static final Map<String, Map<String, String>> FROM_SCRIPTS = new HashMap<>();
+    /** By script owner, then folder, then id. */
+    private static final Map<String, Map<String, Map<String, String>>> FROM_SCRIPTS = new LinkedHashMap<>();
+    private static boolean unsent;
     private static Map<String, Map<String, String>> now = Map.of(PARTS, Map.of(), ROUNDS, Map.of());
 
     // core-bypass: the payload type BarelyCorePayloads takes
@@ -77,9 +81,9 @@ public final class GunData extends SimplePreparableReloadListener<Map<String, Ma
         rebuild();
     }
 
-    /** A script changed or added a part or a round; {@code json} null takes its change back. */
-    public static void script(String folder, String id, String json) {
-        Map<String, String> files = FROM_SCRIPTS.computeIfAbsent(folder, f -> new LinkedHashMap<>());
+    /** A script changed a part or a round; {@code json} null takes its change back. */
+    public static synchronized void script(String owner, String folder, String id, @Nullable String json) {
+        Map<String, String> files = FROM_SCRIPTS.computeIfAbsent(owner, o -> new HashMap<>()).computeIfAbsent(folder, f -> new LinkedHashMap<>());
         if (json == null) {
             files.remove(id);
         } else {
@@ -88,14 +92,36 @@ public final class GunData extends SimplePreparableReloadListener<Map<String, Ma
         rebuild();
     }
 
-    private static void rebuild() {
+    /** Takes back everything one kind of script changed. */
+    public static synchronized void forget(String owner) {
+        if (FROM_SCRIPTS.remove(owner) != null) {
+            rebuild();
+        }
+    }
+
+    /** The file as packs and scripts left it, or null. */
+    public static @Nullable JsonObject file(String folder, String id) {
+        String changed = now.getOrDefault(folder, Map.of()).get(id);
+        return changed == null ? GunParts.shipped(folder, id) : JsonParser.parseString(changed).getAsJsonObject();
+    }
+
+    /** Sends what a script changed while the game runs. */
+    public static void tick(MinecraftServer server) {
+        if (unsent) {
+            unsent = false;
+            server.getPlayerList().getPlayers().forEach(GunData::send);
+        }
+    }
+
+    private static synchronized void rebuild() {
         Map<String, Map<String, String>> all = new HashMap<>();
         for (String folder : new String[] {PARTS, ROUNDS}) {
             Map<String, String> files = new LinkedHashMap<>(FROM_PACKS.getOrDefault(folder, Map.of()));
-            files.putAll(FROM_SCRIPTS.getOrDefault(folder, Map.of()));
+            FROM_SCRIPTS.values().forEach(owner -> files.putAll(owner.getOrDefault(folder, Map.of())));
             all.put(folder, files);
         }
         now = all;
+        unsent = true;
         use(all.get(PARTS), all.get(ROUNDS));
     }
 

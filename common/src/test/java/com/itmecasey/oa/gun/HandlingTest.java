@@ -1,0 +1,82 @@
+package com.itmecasey.oa.gun;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import com.google.gson.JsonObject;
+import com.itmecasey.oa.gun.Handling.Stance;
+import java.util.List;
+import java.util.Map;
+import org.junit.jupiter.api.Test;
+
+class HandlingTest {
+    private static final Stance HIP = new Stance(false, false, false, 0);
+    private static final Stance AIMED = new Stance(true, false, false, 0);
+    private final GunStats rifle = GunStats.of(GunParts.builds().get("iw4"));
+
+    @Test
+    void aimingAndCrouchingSteadyTheGunAndHeatAndWearDoNot() {
+        double aimed = Handling.spread(rifle, AIMED, false, 0, 0);
+        assertTrue(aimed < .1);
+        assertTrue(Handling.spread(rifle, HIP, false, 0, 0) > aimed * 5);
+        assertTrue(Handling.spread(rifle, HIP, true, 0, 0) < Handling.spread(rifle, HIP, false, 0, 0));
+        assertTrue(Handling.spread(rifle, new Stance(false, true, false, 0), false, 0, 0) < Handling.spread(rifle, HIP, false, 0, 0));
+        assertTrue(Handling.spread(rifle, AIMED, false, 1, 0) > aimed);
+        assertTrue(Handling.spread(rifle, AIMED, false, 0, 1) > aimed);
+        assertTrue(Handling.climb(rifle, AIMED) < Handling.climb(rifle, HIP));
+    }
+
+    @Test
+    void onlyAWornOrHotGunJams() {
+        assertEquals(0, Handling.jamChance(1, 0, 1));
+        assertEquals(0, Handling.jamChance(.9F, .8F, 1));
+        assertTrue(Handling.jamChance(.5F, 0, 1) > Handling.jamChance(.8F, 0, 1));
+        assertTrue(Handling.jamChance(1, .95F, 1) > 0);
+        assertTrue(Handling.jamChance(.5F, 0, 2) < Handling.jamChance(.5F, 0, 1));
+        assertEquals(GunState.Jam.MISFIRE, Handling.jam(0));
+        assertEquals(GunState.Jam.DOUBLE_FEED, Handling.jam(.99F));
+    }
+
+    @Test
+    void feedingTakesTheTopRound() {
+        GunState state = GunState.EMPTY.withRounds(List.of("a", "b"));
+        assertEquals("b", state.feed().chamber());
+        assertEquals(List.of("a"), state.feed().rounds());
+        assertEquals("", state.feed().feed().feed().chamber());
+        assertEquals(.5F, GunState.EMPTY.withHeat(1, 100).heatNow(100 + GunState.COOLING / 2), 1e-4);
+        assertEquals(1, GunState.EMPTY.withWear(4).wear());
+    }
+
+    @Test
+    void bulletsLoseSpeedAndHarm() {
+        Round round = Round.of("oa:round_556_fmj");
+        assertNotNull(round);
+        assertEquals(round.damage(), Flight.damage(round, round.speed()), 1e-4);
+        assertTrue(Flight.damage(round, Flight.slowed(round.speed(), round.drag(), 200)) < round.damage());
+        assertEquals(20, Flight.perTick(400), 1e-6);
+    }
+
+    @Test
+    void everyGunHasASightAMuzzleAndAMagazine() {
+        GunParts.builds().forEach((name, gun) -> {
+            assertNotNull(GunStats.sight(gun), name);
+            assertTrue(GunStats.muzzle(gun)[2] < 0, name);
+            assertNotNull(GunStats.magazineSocket(gun), name);
+        });
+        assertEquals("oa:holo_sight", GunStats.sight(GunParts.builds().get("iw4")).part());
+    }
+
+    @Test
+    void wrongFilesAreReportedAndTheRestStays() {
+        JsonObject part = GunParts.shipped("gun_part", "oa:suppressor").deepCopy();
+        part.addProperty("slots", 3);
+        assertEquals(java.util.Set.of("oa:suppressor"), GunParts.change(Map.of("oa:suppressor", part)).keySet());
+        assertEquals(GunParts.builtIn(), GunParts.all());
+        JsonObject round = GunParts.shipped("round", "oa:round_556_fmj").deepCopy();
+        round.addProperty("penetration", 4);
+        assertFalse(Round.change(Map.of("oa:round_556_fmj", round)).isEmpty());
+        assertEquals(Round.builtIn(), Round.all());
+    }
+}

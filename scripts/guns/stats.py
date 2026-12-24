@@ -18,7 +18,7 @@ GUNS = {"iw4_lower": ("5.56x45", ("auto", "semi"), 46, 4500, 1.0), "zk47_receive
 MAGAZINES = {"iw4_magazine": ("5.56x45", 30), "zk47_magazine": ("7.62x39", 30), "m9c_magazine": ("9x19", 17)}
 TAGS = {"laser": ("laser",), "weapon_light": ("light",), "pistol_light": ("light",), "suppressor": ("suppressor",)}
 # sights built into a part, for when nothing better is mounted: x, y, z of the eye
-SIGHTS = {"zk47_receiver": (0, 2.74, -4.6), "m9c_slide": (0, 2.06, 3.3), "iw4_upper": (0, 3.6, 4)}
+SIGHTS = {"zk47_receiver": (0, 2.74, -4.6), "m9c_slide": (0, 2.09, 3.3), "iw4_upper": (0, 3.6, 4)}
 
 
 def mod(weight, ergonomics=0, recoil=0, accuracy=0, velocity=0, noise=0):

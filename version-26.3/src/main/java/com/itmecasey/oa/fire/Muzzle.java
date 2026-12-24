@@ -51,9 +51,10 @@ public record Muzzle(Vec3 first, Vec3 third) {
         return Anchor.hand(player, InteractionHand.MAIN_HAND, first.add(0, 0, forward), third.add(0, 0, forward));
     }
 
+    /** Where that is in the world, as the holder sees it. */
     Vec3 world(Player player) {
         Vec3 look = player.getLookAngle();
         Vec3 right = Math.abs(look.y) > .99 ? new Vec3(1, 0, 0) : look.cross(new Vec3(0, 1, 0)).normalize();
-        return player.getEyePosition().add(right.scale(third.x)).add(right.cross(look).scale(third.y)).add(look.scale(third.z));
+        return player.getEyePosition().add(right.scale(first.x)).add(right.cross(look).scale(first.y)).add(look.scale(first.z));
     }
 }

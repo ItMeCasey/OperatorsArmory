@@ -322,7 +322,7 @@ def main():
     put(data / "oa/damage_type/bullet.json", {"exhaustion": .1, "message_id": "oa.bullet", "scaling": "when_caused_by_living_non_player"})
     for tag in ("bypasses_armor", "bypasses_cooldown", "no_knockback"):
         put(data / f"minecraft/tags/damage_type/{tag}.json", {"values": ["oa:bullet"]})
-    put(ASSETS / "lang/en_us.json", {"itemGroup.oa": "Operator's Armory", **LANG, **guide.words(), **{f"item.oa.{n}": p["title"] for n, p in PARTS.items()}, **{f"gun.oa.{p['gun']}": p["gun_title"] for p in PARTS.values() if "gun" in p}})
+    put(ASSETS / "lang/en_us.json", {"itemGroup.oa": "Operator's Armory", "recipe.oa.gunsmithing": "Gunsmithing", "config.jade.plugin_oa.gunsmith_workbench": "Gunsmith Workbench", "recipe.oa.assembly": "Gun Assembly", **LANG, **guide.words(), **{f"item.oa.{n}": p["title"] for n, p in PARTS.items()}, **{f"gun.oa.{p['gun']}": p["gun_title"] for p in PARTS.values() if "gun" in p}})
     put(ROOT / "common/src/test/resources/rail_positions.json", {k: legal(t) for k, t in SAMPLES.items()})
     stale = [f for d in (ASSETS / "models", ASSETS / "textures", ASSETS / "items", ASSETS / "blockstates", DATA) for f in d.rglob("*") if f.is_file() and f not in OUT]
     if "--check" in sys.argv:

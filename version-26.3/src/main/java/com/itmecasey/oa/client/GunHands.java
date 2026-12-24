@@ -317,6 +317,16 @@ public final class GunHands {
         pose.translate(0, doing == Doing.RACK ? 0 : -.05 * pull, .07 * pull);
     }
 
+    /** How far the magazine is out of the gun in the player's hand: 0 is in, 1 is gone. */
+    static float magazineOut(ItemStack stack, float partialTick) {
+        LocalPlayer player = Minecraft.getInstance().player;
+        if (doing != Doing.RELOAD && doing != Doing.MAGAZINE_OUT || player == null || player.getMainHandItem() != stack) {
+            return 0;
+        }
+        float p = Mth.clamp(1 - (doingLeft - partialTick) / doingTime, 0, 1);
+        return doing == Doing.MAGAZINE_OUT ? smooth((p - .4F) / .4F) : smooth((p - .2F) / .2F) * smooth((.72F - p) / .2F);
+    }
+
     private static float smooth(float x) {
         float c = Mth.clamp(x, 0, 1);
         return c * c * (3 - 2 * c);

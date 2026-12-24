@@ -1,0 +1,230 @@
+package com.itmecasey.oa.script;
+
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonNull;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonPrimitive;
+import com.itmecasey.oa.gun.GunPart;
+import com.itmecasey.oa.gun.GunParts;
+import com.itmecasey.oa.gun.GunStats;
+import com.itmecasey.oa.gun.PartTree;
+import com.itmecasey.oa.gun.Round;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.function.Consumer;
+
+/**
+ * What scripts see as {@code OperatorsArmory}: events, the numbers of parts and rounds to read and change, and what a player holds. Recipes
+ * and loot are datapack JSON, so scripts change those with their own events.
+ */
+public final class OaApi {
+    /** The half that needs the game; the mod installs it when it starts. */
+    public interface Game {
+        /** Null when the player is not there or holds no gun. */
+        Map<String, Object> heldGun(String player);
+
+        /** A part's or round's file as it is now, or null. {@code folder} is {@code gun_part} or {@code round}. */
+        JsonObject file(String folder, String id);
+
+        /** Null takes the owner's change back. */
+        void change(String owner, String folder, String id, String json);
+
+        void clear(String owner);
+    }
+
+    private static final String PART = "gun_part";
+    private static final String ROUND = "round";
+    private static volatile Game game;
+
+    /** Which scripts this object was handed to; what they registered and changed is dropped together on reload. */
+    private final String owner;
+
+    OaApi(String owner) {
+        this.owner = owner;
+    }
+
+    public static void install(Game g) {
+        game = g;
+    }
+
+    /** Drops the listeners and changes of one kind of script. */
+    static void forget(String owner) {
+        ScriptEvents.clear(owner);
+        if (game != null) {
+            game.clear(owner);
+        }
+    }
+
+    public void on(String event, Consumer<ScriptEvents.Event> listener) {
+        ScriptEvents.on(owner, event, listener);
+    }
+
+    /** Drops the listeners these scripts registered. */
+    public void clearListeners() {
+        ScriptEvents.clear(owner);
+    }
+
+    public List<String> events() {
+        return ScriptEvents.NAMES.stream().sorted().toList();
+    }
+
+    public List<String> parts() {
+        return List.copyOf(GunParts.all().keySet());
+    }
+
+    public List<String> rounds() {
+        return List.copyOf(Round.all().keySet());
+    }
+
+    /** The names of the complete guns, such as {@code iw4}. */
+    public List<String> guns() {
+        return List.copyOf(GunParts.builds().keySet());
+    }
+
+    /** Everything in a part's file, or null for an unknown part. */
+    public Map<String, Object> part(String id) {
+        return read(PART, id);
+    }
+
+    public Map<String, Object> round(String id) {
+        return read(ROUND, id);
+    }
+
+    /** Puts these fields over the part's own. Fields inside {@code stats} are put over one by one; a list replaces the list. */
+    public void changePart(String id, Map<?, ?> fields) {
+        change(PART, id, fields);
+    }
+
+    public void changeRound(String id, Map<?, ?> fields) {
+        change(ROUND, id, fields);
+    }
+
+    public void resetPart(String id) {
+        needed().change(owner, PART, id, null);
+    }
+
+    public void resetRound(String id) {
+        needed().change(owner, ROUND, id, null);
+    }
+
+    /** What a gun does: the name of a complete gun, or a map with {@code part} and, by socket, {@code parts}. */
+    public Map<String, Object> statsFor(Object gun) {
+        PartTree tree = gun instanceof Map<?, ?> map ? tree(map) : GunParts.builds().get(String.valueOf(gun));
+        if (tree == null) {
+            throw new IllegalArgumentException("OperatorsArmory: unknown gun " + gun + ", use one of " + String.join(", ", GunParts.builds().keySet()));
+        }
+        return stats(GunStats.of(tree));
+    }
+
+    /** The gun a player holds: its parts, rounds, condition and numbers. Null when they hold none. */
+    public Map<String, Object> heldGun(String player) {
+        return game == null ? null : game.heldGun(player);
+    }
+
+    public static Map<String, Object> stats(GunStats stats) {
+        Map<String, Object> out = new LinkedHashMap<>();
+        out.put("ergonomics", stats.ergonomics());
+        out.put("verticalRecoil", stats.verticalRecoil());
+        out.put("horizontalRecoil", stats.horizontalRecoil());
+        out.put("velocity", stats.velocity());
+        out.put("accuracy", stats.accuracy());
+        out.put("weight", stats.weight());
+        out.put("noise", stats.noise());
+        return out;
+    }
+
+    /** The other way of {@link #tree}: a gun as nested maps. */
+    public static Map<String, Object> map(PartTree tree) {
+        Map<String, Object> parts = new LinkedHashMap<>();
+        tree.parts().forEach((socket, part) -> parts.put(socket, map(part)));
+        Map<String, Object> out = new LinkedHashMap<>();
+        out.put("part", tree.part());
+        out.put("parts", parts);
+        return out;
+    }
+
+    private static PartTree tree(Map<?, ?> map) {
+        String part = String.valueOf(map.get("part"));
+        GunPart known = GunParts.all().get(part);
+        if (known == null) {
+            throw new IllegalArgumentException("OperatorsArmory: unknown part " + part);
+        }
+        Map<String, PartTree> parts = new LinkedHashMap<>();
+        if (map.get("parts") instanceof Map<?, ?> mounted) {
+            mounted.forEach((socket, child) -> parts.put(String.valueOf(socket), child instanceof Map<?, ?> more ? tree(more) : tree(Map.of("part", child))));
+        }
+        return new PartTree(part, parts);
+    }
+
+    private static Game needed() {
+        if (game == null) {
+            throw new IllegalStateException("OperatorsArmory: the mod has not started yet");
+        }
+        return game;
+    }
+
+    @SuppressWarnings("unchecked")
+    private static Map<String, Object> read(String folder, String id) {
+        JsonObject file = needed().file(folder, id);
+        return file == null ? null : (Map<String, Object>) plain(file);
+    }
+
+    private void change(String folder, String id, Map<?, ?> fields) {
+        JsonObject file = needed().file(folder, id);
+        if (file == null) {
+            throw new IllegalArgumentException("OperatorsArmory: unknown " + (folder.equals(PART) ? "part " : "round ") + id);
+        }
+        JsonObject changed = file.deepCopy();
+        json(fields).getAsJsonObject().entrySet().forEach(field -> {
+            if (field.getValue().isJsonObject() && changed.has(field.getKey()) && changed.get(field.getKey()).isJsonObject()) {
+                field.getValue().getAsJsonObject().entrySet().forEach(inner -> changed.getAsJsonObject(field.getKey()).add(inner.getKey(), inner.getValue()));
+            } else {
+                changed.add(field.getKey(), field.getValue());
+            }
+        });
+        needed().change(owner, folder, id, changed.toString());
+    }
+
+    static JsonElement json(Object value) {
+        if (value == null) {
+            return JsonNull.INSTANCE;
+        }
+        if (value instanceof Map<?, ?> map) {
+            JsonObject out = new JsonObject();
+            map.forEach((key, inner) -> out.add(String.valueOf(key), json(inner)));
+            return out;
+        }
+        if (value instanceof Iterable<?> list) {
+            JsonArray out = new JsonArray();
+            list.forEach(inner -> out.add(json(inner)));
+            return out;
+        }
+        if (value instanceof Number number) {
+            // scripts have only doubles; a whole one is written without a fraction, because some fields are counts
+            double d = number.doubleValue();
+            return d == Math.rint(d) && Math.abs(d) < 1e15 ? new JsonPrimitive((long) d) : new JsonPrimitive(d);
+        }
+        return value instanceof Boolean flag ? new JsonPrimitive(flag) : new JsonPrimitive(value.toString());
+    }
+
+    private static Object plain(JsonElement json) {
+        if (json.isJsonObject()) {
+            Map<String, Object> out = new LinkedHashMap<>();
+            json.getAsJsonObject().entrySet().forEach(e -> out.put(e.getKey(), plain(e.getValue())));
+            return out;
+        }
+        if (json.isJsonArray()) {
+            List<Object> out = new ArrayList<>();
+            json.getAsJsonArray().forEach(e -> out.add(plain(e)));
+            return out;
+        }
+        if (json.isJsonNull()) {
+            return null;
+        }
+        JsonPrimitive value = json.getAsJsonPrimitive();
+        return value.isNumber() ? (Object) value.getAsDouble() : value.isBoolean() ? (Object) value.getAsBoolean() : value.getAsString();
+    }
+}

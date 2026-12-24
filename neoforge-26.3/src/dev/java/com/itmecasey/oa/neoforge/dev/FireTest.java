@@ -6,6 +6,7 @@ import com.itmecasey.oa.bench.CraftPayload;
 import com.itmecasey.oa.bench.GunsmithMenu;
 import com.itmecasey.oa.bench.GunsmithRef;
 import com.itmecasey.oa.data.GunData;
+import com.itmecasey.oa.data.ScriptGame;
 import com.itmecasey.oa.fire.Bullets;
 import com.itmecasey.oa.fire.InputPayload;
 import com.itmecasey.oa.fire.Noise;
@@ -50,6 +51,8 @@ import net.neoforged.neoforge.common.util.FakePlayerFactory;
 /** Rounds, shooting, reloading, wear, crafting and loot, on a real server. */
 final class FireTest {
     private static final String FMJ = "oa:round_556_fmj";
+    /** scripts/script_test.py runs this with ModJS and its own script. */
+    private static final boolean SCRIPTS = System.getenv("OA_SCRIPTS") != null;
 
     private final BiConsumer<String, Boolean> check;
     private final MinecraftServer server;
@@ -128,9 +131,12 @@ final class FireTest {
         for (int z = 0; z < 6; z++) {
             level.getChunk(0, z);
         }
+        check.accept("the script changes parts and rounds", !SCRIPTS || Round.of("oa:round_9_jhp").damage() == 21 && GunParts.all().get("oa:foregrip").stat("weight") == 3.5F
+                && Round.of("oa:round_9_fmj").drag() < .1);
         loading();
         shooting();
         reloading();
+        check.accept("the script heard the reload", !SCRIPTS || Round.of("oa:round_9_jhp").damage() == 51);
         jams();
         bench();
         data();
@@ -355,7 +361,7 @@ final class FireTest {
         check.accept("a clean gun takes no kit", GunItem.state(entity.gun()).wear() == 0 && !menu.clickMenuButton(player, GunsmithMenu.cleanButton(4)));
 
         long made = server.getRecipeManager().getRecipes().stream().filter(r -> r.value() instanceof GunsmithingRecipe).count();
-        check.accept("everything can be made: " + made, made == GunParts.all().size() + Round.all().size() + 2 && Pages.collect(server).size() == made);
+        check.accept("everything can be made: " + made, made == GunParts.all().size() + Round.all().size() + 2 + (SCRIPTS ? 1 : 0) && Pages.collect(server).size() == made);
         player.getInventory().clearContent();
         player.containerMenu = menu;
         player.getInventory().setItem(0, new ItemStack(Items.COPPER_INGOT, 5));
@@ -371,14 +377,18 @@ final class FireTest {
     }
 
     private void data() {
+        ItemStack gun = GunItem.loaded(GunParts.builds().get("iw4"));
+        Map<String, Object> read = ScriptGame.read(gun, 0);
+        check.accept("scripts can read a gun", read.get("gun").equals("oa:iw4_lower") && read.get("rounds").equals(30) && read.get("jam").equals("none") && read.get("mode").equals("auto")
+                && ScriptGame.read(new ItemStack(Items.BOW), 0) == null);
         String changed = GunParts.shipped("round", FMJ).toString().replace("\"damage\":8", "\"damage\":20");
-        GunData.script("round", FMJ, changed);
+        GunData.script("TEST", "round", FMJ, changed);
         check.accept("a pack or script can change a round", Round.of(FMJ).damage() == 20);
-        GunData.script("round", FMJ, null);
+        GunData.script("TEST", "round", FMJ, null);
         check.accept("and it goes back", Round.of(FMJ).damage() == 8);
-        GunData.script("gun_part", "oa:suppressor", "{\"slots\": 3}");
+        GunData.script("TEST", "gun_part", "oa:suppressor", "{\"slots\": 3}");
         check.accept("a broken part file changes nothing", GunParts.all().get("oa:suppressor").has("suppressor"));
-        GunData.script("gun_part", "oa:suppressor", null);
+        GunData.script("TEST", "gun_part", "oa:suppressor", null);
     }
 
     private void loot() {

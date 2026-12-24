@@ -12,6 +12,11 @@ import com.itmecasey.oa.bench.GunsmithMenu;
 import com.itmecasey.oa.bench.GunsmithRef;
 import com.itmecasey.oa.bench.CraftPayload;
 import com.itmecasey.oa.data.GunData;
+import com.itmecasey.oa.data.ScriptGame;
+import com.itmecasey.oa.script.KubeJsBridge;
+import com.itmecasey.oa.script.ModJsBridge;
+import com.itmecasey.oa.script.OaApi;
+import com.itmecasey.barelycore.api.compat.BarelyCoreMods;
 import com.itmecasey.oa.fire.ActionPayload;
 import com.itmecasey.oa.fire.Bullets;
 import com.itmecasey.oa.fire.InputPayload;
@@ -91,13 +96,18 @@ public final class OperatorsArmory {
         BarelyCoreEvents.serverTick(server -> {
             Shooters.tick(server);
             Bullets.tick();
+            GunData.tick(server);
         });
+        BarelyCoreEvents.serverStarted(ScriptGame::server);
         BarelyCoreEvents.serverStopping(server -> {
             Shooters.clear();
             Bullets.clear();
+            ScriptGame.server(null);
         });
         BarelyCoreEvents.playerLeave(Shooters::leave);
         BarelyCoreEvents.playerJoin(OperatorsArmory::firstBook);
+
+        scripts();
 
         BarelyCoreTabs.register(ModInfo.ID, "main", Component.translatable("itemGroup.oa"), () -> ModContent.items().get("gunsmith_workbench"), output -> {
             output.accept(ModContent.BENCH);
@@ -114,6 +124,17 @@ public final class OperatorsArmory {
                 }
             });
         });
+    }
+
+    /** Optional scripting: the OperatorsArmory global for ModJS, and a helper script for KubeJS. */
+    private static void scripts() {
+        OaApi.install(new ScriptGame());
+        if (BarelyCoreMods.isLoaded("modjs")) {
+            ModJsBridge.install();
+        }
+        if (BarelyCoreMods.isLoaded("kubejs")) {
+            KubeJsBridge.install(BarelyCoreMods.gameDir());
+        }
     }
 
     /** Set by the client half. */

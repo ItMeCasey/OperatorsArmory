@@ -1,5 +1,8 @@
 {
   "itemGroup.oa": "Operator's Armory",
+  "recipe.oa.gunsmithing": "Gunsmithing",
+  "config.jade.plugin_oa.gunsmith_workbench": "Gunsmith Workbench",
+  "recipe.oa.assembly": "Gun Assembly",
   "block.oa.gunsmith_workbench": "Gunsmith Workbench",
   "container.oa.field_strip": "Field Strip",
   "key.oa.field_strip": "Field Strip",

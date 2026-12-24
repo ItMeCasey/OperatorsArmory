@@ -70,7 +70,7 @@ public final class GunsmithScreen extends CoreContainerScreen<GunsmithMenu> impl
     private static final Stat CONDITION = new Stat("condition", stats -> 0, 100, true, "%.0f", true);
     private static final int STAT_ROW = 15;
     private static final int CELL = 20;
-    private static final int COLUMNS = 14;
+    private static final int COLUMNS = 13;
     private static final int COST_ROW = 18;
     private static final int COST_Y = 38;
     private static final List<TabBar.Tab> TABS = List.of(new TabBar.Tab(Glyph.ANVIL, Component.translatable("gui.oa.build")), new TabBar.Tab(Glyph.CRAFT_ALL, Component.translatable("gui.oa.craft")));

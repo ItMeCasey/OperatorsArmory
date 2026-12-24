@@ -1,0 +1,66 @@
+# Scripting
+
+ModJS and KubeJS are optional. Both see an `OperatorsArmory` global in startup and server scripts (`global.OperatorsArmory` for KubeJS,
+through a helper file written once to `kubejs/startup_scripts/oa.js`). KubeJS has no 26.3 build yet.
+
+## Recipes and loot
+
+Everything made at the Gunsmith Workbench is a recipe of type `oa:gunsmithing`: datapack JSON, so datapacks and script recipe events add,
+change and remove it. Chest loot is in the loot tables `oa:chests/armory` and `oa:extra/<chest>`.
+
+```js
+ServerEvents.recipes(event => {
+    event.remove({ id: 'oa:gunsmithing/scope' })
+    event.custom({
+        type: 'oa:gunsmithing',
+        ingredients: [{ item: 'minecraft:copper_ingot', count: 1 }, { item: 'minecraft:gunpowder', count: 1 }],
+        result: { id: 'oa:round_9_fmj', count: 24 }
+    }).id('mypack:cheap_9mm')
+})
+```
+
+## Parts and rounds
+
+The numbers are in `data/oa/gun_part/<part>.json` and `data/oa/round/<round>.json`. A datapack replaces a whole file; a script changes
+single fields. Changes apply at once, reach every player, and are dropped when the script reloads. Only the mod's own parts and rounds
+can be changed: a new one would need its own item and model.
+
+```js
+OperatorsArmory.changeRound('oa:round_556_fmj', { damage: 10 })
+OperatorsArmory.changePart('oa:suppressor', { stats: { noise: -80 } })
+OperatorsArmory.resetRound('oa:round_556_fmj')
+```
+
+Fields inside `stats` are changed one by one. Every other field, lists included, is replaced. A wrong value is logged and the mod's own
+number is used.
+
+## Events
+
+`OperatorsArmory.on(name, event => ...)`. A ModJS reload drops the listeners of the scripts being reloaded. In a KubeJS server script,
+call `clearListeners()` first.
+
+| Name | When | `target()` | `value()` |
+|---|---|---|---|
+| `shot` | a gun fires | | |
+| `hit` | a bullet hits a mob or player | its entity type | the damage |
+| `kill` | a bullet kills one | its entity type | the damage |
+| `reload` | a magazine goes in | | rounds in the magazine |
+| `jam` | a gun jams | `misfire`, `stovepipe` or `double_feed` | |
+
+Every event has `name()`, `player()`, `dimension()`, `x()`, `y()`, `z()`, `gun()` (its lower or frame) and `round()`. `hit` and `kill` also
+have `distance()` and `headshot()`, and their place is the target's.
+
+## Reads
+
+| Call | Gives |
+|---|---|
+| `events()`, `parts()`, `rounds()`, `guns()` | the names there are; `guns()` lists the complete guns, such as `iw4` |
+| `part(id)`, `round(id)` | everything in that file as it is now, or null |
+| `statsFor('iw4')` | the numbers of a complete gun |
+| `statsFor({part: 'oa:zk47_receiver', parts: {barrel: 'oa:zk47_barrel'}})` | the numbers of any gun, by socket |
+| `heldGun(playerName)` | the held gun, or null without one |
+
+Numbers of a gun: `ergonomics`, `verticalRecoil`, `horizontalRecoil`, `velocity`, `accuracy`, `weight`, `noise`.
+
+`heldGun` gives `gun`, `part` and `parts` (nested, as `statsFor` takes them), `rounds`, `capacity`, `loaded` (the rounds, the next one
+last), `chamber`, `mode`, `jam`, `heat` (0 to 1), `condition` (0 to 1), `lamp` and `stats`.

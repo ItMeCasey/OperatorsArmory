@@ -9,7 +9,12 @@ import com.itmecasey.oa.bench.GunsmithMenu;
 import com.itmecasey.oa.bench.GunsmithWorkbenchBlock;
 import com.itmecasey.oa.bench.GunsmithWorkbenchBlockEntity;
 import com.itmecasey.oa.client.GunsmithScreen;
+import com.itmecasey.oa.client.GuideScreen;
+import com.itmecasey.oa.client.GunHands;
+import com.itmecasey.oa.fire.InputPayload;
 import com.itmecasey.oa.gun.GunParts;
+import com.itmecasey.oa.gun.GunState;
+import com.itmecasey.oa.item.Rounds;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.itmecasey.oa.gun.PartTree;
 import java.io.IOException;
@@ -18,6 +23,7 @@ import java.util.ArrayList;
 import java.util.Deque;
 import java.util.List;
 import java.util.function.Consumer;
+import java.util.function.UnaryOperator;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
@@ -160,13 +166,26 @@ public final class Tour {
         then(1, () -> {
             command("time set noon");
             command("weather clear");
+            command("effect give @s minecraft:resistance infinite 255 true");
             command("recipe give @s *");
             command("tp @s 0.5 " + g + " 0.5 0 0");
             command("fill -12 " + (g - 1) + " -4 12 " + (g - 1) + " 14 minecraft:smooth_stone");
             command("fill -12 " + g + " 9 12 " + (g + 9) + " 9 minecraft:light_gray_concrete");
         });
-        benchPlan();
-        if (System.getenv("OA_TOUR").equals("bench")) {
+        String only = System.getenv("OA_TOUR");
+        if (only.equals("fire") || only.equals("1")) {
+            firePlan();
+        }
+        if (only.equals("book") || only.equals("1")) {
+            bookPlan();
+        }
+        if (only.equals("viewers")) {
+            viewerPlan();
+        }
+        if (only.equals("bench") || only.equals("1")) {
+            benchPlan();
+        }
+        if (!only.equals("1")) {
             finish();
             return;
         }
@@ -246,6 +265,238 @@ public final class Tour {
             System.out.println("OA-TOUR done");
             Minecraft.getInstance().stop();
         });
+    }
+
+    private static void use(boolean down) {
+        Minecraft.getInstance().options.keyUse.setDown(down);
+    }
+
+    private static void attack(boolean down) {
+        Minecraft.getInstance().options.keyAttack.setDown(down);
+    }
+
+    private static void act(InputPayload.Act act) {
+        BarelyCorePayloads.sendToServer(new InputPayload(0, act.ordinal()));
+    }
+
+    private static ItemStack loaded(String build) {
+        return GunItem.loaded(GunParts.builds().get(build));
+    }
+
+    private static void state(UnaryOperator<GunState> change) {
+        onServer(player -> GunItem.setState(player.getMainHandItem(), change.apply(GunItem.state(player.getMainHandItem()))));
+    }
+
+    /** Every gun held, aimed, fired and reloaded, and the scope, laser, lamp and warnings. */
+    private static void firePlan() {
+        then(100, () -> {
+            scale(3);
+            command("difficulty easy");
+            command("fill -12 " + (g - 1) + " -4 12 " + (g - 1) + " 60 minecraft:grass_block");
+            command("fill -12 " + g + " 9 12 " + (g + 9) + " 9 minecraft:air");
+            command("fill -8 " + g + " 40 8 " + (g + 5) + " 40 minecraft:spruce_planks");
+            command("fill 3 " + g + " 9 4 " + g + " 9 minecraft:hay_block");
+            command("fill -4 " + g + " 14 -3 " + (g + 1) + " 14 minecraft:hay_block");
+            for (int[] at : new int[][] {{0, 12}, {2, 20}, {-2, 30}, {0, 38}}) {
+                command("summon husk " + (at[0] + .5) + " " + g + " " + (at[1] + .5) + " {NoAI:1b,Rotation:[180f,0f],PersistenceRequired:1b,Health:20f}");
+            }
+        });
+        for (String gun : new String[] {"iw4", "iw4_irons", "iw4_long", "zk47", "zk47_modern", "m9c", "m9c_full"}) {
+            if (!GunParts.builds().containsKey(gun)) {
+                continue;
+            }
+            then(5, () -> {
+                hold(loaded(gun));
+                command("kill @e[type=slime]");
+                command("tp @s 0.5 " + g + " 0.5 0 2");
+            });
+            shot(30, "fire_" + gun + "_hip");
+            then(2, () -> use(true));
+            shot(25, "fire_" + gun + "_aim");
+            then(2, () -> attack(true));
+            shot(3, "fire_" + gun + "_shot");
+            then(8, () -> attack(false));
+            shot(1, "fire_" + gun + "_kick");
+            then(2, () -> use(false));
+            then(12, () -> attack(true));
+            shot(3, "fire_" + gun + "_flash");
+            then(1, () -> attack(false));
+            then(12, () -> act(InputPayload.Act.RELOAD));
+        }
+        then(5, () -> {
+            hold(loaded("zk47"));
+            onServer(player -> player.getInventory().setItem(9, Rounds.full("oa:zk47_magazine", "oa:round_762_fmj")));
+        });
+        then(25, () -> state(s -> s.withRounds(s.rounds().subList(0, 6))));
+        then(5, () -> act(InputPayload.Act.RELOAD));
+        for (int i = 1; i <= 6; i++) {
+            shot(8, "fire_reload_" + i);
+        }
+        then(40, () -> state(s -> s.withJam(GunState.Jam.STOVEPIPE).withWear(.55F).withHeat(.9F, Minecraft.getInstance().level.getGameTime())));
+        shot(5, "fire_jam");
+        String scoped = GunParts.builds().containsKey("iw4_long") ? "iw4_long" : "iw4";
+        then(5, () -> hold(loaded(scoped)));
+        then(20, () -> use(true));
+        shot(25, "fire_scope");
+        then(2, () -> {
+            for (int i = 0; i < 3; i++) {
+                GunHands.onScroll(-1);
+            }
+        });
+        shot(5, "fire_scope_low");
+        then(2, () -> use(false));
+        // a tracer, crossing the view
+        then(5, () -> {
+            command("kill @e[type=slime]");
+            hold(ItemStack.EMPTY);
+            onServer(player -> com.itmecasey.oa.fire.Bullets.fire((net.minecraft.server.level.ServerLevel) player.level(), player, "", com.itmecasey.oa.gun.Round.of("oa:round_556_tracer"),
+                    new net.minecraft.world.phys.Vec3(-9, g + 2, 9), new net.minecraft.world.phys.Vec3(4, 0, 0)));
+        });
+        for (int i = 0; i < 3; i++) {
+            shot(1, "fire_tracer_side_" + i);
+        }
+        then(5, () -> {
+            ItemStack gun = loaded("zk47");
+            hold(gun);
+            state(s -> s.withRounds(java.util.Collections.nCopies(30, "oa:round_556_tracer")).withChamber("oa:round_556_tracer"));
+            Minecraft.getInstance().options.setCameraType(CameraType.THIRD_PERSON_BACK);
+        });
+        then(20, () -> attack(true));
+        for (int i = 0; i < 4; i++) {
+            shot(2, "fire_tracer_" + i);
+        }
+        then(1, () -> onServer(player -> System.out.println("OA-TOUR tracer " + GunItem.state(player.getMainHandItem()) + " " + com.itmecasey.oa.fire.Shooters.doing(player))));
+        then(5, () -> attack(false));
+        then(5, () -> {
+            Minecraft.getInstance().options.setCameraType(CameraType.FIRST_PERSON);
+            command("time set midnight");
+            command("tp @s 0.5 " + g + " 24 0 8");
+            hold(loaded("iw4"));
+        });
+        then(20, () -> act(InputPayload.Act.LAMP));
+        shot(30, "fire_laser");
+        then(5, () -> Minecraft.getInstance().options.setCameraType(CameraType.THIRD_PERSON_FRONT));
+        shot(15, "fire_laser_third");
+        then(5, () -> {
+            Minecraft.getInstance().options.setCameraType(CameraType.FIRST_PERSON);
+            hold(loaded(GunParts.builds().containsKey("m9c_full") ? "m9c_full" : "m9c"));
+        });
+        then(20, () -> act(InputPayload.Act.LAMP));
+        shot(30, "fire_lamp");
+        then(5, () -> {
+            command("time set noon");
+            command("kill @e[type=husk]");
+            command("kill @e[type=item]");
+            onServer(player -> {
+                player.getInventory().clearContent();
+                ItemStack mixed = new ItemStack(ModContent.items().get("iw4_magazine"));
+                Rounds.set(mixed, java.util.stream.Stream.concat(java.util.Collections.nCopies(5, "oa:round_556_tracer").stream(), java.util.Collections.nCopies(18, "oa:round_556_fmj").stream()).toList());
+                player.getInventory().setItem(9, mixed);
+                player.getInventory().setItem(10, loaded("iw4"));
+                player.getInventory().setItem(11, new ItemStack(ModContent.items().get("round_556_ap"), 64));
+                player.getInventory().setItem(12, Rounds.full("oa:m9c_magazine", "oa:round_9_jhp"));
+            });
+        });
+        then(10, () -> Minecraft.getInstance().setScreenAndShow(new InventoryScreen(Minecraft.getInstance().player)));
+        for (int i = 0; i < 3; i++) {
+            int slot = i;
+            then(5, () -> {
+                InventoryScreen open = (InventoryScreen) Minecraft.getInstance().gui.screen();
+                hover((open.width - 176) / 2 + 16 + slot * 18, (open.height - 166) / 2 + 92);
+            });
+            shot(10, "fire_tooltip_" + i);
+        }
+        then(5, () -> Minecraft.getInstance().setScreenAndShow(null));
+        // the bench: the craft tab, and a worn gun with a kit
+        BlockPos pos = new BlockPos(1, g, 5);
+        then(5, () -> onServer(player -> {
+            var state = ModContent.BENCH.defaultBlockState();
+            player.level().setBlockAndUpdate(pos, state);
+            ModContent.BENCH.setPlacedBy(player.level(), pos, state, player, ItemStack.EMPTY);
+            GunsmithWorkbenchBlockEntity bench = (GunsmithWorkbenchBlockEntity) player.level().getBlockEntity(pos);
+            ItemStack worn = loaded("zk47");
+            GunItem.setState(worn, GunItem.state(worn).withWear(.4F));
+            bench.container().setItem(0, worn);
+            player.getInventory().clearContent();
+            player.getInventory().setItem(9, new ItemStack(ModContent.items().get("cleaning_kit"), 3));
+            player.getInventory().setItem(10, new ItemStack(net.minecraft.world.item.Items.COPPER_INGOT, 12));
+            player.getInventory().setItem(11, new ItemStack(net.minecraft.world.item.Items.GUNPOWDER, 9));
+            player.getInventory().setItem(12, new ItemStack(net.minecraft.world.item.Items.IRON_INGOT, 5));
+            player.teleportTo(1, g, 3);
+            GunsmithMenu.openBench(player, bench);
+        }));
+        then(20, () -> hover(screen().panelLeft() + 240, screen().panelTop() + 174));
+        shot(10, "craft_clean");
+        then(5, () -> screen().craft(ModContent.id("gunsmithing/round_556_ap")));
+        then(5, () -> hover(0, 0));
+        shot(10, "craft_tab");
+        then(5, () -> screen().craft(ModContent.id("gunsmithing/holo_sight")));
+        shot(10, "craft_sight");
+        then(5, () -> {
+            Minecraft.getInstance().player.closeContainer();
+            command("setblock 1 " + g + " 5 minecraft:air");
+            command("kill @e[type=item]");
+            command("difficulty peaceful");
+        });
+    }
+
+    /** With recipe viewers and look-at mods installed: their pages for this mod, and what they say about a bench with a gun on it. */
+    private static void viewerPlan() {
+        BlockPos pos = new BlockPos(1, g, 4);
+        then(200, () -> {
+            scale(4);
+            onServer(player -> {
+                var state = ModContent.BENCH.defaultBlockState();
+                player.level().setBlockAndUpdate(pos, state);
+                ModContent.BENCH.setPlacedBy(player.level(), pos, state, player, ItemStack.EMPTY);
+                ((GunsmithWorkbenchBlockEntity) player.level().getBlockEntity(pos)).container().setItem(0, loaded("zk47"));
+            });
+            command("tp @s 1 " + g + " 2 0 35");
+        });
+        shot(60, "look_at");
+        ItemStack[] asked = {new ItemStack(ModContent.items().get("round_556_ap")), new ItemStack(ModContent.items().get("zk47_receiver")), loaded("iw4"), new ItemStack(ModContent.BENCH)};
+        String[] names = {"round", "receiver", "gun", "bench_uses"};
+        for (int i = 0; i < asked.length; i++) {
+            int n = i;
+            then(10, () -> Minecraft.getInstance().setScreenAndShow(new InventoryScreen(Minecraft.getInstance().player)));
+            then(20, () -> {
+                System.out.println("OA-TOUR viewer " + (GuideScreen.viewer != null) + " pages " + com.itmecasey.oa.recipe.Pages.all().size());
+                GuideScreen.viewer.accept(asked[n], n == 3);
+            });
+            shot(30, "viewer_" + names[i]);
+            then(5, () -> Minecraft.getInstance().setScreenAndShow(null));
+        }
+    }
+
+    private static GuideScreen book() {
+        return (GuideScreen) Minecraft.getInstance().gui.screen();
+    }
+
+    /** Opens every page of the guide and says where words run out of room. */
+    private static void bookPlan() {
+        then(20, () -> {
+            scale(3);
+            Minecraft.getInstance().setScreenAndShow(new GuideScreen());
+        });
+        then(10, () -> {
+            for (int c = 0; c < book().chapters(); c++) {
+                book().open(c);
+                for (int p = 0; p < book().pages(); p++) {
+                    System.out.println("OA-TOUR book " + book().name() + " over=" + book().over());
+                    if (p < book().pages() - 1) {
+                        book().turn(1);
+                    }
+                }
+            }
+        });
+        for (int[] at : new int[][] {{0, 0}, {1, 0}, {2, 3}, {3, 0}, {3, 2}, {4, 0}, {5, 2}, {6, 0}, {6, 3}, {6, 12}}) {
+            then(3, () -> {
+                book().open(at[0]);
+                book().turn(at[1]);
+            });
+            shot(5, "book_" + at[0] + "_" + at[1]);
+        }
+        then(5, () -> Minecraft.getInstance().setScreenAndShow(null));
     }
 
     private static GunsmithScreen screen() {

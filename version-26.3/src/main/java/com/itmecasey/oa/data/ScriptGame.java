@@ -1,0 +1,67 @@
+package com.itmecasey.oa.data;
+
+import com.google.gson.JsonObject;
+import com.itmecasey.oa.GunItem;
+import com.itmecasey.oa.gun.GunPart;
+import com.itmecasey.oa.gun.GunState;
+import com.itmecasey.oa.gun.PartTree;
+import com.itmecasey.oa.script.OaApi;
+import java.util.LinkedHashMap;
+import java.util.Locale;
+import java.util.Map;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.ItemStack;
+import org.jspecify.annotations.Nullable;
+
+/** The game's side of the script API. */
+public final class ScriptGame implements OaApi.Game {
+    private static @Nullable MinecraftServer server;
+
+    public static void server(@Nullable MinecraftServer running) {
+        server = running;
+    }
+
+    @Override
+    public @Nullable Map<String, Object> heldGun(String name) {
+        ServerPlayer player = server == null ? null : server.getPlayerList().getPlayerByName(name);
+        return player == null ? null : read(player.getMainHandItem(), player.level().getGameTime());
+    }
+
+    public static @Nullable Map<String, Object> read(ItemStack stack, long time) {
+        if (!GunItem.isGun(stack)) {
+            return null;
+        }
+        PartTree tree = GunItem.tree(stack);
+        GunState state = GunItem.state(stack);
+        GunPart magazine = GunItem.magazine(tree);
+        Map<String, Object> out = new LinkedHashMap<>(OaApi.map(tree));
+        out.put("gun", tree.part());
+        out.put("rounds", state.rounds().size());
+        out.put("capacity", magazine == null ? 0 : magazine.capacity());
+        out.put("loaded", state.rounds());
+        out.put("chamber", state.chamber());
+        out.put("mode", GunItem.mode(tree, state));
+        out.put("jam", state.jam().name().toLowerCase(Locale.ROOT));
+        out.put("heat", state.heatNow(time));
+        out.put("condition", state.condition());
+        out.put("lamp", state.lamp());
+        out.put("stats", OaApi.stats(GunItem.stats(stack)));
+        return out;
+    }
+
+    @Override
+    public @Nullable JsonObject file(String folder, String id) {
+        return GunData.file(folder, id);
+    }
+
+    @Override
+    public void change(String owner, String folder, String id, @Nullable String json) {
+        GunData.script(owner, folder, id, json);
+    }
+
+    @Override
+    public void clear(String owner) {
+        GunData.forget(owner);
+    }
+}

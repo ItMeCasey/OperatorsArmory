@@ -1,7 +1,8 @@
 """Runs the dev screenshot tour on a real client, hidden and muted, and leaves the frames in <module>/run/screenshots.
 
 The client runs through the studio's isolated launcher (its own hidden Windows desktop) and quits by itself when the tour ends.
-With the word bench it shows only the workbench and its screen.
+With the word bench, fire or book it shows only the workbench, the guns in use, or the guide book.
+With viewers and a list such as bei,smwti it starts those mods too and shows what they say about this one.
 """
 import os
 import subprocess
@@ -29,13 +30,26 @@ def launcher(*args):
                    stdout=subprocess.DEVNULL, check=False)
 
 
-command = f'cd /d "{FOLDER}" && set "OA_TOUR={"bench" if "bench" in sys.argv else "1"}"&& {GRADLE} runClient -PdevTools --no-daemon'
+MODE = next((word for word in ("bench", "fire", "book", "viewers") if word in sys.argv), "1")
+
+
+def built(folder):
+    """The newest jar of one of our other mods, built next to this one: only their APIs are on our Maven."""
+    jars = [p for p in (ROOT.parent / folder / "build/libs").glob("*.jar") if not any(w in p.name for w in ("sources", "api", "dev"))]
+    return str(max(jars, key=lambda p: p.stat().st_mtime))
+
+
+OURS = {"bei": "BEI/versions/mc26.3/neoforge", "smwti": "SMWTI/versions/mc26.3/neoforge", "modjs": "ModJS/neoforge-26.3"}
+extra = sys.argv[2].split(",") if MODE == "viewers" else []
+jars = ";".join(built(OURS[mod]) for mod in extra if mod in OURS)
+MODS = " ".join([f"-PdevMods={','.join(mod for mod in extra if mod not in OURS)}"] + ([f'"-PdevJars={jars}"'] if jars else [])) if extra else ""
+command = f'cd /d "{FOLDER}" && set "OA_TOUR={MODE}"&& {GRADLE} runClient -PdevTools {MODS} --no-daemon'
 if LOG.exists():
     LOG.unlink()
 launcher("-Run", "-RunDir", str(FOLDER / "run"), "-Command", command)
 result = 1
 try:
-    deadline = time.time() + 600
+    deadline = time.time() + 1500
     while time.time() < deadline:
         time.sleep(3)
         text = LOG.read_text(encoding="utf-8", errors="replace") if LOG.exists() else ""

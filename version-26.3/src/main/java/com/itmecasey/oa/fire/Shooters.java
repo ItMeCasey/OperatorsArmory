@@ -47,6 +47,7 @@ public final class Shooters {
     public static final int RACK_TIME = 12;
     public static final int MAGAZINE_OUT_TIME = 14;
     private static final float HEAT = .017F;
+    private static final double LAMP_RANGE = 48;
     /** A pull of the trigger is forgotten after this many ticks. */
     private static final int PULL = 4;
     private static final Map<UUID, Shooter> ALL = new HashMap<>();
@@ -312,7 +313,7 @@ public final class Shooters {
         Muzzle muzzle = Muzzle.of(tree, aiming);
         if (quiet) {
             Vec3 at = muzzle.world(player);
-            level.sendParticles(ParticleTypes.SMOKE, at.x, at.y, at.z, 1, .02, .02, .02, .005);
+            level.sendParticles(ParticleTypes.WHITE_SMOKE, at.x, at.y, at.z, 1, .02, .02, .02, .005);
         } else if (level.getEntity(player.getId()) == player) {
             // a machine that acts as a player is not in the world, and has no hand to draw at
             ArcEffects.preset("bullet").from(muzzle.anchor(player, 0)).to(muzzle.anchor(player, .35)).color(0xFFB040).width(.55F).life(4).light(7).silent().play(level);
@@ -415,7 +416,7 @@ public final class Shooters {
                     .intensity(.7F).life(0).silent().play(level);
         }
         if (lamp != null) {
-            shooter.lamp = ArcEffects.beam("straight", "laser").from(Anchor.look(player, 32)).to(Anchor.look(player, 32)).color(0xFFF2D0).width(0).light(12).life(0).silent().play(level);
+            shooter.lamp = ArcEffects.beam("straight", "laser").from(Anchor.look(player, LAMP_RANGE)).to(Anchor.look(player, LAMP_RANGE)).color(0xFFF2D0).width(0).light(12).life(0).silent().play(level);
         }
     }
 
