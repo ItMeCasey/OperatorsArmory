@@ -348,7 +348,7 @@ def main():
         put(data / f"minecraft/tags/damage_type/{tag}.json", {"values": ["oa:bullet"]})
     put(ASSETS / "lang/en_us.json", {"itemGroup.oa": "Operator's Armory", "recipe.oa.gunsmithing": "Gunsmithing", "config.jade.plugin_oa.gunsmith_workbench": "Gunsmith Workbench", "recipe.oa.assembly": "Gun Assembly", "recipe.oa.repair": "Gun Repair", "recipe.oa.loot": "Found in Chests", **LANG, **guide.words(), **{f"item.oa.{n}": p["title"] for n, p in PARTS.items()}, **{f"gun.oa.{p['gun']}": p["gun_title"] for p in PARTS.values() if "gun" in p}})
     put(ROOT / "common/src/test/resources/rail_positions.json", rails)
-    stale = [f for d in (ASSETS / "models", ASSETS / "textures", ASSETS / "items", ASSETS / "blockstates", DATA) for f in d.rglob("*") if f.is_file() and f not in OUT and f.parent != PICTURES]
+    stale = [f for d in (ASSETS / "models", ASSETS / "textures", ASSETS / "items", ASSETS / "blockstates", DATA, DATA.parent / "round", data / "oa/recipe") for f in d.rglob("*") if f.is_file() and f not in OUT and f.parent != PICTURES]
     # scripts/guide_pictures.py cuts these out of the client tour's frames
     lost = [PICTURES / f"{name}.png" for name in guide.pictures() if not (PICTURES / f"{name}.png").is_file()]
     if "--check" in sys.argv:

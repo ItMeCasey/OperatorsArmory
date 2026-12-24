@@ -35,7 +35,7 @@ MAGAZINES = {"iw4_magazine": ("5.56x45", 30), "zk47_magazine": ("7.62x39", 30), 
 TAGS = {**{name: ("laser",) for name, _ in LASERS.values()}, "weapon_light": ("light",), "pistol_light": ("light",), "suppressor": ("suppressor",),
         **{name: ("laser",) for name in PISTOL_LASERS}, "pistol_combo": ("light", "laser"), "suppressor_compact": ("suppressor",), "suppressor_shotgun": ("suppressor",), "m9k_barrel_silent": ("suppressor",),
         "g12_tube_standard": ("loose",), "g12_tube_extended": ("loose",), "r6_cylinder": ("loose", "cylinder"), "r6_cylinder_heavy": ("loose", "cylinder"), "bipod": ("bipod",), "magnifier": ("magnifier",),
-        **{f"g12_pump_{k}": ("pump",) for k in ("poly", "wood", "rail")}, "ap30_bolt": ("bolt",)}
+        **{f"g12_pump_{k}": ("pump",) for k in ("poly", "wood", "rail")}, "ap30_bolt": ("bolt",), "iw60_cover": ("cover",), "iw60_cover_rail": ("cover",)}
 # sights built into a part, for when nothing better is mounted: x, y, z of the eye
 SIGHTS = {"zk47_receiver": (0, 2.74, -4.6), "m9c_slide": (0, 2.09, 3.3), "iw4_upper": (0, 3.6, 4),
           "g12_receiver": (0, 1.74, 4.3), "m9k_receiver": (0, 3.4, 4), "ap30_action": (0, 3.4, 4), "iw10_upper": (0, 3.6, 4), "iw60_cover": (0, 1.78, -1.6), "iw60_cover_rail": (0, 3.1, -1.6), "r6_frame": (0, 1.98, 5.4)}

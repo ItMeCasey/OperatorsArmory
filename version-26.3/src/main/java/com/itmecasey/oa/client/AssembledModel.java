@@ -2,6 +2,8 @@ package com.itmecasey.oa.client;
 
 import com.itmecasey.oa.GunItem;
 import com.itmecasey.oa.ModContent;
+import com.itmecasey.oa.gun.Feed;
+import com.itmecasey.oa.gun.GunPart;
 import com.itmecasey.oa.gun.GunParts;
 import com.itmecasey.oa.gun.PartTree;
 import com.mojang.serialization.Codec;
@@ -10,6 +12,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
@@ -34,6 +37,7 @@ import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import org.joml.Matrix4f;
 import org.joml.Matrix4fc;
+import org.joml.Vector3f;
 import org.joml.Vector3fc;
 import org.jspecify.annotations.Nullable;
 
@@ -45,6 +49,40 @@ public final class AssembledModel implements ItemModel {
     private static final int REMEMBERED = 512;
     /** How far the magazine moves as it comes out, in blocks at full size. */
     private static final float MAGAZINE_DROP = .5F;
+
+    /** How the parts that move do it, by the tag of the part. What is mounted on one moves with it. */
+    enum Motion {
+        NONE, MAGAZINE, PUMP, BOLT, CYLINDER, COVER, MAGNIFIER;
+
+        static Motion of(GunPart part) {
+            if (part.capacity() > 0 && !Feed.loose(part)) {
+                return MAGAZINE;
+            }
+            for (Motion motion : values()) {
+                if (part.has(motion.name().toLowerCase(Locale.ROOT))) {
+                    return motion;
+                }
+            }
+            return NONE;
+        }
+
+        /** Moves something that turns around {@code at}, in blocks at full size. */
+        Matrix4f move(float by, Vector3fc at) {
+            Matrix4f out = new Matrix4f();
+            switch (this) {
+                case MAGAZINE -> out.translate(0, -by * MAGAZINE_DROP, 0);
+                case PUMP -> out.translate(0, 0, by * .14F);
+                // the handle goes up first, then back
+                case BOLT -> out.translate(0, 0, Math.max(0, by - .4F) / .6F * .28F).translate(at).rotateZ((float) Math.toRadians(60 * Math.min(1, by / .4F))).translate(-at.x(), -at.y(), -at.z());
+                case CYLINDER -> out.translate(-.15F * by, -.05F * by, 0);
+                case COVER -> out.translate(at).rotateX((float) Math.toRadians(65 * by)).translate(-at.x(), -at.y(), -at.z());
+                case MAGNIFIER -> out.translate(at).rotateZ((float) Math.toRadians(-85 * by)).translate(-at.x(), -at.y(), -at.z());
+                default -> {
+                }
+            }
+            return out;
+        }
+    }
 
     private record Mesh(ItemQuads quads, Supplier<Vector3fc[]> extents) {
         static Mesh of(List<BakedQuad> quads) {
@@ -59,7 +97,10 @@ public final class AssembledModel implements ItemModel {
     private record Icon(IconSheet sheet, ModelRenderProperties look, Map<String, List<Mesh>> sprites) {
     }
 
-    private record Layer(Mesh mesh, Matrix4fc at, boolean magazine) {
+    private record Layer(Mesh mesh, Matrix4fc at, Motion motion, Vector3fc around) {
+    }
+
+    private record Mover(Motion motion, Vector3fc around) {
     }
 
     private record Layout(List<Layer> layers, List<LaserBeam.Lens> lenses) {
@@ -101,15 +142,16 @@ public final class AssembledModel implements ItemModel {
         ModelRenderProperties look = icon < 0 ? parts.get(root).look() : icons.get(icon).look();
         ItemTransform transform = look.transforms().getTransform(context);
         output.ensureCapacity(layers.size());
-        float out = context.firstPerson() ? GunHands.magazineOut(item, Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false)) : 0;
+        float partialTick = Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false);
         for (Layer layer : layers) {
-            if (layer.magazine() && out > .98F) {
+            float moved = context.firstPerson() ? GunHands.moved(layer.motion(), item, partialTick) : 0;
+            if (layer.motion() == Motion.MAGAZINE && moved > .98F) {
                 continue;
             }
             ItemStackRenderState.LayerRenderState state = output.newLayer();
             state.setExtents(layer.mesh().extents());
             state.setItemTransform(transform);
-            state.setLocalTransform(layer.magazine() && out > 0 ? new Matrix4f().translation(0, -out * MAGAZINE_DROP, 0).mul(layer.at()) : layer.at());
+            state.setLocalTransform(moved > 0 ? layer.motion().move(moved, layer.around()).mul(layer.at()) : layer.at());
             state.setUsesBlockLight(look.usesBlockLight());
             state.setParticleMaterial(look.particleMaterial());
             state.setQuads(layer.mesh().quads());
@@ -134,12 +176,20 @@ public final class AssembledModel implements ItemModel {
     private Layout model(Map<String, PartTree> mounted) {
         List<Layer> out = new ArrayList<>();
         List<GunParts.Placed> placed = GunParts.place(new PartTree(root, mounted));
+        Map<List<String>, Mover> moving = new HashMap<>();
         for (GunParts.Placed p : placed) {
             Part part = parts.get(p.part());
+            // the root comes first and every part after the one it is on
+            Mover on = p.path().isEmpty() ? null : moving.get(p.path().subList(0, p.path().size() - 1));
+            Motion motion = on != null ? on.motion() : GunParts.all().containsKey(p.part()) ? Motion.of(GunParts.known(p.part())) : Motion.NONE;
+            Vector3fc around = on != null ? on.around() : new Vector3f((p.x() + 8) / 16, (p.y() + 8) / 16, (p.z() + 8) / 16);
+            if (motion != Motion.NONE) {
+                moving.put(p.path(), new Mover(motion, around));
+            }
             if (part != null) {
                 out.add(new Layer(part.mesh(), new Matrix4f().translation((p.x() + 8) / 16, (p.y() + 8) / 16, (p.z() + 8) / 16)
                         .rotateZ((float) Math.toRadians(p.roll())).translate(-part.seam().get(0) / 16, -part.seam().get(1) / 16, -part.seam().get(2) / 16),
-                        GunParts.all().containsKey(p.part()) && GunParts.known(p.part()).capacity() > 0));
+                        motion, around));
             }
         }
         return new Layout(List.copyOf(out), LaserBeam.lenses(placed));
@@ -155,7 +205,7 @@ public final class AssembledModel implements ItemModel {
         String name = turned(tree.part(), roll);
         float px = icon.sheet().px();
         for (Mesh mesh : icon.sprites().getOrDefault(name, List.of())) {
-            out.add(new Layer(mesh, new Matrix4f().translation(x / px - .5F, .5F - y / px, 0), false));
+            out.add(new Layer(mesh, new Matrix4f().translation(x / px - .5F, .5F - y / px, 0), Motion.NONE, new Vector3f()));
         }
         tree.parts().forEach((socket, child) -> {
             List<Integer> step = icon.sheet().sockets().getOrDefault(name, Map.of()).get(socket);

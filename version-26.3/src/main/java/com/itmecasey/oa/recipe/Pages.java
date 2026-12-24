@@ -50,7 +50,7 @@ public final class Pages {
     }
 
     /** Rolls of the chest table: enough to meet the rarest gun many times over. */
-    private static final int ROLLS = 3000;
+    private static final int ROLLS = 12000;
     private static volatile Sent now = new Sent(List.of(), List.of(), false);
     private static @Nullable Object rolledFrom;
     private static List<Page> rolled = List.of();
