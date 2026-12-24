@@ -8,7 +8,9 @@ import com.itmecasey.oa.ModInfo;
 import com.itmecasey.oa.OaConfig;
 import com.itmecasey.oa.OperatorsArmory;
 import com.itmecasey.oa.bench.FieldStripPayload;
+import com.itmecasey.oa.bench.GearMenu;
 import com.itmecasey.oa.bench.GunsmithMenu;
+import com.itmecasey.oa.fire.GearPayload;
 import com.itmecasey.oa.fire.InputPayload.Act;
 import com.itmecasey.oa.guide.GuideBookItem;
 import com.mojang.blaze3d.platform.InputConstants;
@@ -33,6 +35,7 @@ public final class OaClient {
         OaConfig.registerClient();
         BarelyCoreClient.configScreen(ModInfo.ID);
         BarelyCoreClient.screen(GunsmithMenu.TYPE, GunsmithScreen::new);
+        BarelyCoreClient.screen(GearMenu.TYPE, GearScreen::new);
         BarelyCoreClient.blockEntityRenderer(ModContent::benchType, context -> new WorkbenchRenderer());
         BarelyCoreClient.blockEntityRenderer(ModContent::targetType, context -> new TargetRenderer(context.font()));
         BarelyCoreClient.entityRenderer(ModContent::grenadeType, ThrownGrenadeRenderer::new);
@@ -42,12 +45,15 @@ public final class OaClient {
         key("strike", InputConstants.KEY_G, minecraft -> GunHands.act(Act.STRIKE));
         key("field_strip", InputConstants.KEY_B, minecraft -> BarelyCorePayloads.sendToServer(FieldStripPayload.INSTANCE));
         key("check", InputConstants.KEY_Y, minecraft -> GunHands.check());
-        key("grenade", InputConstants.KEY_N, minecraft -> Quick.press(minecraft, Quick::isGrenade));
+        key("grenade", InputConstants.KEY_X, minecraft -> Quick.press(minecraft, Quick::isGrenade));
         key("melee", InputConstants.KEY_LALT, minecraft -> Quick.press(minecraft, Quick::isMelee));
         BarelyCoreClient.keyMapping(LEAN_LEFT, minecraft -> {
         });
         BarelyCoreClient.keyMapping(LEAN_RIGHT, minecraft -> {
         });
+        key("gear", InputConstants.KEY_K, minecraft -> BarelyCorePayloads.sendToServer(new GearPayload(GearPayload.OPEN)));
+        key("goggles", InputConstants.KEY_N, minecraft -> BarelyCorePayloads.sendToServer(new GearPayload(GearPayload.GOGGLES)));
+        key("headlamp", InputConstants.KEY_J, minecraft -> BarelyCorePayloads.sendToServer(new GearPayload(GearPayload.HEADLAMP)));
         BarelyCoreClient.tick(GunHands::tick);
         BarelyCoreClient.tick(Body::tick);
         BarelyCoreClient.tick(Quick::tick);

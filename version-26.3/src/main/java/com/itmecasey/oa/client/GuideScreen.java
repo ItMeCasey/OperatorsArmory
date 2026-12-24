@@ -140,11 +140,16 @@ public final class GuideScreen extends CoreContainerScreen<GuideMenu> {
         int y = panelTop();
         for (int n = 0; n < chapters.size(); n++) {
             int index = n;
-            addRenderableWidget(new TextButton(x + 27, y + 30 + n * 22, SIDE - 32, Component.translatable("book.oa.chapter." + chapters.get(n).key()), () -> open(index)));
+            addRenderableWidget(new TextButton(x + 27, y + 30 + n * row(), SIDE - 32, Component.translatable("book.oa.chapter." + chapters.get(n).key()), () -> open(index)));
         }
         previous = addRenderableWidget(GlyphButton.plain(x + BODY_X, y + HEIGHT - 21, 16, Glyph.CHEVRON_LEFT, () -> false, () -> turn(-1), Component.translatable("gui.oa.previous")));
         next = addRenderableWidget(GlyphButton.plain(x + WIDTH - 26, y + HEIGHT - 21, 16, Glyph.CHEVRON_RIGHT, () -> false, () -> turn(1), Component.translatable("gui.oa.next")));
         updateWidgets();
+    }
+
+    /** From one chapter to the next in the list: closer together when there are many. */
+    private int row() {
+        return Math.min(22, (HEIGHT - 32) / chapters.size());
     }
 
     public int chapters() {
@@ -218,9 +223,9 @@ public final class GuideScreen extends CoreContainerScreen<GuideMenu> {
         int color = canvas.color(Color.TEXT);
         canvas.fill(x + SIDE, y + 22, x + SIDE + 1, y + HEIGHT - 8, 0x40808080);
         for (int n = 0; n < chapters.size(); n++) {
-            canvas.fakeItem(chapters.get(n).icon(), x + 7, y + 28 + n * 22);
+            canvas.fakeItem(chapters.get(n).icon(), x + 7, y + 28 + n * row());
             if (n == chapter) {
-                canvas.fill(x + 3, y + 28 + n * 22, x + 5, y + 44 + n * 22, ACCENT);
+                canvas.fill(x + 3, y + 28 + n * row(), x + 5, y + 44 + n * row(), ACCENT);
             }
         }
         Page shown = shown();

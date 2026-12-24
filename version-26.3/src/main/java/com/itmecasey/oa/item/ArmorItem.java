@@ -14,6 +14,7 @@ import java.util.function.Consumer;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.component.DataComponentPatch;
+import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
@@ -23,6 +24,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.EquipmentSlotGroup;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.Item;
@@ -36,12 +38,15 @@ import org.jspecify.annotations.Nullable;
 
 /** A piece of armor with what is mounted on it, or a loose part of one, such as a plate. */
 public final class ArmorItem extends Item {
+    /** From head to foot. */
+    public static final List<EquipmentSlot> SLOTS = List.of(EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET);
+
     public ArmorItem(Properties properties) {
         super(properties);
     }
 
     public static boolean is(GunPart part) {
-        return part.worn() != null || part.guard() != null;
+        return part.worn() != null && !part.worn().clothing() || part.guard() != null;
     }
 
     public static Properties properties(Properties properties, GunPart part) {
@@ -49,7 +54,7 @@ public final class ArmorItem extends Item {
         if (part.worn() == null) {
             return properties;
         }
-        // the asset has no layers, so the game draws nothing itself. Monsters never wear it
+        // the asset has no layer for people, so the game draws nothing itself. Monsters never wear it
         return properties.attributes(attributes(new PartTree(part.id()))).component(DataComponents.EQUIPPABLE, Equippable.builder(slot(part.worn())).setDamageOnHurt(false)
                 .setAllowedEntities(EntityTypes.PLAYER, EntityTypes.MANNEQUIN, EntityTypes.ARMOR_STAND).setAsset(ResourceKey.create(EquipmentAssets.ROOT_ID, ModContent.id("worn"))).build());
     }
@@ -91,7 +96,7 @@ public final class ArmorItem extends Item {
                 AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.bySlot(slot)).build();
     }
 
-    private static double points(PartTree tree) {
+    public static double points(PartTree tree) {
         return GunParts.place(tree).stream().mapToDouble(p -> GunParts.known(p.part()).stat("armor")).sum();
     }
 
@@ -104,33 +109,85 @@ public final class ArmorItem extends Item {
         return Armor.cover(GunItem.tree(stack), zone, path -> wear(stack, path));
     }
 
+    /** What the part at this place carries of this kind, or null; an empty path is the item itself. */
+    public static <T> @Nullable T mark(ItemStack stack, List<String> path, DataComponentType<T> type) {
+        if (path.isEmpty()) {
+            return stack.get(type);
+        }
+        DataComponentPatch mark = stack.getOrDefault(ModContent.MARKS, Map.<String, DataComponentPatch>of()).get(String.join("/", path));
+        return mark == null ? null : mark.get(DataComponentMap.EMPTY, type);
+    }
+
+    /** Null takes it away. */
+    public static <T> void mark(ItemStack stack, List<String> path, DataComponentType<T> type, @Nullable T value) {
+        if (path.isEmpty()) {
+            if (value == null) {
+                stack.remove(type);
+            } else {
+                stack.set(type, value);
+            }
+            return;
+        }
+        String place = String.join("/", path);
+        Map<String, DataComponentPatch> marks = new TreeMap<>(stack.getOrDefault(ModContent.MARKS, Map.of()));
+        DataComponentPatch mark = marks.getOrDefault(place, DataComponentPatch.EMPTY).forget(t -> t == type);
+        if (value != null) {
+            DataComponentPatch.SplitResult rest = mark.split();
+            DataComponentPatch.Builder more = DataComponentPatch.builder();
+            more.set(rest.added());
+            rest.removed().forEach(more::remove);
+            mark = more.set(type, value).build();
+        }
+        if (mark.isEmpty()) {
+            marks.remove(place);
+        } else {
+            marks.put(place, mark);
+        }
+        if (marks.isEmpty()) {
+            stack.remove(ModContent.MARKS);
+        } else {
+            stack.set(ModContent.MARKS, Map.copyOf(marks));
+        }
+    }
+
     /** The wear of the part at this place, from 0 to 1; an empty path is the item's own. */
     public static float wear(ItemStack stack, List<String> path) {
-        if (path.isEmpty()) {
-            return stack.getOrDefault(ModContent.WEAR, 0F);
-        }
-        Map<String, DataComponentPatch> marks = stack.getOrDefault(ModContent.MARKS, Map.of());
-        DataComponentPatch mark = marks.get(String.join("/", path));
-        Float wear = mark == null ? null : mark.get(DataComponentMap.EMPTY, ModContent.WEAR);
+        Float wear = mark(stack, path, ModContent.WEAR);
         return wear == null ? 0 : wear;
     }
 
     public static void wearDown(ItemStack stack, List<String> path, double by) {
         float wear = Math.clamp(wear(stack, path) + (float) by, 0, 1);
-        if (path.isEmpty()) {
-            stack.set(ModContent.WEAR, wear);
-            return;
+        mark(stack, path, ModContent.WEAR, wear == 0 ? null : wear);
+    }
+
+    /** The wear of the part that is worst off. */
+    public static float worst(ItemStack stack) {
+        float worst = 0;
+        for (GunParts.Placed placed : GunParts.place(GunItem.tree(stack))) {
+            worst = Math.max(worst, wear(stack, placed.path()));
         }
-        Map<String, DataComponentPatch> marks = new TreeMap<>(stack.getOrDefault(ModContent.MARKS, Map.of()));
-        DataComponentPatch.Builder mark = DataComponentPatch.builder();
-        DataComponentPatch before = marks.get(String.join("/", path));
-        if (before != null) {
-            DataComponentPatch.SplitResult split = before.split();
-            mark.set(split.added());
-            split.removed().forEach(mark::remove);
+        return worst;
+    }
+
+    /** Takes this much of the wear off every part. */
+    public static void mend(ItemStack stack, double by) {
+        GunParts.place(GunItem.tree(stack)).forEach(placed -> wearDown(stack, placed.path(), -by));
+    }
+
+    /** In kilograms, with everything mounted on it. */
+    public static double weight(PartTree tree) {
+        return GunParts.place(tree).stream().mapToDouble(p -> GunParts.known(p.part()).stat("weight")).sum();
+    }
+
+    /** Of all the mod's armor on a body. */
+    public static double weight(LivingEntity body) {
+        double weight = 0;
+        for (EquipmentSlot slot : SLOTS) {
+            ItemStack worn = body.getItemBySlot(slot);
+            weight += isWorn(worn) ? weight(GunItem.tree(worn)) : 0;
         }
-        marks.put(String.join("/", path), mark.set(ModContent.WEAR, wear).build());
-        stack.set(ModContent.MARKS, Map.copyOf(marks));
+        return weight;
     }
 
     @Override
@@ -145,12 +202,24 @@ public final class ArmorItem extends Item {
         return Math.round(100 * (1 - wear));
     }
 
+    /** Names the color or camouflage, if it has one. */
+    static void pattern(ItemStack stack, Consumer<Component> lines) {
+        String pattern = stack.get(ModContent.PATTERN);
+        if (pattern != null) {
+            lines.accept(Component.translatable("pattern.oa." + pattern).withStyle(ChatFormatting.GRAY));
+        }
+    }
+
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> lines, TooltipFlag flag) {
         PartTree tree = GunItem.tree(stack);
+        pattern(stack, lines);
         for (GunParts.Placed placed : GunParts.place(tree)) {
             GunPart part = GunParts.known(placed.part());
             if (part.guard() == null) {
+                if (!placed.path().isEmpty()) {
+                    lines.accept(Rounds.name(part.id()).copy().withStyle(ChatFormatting.GRAY));
+                }
                 continue;
             }
             float wear = wear(stack, placed.path());

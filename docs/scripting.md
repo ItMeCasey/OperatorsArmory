@@ -109,9 +109,13 @@ call `clearListeners()` first.
 | `throw` | a grenade is thrown | | |
 | `explode` | a grenade goes off | | |
 | `strike` | a heavy melee hit or a gun butt lands | the entity type | the damage |
+| `armor_hit` | a bullet hits a place the mod's armor covers | the wearer's entity type | the damage that got through |
+| `plate_broken` | a plate or other armor part has no condition left | the wearer's entity type | the damage that got through |
 
 Every event has `name()`, `player()`, `dimension()`, `x()`, `y()`, `z()`, `gun()` (its lower or frame) and `round()`. For a grenade `gun()` is empty and `round()` is the grenade. For a heavy melee hit `gun()` is empty and `round()` is the weapon; for a gun butt `round()` is empty. `strike`, `hit` and `kill` also
 have `distance()` and `headshot()`, and their place is the target's.
+`armor_hit` and `plate_broken` have those too, and `armor()` (the part that was hit, such as `oa:plate_steel`), `zone()` (`head`, `face`, `neck`, `chest`, `back`, `sides`, `groin`, `thighs` or `shins`),
+`level()` (the part's level before the hit) and `stopped()`.
 
 ## Reads
 
@@ -122,6 +126,10 @@ have `distance()` and `headshot()`, and their place is the target's.
 | `statsFor('iw4')` | the numbers of a complete gun |
 | `statsFor({part: 'oa:zk47_receiver', parts: {barrel: 'oa:zk47_barrel'}})` | the numbers of any gun, by socket |
 | `heldGun(playerName)` | the held gun, or null without one |
+| `armor()` | the names of the complete pieces of armor, such as `plate_carrier` |
+| `wornArmor(playerName)` | the mod's armor the player wears, by `head`, `chest`, `legs` and `feet`: `part`, `parts`, `condition` (0 to 1), `weight`, `levels` by place, and `pattern` if it was colored |
+| `wornClothing(playerName)` | the mod's clothing the player wears, by `hat`, `eyes`, `face`, `top` and `hands`: `part`, and `pattern` if it was colored |
+| `patterns()` | the names of the colors and camouflage |
 
 Numbers of a gun: `ergonomics`, `verticalRecoil`, `horizontalRecoil`, `velocity`, `accuracy`, `weight`, `noise`, `pattern` and `heating` (both 1 for no change).
 

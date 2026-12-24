@@ -12,6 +12,7 @@ import com.itmecasey.oa.gun.GunStats;
 import com.itmecasey.oa.gun.Melee;
 import com.itmecasey.oa.gun.PartTree;
 import com.itmecasey.oa.gun.Round;
+import com.itmecasey.oa.gun.Patterns;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -27,6 +28,12 @@ public final class OaApi {
     public interface Game {
         /** Null when the player is not there or holds no gun. */
         Map<String, Object> heldGun(String player);
+
+        /** The mod's armor a player wears, by slot. Null when the player is not there. */
+        Map<String, Object> wornArmor(String player);
+
+        /** The mod's clothing a player wears, by slot. Null when the player is not there. */
+        Map<String, Object> wornClothing(String player);
 
         /** A part's or round's file as it is now, or null. {@code folder} is {@code gun_part}, {@code round}, {@code grenade} or {@code melee}. */
         JsonObject file(String folder, String id);
@@ -167,6 +174,11 @@ public final class OaApi {
         needed().change(owner, MELEE, id, null);
     }
 
+    /** The names of the complete pieces of armor, such as {@code plate_carrier}. */
+    public List<String> armor() {
+        return List.copyOf(GunParts.armor().keySet());
+    }
+
     /** What a gun does: the name of a complete gun, or a map with {@code part} and, by socket, {@code parts}. */
     public Map<String, Object> statsFor(Object gun) {
         PartTree tree = gun instanceof Map<?, ?> map ? tree(map) : GunParts.builds().get(String.valueOf(gun));
@@ -179,6 +191,27 @@ public final class OaApi {
     /** The gun a player holds: its parts, rounds, condition and numbers. Null when they hold none. */
     public Map<String, Object> heldGun(String player) {
         return game == null ? null : game.heldGun(player);
+    }
+
+    /**
+     * The mod's armor a player wears, by {@code head}, {@code chest}, {@code legs} and {@code feet}: its {@code part}, {@code parts}, {@code condition},
+     * {@code weight}, by place the {@code levels} it has now, and its {@code pattern} if it was colored. Null when the player is not there.
+     */
+    public Map<String, Object> wornArmor(String player) {
+        return game == null ? null : game.wornArmor(player);
+    }
+
+    /**
+     * The mod's clothing a player wears, by {@code hat}, {@code eyes}, {@code face}, {@code top} and {@code hands}: its {@code part}, and its
+     * {@code pattern} if it was colored. Null when the player is not there.
+     */
+    public Map<String, Object> wornClothing(String player) {
+        return game == null ? null : game.wornClothing(player);
+    }
+
+    /** The names of the colors and camouflage that armor and clothing can have. */
+    public List<String> patterns() {
+        return Patterns.NAMES;
     }
 
     public static Map<String, Object> stats(GunStats stats) {

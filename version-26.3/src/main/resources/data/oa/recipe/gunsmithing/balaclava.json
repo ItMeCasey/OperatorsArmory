@@ -1,0 +1,16 @@
+{
+  "type": "oa:gunsmithing",
+  "ingredients": [
+    {
+      "item": "#minecraft:wool",
+      "count": 1
+    },
+    {
+      "item": "minecraft:string",
+      "count": 3
+    }
+  ],
+  "result": {
+    "id": "oa:balaclava"
+  }
+}

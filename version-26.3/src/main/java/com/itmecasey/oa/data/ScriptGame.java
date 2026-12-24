@@ -1,7 +1,12 @@
 package com.itmecasey.oa.data;
 
+import java.util.List;
+import com.itmecasey.oa.item.Wardrobe;
+import com.itmecasey.oa.item.Rounds;
+import com.itmecasey.oa.ModContent;
 import com.google.gson.JsonObject;
 import com.itmecasey.oa.GunItem;
+import com.itmecasey.oa.gun.Armor;
 import com.itmecasey.oa.gun.GunPart;
 import com.itmecasey.oa.gun.GunState;
 import com.itmecasey.oa.gun.PartTree;
@@ -11,6 +16,9 @@ import java.util.Locale;
 import java.util.Map;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
+import com.itmecasey.oa.item.ArmorItem;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import org.jspecify.annotations.Nullable;
 
@@ -47,6 +55,63 @@ public final class ScriptGame implements OaApi.Game {
         out.put("condition", state.condition());
         out.put("lamp", state.lamp());
         out.put("stats", OaApi.stats(GunItem.stats(stack)));
+        return out;
+    }
+
+    @Override
+    public @Nullable Map<String, Object> wornArmor(String name) {
+        ServerPlayer player = server == null ? null : server.getPlayerList().getPlayerByName(name);
+        return player == null ? null : worn(player);
+    }
+
+    private static void pattern(ItemStack stack, Map<String, Object> out) {
+        String pattern = stack.get(ModContent.PATTERN);
+        if (pattern != null) {
+            out.put("pattern", pattern);
+        }
+    }
+
+    @Override
+    public @Nullable Map<String, Object> wornClothing(String name) {
+        ServerPlayer player = server == null ? null : server.getPlayerList().getPlayerByName(name);
+        return player == null ? null : clothes(player);
+    }
+
+    public static Map<String, Object> clothes(LivingEntity body) {
+        Map<String, Object> out = new LinkedHashMap<>();
+        List<ItemStack> worn = Wardrobe.all(body);
+        for (int i = 0; i < worn.size(); i++) {
+            if (!worn.get(i).isEmpty()) {
+                Map<String, Object> piece = new LinkedHashMap<>();
+                piece.put("part", Rounds.id(worn.get(i)));
+                pattern(worn.get(i), piece);
+                out.put(Wardrobe.SLOTS.get(i).name().toLowerCase(Locale.ROOT), piece);
+            }
+        }
+        return out;
+    }
+
+    public static Map<String, Object> worn(LivingEntity body) {
+        Map<String, Object> out = new LinkedHashMap<>();
+        for (EquipmentSlot slot : ArmorItem.SLOTS) {
+            ItemStack stack = body.getItemBySlot(slot);
+            if (ArmorItem.isWorn(stack)) {
+                PartTree tree = GunItem.tree(stack);
+                Map<String, Object> levels = new LinkedHashMap<>();
+                for (Armor.Zone zone : Armor.Zone.values()) {
+                    Armor.Cover cover = ArmorItem.cover(stack, zone);
+                    if (cover != null) {
+                        levels.put(zone.name().toLowerCase(Locale.ROOT), cover.level());
+                    }
+                }
+                Map<String, Object> piece = new LinkedHashMap<>(OaApi.map(tree));
+                piece.put("condition", 1 - ArmorItem.worst(stack));
+                piece.put("weight", ArmorItem.weight(tree));
+                piece.put("levels", levels);
+                pattern(stack, piece);
+                out.put(slot.getName(), piece);
+            }
+        }
         return out;
     }
 

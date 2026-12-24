@@ -6,6 +6,7 @@ import com.itmecasey.oa.ModContent;
 import com.itmecasey.oa.bench.GunsmithMenu;
 import com.itmecasey.oa.gun.GunParts;
 import com.itmecasey.oa.gun.PartTree;
+import com.itmecasey.oa.item.ArmorItem;
 import com.itmecasey.oa.item.Rounds;
 import com.itmecasey.oa.recipe.Pages;
 import java.util.ArrayList;
@@ -93,6 +94,14 @@ public enum Kind {
             GunItem.setState(worn, GunItem.state(worn).withWear(GunsmithMenu.CLEANS));
             out.add(new Pages.Page(Ids.id("repair/" + name), List.of(List.of(worn), List.of(new ItemStack(ModContent.items().get("cleaning_kit")))), clean));
         });
+        GunParts.armor().forEach((name, build) -> {
+            ItemStack clean = ArmorItem.stack(build);
+            ItemStack worn = clean.copy();
+            GunParts.place(build).stream().filter(p -> GunParts.known(p.part()).guard() != null).forEach(p -> ArmorItem.wearDown(worn, p.path(), GunsmithMenu.CLEANS));
+            if (ArmorItem.worst(worn) > 0) {
+                out.add(new Pages.Page(Ids.id("repair/" + name), List.of(List.of(worn), List.of(new ItemStack(ModContent.items().get("armor_repair_kit")))), clean));
+            }
+        });
         return out;
     }
 
@@ -103,6 +112,13 @@ public enum Kind {
             collect(build, parts);
             if (parts.size() <= ASSEMBLY.inputs()) {
                 out.add(new Pages.Page(Ids.id("assembly/" + name), parts, GunItem.loaded(build)));
+            }
+        });
+        GunParts.armor().forEach((name, build) -> {
+            List<List<ItemStack>> parts = new ArrayList<>();
+            collect(build, parts);
+            if (parts.size() > 1 && parts.size() <= ASSEMBLY.inputs()) {
+                out.add(new Pages.Page(Ids.id("assembly/" + name), parts, ArmorItem.stack(build)));
             }
         });
         return out;
@@ -117,8 +133,8 @@ public enum Kind {
         return this == LOOT ? new ItemStack(Items.CHEST) : new ItemStack(ModContent.BENCH);
     }
 
-    /** The items a gun is an item of: what is mounted tells one from another. */
+    /** The items a gun or a piece of armor is an item of: what is mounted tells one from another. */
     public static List<Item> guns() {
-        return GunParts.builtIn().values().stream().filter(part -> part.isRoot()).map(part -> Rounds.stack(part.id(), 1).getItem()).toList();
+        return GunParts.builtIn().values().stream().filter(part -> part.isRoot() || part.worn() != null).map(part -> Rounds.stack(part.id(), 1).getItem()).toList();
     }
 }

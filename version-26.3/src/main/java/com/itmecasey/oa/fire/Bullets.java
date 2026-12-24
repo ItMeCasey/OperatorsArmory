@@ -12,6 +12,7 @@ import com.itmecasey.oa.range.TargetBlock;
 import com.itmecasey.oa.script.ScriptEvents;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
@@ -272,7 +273,13 @@ public final class Bullets {
             return;
         }
         if (armor != null) {
-            armor.wear(b.level);
+            boolean broken = armor.wear();
+            if (armor.cover() != null) {
+                armor(b, "armor_hit", target, armor, at, dealt, head);
+                if (broken) {
+                    armor(b, "plate_broken", target, armor, at, dealt, head);
+                }
+            }
         } else if (body != null) {
             for (EquipmentSlot slot : ARMOR) {
                 ItemStack worn = body.getItemBySlot(slot);
@@ -321,6 +328,13 @@ public final class Bullets {
         if (ScriptEvents.heard(event)) {
             ScriptEvents.fire(new ScriptEvents.Event(event, b.owner.getGameProfile().name(), b.level.dimension().identifier().toString(), at.x, at.y, at.z, b.gun, b.round.id(),
                     BuiltInRegistries.ENTITY_TYPE.getKey(target.getType()).toString(), damage, b.flown, head));
+        }
+    }
+
+    private static void armor(Bullet b, String event, Entity target, Worn.Hit hit, Vec3 at, double damage, boolean head) {
+        if (ScriptEvents.heard(event)) {
+            ScriptEvents.fire(new ScriptEvents.Event(event, b.owner.getGameProfile().name(), b.level.dimension().identifier().toString(), at.x, at.y, at.z, b.gun, b.round.id(),
+                    BuiltInRegistries.ENTITY_TYPE.getKey(target.getType()).toString(), damage, b.flown, head, hit.cover().part().id(), hit.zone().name().toLowerCase(Locale.ROOT), hit.cover().level(), hit.outcome().stopped()));
         }
     }
 

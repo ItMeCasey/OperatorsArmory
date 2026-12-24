@@ -775,6 +775,11 @@
         },
         {
           "type": "minecraft:item",
+          "name": "oa:armor_repair_kit",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
           "name": "oa:ammo_box",
           "weight": 4
         }
@@ -1405,11 +1410,171 @@
         {
           "type": "minecraft:item",
           "name": "oa:plate_ceramic_heavy",
-          "weight": 4
+          "weight": 2
         },
         {
           "type": "minecraft:item",
           "name": "oa:ballistic_helmet",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "oa:soft_vest",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "oa:assault_vest",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "oa:bump_helmet",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "oa:heavy_helmet",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "oa:combat_trousers",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "oa:combat_boots",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "oa:side_plates_steel",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "oa:side_plates_ceramic",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "oa:neck_guard",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "oa:shoulder_pads",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "oa:groin_guard",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "oa:magazine_pouch",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "oa:shell_pouch",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "oa:grenade_pouch",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "oa:night_vision",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "oa:headlamp",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "oa:ear_protection",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "oa:visor",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "oa:face_shield",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "oa:neck_flap",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "oa:thigh_guards",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "oa:knee_guards",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "oa:combat_shirt",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "oa:field_jacket",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "oa:tactical_gloves",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "oa:field_cap",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "oa:boonie_hat",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "oa:beanie",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "oa:balaclava",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "oa:shemagh",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "oa:ballistic_glasses",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "oa:ballistic_goggles",
           "weight": 4
         }
       ]

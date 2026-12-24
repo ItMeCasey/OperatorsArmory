@@ -14,6 +14,7 @@ import com.itmecasey.oa.gun.GunParts;
 import com.itmecasey.oa.gun.GunStats;
 import com.itmecasey.oa.gun.Handling;
 import com.itmecasey.oa.gun.PartTree;
+import com.itmecasey.oa.item.ArmorItem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
@@ -195,7 +196,7 @@ public final class GunHands {
         tipped = Mth.clamp(tipped + (doing == Doing.LOAD ? .2F : -.2F), 0, 1);
         kick *= .55F;
         ItemStack gun = player.getMainHandItem();
-        float time = active || aim > 0 && holding(player) ? Handling.aimTime(GunItem.stats(gun)) : 4;
+        float time = active || aim > 0 && holding(player) ? Handling.aimTime(GunItem.stats(gun)) + Handling.drawn(ArmorItem.weight(player), OaConfig.weight.get()) : 4;
         aim = Mth.clamp(aim + (aiming ? 1 : -1) / time, 0, 1);
         if (!holding(player)) {
             aim = 0;

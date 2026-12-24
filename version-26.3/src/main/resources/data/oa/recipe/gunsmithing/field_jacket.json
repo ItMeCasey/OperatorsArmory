@@ -1,0 +1,20 @@
+{
+  "type": "oa:gunsmithing",
+  "ingredients": [
+    {
+      "item": "#minecraft:wool",
+      "count": 4
+    },
+    {
+      "item": "minecraft:leather",
+      "count": 1
+    },
+    {
+      "item": "minecraft:string",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "oa:field_jacket"
+  }
+}

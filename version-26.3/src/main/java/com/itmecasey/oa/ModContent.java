@@ -13,6 +13,7 @@ import com.itmecasey.oa.gun.Round;
 import com.itmecasey.oa.guide.GuideBookItem;
 import com.itmecasey.oa.item.AmmoBoxItem;
 import com.itmecasey.oa.item.ArmorItem;
+import com.itmecasey.oa.item.ClothingItem;
 import com.itmecasey.oa.item.GrenadeItem;
 import com.itmecasey.oa.item.HolderItem;
 import com.itmecasey.oa.item.MeleeItem;
@@ -97,6 +98,16 @@ public final class ModContent {
     public static final DataComponentType<Float> WEAR = DataComponentType.<Float>builder()
             .persistent(Codec.floatRange(0, 1)).networkSynchronized(ByteBufCodecs.FLOAT).ignoreSwapAnimation().build();
 
+    /** On a helmet whose goggles are down, and on one whose headlamp is on. */
+    public static final DataComponentType<Boolean> GOGGLES = DataComponentType.<Boolean>builder()
+            .persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL).ignoreSwapAnimation().build();
+    public static final DataComponentType<Boolean> HEADLAMP = DataComponentType.<Boolean>builder()
+            .persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL).ignoreSwapAnimation().build();
+
+    /** The color or camouflage of armor and clothing, one of {@link com.itmecasey.oa.gun.Patterns}. */
+    public static final DataComponentType<String> PATTERN = DataComponentType.<String>builder()
+            .persistent(Codec.STRING).networkSynchronized(ByteBufCodecs.STRING_UTF8).build();
+
     /** On a grenade whose pin is out. True when it is thrown from below. */
     public static final DataComponentType<Boolean> PULLED = DataComponentType.<Boolean>builder()
             .persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL).ignoreSwapAnimation().build();
@@ -154,7 +165,7 @@ public final class ModContent {
         ITEMS.put("guide_book", new GuideBookItem(properties("guide_book").stacksTo(1)));
         GunParts.builtIn().values().forEach(part -> {
             String name = part.id().substring(part.id().indexOf(':') + 1);
-            ITEMS.put(name, part.isRoot() ? new GunItem(properties(name).stacksTo(1)) : ArmorItem.is(part) ? new ArmorItem(ArmorItem.properties(properties(name), part)) : part.capacity() > 0 ? new HolderItem(properties(name).stacksTo(1)) : new Item(properties(name).stacksTo(16)));
+            ITEMS.put(name, part.isRoot() ? new GunItem(properties(name).stacksTo(1)) : ClothingItem.is(part) ? new ClothingItem(properties(name)) : ArmorItem.is(part) ? new ArmorItem(ArmorItem.properties(properties(name), part)) : part.capacity() > 0 ? new HolderItem(properties(name).stacksTo(1)) : new Item(properties(name).stacksTo(16)));
         });
         for (String round : Round.builtIn().keySet()) {
             String name = round.substring(round.indexOf(':') + 1);
@@ -174,6 +185,7 @@ public final class ModContent {
             ITEMS.put(name, new MeleeItem(MeleeItem.properties(properties(name), melee)));
         }
         ITEMS.put("cleaning_kit", new Item(properties("cleaning_kit").stacksTo(16)));
+        ITEMS.put("armor_repair_kit", new Item(properties("armor_repair_kit").stacksTo(16)));
     }
 
     private ModContent() {

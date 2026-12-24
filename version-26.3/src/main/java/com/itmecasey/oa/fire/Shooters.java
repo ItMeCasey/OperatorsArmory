@@ -17,6 +17,7 @@ import com.itmecasey.oa.gun.Handling;
 import com.itmecasey.oa.gun.PartTree;
 import com.itmecasey.oa.gun.Round;
 import com.itmecasey.oa.item.Magazines;
+import com.itmecasey.oa.item.Pouches;
 import com.itmecasey.oa.item.Rounds;
 import com.itmecasey.oa.recipe.Pages;
 import com.itmecasey.oa.script.ScriptEvents;
@@ -228,6 +229,7 @@ public final class Shooters {
         GunState state = GunItem.state(gun);
         PartTree tree = GunItem.tree(gun);
         GunPart magazine = GunItem.magazine(tree);
+        int from = -1;
         if (state.jam() != GunState.Jam.NONE) {
             start(player, shooter, canRack(gun) ? Doing.RACK : Doing.MAGAZINE_OUT, canRack(gun) ? RACK_TIME : MAGAZINE_OUT_TIME);
         } else if (Feed.hungry(state, magazine)) {
@@ -237,35 +239,43 @@ public final class Shooters {
                 if (Feed.cylinder(magazine)) {
                     sound(player, "cylinder_out", .7F, 1);
                 }
-                start(player, shooter, Doing.LOAD, loadTime(tree));
+                start(player, shooter, Doing.LOAD, loadTime(player, tree));
             }
-        } else if ((magazine == null || state.rounds().size() < magazine.capacity()) && (fullest(player.getInventory(), tree, state) >= 0 || refills(player, magazine))) {
-            start(player, shooter, Doing.RELOAD, Handling.reloadTime(GunParts.known(tree.part()).stat("reload"), GunStats.of(tree), state.chamber().isEmpty()));
+        } else if ((magazine == null || state.rounds().size() < magazine.capacity()) && ((from = fullest(player, tree, state)) >= 0 || refills(player, magazine))) {
+            int ticks = Handling.reloadTime(GunParts.known(tree.part()).stat("reload"), GunStats.of(tree), state.chamber().isEmpty());
+            start(player, shooter, Doing.RELOAD, from >= Pouches.FIRST ? Handling.fromPouch(ticks) : ticks);
         }
     }
 
     /** Ticks to put in one loose round. */
-    private static int loadTime(PartTree tree) {
-        return Handling.reloadTime(GunParts.known(tree.part()).stat("reload"), GunStats.of(tree), false);
+    private static int loadTime(ServerPlayer player, PartTree tree) {
+        int ticks = Handling.reloadTime(GunParts.known(tree.part()).stat("reload"), GunStats.of(tree), false);
+        return source(player, GunItem.magazine(tree)) >= Pouches.FIRST ? Handling.fromPouch(ticks) : ticks;
     }
 
-    /** The slot the next loose round comes from, or -1. */
+    /** Where the next loose round comes from, as {@link Pouches} counts places, or -1. */
     private static int source(ServerPlayer player, GunPart magazine) {
-        return Rounds.source(player.getInventory(), ItemStack.EMPTY, true, round -> Round.of(round) != null && Round.of(round).caliber().equals(magazine.caliber()));
+        int pouch = Pouches.find(player, stack -> Round.of(Rounds.id(stack)) != null && Round.of(Rounds.id(stack)).caliber().equals(magazine.caliber()));
+        return pouch >= 0 ? pouch : Rounds.source(player.getInventory(), ItemStack.EMPTY, true, round -> Round.of(round) != null && Round.of(round).caliber().equals(magazine.caliber()));
     }
 
     private static boolean refills(ServerPlayer player, @Nullable GunPart magazine) {
         return player.hasInfiniteMaterials() && magazine != null;
     }
 
-    /** The slot of the magazine with the most rounds that fits, if it has more than the one in the gun. */
-    private static int fullest(Inventory inventory, PartTree tree, GunState state) {
+    /** Where the magazine with the most rounds that fits is, if it has more than the one in the gun. Any in a pouch goes before those in the inventory. */
+    private static int fullest(ServerPlayer player, PartTree tree, GunState state) {
         GunBuild.Spot spot = GunBuild.magazine(tree);
         int best = -1;
         int most = GunItem.magazine(tree) == null ? 0 : state.rounds().size();
         if (spot != null) {
-            for (int i = 0; i < Inventory.INVENTORY_SIZE; i++) {
-                ItemStack stack = inventory.getItem(i);
+            int pouched = Pouches.count(player);
+            for (int k = 0; k < pouched + Inventory.INVENTORY_SIZE; k++) {
+                if (k == pouched && best >= 0) {
+                    break;
+                }
+                int i = k < pouched ? Pouches.FIRST + k : k - pouched;
+                ItemStack stack = Pouches.get(player, i);
                 if (!stack.isEmpty() && Rounds.in(stack).size() > most && !Feed.loose(GunParts.all().get(Rounds.id(stack))) && GunParts.fits(Rounds.id(stack), spot.parent(), spot.name(), spot.roll())) {
                     best = i;
                     most = Rounds.in(stack).size();
@@ -315,7 +325,7 @@ public final class Shooters {
             return;
         }
         GunStats stats = holding ? GunItem.stats(gun) : null;
-        slow(player, holding ? Handling.slowdown(stats, shooter.aiming, OaConfig.weight.get()) : 0);
+        slow(player, "gun_weight", holding ? Handling.slowdown(stats, shooter.aiming, OaConfig.weight.get()) : 0);
         lights(player, shooter, gun);
         long now = player.level().getGameTime();
         if (!holding) {
@@ -376,16 +386,17 @@ public final class Shooters {
         }
     }
 
-    private static void slow(ServerPlayer player, double share) {
+    /** {@code by} is what slows the player; every reason counts by itself. */
+    static void slow(ServerPlayer player, String by, double share) {
         AttributeInstance speed = player.getAttribute(Attributes.MOVEMENT_SPEED);
         if (speed == null) {
             return;
         }
-        AttributeModifier old = speed.getModifier(ModContent.id("gun_weight"));
+        AttributeModifier old = speed.getModifier(ModContent.id(by));
         if (share == 0 ? old != null : old == null || Math.abs(old.amount() + share) > 1e-6) {
-            speed.removeModifier(ModContent.id("gun_weight"));
+            speed.removeModifier(ModContent.id(by));
             if (share > 0) {
-                speed.addTransientModifier(new AttributeModifier(ModContent.id("gun_weight"), -share, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+                speed.addTransientModifier(new AttributeModifier(ModContent.id(by), -share, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
             }
         }
     }
@@ -490,7 +501,7 @@ public final class Shooters {
         boolean quiet = GunStats.has(tree, "suppressor");
         float loud = stats.noise() * round.noise();
         SoundEvent shot = quiet ? ModContent.sound("suppressed_" + round.caliberName(), "shot_suppressed") : ModContent.sound("shot_" + GunParts.known(tree.part()).gun(), "shot_iw4");
-        level.playSound(null, player, shot, SoundSource.PLAYERS, quiet ? Math.max(.6F, loud / 24) : Math.max(1, loud / 16), .95F + level.getRandom().nextFloat() * .1F);
+        Gear.loud(level, player, shot, quiet ? Math.max(.6F, loud / 24) : Math.max(1, loud / 16), .95F + level.getRandom().nextFloat() * .1F);
         Muzzle muzzle = Muzzle.of(tree, aiming, player);
         // thinner while aiming: automatic fire would fog up the sight
         Effects.play(level, quiet ? "suppressor_smoke" : "muzzle_smoke", muzzle.world(player), aiming ? Map.of("intensity", .3, "radius", .12, "count", 3, "life", 9) : Map.of());
@@ -540,16 +551,24 @@ public final class Shooters {
             }
             return;
         }
-        int from = fullest(inventory, tree, state);
+        int from = fullest(player, tree, state);
         GunState loaded;
         if (from >= 0) {
-            ItemStack magazine = inventory.getItem(from).copyWithCount(1);
+            ItemStack source = Pouches.get(player, from);
+            ItemStack magazine = source.copyWithCount(1);
             GunBuild.Change change = mount(tree, spot, Rounds.id(magazine));
             if (change == null) {
                 return;
             }
-            inventory.getItem(from).shrink(1);
-            gun = put(player, Magazines.apply(gun, change, magazine, spot.path()));
+            source.shrink(1);
+            Pouches.set(player, from, source);
+            Magazines.Changed changed = Magazines.apply(gun, change, magazine, spot.path());
+            if (from >= Pouches.FIRST && source.isEmpty() && changed.removed().size() == 1) {
+                // the old one goes where the new one was
+                Pouches.set(player, from, changed.removed().getFirst());
+                changed = new Magazines.Changed(changed.gun(), List.of());
+            }
+            gun = put(player, changed);
             loaded = GunItem.state(gun);
         } else {
             GunPart magazine = GunItem.magazine(tree);
@@ -581,12 +600,16 @@ public final class Shooters {
             return;
         }
         String last = state.rounds().isEmpty() ? state.chamber() : state.rounds().getLast();
-        String round = !free ? Rounds.takeOne(player.getInventory().getItem(from)) : Round.of(last) == null ? Rounds.plain(magazine.caliber()) : last;
+        ItemStack taken = free ? ItemStack.EMPTY : Pouches.get(player, from);
+        String round = !free ? Rounds.takeOne(taken) : Round.of(last) == null ? Rounds.plain(magazine.caliber()) : last;
+        if (!free) {
+            Pouches.set(player, from, taken);
+        }
         GunState after = Feed.insert(state, magazine, round);
         GunItem.setState(gun, after);
         gunSound(player, tree, "load_round");
         if (Feed.room(after, magazine) && (free || source(player, magazine) >= 0)) {
-            start(player, shooter, Doing.LOAD, loadTime(tree));
+            start(player, shooter, Doing.LOAD, loadTime(player, tree));
         } else {
             loaded(player, gun, tree);
         }
@@ -634,8 +657,13 @@ public final class Shooters {
             shooter.lamp = null;
         }
         if (lamp != null) {
-            shooter.lamp = ArcEffects.beam("straight", "laser").from(Anchor.look(player, LAMP_RANGE)).to(Anchor.look(player, LAMP_RANGE)).color(0xFFF2D0).width(0).light(12).life(0).silent().play(level);
+            shooter.lamp = lamp(player);
         }
+    }
+
+    /** Lights up what the player looks at until it is stopped. */
+    static UUID lamp(ServerPlayer player) {
+        return ArcEffects.beam("straight", "laser").from(Anchor.look(player, LAMP_RANGE)).to(Anchor.look(player, LAMP_RANGE)).color(0xFFF2D0).width(0).light(12).life(0).silent().play(player.level());
     }
 
     /** A sound of handling this gun: its own where it has one. */

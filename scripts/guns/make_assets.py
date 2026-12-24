@@ -11,7 +11,7 @@ from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageDraw
 
 import armor
 import bench
@@ -24,6 +24,7 @@ import guide
 import melee
 import rounds
 import sounds
+from draw_colors import PATTERNS
 import targets
 from draw import CORNERS, FACES, GLOWS, bounds, grown, paint, size
 from parts import FACE, PARTS, SAMPLES, fits, places, spin, tree
@@ -192,13 +193,14 @@ def firing_range():
 
 
 LANG = {
-    "block.oa.gunsmith_workbench": "Gunsmith Workbench", "container.oa.field_strip": "Field Strip", "key.oa.field_strip": "Field Strip", "key.oa.reload": "Reload", "key.oa.fire_mode": "Fire Mode", "key.oa.lamp": "Light and Laser", "key.oa.strike": "Gun Butt Strike", "key.oa.lean_left": "Lean Left", "key.oa.lean_right": "Lean Right", "key.oa.check": "Check Magazine", "key.oa.grenade": "Quick Grenade", "key.oa.melee": "Quick Melee", "gui.oa.rested": "Rested", **{f"block.oa.{k}": v[1] for k, v in targets.TARGETS.items()},
+    "block.oa.gunsmith_workbench": "Gunsmith Workbench", "container.oa.field_strip": "Field Strip", "key.oa.field_strip": "Field Strip", "key.oa.gear": "Worn Gear", "key.oa.goggles": "Night Vision Goggles", "key.oa.headlamp": "Headlamp", "container.oa.gear": "Worn Gear", "gui.oa.plates": "Plates", "gui.oa.pouches": "Pouches", **{f"pattern.oa.{k}": t for k, (t, _) in PATTERNS.items()}, "pattern.oa.none": "Original Colors", "key.oa.reload": "Reload", "key.oa.fire_mode": "Fire Mode", "key.oa.lamp": "Light and Laser", "key.oa.strike": "Gun Butt Strike", "key.category.oa.main": "Operator's Armory",
+    "key.oa.lean_left": "Lean Left", "key.oa.lean_right": "Lean Right", "key.oa.check": "Check Magazine", "key.oa.grenade": "Quick Grenade", "key.oa.melee": "Quick Melee", "gui.oa.rested": "Rested", **{f"block.oa.{k}": v[1] for k, v in targets.TARGETS.items()},
     "gui.oa.saved": "Saved Builds", "gui.oa.save": "Save", "gui.oa.name": "Name", "gui.oa.refit": "Assemble", "gui.oa.delete": "Delete",
     "gui.oa.target.damage": "%s: %s damage", "gui.oa.target.distance": "%s m", "gui.oa.target.group": "%s hits within %s cm",
-    **{f"zone.oa.{k}": v for k, v in dict(head="Head", face="Face", neck="Neck", chest="Chest", back="Back", sides="Side", groin="Groin", thighs="Thigh", shins="Shin", none="Miss").items()}, "key.category.oa.main": "Operator's Armory",
+    **{f"zone.oa.{k}": v for k, v in dict(head="Head", face="Face", neck="Neck", chest="Chest", back="Back", sides="Side", groin="Groin", thighs="Thigh", shins="Shin", none="Miss").items()},
     **{f"socket.oa.{k}": v for k, v in dict(upper="Upper Receiver", mag="Magazine", grip="Grip", tube="Buffer Tube", barrel="Barrel", handguard="Handguard", handle="Charging Handle", optic="Optic",
-                                             muzzle="Muzzle", gas="Gas Block", top="Top Rail", bottom="Bottom Rail", left="Left Rail", right="Right Rail", rail="Rail", mount_left="Left Mount", mount_right="Right Mount", mount_bottom="Bottom Mount", under="Underbarrel", stock="Stock", gas_tube="Gas Tube", cover="Dust Cover", slide="Slide", shell_tube="Tube Magazine", pump="Pump", side="Side Mount", bolt="Bolt", chassis="Chassis", cylinder="Cylinder").items()},
-    **{f"stat.oa.{k}": v for k, v in dict(ergonomics="Ergonomics", vertical_recoil="Vertical Recoil", horizontal_recoil="Horizontal Recoil", velocity="Velocity", accuracy="Accuracy", weight="Weight", noise="Noise", armor_level="Armor Level", condition="Condition", damage="Damage", penetration="Armor Penetration", recoil="Recoil", heat="Heat", wear="Wear", fuse="Fuse", radius="Radius", duration="Duration", heavy="Heavy Hit", behind="From Behind", stun="Stun").items()},
+                                             muzzle="Muzzle", gas="Gas Block", top="Top Rail", bottom="Bottom Rail", left="Left Rail", right="Right Rail", rail="Rail", mount_left="Left Mount", mount_right="Right Mount", mount_bottom="Bottom Mount", under="Underbarrel", stock="Stock", gas_tube="Gas Tube", cover="Dust Cover", slide="Slide", shell_tube="Tube Magazine", pump="Pump", side="Side Mount", bolt="Bolt", chassis="Chassis", cylinder="Cylinder", front="Front Plate", back="Back Plate", sides="Side Plates", neck="Neck Guard", shoulders="Shoulder Pads", groin="Groin Guard", mount="Goggles", lamp="Headlamp", ears="Ear Protection", visor="Visor", nape="Neck Flap", thighs="Thigh Guards", knees="Knee Guards", **{f"pouch_{i}": f"Pouch {i}" for i in range(1, 7)}).items()},
+    **{f"stat.oa.{k}": v for k, v in dict(ergonomics="Ergonomics", vertical_recoil="Vertical Recoil", horizontal_recoil="Horizontal Recoil", velocity="Velocity", accuracy="Accuracy", weight="Weight", noise="Noise", armor_level="Armor Level", armor="Armor", zone_head="Head", zone_face="Face", zone_neck="Neck", zone_chest="Chest", zone_back="Back", zone_sides="Sides", zone_groin="Groin", zone_thighs="Thighs", zone_shins="Lower Legs", condition="Condition", damage="Damage", penetration="Armor Penetration", recoil="Recoil", heat="Heat", wear="Wear", fuse="Fuse", radius="Radius", duration="Duration", heavy="Heavy Hit", behind="From Behind", stun="Stun").items()},
     **{f"mode.oa.{k}": v for k, v in dict(auto="Auto", burst="Burst", semi="Semi", pump="Pump", bolt="Bolt", double="Double Action").items()}, **{f"jam.oa.{k}": v for k, v in dict(misfire="Misfire", stovepipe="Stovepipe", double_feed="Double Feed").items()},
     **{f"subtitles.oa.{k}": v[3] for k, v in sounds.SOUNDS.items()}, "death.attack.oa.bullet": "%1$s was shot by %2$s", "death.attack.oa.bullet.item": "%1$s was shot by %2$s using %3$s", "death.attack.oa.grenade": "%1$s was blown up by %2$s", "death.attack.oa.grenade.item": "%1$s was blown up by %2$s using %3$s", "entity.oa.grenade": "Grenade",
     "gui.oa.condition": "%s%%", "gui.oa.build": "Build", "gui.oa.craft": "Craft", "gui.oa.make": "Make", "gui.oa.make_all": "Make All", "gui.oa.guide": "Operator's Armory Guide", "gui.oa.previous": "Previous", "gui.oa.next": "Next", "gui.oa.missing_part": "No %s",
@@ -213,24 +215,41 @@ def held(size):
 
 
 def models():
-    """One model per part, all painted into one texture. Returns where each part's seam is inside its model."""
+    """One model per part. Guns are painted into one texture, armor and clothing into another that also comes in every pattern. Returns where each part's seam is inside its model."""
     boxes = {**{n: grown(n) for n in PARTS}, **{f"{n}_live": grown(e) for n, e in grenades.LIVE.items()}}
-    patches = {(x["m"], *size(x, f)): None for e in boxes.values() for x in e for f in FACES}
-    side, spots = pack({k: k[1:] for k in patches})
-    sheet = np.zeros((side, side, 4), np.uint8)
-    for (m, w, h), (x, y) in spots.items():
-        sheet[y:y + h, x:x + w] = paint(m, w, h)
-    picture(ASSETS / "textures/item/part/parts.png", sheet)
-    unit, seams = 16 / side, {}
-    for name, e in boxes.items():
-        whole = name.removesuffix("_live")
-        lo, hi = CORNERS[whole].min(0), CORNERS[whole].max(0)
-        seam = np.round(8 - (lo + hi) / 2, 2)  # a model may only reach from -16 to 32
-        seams[name] = n3(seam); out = []
-        for x in e:
-            out.append(element(x, seam, spots, unit, "#parts"))
-        put(ASSETS / f"models/item/part/{name}.json", {"textures": {"parts": "oa:item/part/parts", "particle": "oa:item/part/parts"}, "display": display(whole), "elements": out})
+    seams = {}
+    for texture, mine in (("parts", {n: e for n, e in boxes.items() if "armor" not in PARTS.get(n, {})}), ("cloth", {n: e for n, e in boxes.items() if "armor" in PARTS.get(n, {})})):
+        patches = {(x["m"], *size(x, f)): None for e in mine.values() for x in e for f in FACES}
+        side, spots = pack({k: k[1:] for k in patches})
+        for colors in (None, *(PATTERNS if texture == "cloth" else ())):
+            sheet = np.zeros((side, side, 4), np.uint8)
+            for (m, w, h), (x, y) in spots.items():
+                sheet[y:y + h, x:x + w] = paint(m, w, h, colors)
+            picture(ASSETS / f"textures/item/part/{texture}{'_' + colors if colors else ''}.png", sheet)
+        unit, skin = 16 / side, {"parts": f"oa:item/part/{texture}", "particle": f"oa:item/part/{texture}"}
+        for name, e in mine.items():
+            whole = name.removesuffix("_live")
+            lo, hi = CORNERS[whole].min(0), CORNERS[whole].max(0)
+            seam = np.round(8 - (lo + hi) / 2, 2)  # a model may only reach from -16 to 32
+            seams[name] = n3(seam)
+            out = [element(x, seam, spots, unit, "#parts") for x in e]
+            for bone in dict.fromkeys(x["bone"] for x in e if "bone" in x):  # armor on limbs is worn in pieces
+                put(ASSETS / f"models/item/part/{name}_{bone}.json", {"textures": skin, "elements": [element(dict(x, rot=None) if "clothes" in PARTS[whole] else x, seam, spots, unit, "#parts") for x in e if x.get("bone") == bone]})
+            put(ASSETS / f"models/item/part/{name}.json", {"textures": skin, "display": display(whole), "elements": out})
     return seams
+
+
+def glove():
+    """The one glyph Barely Core does not have: a glove, white like Core's, which the theme colors."""
+    k = 8
+    big = Image.new("L", (32 * k, 32 * k)); pen = ImageDraw.Draw(big)
+    box = lambda x0, y0, x1, y1, c=255: pen.rectangle((x0 * k, y0 * k, x1 * k - 1, y1 * k - 1), fill=c)
+    for x, top in ((9, 6), (13, 4), (17, 4), (21, 6)):  # fingers
+        box(x, top, x + 3, 16)
+    box(9, 15, 24, 23); pen.polygon([(q[0] * k, q[1] * k) for q in ((3, 14), (6, 12), (10, 17), (10, 22))], fill=255)  # palm and thumb
+    box(10, 25, 23, 29)  # cuff
+    out = np.full((32, 32, 4), 255, np.uint8); out[..., 3] = np.asarray(big.resize((32, 32), Image.BOX))
+    return out
 
 
 def scope(n=512):
@@ -269,8 +288,9 @@ def sheet(job):
     """All sprites of one gun (or of the loose parts) at one size. A gun's sprites come as a fill and an outline
     behind it, so a whole gun gets one outline; a loose part is one picture. Each picture is one flat face of the sheet's model."""
     gun, px, trees = job
-    if gun == "loose":
-        zoom = {(n, 0): icons.fit_alone(n, px) for n in PARTS}
+    alone, camo = gun in ("loose", "clothes"), {}
+    if alone:
+        zoom = {(n, 0): icons.fit_alone(n, px) for n in PARTS if ("clothes" in PARTS[n]) == (gun == "clothes")}
     else:
         sc, root = icons.fit(trees, px)
         zoom = {n: (sc, root) for n in reachable(trees[0][0])}
@@ -281,38 +301,52 @@ def sheet(job):
         for n in [n for n, _ in reachable(trees[0][0])]:
             for k in places(n):
                 for c in PARTS:
-                    if fits(n, k, c, 0) and (picture := icons.seen(n, k, c, sc)):
+                    if fits(n, k, c, 0) and (picture := icons.seen(n, k, c, sc, True)):
                         fill = np.pad(picture[0], ((1, 1), (1, 1), (0, 0))); line = np.zeros_like(fill); line[icons.dilate(fill[..., 3] > 0)] = icons.OUTLINE
                         name = (f"{n}/{k}/{oa(c)}", 0)
                         zoom[name], made[name, 0], made[name, 1] = (sc, root), (fill, picture[1]), (line, picture[1])
+                        camo[name] = picture
     if gun == "loose":
         for n, picture in rounds.PICTURES.items():
             zoom[n, 0], made[(n, 0), 0] = (0, (0, 0)), (flat.scaled(picture, px), (-1, -1))
     for n, (sc, _) in zoom.items():
         if (n, 0) in made:
             continue
-        s, o = icons.sprite(n[0], sc, n[1], gun == "loose")
+        s, o = icons.sprite(n[0], sc, n[1], alone)
+        if worn or gun == "clothes":
+            camo[n] = icons.tones(n[0], sc)
         fill = np.pad(s, ((1, 1), (1, 1), (0, 0))); line = np.zeros_like(fill); line[icons.dilate(fill[..., 3] > 0)] = icons.OUTLINE
-        if gun == "loose":
+        if alone:
             made[n, 0] = np.where(fill[..., 3:] > 0, fill, line), o
         else:
             made[n, 0], made[n, 1] = (fill, o), (line, o)
+    for n, (_, o, tone, gray) in camo.items():  # the same picture in pieces: what keeps its color, and what the game gives each color of a pattern
+        fill, tone = made[n, 0][0].copy(), np.pad(tone, 1, constant_values=-1)
+        gray = np.pad(gray, 1)
+        for i in range(3):
+            if (tone == i).any():
+                piece = np.zeros_like(fill); piece[tone == i, :3] = gray[tone == i, None]; piece[tone == i, 3] = 255
+                made[n, 3 + i] = piece, o
+        fill[tone >= 0] = 0
+        made[n, 2] = fill, o
     side, spots = pack({k: (v[0].shape[1], v[0].shape[0]) for k, v in made.items()})
     image, unit, elements = np.zeros((side, side, 4), np.uint8), 16 / side, []
-    faces = {}
+    faces, colored = {}, {}
     for n in zoom:
-        for layer in (0, 1):
+        for layer in range(6):
             if (n, layer) not in made:
                 continue
-            faces.setdefault(turned_name(*n), []).append(len(elements))
+            for group in ([faces] if layer == 0 else [faces, colored] if layer == 1 else [colored]):
+                if group is faces or n in camo:
+                    group.setdefault(turned_name(*n), []).append(len(elements))
             a, o = made[n, layer]; h, w = a.shape[:2]; x, y = spots[n, layer]
             image[y:y + h, x:x + w] = a
             left, top, k = 8 - (o[0] + 1) * 16 / px, 8 + (o[1] + 1) * 16 / px, 16 / px
-            z = 8 + (.05 * (1 + (icons.order(*n) if n[0] in PARTS else n[0].count("/") * 20)) if layer == 0 and gun != "loose" else 0)
+            z = 8 + (.05 * (1 + (icons.order(*n) if n[0] in PARTS else 25 + icons.nearness(*n[0].split("/")[:2]))) if layer != 1 and not alone else 0)
             assert -16 <= min(left, top - h * k) and max(left + w * k, top) <= 32, f"{n} is too far from its origin for an icon"
-            elements.append({"from": [left, top - h * k, z], "to": [left + w * k, top, z], "faces": {"south": {"uv": [x * unit, y * unit, (x + w) * unit, (y + h) * unit], "texture": "#sprites"}}})
-    info = {"px": px, "sheet": f"oa:item/icon/{gun}_{px}", "sprites": faces}
-    if gun != "loose":
+            elements.append({"from": [left, top - h * k, z], "to": [left + w * k, top, z], "faces": {"south": {"uv": [x * unit, y * unit, (x + w) * unit, (y + h) * unit], "texture": "#sprites", **({"tintindex": layer - 3} if layer > 2 else {})}}})
+    info = {"px": px, "sheet": f"oa:item/icon/{gun}_{px}", "sprites": faces, **({"colored": colored} if colored else {})}
+    if not alone:
         sockets, nudges = {}, {}
         for n, roll in reachable(trees[0][0]):
             for k in places(n):
@@ -331,22 +365,24 @@ def main():
     with ProcessPoolExecutor(8) as ex:
         guns = icons.by_gun(ex); roots = {trees[0][0]: g for g, trees in guns.items()}
         rails = [ex.submit(legal, t) for t in SAMPLES.values()]
-        slow = sorted(((g, px, t) for px in icons.SIZES for g, t in (*guns.items(), ("loose", []))), key=lambda j: -(len(j[2]) + 200 * j[1] * (j[0] == "loose")))  # the longest first
+        slow = sorted(((g, px, t) for px in icons.SIZES for g, t in (*guns.items(), ("loose", []), ("clothes", []))), key=lambda j: -(len(j[2]) + 200 * j[1] * (j[0] == "loose")))  # the longest first
         drawing = [ex.submit(sheet, j) for j in slow]
         seams = models(); workbench(); firing_range()
-        done = sorted((f.result() for f in drawing), key=lambda d: (d[1], [*guns, "loose"].index(d[0])))
+        done = sorted((f.result() for f in drawing), key=lambda d: (d[1], [*guns, "loose", "clothes"].index(d[0])))
         rails = dict(zip(SAMPLES, [f.result() for f in rails]))
     def model(n):
-        return {"model": f"oa:item/part/{n}", "seam": seams[n]}
+        bones = dict.fromkeys(x["bone"] for x in PARTS.get(n, {"boxes": ()})["boxes"] if "bone" in x)
+        return {"model": f"oa:item/part/{n}", "seam": seams[n], **({"bones": {k: f"oa:item/part/{n}_{k}" for k in bones}} if bones else {})}
     for gun, px, image, elements, _, _ in done:
         picture(ASSETS / f"textures/item/icon/{gun}_{px}.png", image)
         put(ASSETS / f"models/item/icon/{gun}_{px}.json", {"gui_light": "front", "textures": {"sprites": f"oa:item/icon/{gun}_{px}", "particle": f"oa:item/icon/{gun}_{px}"}, "elements": elements})
     for n, p in PARTS.items():
         show = list(dict.fromkeys(q for q, _ in reachable(n))) if n in roots else [n]
-        pictures = {"alone": [d[4] | {"at": d[5][n], "sprites": {oa(n): d[4]["sprites"][oa(n)]}} for d in done if d[0] == "loose"]}
+        group = "clothes" if "clothes" in p else "loose"
+        pictures = {"alone": [d[4] | {"at": d[5][n], **{k: {oa(n): d[4][k][oa(n)]} for k in ("sprites", "colored") if k in d[4]}} for d in done if d[0] == group]}
         if n in roots:
             pictures["icons"] = [d[4] for d in done if d[0] == roots[n]]
-        whole = {"type": "oa:assembled", "root": oa(n), "parts": {oa(q): model(q) for q in show}, **pictures}
+        whole = {"type": "oa:assembled", "root": oa(n), "parts": {oa(q): model(q) for q in show}, **({"patterns": "oa:item/part/cloth"} if "worn" in p else {}), **pictures}
         if n in grenades.LIVE:
             whole = {"type": "minecraft:condition", "property": "minecraft:has_component", "component": "oa:pulled", "on_true": whole | {"parts": {oa(n): model(f"{n}_live")}}, "on_false": whole}
         put(ASSETS / f"items/{n}.json", {"model": whole})
@@ -424,7 +460,13 @@ def main():
     put(ASSETS / "guide.json", guide.book(blocks))
     put(ASSETS / "sounds.json", sounds.index(ASSETS / "sounds"))
     picture(ASSETS / "textures/gui/scope.png", scope())
-    put(ASSETS / "equipment/worn.json", {"layers": {}})  # ArmorLayer.java draws it instead
+    convolve = {"vertex_shader": "minecraft:core/screenquad", "fragment_shader": "minecraft:post/color_convolve", "inputs": [{"sampler_name": "In", "target": "minecraft:main"}], "output": "swap", "uniforms": {"ColorConfig": [
+        {"name": n, "type": "vec3", "value": [round(k * q, 3) for q in (.3, .59, .11)]} for n, k in (("RedMatrix", .32), ("GreenMatrix", 1.25), ("BlueMatrix", .38))]}}
+    copy = {"vertex_shader": "minecraft:core/screenquad", "fragment_shader": "minecraft:post/blit", "inputs": [{"sampler_name": "In", "target": "swap"}], "output": "minecraft:main", "uniforms": {"BlitConfig": [{"name": "ColorModulate", "type": "vec4", "value": [1.0, 1.0, 1.0, 1.0]}]}}
+    put(ASSETS / "post_effect/night_vision.json", {"targets": {"swap": {}}, "passes": [convolve, copy]})
+    put(DATA.parent / "patterns.json", {"patterns": [{"name": k, "colors": [r << 16 | g << 8 | b for r, g, b in v]} for k, (_, v) in PATTERNS.items()]})
+    picture(ASSETS / "textures/gui/glyph/glove.png", glove())
+    put(ASSETS / "equipment/worn.json", {"layers": {"wolf_body": [{"texture": "minecraft:armadillo_scute"}]}})  # ArmorLayer.java draws it instead; the game wants some layer, and no wolf wears this
     # Cases.java colors it
     picture(ASSETS / "textures/misc/white.png", np.full((4, 4, 4), 255, np.uint8))
     put(DATA.parent / "loot_chests.json", {"chests": list(goods.LOOT_CHESTS)})
@@ -445,7 +487,7 @@ def main():
     put(data / "oa/tags/entity_type/flash_immune.json", {"values": ["minecraft:warden", "minecraft:wither", "minecraft:ender_dragon"]})
     for tag in ("bypasses_armor",):
         put(data / f"minecraft/tags/damage_type/{tag}.json", {"values": ["oa:bullet"]})
-    put(ASSETS / "lang/en_us.json", {"itemGroup.oa": "Operator's Armory", "recipe.oa.gunsmithing": "Gunsmithing", "config.jade.plugin_oa.gunsmith_workbench": "Gunsmith Workbench", "recipe.oa.assembly": "Gun Assembly", "recipe.oa.repair": "Gun Repair", "recipe.oa.loot": "Found in Chests", **LANG, **guide.words(), **{f"item.oa.{n}": p["title"] for n, p in PARTS.items()}, **{f"item.oa.{n}": title for n, title in rounds.TITLES.items()}, **{f"gun.oa.{p['gun']}": p["gun_title"] for p in PARTS.values() if "gun" in p}})
+    put(ASSETS / "lang/en_us.json", {"itemGroup.oa": "Operator's Armory", "recipe.oa.gunsmithing": "Gunsmithing", "config.jade.plugin_oa.gunsmith_workbench": "Gunsmith Workbench", "recipe.oa.assembly": "Assembly", "recipe.oa.repair": "Repair", "recipe.oa.loot": "Found in Chests", **LANG, **guide.words(), **{f"item.oa.{n}": p["title"] for n, p in PARTS.items()}, **{f"item.oa.{n}": title for n, title in rounds.TITLES.items()}, **{f"gun.oa.{p['gun']}": p["gun_title"] for p in PARTS.values() if "gun" in p}})
     put(ROOT / "common/src/test/resources/rail_positions.json", rails)
     stale = [f for d in (ASSETS / "models", ASSETS / "textures", ASSETS / "items", ASSETS / "blockstates", DATA, DATA.parent / "round", DATA.parent / "grenade", DATA.parent / "melee", data / "oa/recipe") for f in d.rglob("*") if f.is_file() and f not in OUT and f.parent != PICTURES]
     # scripts/guide_pictures.py cuts these out of the client tour's frames

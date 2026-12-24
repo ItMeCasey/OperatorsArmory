@@ -1,0 +1,165 @@
+package com.itmecasey.oa.fire;
+
+import com.itmecasey.arceffects.api.ArcEffects;
+import com.itmecasey.oa.GunItem;
+import com.itmecasey.oa.Ids;
+import com.itmecasey.oa.ModContent;
+import com.itmecasey.oa.OaConfig;
+import com.itmecasey.oa.gun.Handling;
+import com.itmecasey.oa.gun.GunParts;
+import com.itmecasey.oa.item.ArmorItem;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.protocol.game.ClientboundSoundPacket;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
+
+/** What worn armor does besides stopping bullets: its weight, the goggles, the headlamp and the ear protection. */
+public final class Gear {
+    /** The green picture of the goggles, in {@code assets/oa/post_effect}. */
+    static final Identifier NIGHT = Ids.id("night_vision");
+    /** What is left of loud noise behind ear protection, and of a flash behind a visor. */
+    static final double QUIET = .35;
+    static final double SHADED = .6;
+    private static final int LASTS = 300;
+    /** Below this the game makes night vision flicker. */
+    private static final int RENEW = 220;
+
+    private record Lamp(UUID effect, ServerLevel level) {
+    }
+
+    private static final Map<UUID, Lamp> LAMPS = new HashMap<>();
+
+    private Gear() {
+    }
+
+    public static void clear() {
+        LAMPS.clear();
+    }
+
+    public static void leave(ServerPlayer player) {
+        lamp(player, false);
+    }
+
+    /** Whether something with this tag is mounted on what the body wears. */
+    public static boolean wears(LivingEntity body, String tag) {
+        return find(body, tag) != null;
+    }
+
+    private static @Nullable EquipmentSlot find(LivingEntity body, String tag) {
+        for (EquipmentSlot slot : ArmorItem.SLOTS) {
+            ItemStack worn = body.getItemBySlot(slot);
+            if (ArmorItem.isWorn(worn) && !GunItem.tree(worn).parts().isEmpty() && GunParts.place(GunItem.tree(worn)).stream().anyMatch(p -> GunParts.known(p.part()).has(tag))) {
+                return slot;
+            }
+        }
+        return null;
+    }
+
+    private static boolean on(ServerPlayer player, String tag, net.minecraft.core.component.DataComponentType<Boolean> state) {
+        EquipmentSlot slot = player.isAlive() && !player.isSpectator() ? find(player, tag) : null;
+        return slot != null && player.getItemBySlot(slot).getOrDefault(state, false);
+    }
+
+    public static boolean goggles(ServerPlayer player) {
+        return on(player, "goggles", ModContent.GOGGLES);
+    }
+
+    public static boolean headlamp(ServerPlayer player) {
+        return on(player, "headlamp", ModContent.HEADLAMP);
+    }
+
+    static void toggle(ServerPlayer player, String tag, net.minecraft.core.component.DataComponentType<Boolean> state) {
+        EquipmentSlot slot = player.isAlive() && !player.isSpectator() ? find(player, tag) : null;
+        if (slot != null) {
+            ItemStack worn = player.getItemBySlot(slot);
+            boolean now = !worn.getOrDefault(state, false);
+            worn.set(state, now);
+            player.level().playSound(null, player, ModContent.sound("mode"), SoundSource.PLAYERS, .5F, now ? 1.2F : 1);
+        }
+    }
+
+    public static void input(GearPayload input, ServerPlayer player) {
+        switch (input.act()) {
+            case GearPayload.GOGGLES -> toggle(player, "goggles", ModContent.GOGGLES);
+            case GearPayload.HEADLAMP -> toggle(player, "headlamp", ModContent.HEADLAMP);
+            case GearPayload.OPEN -> com.itmecasey.oa.bench.GearMenu.open(player);
+            default -> {
+            }
+        }
+    }
+
+    public static void tick(MinecraftServer server) {
+        server.getPlayerList().getPlayers().forEach(Gear::tick);
+    }
+
+    public static void tick(ServerPlayer player) {
+        Shooters.slow(player, "armor_weight", Handling.burden(ArmorItem.weight(player), OaConfig.weight.get()));
+        night(player, goggles(player));
+        lamp(player, headlamp(player));
+    }
+
+    private static void night(ServerPlayer player, boolean on) {
+        MobEffectInstance now = player.getEffect(MobEffects.NIGHT_VISION);
+        // the one from the goggles shows nowhere, so it is never mistaken for a potion
+        boolean ours = now != null && now.isAmbient() && !now.isVisible() && !now.showIcon();
+        if (on) {
+            player.addPostEffect(NIGHT);
+            if (now == null || ours && now.getDuration() < RENEW) {
+                player.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, LASTS, 0, true, false, false));
+            }
+        } else {
+            player.removePostEffect(NIGHT);
+            if (ours) {
+                player.removeEffect(MobEffects.NIGHT_VISION);
+            }
+        }
+    }
+
+    private static void lamp(ServerPlayer player, boolean on) {
+        Lamp lit = LAMPS.get(player.getUUID());
+        if (lit != null && (!on || lit.level() != player.level())) {
+            ArcEffects.stop(lit.level(), player.position(), lit.effect());
+            LAMPS.remove(player.getUUID());
+            lit = null;
+        }
+        if (on && lit == null && player.level().getEntity(player.getId()) == player) {
+            LAMPS.put(player.getUUID(), new Lamp(Shooters.lamp(player), player.level()));
+        }
+    }
+
+    /** A shot, for everybody near. Ear protection makes it quiet and still tells where it came from. */
+    static void loud(ServerLevel level, ServerPlayer from, SoundEvent sound, float volume, float pitch) {
+        double range = sound.getRange(volume);
+        List<ServerPlayer> near = level.players().stream().filter(p -> p.distanceToSqr(from) < range * range).toList();
+        if (near.stream().noneMatch(p -> wears(p, "ear_protection"))) {
+            level.playSound(null, from, sound, SoundSource.PLAYERS, volume, pitch);
+            return;
+        }
+        long seed = level.getRandom().nextLong();
+        for (ServerPlayer player : near) {
+            Vec3 at = from.position();
+            float heard = volume;
+            if (wears(player, "ear_protection")) {
+                Vec3 way = at.subtract(player.position());
+                heard = (float) (Math.min(1, volume) * (1 - way.length() / range) * QUIET);
+                at = player.position().add(way.length() > 2 ? way.normalize().scale(2) : way);
+            }
+            player.connection.send(new ClientboundSoundPacket(BuiltInRegistries.SOUND_EVENT.wrapAsHolder(sound), SoundSource.PLAYERS, at.x, at.y, at.z, heard, pitch, seed)); // core-bypass: the same sound at another volume for each listener
+        }
+    }
+}

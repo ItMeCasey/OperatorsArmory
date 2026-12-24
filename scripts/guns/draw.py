@@ -6,8 +6,9 @@ import zlib
 import numpy as np
 
 import armor  # noqa: F401  adds its parts to PARTS
+import clothes  # noqa: F401  and its clothing
 import goods  # noqa: F401  adds its items to PARTS
-from draw_colors import SMOKES
+from draw_colors import PATTERNS, SMOKES
 from parts import PARTS, assemble, turned
 
 PPU = 4  # texture pixels per unit
@@ -20,19 +21,44 @@ MATERIALS = {
     "oak": ((172, 134, 82), 6, .8, "wood"), "oak2": ((134, 98, 56), 5, .7, "wood"), "frame": ((92, 96, 104), 7, 1.1, ""), "frame2": ((58, 61, 68), 5, 1.0, ""), "edge": ((206, 213, 222), 4, .8, ""), "mat": ((46, 122, 92), 3, .5, "grid"),
     "peg": ((186, 152, 108), 4, .8, "holes"), "olive": ((98, 108, 62), 5, 1.0, ""), "olive2": ((70, 78, 44), 4, .8, ""), "handle": ((190, 52, 40), 4, .8, ""),
     "blue": ((58, 92, 186), 3, .6, ""), "canvas": ((142, 118, 82), 4, .9, "weave"), "canvas2": ((112, 92, 62), 4, .9, "weave"), "canvas3": ((72, 62, 46), 3, .6, "weave"), "shell": ((132, 114, 82), 5, 1.0, ""),
+    "navy": ((50, 58, 78), 3, .9, "weave"), "navy2": ((34, 39, 54), 3, .7, "weave"), "ranger": ((92, 100, 70), 4, .9, "weave"), "ranger2": ((70, 78, 52), 4, .9, "weave"), "ranger3": ((46, 52, 36), 3, .6, "weave"), "ranger4": ((88, 97, 68), 5, 1.0, ""),
+    "khaki": ((128, 114, 84), 5, .6, "weave"), "khaki2": ((108, 95, 68), 4, .8, "weave"), "khaki3": ((82, 71, 50), 3, .5, "weave"), "suede": ((126, 92, 60), 6, .8, ""), "suede2": ((98, 70, 45), 5, .8, ""),
+    "cloth": ((112, 108, 84), 5, .6, "weave"), "cloth2": ((94, 90, 68), 4, .8, "weave"), "cloth3": ((58, 56, 44), 3, .5, "weave"), "scarf": ((172, 150, 111), 5, .8, "weave"), "scarf2": ((132, 112, 80), 4, .8, "weave"), "shade": ((44, 48, 56), 0, 0, "shade"),
     "bone": ((206, 200, 180), 4, .9, ""), "bone2": ((168, 160, 138), 4, .7, ""), "red2": ((206, 62, 40), 3, .6, ""), "paper": ((222, 212, 186), 5, .4, "wood"), "lamp2": ((232, 232, 226), 3, .5, "")}
 # the light of each laser: its lens, and the plain stripe that shows the color on the body
 LASERS = {"red": (255, 58, 40), "yellow": (255, 206, 40), "green": (58, 240, 78), "cyan": (52, 226, 255), "blue": (62, 96, 255), "purple": (186, 74, 255)}
 MATERIALS |= {f"beam_{k}": (v, 0, 0, "") for k, v in LASERS.items()} | {f"mark_{k}": (tuple(int(q * .82) for q in v), 3, .5, "") for k, v in LASERS.items()}
 MATERIALS |= {f"smoke_{k}": (v, 4, .7, "") for k, (_, v) in SMOKES.items()}
 GLOWS = {"red", "lamp", *(f"beam_{k}" for k in LASERS)}
+# the materials a pattern colors, and how bright each is next to the pattern's own color. PLAIN ones get its darkest color and no blotches
+CLOTH = {"canvas": 1, "canvas2": .82, "shell": 1, "navy": 1, "navy2": .74, "ranger": 1, "ranger2": .82, "ranger4": 1, "khaki": 1, "khaki2": .85, "cloth": 1, "cloth2": .85, "scarf": 1, "scarf2": .8}
+PLAIN = {"canvas3": .72, "ranger3": .72, "khaki3": .72, "cloth3": .72, "suede": .9, "suede2": .74}
+GRAY = 150  # what a color is drawn over in the pictures the game colors by itself
 _painted = {}
 
 
-def paint(m, w, h):
-    """One face, h rows by w columns, RGBA. The first row is the top edge."""
-    if (m, w, h) in _painted:
-        return _painted[m, w, h]
+def blotches(m, w, h):
+    """Which of the three colors each pixel of a face has: soft shapes, some six pixels wide."""
+    rng = np.random.default_rng(zlib.crc32(f"camo{m}{w}x{h}".encode()))
+    total = np.zeros((h, w))
+    for cell, weight in ((7, 1), (3.5, .45)):
+        gh, gw = int(h / cell) + 3, int(w / (cell * 1.3)) + 3
+        grid, y, x = rng.random((gh, gw)), np.arange(h) / cell + rng.random(), np.arange(w) / (cell * 1.3) + rng.random()
+        i, j = y.astype(int), x.astype(int); fy, fx = (y - i)[:, None], (x - j)[None]
+        total += weight * ((grid[i][:, j] * (1 - fx) + grid[i][:, j + 1] * fx) * (1 - fy) + (grid[i + 1][:, j] * (1 - fx) + grid[i + 1][:, j + 1] * fx) * fy)
+    total /= 1.45
+    return np.where(total < .47, 0, np.where(total < .58, 2, 1))
+
+
+def paint(m, w, h, colors=None):
+    """One face, h rows by w columns, RGBA. The first row is the top edge. colors: the name of a pattern, or "tones" for how much of each of its colors is where, as red, green and blue."""
+    if (m, w, h, colors) in _painted:
+        return _painted[m, w, h, colors]
+    if colors and m not in CLOTH and m not in PLAIN:
+        out = paint(m, w, h).copy()
+        if colors == "tones":
+            out[..., :3] = 0
+        return out
     base, grain, edge, pattern = MATERIALS[m]
     rng = np.random.default_rng(zlib.crc32(f"{m}{w}x{h}".encode()))
     lum = rng.integers(-grain, grain + 1, (h, w)).astype(float)
@@ -56,11 +82,17 @@ def paint(m, w, h):
         for _ in range(w * h // 170):
             lum[rng.integers(1, h - 1), rng.integers(1, w - 1)] += 20
     out = np.zeros((h, w, 4), np.uint8)
-    out[..., :3] = np.clip(np.array(base) + lum[..., None], 0, 255); out[..., 3] = 90 if pattern == "lens" else 255
+    if colors:
+        tone, shade = (np.full((h, w), 1), PLAIN[m]) if m in PLAIN else (blotches(m, w, h), CLOTH[m])
+        base = np.eye(3)[tone] * GRAY * shade if colors == "tones" else np.array(PATTERNS[colors][1], float)[tone] * shade
+        lum = np.eye(3)[tone] * lum[..., None] if colors == "tones" else lum[..., None] * np.clip(base.mean(-1, keepdims=True) / 90, .55, 1.1)
+    else:
+        lum = lum[..., None]
+    out[..., :3] = np.clip(np.array(base) + lum, 0, 255); out[..., 3] = {"lens": 90, "shade": 205}.get(pattern, 255)
     if pattern == "glass":  # clear, with a faint glint in two corners; the game drops anything fainter than 26
         across = np.add.outer((np.arange(h) + .5) / h, (np.arange(w) + .5) / w)
         out[..., 3] = np.where((across < .4) | (across > 1.6), 28, 0)
-    _painted[m, w, h] = out
+    _painted[m, w, h, colors] = out
     return out
 
 
@@ -118,7 +150,7 @@ def view(yaw, pitch, roll=0):
 LIGHT = np.array([-.25, .75, .6]) / np.linalg.norm([-.25, .75, .6])
 
 
-def render(items, V, scale, wh, center, only=None):
+def render(items, V, scale, wh, center, only=None, colors=None):
     """items: (part name, world offset, turn around the barrel axis). Returns an RGBA array; `center` is the world point in the middle of the image.
     only: the number of the one item to keep, without what the others hide of it."""
     W, H = wh
@@ -128,7 +160,7 @@ def render(items, V, scale, wh, center, only=None):
         for x in grown(name):
             for o, U, Vv, n, f in ((R @ o, R @ U, R @ Vv, R @ n, f) for o, U, Vv, n, f in quads(x)):
                 nn = V @ n
-                if nn[2] <= 1e-6 or x["m"] in ("glass", "lens") and abs(nn[2]) < .2:
+                if nn[2] <= 1e-6 or x["m"] in ("glass", "lens", "shade") and abs(nn[2]) < .2:
                     continue
                 p, u, v = V @ (o + np.array(off) - mid), V @ U, V @ Vv
                 px, py = W / 2 + p[0] * scale, H / 2 - p[1] * scale
@@ -146,7 +178,7 @@ def render(items, V, scale, wh, center, only=None):
                 k = (s >= 0) & (s < 1) & (t >= 0) & (t < 1) & (z > zb[y0:y1, x0:x1])
                 if not k.any():
                     continue
-                w, h = size(x, f); tex = paint(x["m"], w, h)
+                w, h = size(x, f); tex = paint(x["m"], w, h, colors)
                 c = tex[np.clip(((1 - t[k]) * h).astype(int), 0, h - 1), np.clip((s[k] * w).astype(int), 0, w - 1), :3].astype(float)
                 if x["m"] not in GLOWS:
                     c *= .66 + .48 * max(0, float(nn @ LIGHT))

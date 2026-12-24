@@ -1,0 +1,12 @@
+{
+  "type": "oa:gunsmithing",
+  "ingredients": [
+    {
+      "item": "#minecraft:wool",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "oa:shemagh"
+  }
+}
