@@ -3,14 +3,20 @@ package com.itmecasey.oa.bench;
 import com.itmecasey.barelycore.api.menu.BarelyCoreMenu;
 import com.itmecasey.oa.GunItem;
 import com.itmecasey.oa.ModContent;
+import com.itmecasey.oa.OaConfig;
 import com.itmecasey.oa.gun.GunBuild;
+import com.itmecasey.oa.gun.GunState;
 import com.itmecasey.oa.gun.PartTree;
+import com.itmecasey.oa.item.Magazines;
+import com.itmecasey.oa.recipe.GunsmithingRecipe;
+import com.itmecasey.oa.recipe.Pages;
 import java.util.List;
 import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Prediction;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
@@ -30,6 +36,10 @@ public class GunsmithMenu extends AbstractContainerMenu {
     private static final int MOUNT = 1;
     private static final int UNMOUNT = 2;
     private static final int MOVE = 3;
+    private static final int CLEAN = 4;
+    /** How much of a gun's wear one cleaning kit takes off. */
+    public static final float CLEANS = .5F;
+    private static final int MOST_AT_ONCE = 64;
     /** A button number is what to do, the spot, and an inventory slot or a second spot. */
     private static final int BITS = 13;
     private static final int MASK = (1 << BITS) - 1;
@@ -119,11 +129,68 @@ public class GunsmithMenu extends AbstractContainerMenu {
         return MOVE << 2 * BITS | from << BITS | to;
     }
 
+    public static int cleanButton(int inventorySlot) {
+        return CLEAN << 2 * BITS | inventorySlot;
+    }
+
+    public static boolean isCleaningKit(ItemStack stack) {
+        return stack.is(ModContent.items().get("cleaning_kit"));
+    }
+
+    /** Makes something from the inventory at the bench this player has open. */
+    public static void make(CraftPayload wanted, ServerPlayer player) {
+        GunsmithingRecipe recipe = Pages.recipe(player.level().getServer(), wanted.recipe());
+        if (recipe == null || !OaConfig.crafting.get() || !(player.containerMenu instanceof GunsmithMenu menu) || !menu.atBench() || !menu.stillValid(player) || player.isSpectator()) {
+            return;
+        }
+        int made = 0;
+        while (made < Math.min(wanted.times(), MOST_AT_ONCE) && recipe.pay(player.getInventory(), true)) {
+            made++;
+        }
+        for (int i = 0; i < made; i++) {
+            player.getInventory().placeItemBackInInventory(recipe.result().create(), Prediction.SERVER_ONLY);
+        }
+        if (made > 0) {
+            menu.sound("bench_make");
+            menu.broadcastChanges();
+        }
+    }
+
+    private void sound(String name) {
+        Player player = inventory.player;
+        player.level().playSound(null, player, ModContent.sound(name), SoundSource.PLAYERS, .7F, 1);
+    }
+
+    private void setGun(ItemStack gun) {
+        if (atBench()) {
+            bench.setItem(0, gun);
+        } else {
+            inventory.setItem(ref.slot(), gun);
+        }
+    }
+
+    private boolean clean(ItemStack gun, ItemStack kit) {
+        GunState state = GunItem.state(gun);
+        if (!atBench() || !isCleaningKit(kit) || state.wear() <= 0) {
+            return false;
+        }
+        kit.shrink(1);
+        ItemStack changed = gun.copy();
+        GunItem.setState(changed, state.withWear(state.wear() - CLEANS));
+        setGun(changed);
+        sound("clean");
+        broadcastChanges();
+        return true;
+    }
+
     @Override
     public boolean clickMenuButton(Player player, int id) {
         ItemStack gun = gun();
         if (gun.isEmpty() || id < 0) {
             return false;
+        }
+        if (id >> 2 * BITS == CLEAN) {
+            return (id & MASK) < 36 && clean(gun, inventory.getItem(id & MASK));
         }
         PartTree tree = GunItem.tree(gun);
         List<GunBuild.Spot> spots = GunBuild.spots(tree);
@@ -152,21 +219,11 @@ public class GunsmithMenu extends AbstractContainerMenu {
         if (change == null) {
             return false;
         }
+        Magazines.Changed changed = Magazines.apply(gun, change, used);
         used.shrink(1);
-        ItemStack changed = gun.copy();
-        if (change.gun().parts().isEmpty()) {
-            changed.remove(ModContent.PARTS);
-        } else {
-            changed.set(ModContent.PARTS, change.gun().parts());
-        }
-        if (atBench()) {
-            bench.setItem(0, changed);
-        } else {
-            inventory.setItem(ref.slot(), changed);
-        }
-        for (String part : change.removed()) {
-            inventory.placeItemBackInInventory(GunItem.stack(new PartTree(part)), Prediction.SERVER_ONLY);
-        }
+        setGun(changed.gun());
+        changed.removed().forEach(part -> inventory.placeItemBackInInventory(part, Prediction.SERVER_ONLY));
+        sound(action == UNMOUNT ? "bench_remove" : "bench_mount");
         broadcastChanges();
         return true;
     }

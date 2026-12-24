@@ -103,5 +103,8 @@
   "stats": {
     "weight": 0.19,
     "ergonomics": 2
-  }
+  },
+  "tags": [
+    "laser"
+  ]
 }

@@ -103,5 +103,8 @@
   "stats": {
     "weight": 0.14,
     "ergonomics": -1
-  }
+  },
+  "tags": [
+    "light"
+  ]
 }

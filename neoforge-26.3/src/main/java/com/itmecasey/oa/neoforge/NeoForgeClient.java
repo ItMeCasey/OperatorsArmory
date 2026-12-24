@@ -3,9 +3,14 @@ package com.itmecasey.oa.neoforge;
 import com.itmecasey.oa.GunItem;
 import com.itmecasey.oa.ModContent;
 import com.itmecasey.oa.client.AssembledModel;
+import com.itmecasey.oa.client.GunHands;
 import com.itmecasey.oa.client.OaClient;
+import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.model.HumanoidModel;
+import net.minecraft.client.renderer.state.level.PlayerRenderState;
+import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -13,6 +18,13 @@ import net.neoforged.bus.api.IEventBus; // core-bypass: Core has no hook for ite
 import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions; // core-bypass: Core has no hook for how an item is held
 import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent; // core-bypass: Core has no hook for how an item is held
 import net.neoforged.neoforge.client.event.RegisterItemModelsEvent; // core-bypass: Core has no hook for item model types
+import net.neoforged.neoforge.client.event.CalculatePlayerTurnEvent; // core-bypass: Core has no hook for it
+import net.neoforged.neoforge.client.event.ComputeFovModifierEvent; // core-bypass: Core has no hook for it
+import net.neoforged.neoforge.client.event.InputEvent; // core-bypass: Core has no hook for it
+import net.neoforged.neoforge.client.event.RenderGuiLayerEvent; // core-bypass: Core has no hook for it
+import net.neoforged.neoforge.client.event.ViewportEvent; // core-bypass: Core has no hook for it
+import net.neoforged.neoforge.client.gui.VanillaGuiLayers; // core-bypass: Core has no hook for it
+import net.neoforged.neoforge.common.NeoForge; // core-bypass: Core has no hooks for clicks, zoom or the crosshair
 import org.jspecify.annotations.Nullable;
 
 final class NeoForgeClient {
@@ -26,6 +38,37 @@ final class NeoForgeClient {
         // core-bypass: Core has no hook for how an item is held
         bus.addListener(RegisterClientExtensionsEvent.class, event -> event.registerItem(new GunHold(),
                 ModContent.items().values().stream().filter(GunItem.class::isInstance).toArray(Item[]::new)));
+        hands();
+    }
+
+    /** Aiming and firing hang on the mouse, the view and the crosshair, which Core has no hooks for. */
+    private static void hands() {
+        IEventBus game = NeoForge.EVENT_BUS; // core-bypass: Core has no hooks for clicks, zoom or the crosshair
+        game.addListener(InputEvent.InteractionKeyMappingTriggered.class, event -> { // core-bypass: Core has no hook for clicks
+            if (event.isAttack() && GunHands.onAttack() || event.isUseItem() && GunHands.onUse()) {
+                event.setSwingHand(false);
+                event.setCanceled(true);
+            }
+        });
+        game.addListener(InputEvent.MouseScrollingEvent.class, event -> { // core-bypass: Core has no hook for the wheel
+            if (GunHands.onScroll(event.getScrollDeltaY())) {
+                event.setCanceled(true);
+            }
+        });
+        // core-bypass: Core has no hook for how fast the mouse turns the view
+        game.addListener(CalculatePlayerTurnEvent.class, event -> {
+            GunHands.frame();
+            event.setMouseSensitivity(GunHands.sensitivity(event.getMouseSensitivity()));
+        });
+        // core-bypass: Core has no hooks for zoom
+        game.addListener(ViewportEvent.ComputeFov.class, event -> event.setFOV(GunHands.fov(event.getFOV(), event.getPartialTick())));
+        // core-bypass: Core has no hooks for zoom
+        game.addListener(ComputeFovModifierEvent.class, event -> event.setNewFovModifier(Mth.lerp(event.getFovScale(), 1, GunHands.walkingFov(event.getFovModifier()))));
+        game.addListener(RenderGuiLayerEvent.Pre.class, event -> { // core-bypass: Core has no hook for the crosshair
+            if (event.getName().equals(VanillaGuiLayers.CROSSHAIR) && GunHands.aim(1) > .3F) {
+                event.setCanceled(true);
+            }
+        });
     }
 
     /** A gun is held level in both hands; a bare receiver is carried like any item. */
@@ -33,6 +76,15 @@ final class NeoForgeClient {
         @Override
         public HumanoidModel.@Nullable ArmPose getArmPose(LivingEntity entity, InteractionHand hand, ItemStack stack) {
             return stack.has(ModContent.PARTS) ? HumanoidModel.ArmPose.CROSSBOW_HOLD : null;
+        }
+
+        @Override
+        public boolean applyForgeHandTransform(PoseStack pose, PlayerRenderState player, HumanoidArm arm, ItemStack stack, float partialTick, float equip, float swing) {
+            if (!stack.has(ModContent.PARTS)) {
+                return false;
+            }
+            GunHands.hold(pose, arm, stack, partialTick, equip);
+            return true;
         }
     }
 }

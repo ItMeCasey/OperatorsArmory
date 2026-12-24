@@ -1,0 +1,68 @@
+"""The guide book: chapters, words and which picture goes with them. Recipe pages are made from the recipe files, two to a page."""
+import goods
+from parts import PARTS
+
+# chapter: title, item on its button, pages of (key, title, picture, words). {headshot} is filled in from the config
+CHAPTERS = {
+    "start": ("Start", "guide_book", [
+        ("start.1", "Operator's Armory", "bench", "Every gun is built from parts. Put one on a Gunsmith Workbench to change them, and to make parts and ammunition."),
+        ("start.2", "Your First Gun", "craft", "The workbench has two tabs: Build and Craft. Make a receiver or frame, then the parts that fit it, and mount them until nothing is missing."),
+        ("start.3", "Found in Chests", None, "Ammunition, loose parts and now and then a worn gun turn up in dungeons, mineshafts, outposts, strongholds, temples and other chests all over the world.")]),
+    "guns": ("Guns", "iw4_lower", [
+        ("guns.iw4", "Ironworks IW-4", "iw4", "Fires 5.56x45mm, automatic or one shot at a time. Fast, flat and easy to control, with room for the most attachments."),
+        ("guns.zk47", "Zarya ZK-47", "zk47", "Fires 7.62x39mm, automatic or one shot at a time. Hits harder, kicks harder and takes neglect better than the others."),
+        ("guns.m9c", "Marek M9C", "m9c", "Fires 9x19mm, one shot at a time. Light and quick to aim. A small sight goes on the slide and a light under the frame.")]),
+    "building": ("Building", "iw4_upper", [
+        ("building.1", "Sockets", "socket", "Click a socket or a mounted part in the view to choose it. The list shows what you carry that fits. Point at a part to see how the numbers change."),
+        ("building.2", "Rails", "rails", "A rail has numbered positions. Choose a part from the list and click where it goes. Click it again to choose it, and another position to slide it there."),
+        ("building.3", "Field Strip", "strip", "The Field Strip key opens the gun in your hand. Sights, muzzle devices, magazines and what sits on the rails can be changed anywhere. The rest needs the workbench."),
+        ("building.4", "The Numbers", None, "Ergonomics: quicker aiming and reloading, tighter fire from the hip.\n\nRecoil: how far a shot moves your view up and to the side.\n\nVelocity: faster bullets fall less and hit harder.\n\nAccuracy: how far shots stray, in minutes of angle. Lower is better.\n\nWeight: slows you down.\n\nNoise: how far away monsters hear a shot.")]),
+    "ammo": ("Ammunition", "round_556_fmj", [
+        ("ammo.1", "Magazines", "magazine", "Click a magazine with rounds to load them, or hold the magazine and hold the use button. Right click it with an empty hand to take rounds out."),
+        ("ammo.2", "Mixed Loads", None, "A magazine takes any rounds of its caliber, in any order. The last one in is the first one out, so a few tracers at the bottom tell you when it is nearly empty.\n\nAn Ammo Box holds 512 rounds of one kind and fills magazines the same way."),
+        ("ammo.3", "Kinds of Rounds", None, "FMJ: the plain round.\n\nAP: goes through armor, but heats and wears the gun more.\n\nSubsonic: slow and quiet. With a suppressor hardly anything hears it.\n\nTracer: leaves a bright line.\n\nJHP: very hard on bare skin, very little against armor.")]),
+    "shooting": ("Shooting", "holo_sight", [
+        ("shooting.1", "Firing and Aiming", "aim", "The attack button fires, the use button aims. Crouch and stand still to shoot straighter. A hit to the head does {headshot} times the damage."),
+        ("shooting.2", "Scopes", "scope", "Turn the mouse wheel while aiming to change how far a scope magnifies. Bullets take time to arrive and fall on the way."),
+        ("shooting.3", "Reloading", None, "Reload puts in the fullest magazine you carry and gives the old one back. A round stays in the chamber, so reload before the gun is empty.\n\nCrouch or hold Shift with the Reload key to work the action by hand.\n\nFire Mode changes between automatic and single shots."),
+        ("shooting.4", "Lights and Lasers", "laser", "The Light and Laser key turns on what is mounted. A laser makes fire from the hip tighter."),
+        ("shooting.5", "Noise", None, "Monsters that hear a shot come to see what it was. A suppressor makes a gun much quieter, and subsonic rounds more so.")]),
+    "care": ("Care", "cleaning_kit", [
+        ("care.1", "Heat", None, "Firing heats the gun. A hot gun strays more and can jam. It cools by itself when you stop."),
+        ("care.2", "Wear", None, "Every shot wears the gun a little. Below 90% condition it can jam, and the lower it gets the more often.\n\nPut the gun on the workbench with a Cleaning Kit in your inventory and choose the kit from the list. One kit restores half."),
+        ("care.3", "Jams", None, "Misfire: the round did not go off.\n\nStovepipe: an empty case is stuck.\n\nBoth are cleared with the Reload key.\n\nDouble feed: two rounds are stuck. The first press takes the magazine out, the second clears the gun and the third loads it again.")]),
+    "recipes": ("Recipes", "gunsmith_workbench", [])}
+
+WORKBENCH = ("gunsmith_workbench", 1)
+
+
+def recipes(workbench):
+    """Every recipe of the mod as (result, count, nine cells of (item or tag, count))."""
+    out = [workbench, ("guide_book", 1, [("minecraft:book", 1), ("minecraft:gunpowder", 1)])]
+    out += [(n, count, list(cost.items())) for n, (count, cost) in goods.RECIPES.items()]
+    missing = [n for n in PARTS if n not in [r[0] for r in out]]
+    assert not missing, missing
+    return [{"result": f"oa:{n}", "count": c, "cells": [{"item": k, "count": v} for k, v in cells]} for n, c, cells in out]
+
+
+def book(workbench):
+    chapters = []
+    for key, (_, icon, pages) in CHAPTERS.items():
+        shown = [{"key": k, **({"picture": p} if p else {})} for k, _, p, _ in pages]
+        if key == "recipes":
+            every = recipes(workbench)
+            shown = [{"key": "recipes", "recipes": every[i:i + 2]} for i in range(0, len(every), 2)]
+        chapters.append({"key": key, "icon": f"oa:{icon}", "pages": shown})
+    return {"chapters": chapters}
+
+
+def words():
+    out = {f"book.oa.chapter.{k}": v[0] for k, v in CHAPTERS.items()} | {"book.oa.recipes.title": "Recipes"}
+    for _, _, pages in CHAPTERS.values():
+        for key, title, _, text in pages:
+            out |= {f"book.oa.{key}.title": title, f"book.oa.{key}": text}
+    return out
+
+
+def pictures():
+    return [p for _, _, pages in CHAPTERS.values() for _, _, p, _ in pages if p]

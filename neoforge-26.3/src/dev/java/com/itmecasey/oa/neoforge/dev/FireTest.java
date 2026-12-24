@@ -1,0 +1,410 @@
+package com.itmecasey.oa.neoforge.dev;
+
+import com.itmecasey.oa.GunItem;
+import com.itmecasey.oa.ModContent;
+import com.itmecasey.oa.bench.CraftPayload;
+import com.itmecasey.oa.bench.GunsmithMenu;
+import com.itmecasey.oa.bench.GunsmithRef;
+import com.itmecasey.oa.data.GunData;
+import com.itmecasey.oa.fire.Bullets;
+import com.itmecasey.oa.fire.InputPayload;
+import com.itmecasey.oa.fire.Noise;
+import com.itmecasey.oa.fire.Shooters;
+import com.itmecasey.oa.gun.GunBuild;
+import com.itmecasey.oa.gun.GunParts;
+import com.itmecasey.oa.gun.GunState;
+import com.itmecasey.oa.gun.PartTree;
+import com.itmecasey.oa.gun.Round;
+import com.itmecasey.oa.item.Rounds;
+import com.itmecasey.oa.recipe.GunsmithingRecipe;
+import com.itmecasey.oa.recipe.Pages;
+import java.util.Collections;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.function.BiConsumer;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.inventory.ClickAction;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.storage.loot.LootParams;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.common.util.FakePlayer;
+import net.neoforged.neoforge.common.util.FakePlayerFactory;
+
+/** Rounds, shooting, reloading, wear, crafting and loot, on a real server. */
+final class FireTest {
+    private static final String FMJ = "oa:round_556_fmj";
+
+    private final BiConsumer<String, Boolean> check;
+    private final MinecraftServer server;
+    private final ServerLevel level;
+    private final FakePlayer player;
+    private long time;
+
+    FireTest(MinecraftServer server, BiConsumer<String, Boolean> check) {
+        this.server = server;
+        this.check = check;
+        this.level = server.overworld();
+        this.player = FakePlayerFactory.getMinecraft(level);
+        this.time = level.getGameTime() + 1000;
+    }
+
+    private void ticks(int n) {
+        for (int i = 0; i < n; i++) {
+            server.getWorldData().overworldData().setGameTime(++time);
+            Shooters.tick(player);
+            Bullets.tick();
+        }
+    }
+
+    private static ItemStack item(String name, int count) {
+        return new ItemStack(ModContent.items().get(name), count);
+    }
+
+    private ItemStack gun() {
+        return player.getMainHandItem();
+    }
+
+    private void hold(String build) {
+        Shooters.leave(player);
+        player.getInventory().clearContent();
+        player.getInventory().setSelectedSlot(0);
+        player.getInventory().setItem(0, GunItem.loaded(GunParts.builds().get(build)));
+    }
+
+    private void press(int held, int act) {
+        Shooters.input(new InputPayload(held, act), player);
+    }
+
+    private Mob target(EntityType<? extends Mob> type, double distance) {
+        Mob mob = type.create(level, EntitySpawnReason.COMMAND);
+        mob.setNoAi(true);
+        mob.setNoGravity(true);
+        mob.setPos(player.getX(), player.getY(), player.getZ() + distance);
+        level.addFreshEntity(mob);
+        return mob;
+    }
+
+    private void look(Vec3 at) {
+        Vec3 way = at.subtract(player.getEyePosition());
+        player.setYRot((float) Math.toDegrees(Math.atan2(-way.x, way.z)));
+        player.setXRot((float) -Math.toDegrees(Math.atan2(way.y, way.horizontalDistance())));
+    }
+
+    private int rounds() {
+        int n = 0;
+        for (int i = 0; i < 36; i++) {
+            ItemStack stack = player.getInventory().getItem(i);
+            n += Round.of(Rounds.id(stack)) != null ? stack.getCount() : Rounds.in(stack).size();
+            if (stack.getItem() instanceof GunItem) {
+                n += GunItem.state(stack).rounds().size() + (GunItem.state(stack).chamber().isEmpty() ? 0 : 1);
+            }
+        }
+        return n;
+    }
+
+    void run() {
+        ticks(1);
+        level.addNewPlayer(player);
+        player.setGameMode(GameType.SURVIVAL);
+        player.setPos(8.5, 220, 8.5);
+        player.setOnGround(true);
+        for (int z = 0; z < 6; z++) {
+            level.getChunk(0, z);
+        }
+        loading();
+        shooting();
+        reloading();
+        jams();
+        bench();
+        data();
+        loot();
+        player.getInventory().clearContent();
+        Shooters.leave(player);
+        player.discard();
+    }
+
+    private void loading() {
+        ItemStack magazine = item("iw4_magazine", 1);
+        ItemStack loose = item("round_556_fmj", 64);
+        check.accept("a magazine fills from loose rounds", Rounds.move(loose, magazine, 99) == 30 && loose.getCount() == 34 && Rounds.in(magazine).size() == 30);
+        check.accept("a full magazine takes no more", Rounds.move(loose, magazine, 1) == 0 && loose.getCount() == 34);
+        check.accept("a magazine refuses another caliber", Rounds.move(item("round_9_fmj", 5), item("iw4_magazine", 1), 5) == 0);
+        ItemStack mixed = item("iw4_magazine", 1);
+        Rounds.move(item("round_556_tracer", 5), mixed, 3);
+        Rounds.move(item("round_556_ap", 5), mixed, 2);
+        check.accept("the last round in is on top", Rounds.in(mixed).equals(List.of("oa:round_556_tracer", "oa:round_556_tracer", "oa:round_556_tracer", "oa:round_556_ap", "oa:round_556_ap")));
+        ItemStack out = Rounds.takeTop(mixed);
+        check.accept("rounds come out by kind from the top", out.is(ModContent.items().get("round_556_ap")) && out.getCount() == 2 && Rounds.in(mixed).size() == 3);
+        ItemStack box = item("ammo_box", 1);
+        for (int i = 0; i < 10; i++) {
+            Rounds.move(item("round_9_fmj", 64), box, 64);
+        }
+        check.accept("a box holds 512 of one kind", Rounds.in(box).size() == 512 && Rounds.move(item("round_9_jhp", 1), item("ammo_box", 1), 1) == 1 && Rounds.move(item("round_9_jhp", 1), box, 1) == 0);
+        ItemStack pistol = item("m9c_magazine", 1);
+        check.accept("a box fills a magazine", Rounds.move(box, pistol, 99) == 17 && Rounds.in(box).size() == 495);
+
+        player.getInventory().clearContent();
+        player.getInventory().setSelectedSlot(0);
+        player.getInventory().setItem(0, item("iw4_magazine", 1));
+        player.getInventory().setItem(5, item("round_556_fmj", 3));
+        var menu = player.inventoryMenu;
+        var slot = menu.slots.stream().filter(s -> s.container == player.getInventory() && s.getContainerSlot() == 0).findFirst().orElseThrow();
+        ItemStack carried = item("round_556_fmj", 10);
+        menu.setCarried(carried);
+        check.accept("clicking rounds on a magazine loads it", slot.getItem().getItem().overrideOtherStackedOnMe(slot.getItem(), carried, slot, ClickAction.PRIMARY, player,
+                net.minecraft.world.entity.SlotAccess.of(menu::getCarried, menu::setCarried)) && Rounds.in(slot.getItem()).size() == 10 && carried.isEmpty());
+        menu.setCarried(ItemStack.EMPTY);
+        ItemStack held = player.getMainHandItem();
+        held.getItem().use(level, player, net.minecraft.world.InteractionHand.MAIN_HAND);
+        for (int i = 0; i < 40 && player.isUsingItem(); i++) {
+            held.getItem().onUseTick(level, player, held, player.getUseItemRemainingTicks() - i);
+        }
+        check.accept("holding use loads from the inventory", Rounds.in(player.getMainHandItem()).size() == 13 && player.getInventory().getItem(5).isEmpty() && !player.isUsingItem());
+        player.stopUsingItem();
+    }
+
+    private void shooting() {
+        hold("iw4");
+        Mob zombie = target(EntityTypes.ZOMBIE, 20);
+        look(zombie.position().add(0, 1, 0));
+        press(InputPayload.AIM | InputPayload.PULLED, -1);
+        ticks(1);
+        GunState state = GunItem.state(gun());
+        check.accept("one pull fires one shot", state.rounds().size() == 29 && state.chamber().equals(FMJ));
+        float body = zombie.getMaxHealth() - zombie.getHealth();
+        check.accept("a shot at 20 blocks hits: " + body, body > 5 && body < 9);
+        check.accept("firing heats and wears the gun", state.heat() > 0 && state.wear() > 0);
+        zombie.setHealth(20);
+        look(zombie.getEyePosition());
+        press(InputPayload.AIM | InputPayload.PULLED, -1);
+        ticks(3);
+        float head = zombie.getMaxHealth() - zombie.getHealth();
+        check.accept("a head shot does twice as much right after: " + head, Math.abs(head / body - 2) < .1);
+        zombie.setHealth(20);
+        zombie.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.DIAMOND_CHESTPLATE));
+        zombie.setItemSlot(EquipmentSlot.LEGS, new ItemStack(Items.DIAMOND_LEGGINGS));
+        look(zombie.position().add(0, 1, 0));
+        zombie.tick();
+        float[] through = new float[2];
+        for (int i = 0; i < 2; i++) {
+            GunItem.setState(gun(), GunItem.state(gun()).withChamber(i == 0 ? FMJ : "oa:round_556_ap"));
+            zombie.setHealth(20);
+            press(InputPayload.AIM | InputPayload.PULLED, -1);
+            ticks(3);
+            through[i] = 20 - zombie.getHealth();
+        }
+        check.accept("armor stops FMJ better than AP: " + through[0] + " " + through[1], through[0] > 0 && through[0] < body * .75 && through[1] > through[0]);
+        check.accept("armor is worn by bullets", zombie.getItemBySlot(EquipmentSlot.CHEST).isDamaged());
+        zombie.discard();
+
+        Mob far = target(EntityTypes.ZOMBIE, 60);
+        look(far.position().add(0, 1, 0));
+        hold("iw4");
+        float near = body;
+        for (int i = 0; i < 12 && far.getHealth() == far.getMaxHealth(); i++) {
+            press(InputPayload.AIM | InputPayload.PULLED, -1);
+            ticks(6);
+        }
+        float less = far.getMaxHealth() - far.getHealth();
+        check.accept("far shots do less: " + less, less > 0 && less < near);
+        far.discard();
+
+        level.setBlockAndUpdate(new BlockPos(8, 221, 14), Blocks.STONE.defaultBlockState());
+        Mob behind = target(EntityTypes.ZOMBIE, 8);
+        look(new Vec3(8.5, 221.6, 14));
+        press(InputPayload.AIM | InputPayload.PULLED, -1);
+        ticks(4);
+        check.accept("a wall stops bullets", behind.getHealth() == behind.getMaxHealth());
+        behind.discard();
+        level.setBlockAndUpdate(new BlockPos(8, 221, 14), Blocks.AIR.defaultBlockState());
+
+        hold("iw4");
+        player.setXRot(-60);
+        press(InputPayload.TRIGGER, -1);
+        ticks(20);
+        int fired = 30 - GunItem.state(gun()).rounds().size();
+        check.accept("800 rounds a minute in one second: " + fired, fired >= 13 && fired <= 14);
+        press(InputPayload.TRIGGER, InputPayload.Act.MODE.ordinal());
+        int left = GunItem.state(gun()).rounds().size();
+        ticks(20);
+        check.accept("in semi a held trigger fires nothing", GunItem.mode(GunItem.tree(gun()), GunItem.state(gun())).equals("semi") && GunItem.state(gun()).rounds().size() == left);
+        press(0, -1);
+        ticks(800);
+        check.accept("the gun cools", GunItem.state(gun()).heatNow(level.getGameTime()) == 0);
+
+        Mob listener = target(EntityTypes.ZOMBIE, 30);
+        listener.setNoAi(false);
+        press(InputPayload.PULLED, -1);
+        ticks(1);
+        check.accept("a monster hears the shot", Noise.searching() > 0);
+        listener.discard();
+        ticks(1);
+        check.accept("a gun slows its holder", player.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED).getModifier(ModContent.id("gun_weight")) != null);
+        player.getInventory().setItem(0, ItemStack.EMPTY);
+        ticks(1);
+        check.accept("and no longer when it is put away", player.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED).getModifier(ModContent.id("gun_weight")) == null);
+        player.getInventory().setItem(0, GunItem.stack(new PartTree("oa:iw4_lower", Map.of("mag", new PartTree("oa:iw4_magazine")))));
+        GunItem.setState(gun(), GunState.EMPTY.withChamber(FMJ));
+        press(InputPayload.PULLED, -1);
+        ticks(1);
+        check.accept("a gun without its parts does not fire", GunItem.state(gun()).chamber().equals(FMJ));
+        player.setXRot(0);
+    }
+
+    private void reloading() {
+        hold("iw4");
+        GunItem.setState(gun(), GunItem.state(gun()).withRounds(Collections.nCopies(4, FMJ)));
+        player.getInventory().setItem(9, Rounds.full("oa:iw4_magazine", "oa:round_556_ap"));
+        player.getInventory().setItem(10, Rounds.full("oa:zk47_magazine", "oa:round_762_fmj"));
+        int before = rounds();
+        press(0, InputPayload.Act.RELOAD.ordinal());
+        check.accept("a reload takes time", Shooters.doing(player) == Shooters.Doing.RELOAD && GunItem.state(gun()).rounds().size() == 4);
+        press(InputPayload.PULLED, -1);
+        ticks(3);
+        check.accept("nothing fires during it", rounds() == before);
+        ticks(80);
+        check.accept("the full magazine is in", GunItem.state(gun()).rounds().size() == 30 && GunItem.state(gun()).rounds().getLast().equals("oa:round_556_ap"));
+        check.accept("the old one is back with its rounds", rounds() == before
+                && java.util.stream.IntStream.range(1, 36).mapToObj(i -> player.getInventory().getItem(i)).anyMatch(s -> s.is(ModContent.items().get("iw4_magazine")) && Rounds.in(s).size() == 4));
+        press(0, InputPayload.Act.RELOAD.ordinal());
+        check.accept("a full gun does not reload", Shooters.doing(player) == Shooters.Doing.NOTHING);
+        GunItem.setState(gun(), GunItem.state(gun()).withRounds(List.of()));
+        press(0, InputPayload.Act.RELOAD.ordinal());
+        player.getInventory().setSelectedSlot(3);
+        ticks(2);
+        player.getInventory().setSelectedSlot(0);
+        ticks(80);
+        check.accept("putting the gun away stops a reload", GunItem.state(gun()).rounds().isEmpty());
+        GunItem.setState(gun(), GunItem.state(gun()).withRounds(List.of(FMJ, FMJ)).withChamber("oa:round_556_ap"));
+        before = rounds();
+        press(0, InputPayload.Act.RACK.ordinal());
+        ticks(20);
+        check.accept("racking gives the chambered round back", rounds() == before && GunItem.state(gun()).chamber().equals(FMJ) && GunItem.state(gun()).rounds().size() == 1);
+    }
+
+    private void jams() {
+        hold("zk47");
+        GunItem.setState(gun(), GunItem.state(gun()).withJam(GunState.Jam.STOVEPIPE).withChamber(""));
+        player.setXRot(-60);
+        press(InputPayload.PULLED, -1);
+        ticks(1);
+        check.accept("a jammed gun does not fire", GunItem.state(gun()).rounds().size() == 30);
+        press(0, InputPayload.Act.RELOAD.ordinal());
+        ticks(20);
+        check.accept("reload clears a stovepipe", GunItem.state(gun()).jam() == GunState.Jam.NONE && !GunItem.state(gun()).chamber().isEmpty());
+        GunItem.setState(gun(), GunItem.state(gun()).withJam(GunState.Jam.DOUBLE_FEED).withChamber(""));
+        int before = rounds();
+        press(0, InputPayload.Act.RACK.ordinal());
+        check.accept("a double feed cannot be racked", Shooters.doing(player) == Shooters.Doing.NOTHING);
+        for (int i = 0; i < 3; i++) {
+            press(0, InputPayload.Act.RELOAD.ordinal());
+            ticks(90);
+        }
+        check.accept("three presses clear a double feed", GunItem.state(gun()).jam() == GunState.Jam.NONE && !GunItem.state(gun()).chamber().isEmpty() && rounds() == before);
+        hold("zk47");
+        int jammed = 0;
+        for (int i = 0; i < 400; i++) {
+            GunItem.setState(gun(), GunItem.loaded(GunParts.builds().get("zk47")).get(ModContent.STATE).withWear(.9F));
+            press(InputPayload.PULLED, -1);
+            ticks(3);
+            jammed += GunItem.state(gun()).jam() == GunState.Jam.NONE ? 0 : 1;
+        }
+        check.accept("a worn out gun jams now and then: " + jammed + " of 400", jammed > 0 && jammed < 60);
+        player.setXRot(0);
+    }
+
+    private void bench() {
+        BlockPos pos = new BlockPos(6, 220, 6);
+        level.setBlockAndUpdate(pos, ModContent.BENCH.defaultBlockState());
+        ModContent.BENCH.setPlacedBy(level, pos, level.getBlockState(pos), null, ItemStack.EMPTY);
+        var entity = (com.itmecasey.oa.bench.GunsmithWorkbenchBlockEntity) level.getBlockEntity(pos);
+        player.getInventory().clearContent();
+        GunsmithMenu menu = new GunsmithMenu(1, player.getInventory(), new GunsmithRef(Optional.of(pos), -1));
+        entity.container().setItem(0, GunItem.loaded(GunParts.builds().get("iw4")));
+        int mag = GunBuild.spots(GunItem.tree(entity.gun())).stream().map(GunBuild.Spot::path).toList().indexOf(List.of("mag"));
+        menu.clickMenuButton(player, GunsmithMenu.unmountButton(mag));
+        check.accept("a magazine keeps its rounds when it comes off", rounds() == 30 && GunItem.state(entity.gun()).rounds().isEmpty() && GunItem.state(entity.gun()).chamber().equals(FMJ));
+        int at = java.util.stream.IntStream.range(0, 36).filter(i -> !player.getInventory().getItem(i).isEmpty()).findFirst().orElse(0);
+        mag = GunBuild.spots(GunItem.tree(entity.gun())).stream().map(GunBuild.Spot::path).toList().indexOf(List.of("mag"));
+        menu.clickMenuButton(player, GunsmithMenu.mountButton(mag, at));
+        check.accept("and when it goes back on", rounds() == 0 && GunItem.state(entity.gun()).rounds().size() == 30);
+        ItemStack worn = entity.gun().copy();
+        GunItem.setState(worn, GunItem.state(worn).withWear(.8F));
+        entity.container().setItem(0, worn);
+        player.getInventory().setItem(4, item("cleaning_kit", 2));
+        check.accept("a cleaning kit restores half", menu.clickMenuButton(player, GunsmithMenu.cleanButton(4)) && Math.abs(GunItem.state(entity.gun()).wear() - .3) < 1e-4
+                && player.getInventory().getItem(4).getCount() == 1);
+        menu.clickMenuButton(player, GunsmithMenu.cleanButton(4));
+        check.accept("a clean gun takes no kit", GunItem.state(entity.gun()).wear() == 0 && !menu.clickMenuButton(player, GunsmithMenu.cleanButton(4)));
+
+        long made = server.getRecipeManager().getRecipes().stream().filter(r -> r.value() instanceof GunsmithingRecipe).count();
+        check.accept("everything can be made: " + made, made == GunParts.all().size() + Round.all().size() + 2 && Pages.collect(server).size() == made);
+        player.getInventory().clearContent();
+        player.containerMenu = menu;
+        player.getInventory().setItem(0, new ItemStack(Items.COPPER_INGOT, 5));
+        player.getInventory().setItem(1, new ItemStack(Items.GUNPOWDER, 5));
+        player.getInventory().setItem(2, new ItemStack(Items.IRON_NUGGET, 20));
+        GunsmithMenu.make(new CraftPayload(ModContent.id("gunsmithing/round_556_fmj"), 64), player);
+        check.accept("making all uses what is there", rounds() == 32 && player.getInventory().getItem(0).getCount() == 1 && player.getInventory().getItem(2).getCount() == 12);
+        GunsmithMenu.make(new CraftPayload(ModContent.id("gunsmithing/round_556_fmj"), 1), player);
+        GunsmithMenu.make(new CraftPayload(Identifier.withDefaultNamespace("bow"), 1), player);
+        check.accept("nothing is made without the ingredients", rounds() == 32);
+        player.containerMenu = player.inventoryMenu;
+        level.removeBlock(pos, false);
+    }
+
+    private void data() {
+        String changed = GunParts.shipped("round", FMJ).toString().replace("\"damage\":8", "\"damage\":20");
+        GunData.script("round", FMJ, changed);
+        check.accept("a pack or script can change a round", Round.of(FMJ).damage() == 20);
+        GunData.script("round", FMJ, null);
+        check.accept("and it goes back", Round.of(FMJ).damage() == 8);
+        GunData.script("gun_part", "oa:suppressor", "{\"slots\": 3}");
+        check.accept("a broken part file changes nothing", GunParts.all().get("oa:suppressor").has("suppressor"));
+        GunData.script("gun_part", "oa:suppressor", null);
+    }
+
+    private void loot() {
+        LootParams params = new LootParams.Builder(level).withParameter(LootContextParams.ORIGIN, player.position()).create(LootContextParamSets.CHEST);
+        var armory = server.reloadableRegistries().getLootTable(ResourceKey.create(Registries.LOOT_TABLE, ModContent.id("chests/armory")));
+        int guns = 0;
+        int all = 0;
+        for (int i = 0; i < 300; i++) {
+            for (ItemStack stack : armory.getRandomItems(params, i)) {
+                all++;
+                if (GunItem.isGun(stack)) {
+                    guns++;
+                    if (!GunBuild.missing(GunItem.tree(stack)).isEmpty() || GunItem.state(stack).wear() == 0) {
+                        guns = -1000;
+                    }
+                }
+            }
+        }
+        check.accept("chests hold ammunition, parts and whole used guns: " + all + " items, " + guns + " guns", all > 300 && guns > 5 && guns < 60);
+        for (String chest : GunParts.lootChests()) {
+            var table = server.reloadableRegistries().getLootTable(ResourceKey.create(Registries.LOOT_TABLE, Identifier.withDefaultNamespace("chests/" + chest)));
+            int found = 0;
+            for (int i = 0; i < 60; i++) {
+                found += table.getRandomItems(params, i).stream().anyMatch(s -> BuiltInRegistries.ITEM.getKey(s.getItem()).getNamespace().equals("oa")) ? 1 : 0;
+            }
+            check.accept(chest + " can hold something: " + found + " of 60", found > 2 && found < 58);
+        }
+    }
+}

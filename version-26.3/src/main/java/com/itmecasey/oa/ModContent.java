@@ -4,10 +4,20 @@ import com.itmecasey.barelycore.api.registration.BarelyCoreRegistrations;
 import com.itmecasey.oa.bench.GunsmithWorkbenchBlock;
 import com.itmecasey.oa.bench.GunsmithWorkbenchBlockEntity;
 import com.itmecasey.oa.gun.GunParts;
+import com.itmecasey.oa.gun.GunState;
 import com.itmecasey.oa.gun.PartTree;
+import com.itmecasey.oa.gun.Round;
+import com.itmecasey.oa.guide.GuideBookItem;
+import com.itmecasey.oa.item.AmmoBoxItem;
+import com.itmecasey.oa.item.HolderItem;
+import com.itmecasey.oa.item.RoundItem;
+import com.itmecasey.oa.item.Rounds;
+import com.itmecasey.oa.recipe.GunsmithingRecipe;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.TreeMap;
 import net.minecraft.core.component.DataComponentType;
@@ -15,8 +25,12 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.crafting.RecipeSerializer;
+import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -34,6 +48,44 @@ public final class ModContent {
     public static final DataComponentType<Map<String, PartTree>> PARTS = DataComponentType.<Map<String, PartTree>>builder()
             .persistent(PARTS_CODEC).networkSynchronized(ByteBufCodecs.fromCodec(PARTS_CODEC)).build();
 
+    /** The rounds in a magazine or a box, the one on top last. */
+    public static final DataComponentType<List<String>> ROUNDS = DataComponentType.<List<String>>builder()
+            .persistent(Rounds.CODEC).networkSynchronized(ByteBufCodecs.fromCodec(Rounds.CODEC)).ignoreSwapAnimation().build();
+
+    private static final Codec<GunState.Jam> JAM = Codec.STRING.xmap(name -> {
+        for (GunState.Jam jam : GunState.Jam.values()) {
+            if (jam.name().equalsIgnoreCase(name)) {
+                return jam;
+            }
+        }
+        return GunState.Jam.NONE;
+    }, jam -> jam.name().toLowerCase(Locale.ROOT));
+
+    private static final Codec<GunState> STATE_CODEC = RecordCodecBuilder.create(i -> i.group(
+            Rounds.CODEC.optionalFieldOf("rounds", List.of()).forGetter(GunState::rounds),
+            Codec.STRING.optionalFieldOf("chamber", "").forGetter(GunState::chamber),
+            JAM.optionalFieldOf("jam", GunState.Jam.NONE).forGetter(GunState::jam),
+            Codec.floatRange(0, 1).optionalFieldOf("heat", 0F).forGetter(GunState::heat),
+            Codec.LONG.optionalFieldOf("heat_at", 0L).forGetter(GunState::heatAt),
+            Codec.floatRange(0, 1).optionalFieldOf("wear", 0F).forGetter(GunState::wear),
+            Codec.INT.optionalFieldOf("mode", 0).forGetter(GunState::mode),
+            Codec.BOOL.optionalFieldOf("lamp", false).forGetter(GunState::lamp)).apply(i, GunState::new));
+
+    /** What changes while a gun is used. Firing must not look like the gun was swapped for another. */
+    public static final DataComponentType<GunState> STATE = DataComponentType.<GunState>builder()
+            .persistent(STATE_CODEC).networkSynchronized(ByteBufCodecs.fromCodec(STATE_CODEC)).ignoreSwapAnimation().build();
+
+    public static final RecipeSerializer<GunsmithingRecipe> GUNSMITHING_SERIALIZER = new RecipeSerializer<>(GunsmithingRecipe.CODEC, GunsmithingRecipe.STREAM);
+    public static final RecipeType<GunsmithingRecipe> GUNSMITHING = new RecipeType<>() {
+        @Override
+        public String toString() {
+            return "oa:gunsmithing";
+        }
+    };
+    public static final ResourceKey<DamageType> BULLET = ResourceKey.create(Registries.DAMAGE_TYPE, id("bullet"));
+
+    private static final Map<String, SoundEvent> SOUNDS = new LinkedHashMap<>();
+
     public static final String WORKBENCH = "gunsmith_workbench";
 
     public static final GunsmithWorkbenchBlock BENCH = new GunsmithWorkbenchBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, id(WORKBENCH)))
@@ -44,18 +96,35 @@ public final class ModContent {
 
     static {
         ITEMS.put(WORKBENCH, new BlockItem(BENCH, new Item.Properties().setId(ResourceKey.create(Registries.ITEM, id(WORKBENCH))).useBlockDescriptionPrefix()));
-        GunParts.all().values().forEach(part -> {
+        SoundNames.ALL.forEach(name -> SOUNDS.put(name, SoundEvent.createVariableRangeEvent(id(name))));
+        ITEMS.put("guide_book", new GuideBookItem(properties("guide_book").stacksTo(1)));
+        GunParts.builtIn().values().forEach(part -> {
             String name = part.id().substring(part.id().indexOf(':') + 1);
-            Item.Properties properties = new Item.Properties().setId(ResourceKey.create(Registries.ITEM, id(name)));
-            ITEMS.put(name, part.isRoot() ? new GunItem(properties.stacksTo(1)) : new Item(properties.stacksTo(16)));
+            ITEMS.put(name, part.isRoot() ? new GunItem(properties(name).stacksTo(1)) : part.capacity() > 0 ? new HolderItem(properties(name).stacksTo(1)) : new Item(properties(name).stacksTo(16)));
         });
+        for (String round : Round.builtIn().keySet()) {
+            String name = round.substring(round.indexOf(':') + 1);
+            ITEMS.put(name, new RoundItem(properties(name)));
+        }
+        ITEMS.put("ammo_box", new AmmoBoxItem(properties("ammo_box").stacksTo(1)));
+        ITEMS.put("cleaning_kit", new Item(properties("cleaning_kit").stacksTo(16)));
     }
 
     private ModContent() {
     }
 
+    private static Item.Properties properties(String name) {
+        return new Item.Properties().setId(ResourceKey.create(Registries.ITEM, id(name)));
+    }
+
+    public static SoundEvent sound(String name) {
+        SoundEvent sound = SOUNDS.get(name);
+        // a gun a datapack or a script added has no sound of its own
+        return sound == null ? SOUNDS.get("shot_iw4") : sound;
+    }
+
     public static Identifier id(String path) {
-        return Identifier.fromNamespaceAndPath(ModInfo.ID, path);
+        return Ids.id(path);
     }
 
     public static synchronized BlockEntityType<GunsmithWorkbenchBlockEntity> benchType() {

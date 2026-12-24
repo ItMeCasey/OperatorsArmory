@@ -136,5 +136,7 @@
   "stats": {
     "weight": 0.13,
     "ergonomics": -2
-  }
+  },
+  "caliber": "5.56x45",
+  "capacity": 30
 }

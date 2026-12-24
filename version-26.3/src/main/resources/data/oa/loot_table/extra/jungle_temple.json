@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": 1,
+      "condition": {
+        "type": "minecraft:all_of",
+        "terms": [
+          {
+            "type": "oa:loot_enabled"
+          },
+          {
+            "type": "minecraft:random_chance",
+            "chance": 0.25
+          }
+        ]
+      },
+      "entries": [
+        {
+          "type": "minecraft:loot_table",
+          "value": "oa:chests/armory"
+        }
+      ]
+    }
+  ],
+  "random_sequence": "oa:extra/jungle_temple"
+}

@@ -9,9 +9,11 @@ import org.jspecify.annotations.Nullable;
  * What a part is: the slots it fits, and where other parts mount on it. Positions are in units of 15 mm from the part's own seam:
  * -Z is the muzzle, +Y up, +X the right side. {@code gun} is set only on the part a gun is built on, {@code length} only on barrels and
  * handguards, {@code clamp} only on parts that go on rails. {@code encloses} are the slots whose parts may sit inside this one.
+ * {@code caliber} is what a gun fires and what a magazine takes; {@code capacity} is set only on magazines.
  */
 public record GunPart(String id, String gun, List<String> slots, Map<String, Socket> sockets, Map<String, Rail> rails, float length, @Nullable Clamp clamp,
-        Set<String> encloses, List<Bounds> solid, Bounds bounds, Map<String, Float> stats) {
+        Set<String> encloses, List<Bounds> solid, Bounds bounds, Map<String, Float> stats, String caliber, int capacity, List<String> modes, @Nullable Sight sight,
+        @Nullable View view, Set<String> tags) {
     /** What separates a rail's name from the position on it, as in {@code top@3}. */
     public static final char POSITION = '@';
 
@@ -34,6 +36,14 @@ public record GunPart(String id, String gun, List<String> slots, Map<String, Soc
 
     /** The side of the part that grips the rail, and how far the grip reaches in front of the seam and behind it. */
     public record Clamp(Face faces, float from, float to) {
+    }
+
+    /** Where the eye goes to look through the part, and how many times larger things look through it. */
+    public record Sight(float x, float y, float z, float zoom) {
+    }
+
+    /** How the holder sees the gun: where its seam is from the hand, in units, and how large it is drawn. */
+    public record View(float x, float y, float z, float scale) {
     }
 
     /** The space something takes up, from the part's seam. */
@@ -84,6 +94,10 @@ public record GunPart(String id, String gun, List<String> slots, Map<String, Soc
 
     public float stat(String name) {
         return stats.getOrDefault(name, 0F);
+    }
+
+    public boolean has(String tag) {
+        return tags.contains(tag);
     }
 
     public boolean isRoot() {

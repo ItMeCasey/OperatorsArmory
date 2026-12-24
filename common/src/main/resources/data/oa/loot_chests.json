@@ -1,0 +1,19 @@
+{
+  "chests": [
+    "simple_dungeon",
+    "abandoned_mineshaft",
+    "pillager_outpost",
+    "village/village_weaponsmith",
+    "stronghold_corridor",
+    "desert_pyramid",
+    "jungle_temple",
+    "shipwreck_supply",
+    "underwater_ruin_big",
+    "woodland_mansion",
+    "bastion_other",
+    "bastion_treasure",
+    "nether_bridge",
+    "end_city_treasure",
+    "ancient_city"
+  ]
+}

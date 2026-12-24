@@ -1,0 +1,98 @@
+package com.itmecasey.oa.client;
+
+import com.itmecasey.barelycore.api.client.Canvas;
+import com.itmecasey.oa.GunItem;
+import com.itmecasey.oa.ModInfo;
+import com.itmecasey.oa.OaConfig;
+import com.itmecasey.oa.gun.GunBuild;
+import com.itmecasey.oa.gun.GunPart;
+import com.itmecasey.oa.gun.GunState;
+import com.itmecasey.oa.gun.Handling;
+import com.itmecasey.oa.gun.PartTree;
+import com.itmecasey.oa.gun.Round;
+import com.itmecasey.oa.item.Rounds;
+import java.util.Locale;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.network.chat.Component;
+import net.minecraft.util.ARGB;
+import net.minecraft.world.item.ItemStack;
+
+/** The rounds left and what is wrong with the gun, in the bottom right corner, and the view through a scope. */
+final class GunHud {
+    private static final int WHITE = 0xFFFFFFFF;
+    private static final int MUTED = 0xFFB8BCC4;
+    private static final int RED = 0xFFE0563C;
+    private static final int AMBER = 0xFFF0A83C;
+    private static final int BLACK = 0xFF000000;
+
+    private GunHud() {
+    }
+
+    static void draw(Canvas canvas, float partialTick) {
+        Minecraft minecraft = Minecraft.getInstance();
+        LocalPlayer player = minecraft.player;
+        if (!GunHands.holding(player)) {
+            return;
+        }
+        int width = canvas.raw().guiWidth();
+        int height = canvas.raw().guiHeight();
+        if (GunHands.scoped(partialTick)) {
+            scope(canvas, width, height);
+        }
+        if (OaConfig.hud.get()) {
+            rounds(canvas, player, width - 8, height - 8);
+        }
+    }
+
+    private static void scope(Canvas canvas, int width, int height) {
+        int size = Math.min(width, height);
+        int left = (width - size) / 2;
+        int top = (height - size) / 2;
+        canvas.fill(0, 0, left, height, BLACK);
+        canvas.fill(left + size, 0, width, height, BLACK);
+        canvas.fill(left, 0, left + size, top, BLACK);
+        canvas.fill(left, top + size, left + size, height, BLACK);
+        canvas.image(ModInfo.ID, "textures/gui/scope.png", left, top, size, size, 512, WHITE);
+        Component zoom = Component.literal(String.format(Locale.ROOT, "%.0f\u00d7", GunHands.magnification()));
+        canvas.raw().text(canvas.font(), zoom, width / 2 + size / 4, height / 2 + size / 4, MUTED, false);
+    }
+
+    private static void rounds(Canvas canvas, LocalPlayer player, int right, int bottom) {
+        ItemStack gun = player.getMainHandItem();
+        GunState state = GunItem.state(gun);
+        PartTree tree = GunItem.tree(gun);
+        GunPart magazine = GunItem.magazine(tree);
+        Component mode = Component.translatable("mode.oa." + GunItem.mode(tree, state));
+        line(canvas, mode, right, bottom - 9, MUTED);
+        String next = !state.chamber().isEmpty() ? state.chamber() : state.rounds().isEmpty() ? "" : state.rounds().getLast();
+        if (Round.of(next) != null) {
+            line(canvas, Rounds.name(next), right, bottom - 20, MUTED);
+        }
+        int left = state.rounds().size() + (state.chamber().isEmpty() ? 0 : 1);
+        Component count = Component.literal(left + " / " + (magazine == null ? 0 : magazine.capacity()));
+        line(canvas, count, right, bottom - 31, left == 0 ? RED : WHITE);
+        int y = bottom - 42;
+        if (state.jam() != GunState.Jam.NONE) {
+            line(canvas, Component.translatable("jam.oa." + state.jam().name().toLowerCase(Locale.ROOT)), right, y, RED);
+            y -= 11;
+        }
+        if (!GunBuild.missing(tree).isEmpty()) {
+            line(canvas, Component.translatable("gui.oa.missing_part", GunsmithScreen.socketName(GunBuild.missing(tree).getFirst().path())), right, y, RED);
+            y -= 11;
+        }
+        if (OaConfig.wear.get() && state.condition() < Handling.WORN) {
+            line(canvas, Component.translatable("stat.oa.condition").append(" " + Math.round(state.condition() * 100) + "%"), right, y, state.condition() < .5F ? RED : AMBER);
+        }
+        float heat = OaConfig.heat.get() ? state.heatNow(player.level().getGameTime()) : 0;
+        if (heat > .05F) {
+            int from = right - 60;
+            canvas.fill(from, bottom + 2, right, bottom + 4, 0x80000000);
+            canvas.fill(from, bottom + 2, from + Math.round(60 * heat), bottom + 4, heat > Handling.HOT ? RED : ARGB.srgbLerp(heat, MUTED, AMBER));
+        }
+    }
+
+    private static void line(Canvas canvas, Component text, int right, int y, int color) {
+        canvas.raw().text(canvas.font(), text, right - canvas.textWidth(text), y, color, true);
+    }
+}

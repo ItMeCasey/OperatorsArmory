@@ -6,15 +6,20 @@ import com.itmecasey.barelycore.api.client.Panels;
 import com.itmecasey.barelycore.api.client.screen.CoreContainerScreen;
 import com.itmecasey.barelycore.api.client.widget.GlyphButton;
 import com.itmecasey.barelycore.api.client.widget.ScrollArea;
+import com.itmecasey.barelycore.api.client.widget.TabBar;
+import com.itmecasey.barelycore.api.client.widget.TextButton;
 import com.itmecasey.barelycore.api.gui.Glyph;
+import com.itmecasey.barelycore.api.network.BarelyCorePayloads;
 import com.itmecasey.barelycore.api.theme.Theme.Color;
 import com.itmecasey.oa.GunItem;
+import com.itmecasey.oa.bench.CraftPayload;
 import com.itmecasey.oa.bench.GunsmithMenu;
 import com.itmecasey.oa.gun.GunBuild;
 import com.itmecasey.oa.gun.GunPart;
 import com.itmecasey.oa.gun.GunParts;
 import com.itmecasey.oa.gun.GunStats;
 import com.itmecasey.oa.gun.PartTree;
+import com.itmecasey.oa.recipe.Pages;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -27,6 +32,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
@@ -61,13 +67,20 @@ public final class GunsmithScreen extends CoreContainerScreen<GunsmithMenu> impl
             new Stat("accuracy", GunStats::accuracy, 5, false, "%.2f", true),
             new Stat("weight", GunStats::weight, 6, false, "%.2f", true),
             new Stat("noise", GunStats::noise, 100, false, "%.0f", true));
+    private static final Stat CONDITION = new Stat("condition", stats -> 0, 100, true, "%.0f", true);
+    private static final int STAT_ROW = 15;
+    private static final int CELL = 20;
+    private static final int COLUMNS = 14;
+    private static final int COST_ROW = 18;
+    private static final int COST_Y = 38;
+    private static final List<TabBar.Tab> TABS = List.of(new TabBar.Tab(Glyph.ANVIL, Component.translatable("gui.oa.build")), new TabBar.Tab(Glyph.CRAFT_ALL, Component.translatable("gui.oa.craft")));
 
-    /** A part in the inventory, and where it can go now. {@code gun} is the gun with it on the first of those spots, or null when there is none. */
+    /** A part in the inventory, and where it can go now. {@code gun} is the gun with it on the first of those spots, or null when there is none. A cleaning kit goes on no spot. */
     private record Choice(ItemStack stack, int slot, List<GunBuild.Spot> spots, @Nullable PartTree gun) {
     }
 
     /** Everything the lists below are worked out from. They are only worked out again when one of these changes. */
-    private record State(@Nullable PartTree gun, @Nullable List<String> selected, @Nullable String placing, List<String> inventory) {
+    private record State(@Nullable PartTree gun, @Nullable List<String> selected, @Nullable String placing, List<String> inventory, boolean worn) {
     }
 
     private final Inventory inventory;
@@ -83,6 +96,14 @@ public final class GunsmithScreen extends CoreContainerScreen<GunsmithMenu> impl
     private List<Choice> choices = List.of();
     private GunView view;
     private AbstractWidget remove;
+    private AbstractWidget parts;
+    private AbstractWidget recipes;
+    private AbstractWidget make;
+    private AbstractWidget makeAll;
+    private boolean crafting;
+    private Pages.@Nullable Page recipe;
+    private boolean cleaning;
+    private @Nullable ItemStack hovered;
 
     public GunsmithScreen(GunsmithMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title, WIDTH, HEIGHT);
@@ -169,7 +190,41 @@ public final class GunsmithScreen extends CoreContainerScreen<GunsmithMenu> impl
                 sendButton(GunsmithMenu.unmountButton(index));
             }
         }, Component.translatable("gui.oa.remove")));
-        addRenderableWidget(new ScrollArea(panelLeft() + PARTS_X, panelTop() + PARTS_Y, PARTS_W, PARTS_H, new Parts(), Component.empty()));
+        parts = addRenderableWidget(new ScrollArea(panelLeft() + PARTS_X, panelTop() + PARTS_Y, PARTS_W, PARTS_H, new Parts(), Component.empty()));
+        recipes = addRenderableWidget(new ScrollArea(panelLeft() + 8, panelTop() + TOP, VIEW_W, VIEW_H, new Recipes(), Component.empty()));
+        make = addRenderableWidget(new TextButton(panelLeft() + STATS_X, panelTop() + 132, 72, Component.translatable("gui.oa.make"), () -> make(1)));
+        makeAll = addRenderableWidget(new TextButton(panelLeft() + STATS_X + 76, panelTop() + 132, 72, Component.translatable("gui.oa.make_all"), () -> make(64)));
+        if (menu.atBench() && !Pages.all().isEmpty()) {
+            addRenderableWidget(new TabBar(panelLeft() + STATS_X, panelTop() + 3, TABS.size() * TabBar.TAB_WIDTH, TABS, () -> crafting ? 1 : 0, tab -> crafting = tab == 1));
+        }
+    }
+
+    /** Shows the crafting tab, on this recipe if there is one. */
+    public void craft(@Nullable Identifier id) {
+        crafting = true;
+        recipe = Pages.all().stream().filter(p -> p.id().equals(id)).findFirst().orElse(null);
+    }
+
+    private void make(int times) {
+        if (recipe != null) {
+            BarelyCorePayloads.sendToServer(new CraftPayload(recipe.id(), times));
+        }
+    }
+
+    /** How many of an ingredient's items are in the inventory. */
+    private int have(List<ItemStack> any) {
+        int n = 0;
+        for (int i = 0; i < 36; i++) {
+            ItemStack stack = inventory.getItem(i);
+            if (any.stream().anyMatch(a -> a.is(stack.getItem()))) {
+                n += stack.getCount();
+            }
+        }
+        return n;
+    }
+
+    private boolean canMake(Pages.Page page) {
+        return page.inputs().stream().allMatch(any -> have(any) >= any.getFirst().getCount());
     }
 
     private @Nullable PartTree tree() {
@@ -202,7 +257,8 @@ public final class GunsmithScreen extends CoreContainerScreen<GunsmithMenu> impl
         for (int i = 0; i < 36; i++) {
             stacks.add(id(inventory.getItem(i)));
         }
-        State now = new State(tree, selected, placing, stacks);
+        boolean worn = tree != null && menu.atBench() && GunItem.state(menu.gun()).wear() > 0;
+        State now = new State(tree, selected, placing, stacks, worn);
         if (now.equals(state)) {
             return;
         }
@@ -219,6 +275,12 @@ public final class GunsmithScreen extends CoreContainerScreen<GunsmithMenu> impl
         }
         spot = spot();
         List<Choice> found = new ArrayList<>();
+        for (int i = 0; i < 36 && worn && selected == null && placing == null; i++) {
+            if (GunsmithMenu.isCleaningKit(inventory.getItem(i))) {
+                found.add(new Choice(inventory.getItem(i), i, List.of(), tree));
+                break;
+            }
+        }
         Set<String> seen = new HashSet<>();
         for (int i = 0; i < 36; i++) {
             String part = stacks.get(i);
@@ -251,14 +313,23 @@ public final class GunsmithScreen extends CoreContainerScreen<GunsmithMenu> impl
         } else {
             lit = List.of();
         }
-        state = new State(tree, selected, placing, stacks);
+        state = new State(tree, selected, placing, stacks, worn);
     }
 
     @Override
     protected void updateWidgets() {
         update();
         GunBuild.Spot spot = spot();
-        remove.visible = placing == null && spot != null && spot.part() != null;
+        remove.visible = !crafting && placing == null && spot != null && spot.part() != null;
+        view.visible = !crafting;
+        parts.visible = !crafting;
+        recipes.visible = crafting;
+        make.visible = crafting && recipe != null;
+        makeAll.visible = make.visible;
+        make.active = make.visible && canMake(recipe);
+        makeAll.active = make.active;
+        cleaning = false;
+        hovered = null;
         preview = null;
     }
 
@@ -277,6 +348,13 @@ public final class GunsmithScreen extends CoreContainerScreen<GunsmithMenu> impl
 
     @Override
     protected void drawOver(Canvas canvas, int mouseX, int mouseY) {
+        if (crafting) {
+            costs(canvas);
+            if (hovered != null) {
+                canvas.tooltip(List.of(hovered.getHoverName()), mouseX, mouseY);
+            }
+            return;
+        }
         PartTree tree = tree();
         GunBuild.Spot spot = spot();
         Component heading = placing != null ? partName(placing) : selected != null ? socketName(selected) : null;
@@ -299,7 +377,34 @@ public final class GunsmithScreen extends CoreContainerScreen<GunsmithMenu> impl
         GunStats now = GunStats.of(tree);
         GunStats then = preview == null ? now : GunStats.of(preview);
         for (int i = 0; i < STATS.size(); i++) {
-            stat(canvas, STATS.get(i), now, then, TOP + i * 18);
+            stat(canvas, STATS.get(i), now, then, TOP + i * STAT_ROW);
+        }
+        double condition = GunItem.state(menu.gun()).condition() * 100;
+        number(canvas, CONDITION, condition, cleaning ? Math.min(100, condition + GunsmithMenu.CLEANS * 100) : condition, TOP + STATS.size() * STAT_ROW);
+    }
+
+    /** What the chosen recipe needs, and how much of it is there. */
+    private void costs(Canvas canvas) {
+        if (recipe == null) {
+            return;
+        }
+        canvas.fakeItem(recipe.output(), STATS_X, TOP - 1);
+        String count = recipe.output().getCount() > 1 ? recipe.output().getCount() + " \u00d7 " : "";
+        int y = TOP - 1;
+        List<FormattedCharSequence> name = canvas.font().split(Component.literal(count).append(recipe.output().getHoverName()), STATS_W - 20);
+        for (int i = 0; i < Math.min(2, name.size()); i++) {
+            canvas.raw().text(canvas.font(), name.get(i), STATS_X + 20, y + (name.size() == 1 ? 4 : 0) + i * 9, canvas.color(Color.TEXT), false);
+        }
+        for (int i = 0; i < recipe.inputs().size(); i++) {
+            List<ItemStack> any = recipe.inputs().get(i);
+            ItemStack stack = any.get((int) (System.currentTimeMillis() / 1000 % any.size()));
+            int row = COST_Y + i * COST_ROW;
+            int have = have(any);
+            canvas.fakeItem(stack, STATS_X, row);
+            Component amount = Component.literal(have + "/" + stack.getCount());
+            canvas.text(amount, STATS_X + STATS_W - canvas.textWidth(amount), row + 4, have >= stack.getCount() ? canvas.color(Color.TEXT) : WORSE);
+            String text = canvas.font().plainSubstrByWidth(stack.getHoverName().getString(), STATS_W - 24 - canvas.textWidth(amount));
+            canvas.text(Component.literal(text), STATS_X + 20, row + 4, canvas.color(Color.TEXT_MUTED));
         }
     }
 
@@ -316,8 +421,10 @@ public final class GunsmithScreen extends CoreContainerScreen<GunsmithMenu> impl
     }
 
     private static void stat(Canvas canvas, Stat stat, GunStats now, GunStats then, int y) {
-        double before = stat.value().applyAsDouble(now);
-        double after = stat.value().applyAsDouble(then);
+        number(canvas, stat, stat.value().applyAsDouble(now), stat.value().applyAsDouble(then), y);
+    }
+
+    private static void number(Canvas canvas, Stat stat, double before, double after, int y) {
         String number = String.format(Locale.ROOT, stat.format(), after);
         boolean changed = !number.equals(String.format(Locale.ROOT, stat.format(), before));
         // no barrel: nothing to show, and never an improvement
@@ -362,6 +469,7 @@ public final class GunsmithScreen extends CoreContainerScreen<GunsmithMenu> impl
                 }
                 if (mouseX >= x && mouseX < x + width && mouseY >= top && mouseY < top + ROW && choice.gun() != null) {
                     preview = choice.gun();
+                    cleaning = choice.spots().isEmpty();
                     canvas.fill(x, top, x + width, top + ROW, canvas.color(Color.HOVER));
                 }
                 canvas.fakeItem(choice.stack(), x + 1, top + 1);
@@ -376,6 +484,10 @@ public final class GunsmithScreen extends CoreContainerScreen<GunsmithMenu> impl
                 return false;
             }
             Choice choice = choices.get(row);
+            if (choice.spots().isEmpty()) {
+                sendButton(GunsmithMenu.cleanButton(choice.slot()));
+                return true;
+            }
             String part = id(choice.stack());
             if (part.equals(placing)) {
                 placing = null;
@@ -385,6 +497,43 @@ public final class GunsmithScreen extends CoreContainerScreen<GunsmithMenu> impl
             } else {
                 placing = part;
             }
+            return true;
+        }
+    }
+
+    /** Everything the bench can make. What there is enough for is lit. */
+    private final class Recipes implements ScrollArea.Content {
+        @Override
+        public int height() {
+            return (Pages.all().size() + COLUMNS - 1) / COLUMNS * CELL;
+        }
+
+        @Override
+        public void draw(Canvas canvas, int x, int y, int width, int mouseX, int mouseY) {
+            List<Pages.Page> all = Pages.all();
+            for (int i = 0; i < all.size(); i++) {
+                int left = x + i % COLUMNS * CELL;
+                int top = y + i / COLUMNS * CELL;
+                boolean over = mouseX >= left && mouseX < left + CELL && mouseY >= top && mouseY < top + CELL;
+                canvas.fill(left, top, left + CELL - 1, top + CELL - 1, canvas.color(over ? Color.HOVER : canMake(all.get(i)) ? Color.BUTTON : Color.TRACK));
+                if (all.get(i) == recipe) {
+                    canvas.outline(left, top, CELL - 1, CELL - 1, canvas.color(Color.ACCENT));
+                }
+                canvas.fakeItem(all.get(i).output(), left + 1, top + 1);
+                if (over) {
+                    hovered = all.get(i).output();
+                }
+            }
+        }
+
+        @Override
+        public boolean click(double x, double y, MouseKey key) {
+            int column = (int) Math.floor(x / CELL);
+            int at = (int) Math.floor(y / CELL) * COLUMNS + column;
+            if (key != MouseKey.LEFT || column < 0 || column >= COLUMNS || at < 0 || at >= Pages.all().size()) {
+                return false;
+            }
+            recipe = Pages.all().get(at);
             return true;
         }
     }

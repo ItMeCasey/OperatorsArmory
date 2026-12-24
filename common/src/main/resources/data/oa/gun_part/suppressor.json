@@ -59,5 +59,8 @@
     "recoil": -10,
     "velocity": 10,
     "noise": -55
-  }
+  },
+  "tags": [
+    "suppressor"
+  ]
 }

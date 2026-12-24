@@ -1,0 +1,12 @@
+{
+  "type": "oa:gunsmithing",
+  "ingredients": [
+    {
+      "item": "minecraft:iron_ingot",
+      "count": 5
+    }
+  ],
+  "result": {
+    "id": "oa:iw4_barrel_short"
+  }
+}

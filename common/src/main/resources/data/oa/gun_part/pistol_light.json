@@ -85,5 +85,8 @@
   "stats": {
     "weight": 0.1,
     "ergonomics": -1
-  }
+  },
+  "tags": [
+    "light"
+  ]
 }

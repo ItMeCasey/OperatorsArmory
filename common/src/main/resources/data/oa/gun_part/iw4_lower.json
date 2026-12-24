@@ -305,6 +305,22 @@
     "horizontal_recoil": 255,
     "rpm": 800,
     "noise": 72,
-    "weight": 0.38
+    "weight": 0.38,
+    "reload": 46,
+    "durability": 4500,
+    "reliability": 1.0
+  },
+  "caliber": "5.56x45",
+  "modes": [
+    "auto",
+    "semi"
+  ],
+  "view": {
+    "at": [
+      0.0,
+      3.684,
+      -3.484
+    ],
+    "scale": 0.54
   }
 }

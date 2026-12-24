@@ -166,5 +166,13 @@
     "weight": 0.55,
     "ergonomics": -5,
     "accuracy": -0.1
+  },
+  "sight": {
+    "at": [
+      0.0,
+      2.05,
+      6.6
+    ],
+    "zoom": 6
   }
 }

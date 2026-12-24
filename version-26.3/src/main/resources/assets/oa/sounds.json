@@ -1,0 +1,167 @@
+{
+  "shot_iw4": {
+    "subtitle": "subtitles.oa.shot_iw4",
+    "sounds": [
+      {
+        "name": "minecraft:entity.firework_rocket.blast",
+        "type": "event",
+        "volume": 1,
+        "pitch": 0.75
+      }
+    ]
+  },
+  "shot_zk47": {
+    "subtitle": "subtitles.oa.shot_zk47",
+    "sounds": [
+      {
+        "name": "minecraft:entity.firework_rocket.large_blast",
+        "type": "event",
+        "volume": 1,
+        "pitch": 0.85
+      }
+    ]
+  },
+  "shot_m9c": {
+    "subtitle": "subtitles.oa.shot_m9c",
+    "sounds": [
+      {
+        "name": "minecraft:entity.firework_rocket.blast",
+        "type": "event",
+        "volume": 0.9,
+        "pitch": 1.25
+      }
+    ]
+  },
+  "shot_suppressed": {
+    "subtitle": "subtitles.oa.shot_suppressed",
+    "sounds": [
+      {
+        "name": "minecraft:entity.breeze.shoot",
+        "type": "event",
+        "volume": 0.8,
+        "pitch": 1.7
+      }
+    ]
+  },
+  "dry": {
+    "subtitle": "subtitles.oa.dry",
+    "sounds": [
+      {
+        "name": "minecraft:block.dispenser.fail",
+        "type": "event",
+        "volume": 0.7,
+        "pitch": 1.7
+      }
+    ]
+  },
+  "rack": {
+    "subtitle": "subtitles.oa.rack",
+    "sounds": [
+      {
+        "name": "minecraft:block.iron_trapdoor.open",
+        "type": "event",
+        "volume": 0.7,
+        "pitch": 1.6
+      }
+    ]
+  },
+  "magazine_out": {
+    "subtitle": "subtitles.oa.magazine_out",
+    "sounds": [
+      {
+        "name": "minecraft:item.crossbow.loading_start",
+        "type": "event",
+        "volume": 0.9,
+        "pitch": 1.2
+      }
+    ]
+  },
+  "magazine_in": {
+    "subtitle": "subtitles.oa.magazine_in",
+    "sounds": [
+      {
+        "name": "minecraft:item.crossbow.loading_end",
+        "type": "event",
+        "volume": 1,
+        "pitch": 1.1
+      }
+    ]
+  },
+  "load_round": {
+    "subtitle": "subtitles.oa.load_round",
+    "sounds": [
+      {
+        "name": "minecraft:block.chain.place",
+        "type": "event",
+        "volume": 0.6,
+        "pitch": 1.7
+      }
+    ]
+  },
+  "mode": {
+    "subtitle": "subtitles.oa.mode",
+    "sounds": [
+      {
+        "name": "minecraft:block.lever.click",
+        "type": "event",
+        "volume": 0.6,
+        "pitch": 1.7
+      }
+    ]
+  },
+  "hit": {
+    "subtitle": "subtitles.oa.hit",
+    "sounds": [
+      {
+        "name": "minecraft:entity.arrow.hit",
+        "type": "event",
+        "volume": 0.7,
+        "pitch": 1.3
+      }
+    ]
+  },
+  "bench_mount": {
+    "subtitle": "subtitles.oa.bench_mount",
+    "sounds": [
+      {
+        "name": "minecraft:item.armor.equip_iron",
+        "type": "event",
+        "volume": 0.9,
+        "pitch": 1.2
+      }
+    ]
+  },
+  "bench_remove": {
+    "subtitle": "subtitles.oa.bench_remove",
+    "sounds": [
+      {
+        "name": "minecraft:item.armor.equip_chain",
+        "type": "event",
+        "volume": 0.9,
+        "pitch": 1.1
+      }
+    ]
+  },
+  "bench_make": {
+    "subtitle": "subtitles.oa.bench_make",
+    "sounds": [
+      {
+        "name": "minecraft:block.smithing_table.use",
+        "type": "event",
+        "volume": 0.8,
+        "pitch": 1.1
+      }
+    ]
+  },
+  "clean": {
+    "subtitle": "subtitles.oa.clean",
+    "sounds": [
+      {
+        "name": "minecraft:item.brush.brushing.generic",
+        "type": "event",
+        "volume": 1,
+        "pitch": 1
+      }
+    ]
+  }
+}

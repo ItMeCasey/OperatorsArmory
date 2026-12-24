@@ -1,0 +1,202 @@
+package com.itmecasey.oa.fire;
+
+import com.itmecasey.arceffects.api.ArcEffects;
+import com.itmecasey.arceffects.api.ScreenEffects;
+import com.itmecasey.oa.ModContent;
+import com.itmecasey.oa.OaConfig;
+import com.itmecasey.oa.gun.Flight;
+import com.itmecasey.oa.gun.Round;
+import com.itmecasey.oa.script.ScriptEvents;
+import java.util.ArrayList;
+import java.util.List;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.particles.BlockParticleOption;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.FluidTags;
+import net.minecraft.world.damagesource.CombatRules;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.boss.enderdragon.EnderDragonPart;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.ProjectileUtil;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.EntityHitResult;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
+
+/** Every bullet in the air. They are not entities: each tick a bullet covers its stretch of the flight and stops at the first thing in it. */
+public final class Bullets {
+    private static final int LIFE = 200;
+    private static final double FARTHEST = 1500;
+    /** Longest stretch tested in one go, so that no bullet looks into a chunk that is not loaded. */
+    private static final double STEP = 12;
+    /** Slower than this it drops out of the air, in blocks a tick. */
+    private static final double SPENT = 1.5;
+    private static final double WATER = 40;
+    private static final List<Bullet> FLYING = new ArrayList<>();
+
+    private static final class Bullet {
+        final ServerLevel level;
+        final ServerPlayer owner;
+        final String gun;
+        final Round round;
+        Vec3 at;
+        Vec3 going;
+        double flown;
+        int age;
+
+        Bullet(ServerLevel level, ServerPlayer owner, String gun, Round round, Vec3 at, Vec3 going) {
+            this.level = level;
+            this.owner = owner;
+            this.gun = gun;
+            this.round = round;
+            this.at = at;
+            this.going = going;
+        }
+    }
+
+    private Bullets() {
+    }
+
+    public static void clear() {
+        FLYING.clear();
+        Noise.clear();
+    }
+
+    /** The first stretch is flown at once, so a shot at something near lands in the tick it was fired. */
+    public static void fire(ServerLevel level, ServerPlayer owner, String gun, Round round, Vec3 from, Vec3 going) {
+        Bullet bullet = new Bullet(level, owner, gun, round, from, going);
+        if (fly(bullet)) {
+            FLYING.add(bullet);
+        }
+    }
+
+    public static void tick() {
+        FLYING.removeIf(bullet -> !fly(bullet));
+        Noise.tick();
+    }
+
+    /** Moves the bullet by one tick. False when it is done. */
+    private static boolean fly(Bullet b) {
+        if (++b.age > LIFE || b.flown > FARTHEST || b.owner.isRemoved() && b.owner.hasDisconnected()) {
+            return false;
+        }
+        Vec3 start = b.at;
+        double left = b.going.length();
+        boolean flying = true;
+        while (left > 1e-6 && flying) {
+            double speed = b.going.length();
+            double step = Math.min(Math.min(STEP, left), speed);
+            Vec3 to = b.at.add(b.going.scale(step / speed));
+            if (!b.level.hasChunkAt(BlockPos.containing(to)) || !b.level.hasChunkAt(BlockPos.containing(b.at)) || to.y < b.level.getMinY() - 64) {
+                flying = false;
+                break;
+            }
+            BlockHitResult block = b.level.clip(new ClipContext(b.at, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, b.owner));
+            Vec3 end = block.getType() == HitResult.Type.MISS ? to : block.getLocation();
+            EntityHitResult entity = ProjectileUtil.getEntityHitResult(b.owner, b.at, end, new AABB(b.at, end).inflate(1), e -> canHit(b, e), Double.MAX_VALUE);
+            double went = b.at.distanceTo(entity != null ? entity.getLocation() : end);
+            boolean wet = b.level.getFluidState(BlockPos.containing(end)).is(FluidTags.WATER);
+            double drag = (OaConfig.drag.get() ? b.round.drag() : 0) + (wet ? b.round.drag() * WATER : 0);
+            double now = Flight.slowed(speed, drag, went);
+            b.going = b.going.scale(now / speed);
+            b.flown += went;
+            b.at = entity != null ? entity.getLocation() : end;
+            left -= step;
+            if (entity != null) {
+                hit(b, entity.getEntity(), entity.getLocation(), now * 20);
+                flying = false;
+            } else if (block.getType() != HitResult.Type.MISS) {
+                land(b, block);
+                flying = false;
+            }
+        }
+        if (b.round.tracer() >= 0 && start.distanceToSqr(b.at) > 4) {
+            // the first stretch starts a little ahead, or it would be drawn across the shooter's own eye
+            Vec3 from = b.age == 1 ? start.add(b.going.normalize().scale(1.8)).add(0, -.12, 0) : start;
+            ArcEffects.beam("straight", "plasma").from(com.itmecasey.arceffects.api.Anchor.at(from)).at(b.at).color(b.round.tracer()).width(.3F).life(3).silent().play(b.level);
+        }
+        if (OaConfig.drop.get()) {
+            b.going = b.going.add(0, -Flight.GRAVITY, 0);
+        }
+        return flying && b.going.length() > SPENT;
+    }
+
+    private static boolean canHit(Bullet b, Entity e) {
+        return e != b.owner && e.isPickable() && e.isAlive() && !e.isSpectator() && e != b.owner.getVehicle() && !(e instanceof Player player && !b.owner.canHarmPlayer(player));
+    }
+
+    /** Where the bullet passes the middle of the body decides, not where it touches the box around it. */
+    static boolean isHead(LivingEntity body, Vec3 hit, Vec3 going) {
+        double flat = going.x * going.x + going.z * going.z;
+        double on = flat < 1e-9 ? 0 : Math.clamp(((body.getX() - hit.x) * going.x + (body.getZ() - hit.z) * going.z) / flat, 0, body.getBbWidth() / Math.sqrt(flat));
+        double y = hit.y + going.y * on - body.getY();
+        return y >= body.getEyeHeight() - .14 * body.getBbHeight() && body.getEyeHeight() > body.getBbHeight() * .5;
+    }
+
+    private static void hit(Bullet b, Entity target, Vec3 at, double metersPerSecond) {
+        LivingEntity body = target instanceof LivingEntity living ? living : target instanceof EnderDragonPart part ? part.parentMob : null;
+        boolean head = target instanceof LivingEntity living && isHead(living, at, b.going);
+        double damage = Flight.damage(b.round, metersPerSecond) * OaConfig.damage.get() * (head ? OaConfig.headshot.get() : 1);
+        DamageSource source = new DamageSource(b.level.registryAccess().lookupOrThrow(Registries.DAMAGE_TYPE).getOrThrow(ModContent.BULLET), b.owner);
+        float dealt = (float) damage;
+        if (body != null && body.getArmorValue() > 0) {
+            float open = 1 - b.round.penetration();
+            dealt = CombatRules.getDamageAfterAbsorb(body, dealt, source, body.getArmorValue() * open, (float) body.getAttributeValue(Attributes.ARMOR_TOUGHNESS) * open);
+        }
+        boolean alive = body == null || body.isAlive();
+        float before = body == null ? 0 : body.getHealth() + body.getAbsorptionAmount();
+        if (!target.hurtServer(b.level, source, dealt)) {
+            return;
+        }
+        if (body != null) {
+            for (EquipmentSlot slot : List.of(EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET)) {
+                ItemStack worn = body.getItemBySlot(slot);
+                var equippable = worn.get(DataComponents.EQUIPPABLE);
+                if (equippable != null && equippable.damageOnHurt() && worn.isDamageableItem()) {
+                    worn.hurtAndBreak(Math.max(1, (int) (damage / 4)), body, slot);
+                }
+            }
+        }
+        b.level.playSound(null, at.x, at.y, at.z, ModContent.sound("hit"), SoundSource.PLAYERS, .8F, .95F + b.level.getRandom().nextFloat() * .1F);
+        boolean killed = alive && body != null && !body.isAlive();
+        ScreenEffects.hitMarker(b.owner, killed ? 0xD0463C : head ? 0xFFC040 : 0xFFFFFF, body != null && body.getArmorValue() > 0 ? ScreenEffects.Surface.METAL : ScreenEffects.Surface.FLESH);
+        double took = body == null ? dealt : Math.max(0, before - Math.max(0, body.getHealth() + body.getAbsorptionAmount()));
+        script(b, "hit", target, at, took, head);
+        if (killed) {
+            script(b, "kill", target, at, took, head);
+        }
+    }
+
+    private static void script(Bullet b, String event, Entity target, Vec3 at, double damage, boolean head) {
+        if (ScriptEvents.heard(event)) {
+            ScriptEvents.fire(new ScriptEvents.Event(event, b.owner.getGameProfile().name(), b.level.dimension().identifier().toString(), at.x, at.y, at.z, b.gun, b.round.id(),
+                    BuiltInRegistries.ENTITY_TYPE.getKey(target.getType()).toString(), damage, b.flown, head));
+        }
+    }
+
+    private static void land(Bullet b, BlockHitResult hit) {
+        BlockState state = b.level.getBlockState(hit.getBlockPos());
+        Vec3 at = hit.getLocation();
+        Vec3 out = Vec3.atLowerCornerOf(hit.getDirection().getUnitVec3i());
+        b.level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, state), true, false, at.x + out.x * .05, at.y + out.y * .05, at.z + out.z * .05, 7, .03, .03, .03, .06);
+        SoundType sound = state.getSoundType();
+        b.level.playSound(null, at.x, at.y, at.z, sound.getHitSound(), SoundSource.BLOCKS, 1, sound.getPitch() * 1.3F);
+        b.level.gameEvent(b.owner, GameEvent.PROJECTILE_LAND, at);
+    }
+}

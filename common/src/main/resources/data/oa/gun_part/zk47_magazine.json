@@ -264,5 +264,7 @@
   "stats": {
     "weight": 0.33,
     "ergonomics": -3
-  }
+  },
+  "caliber": "7.62x39",
+  "capacity": 30
 }

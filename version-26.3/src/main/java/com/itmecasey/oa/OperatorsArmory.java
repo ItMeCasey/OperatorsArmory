@@ -4,19 +4,43 @@ import com.itmecasey.barelycore.api.registration.BarelyCoreRegistrations;
 import com.itmecasey.barelycore.api.registration.BarelyCoreRegistrations.Entry;
 import com.itmecasey.barelycore.api.registration.BarelyCoreTabs;
 import com.itmecasey.barelycore.api.menu.BarelyCoreMenu;
+import com.itmecasey.barelycore.api.event.BarelyCoreEvents;
+import com.itmecasey.barelycore.api.loot.BarelyCoreLoot;
 import com.itmecasey.barelycore.api.network.BarelyCorePayloads;
 import com.itmecasey.oa.bench.FieldStripPayload;
 import com.itmecasey.oa.bench.GunsmithMenu;
 import com.itmecasey.oa.bench.GunsmithRef;
+import com.itmecasey.oa.bench.CraftPayload;
+import com.itmecasey.oa.data.GunData;
+import com.itmecasey.oa.fire.ActionPayload;
+import com.itmecasey.oa.fire.Bullets;
+import com.itmecasey.oa.fire.InputPayload;
+import com.itmecasey.oa.fire.Shooters;
+import com.itmecasey.oa.fire.ShotPayload;
+import com.itmecasey.oa.gun.GunPart;
 import com.itmecasey.oa.gun.GunParts;
+import com.itmecasey.oa.gun.Round;
+import com.itmecasey.oa.item.Rounds;
+import com.itmecasey.oa.recipe.LootEnabled;
+import com.itmecasey.oa.recipe.Pages;
+import com.mojang.serialization.MapCodec;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Consumer;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.util.Prediction;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.RecipeSerializer;
+import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 
 /** Everything the mod registers, through Barely Core. */
 public final class OperatorsArmory {
@@ -27,25 +51,95 @@ public final class OperatorsArmory {
         BarelyCoreRegistrations.registerAll(Registries.BLOCK, List.of(new Entry<Block>(ModInfo.ID, "gunsmith_workbench", key -> ModContent.BENCH)));
         BarelyCoreRegistrations.registerAll(Registries.BLOCK_ENTITY_TYPE, List.of(new Entry<BlockEntityType<?>>(ModInfo.ID, "gunsmith_workbench", key -> ModContent.benchType())));
 
+        // the names come from the data files, because the items themselves can only be made once the registry is open
         List<Entry<Item>> items = new ArrayList<>();
-        items.add(new Entry<>(ModInfo.ID, "gunsmith_workbench", key -> ModContent.items().get("gunsmith_workbench")));
-        for (String id : GunParts.all().keySet()) {
-            String name = id.substring(id.indexOf(':') + 1);
+        for (String name : itemNames()) {
             items.add(new Entry<>(ModInfo.ID, name, key -> ModContent.items().get(name)));
         }
         BarelyCoreRegistrations.registerAll(Registries.ITEM, items);
 
         List<Entry<DataComponentType<?>>> components = new ArrayList<>();
         components.add(new Entry<>(ModInfo.ID, "parts", key -> ModContent.PARTS));
+        components.add(new Entry<>(ModInfo.ID, "rounds", key -> ModContent.ROUNDS));
+        components.add(new Entry<>(ModInfo.ID, "state", key -> ModContent.STATE));
         BarelyCoreRegistrations.registerAll(Registries.DATA_COMPONENT_TYPE, components);
+        BarelyCoreRegistrations.registerAll(Registries.RECIPE_SERIALIZER, List.of(new Entry<RecipeSerializer<?>>(ModInfo.ID, "gunsmithing", key -> ModContent.GUNSMITHING_SERIALIZER)));
+        BarelyCoreRegistrations.registerAll(Registries.RECIPE_TYPE, List.of(new Entry<RecipeType<?>>(ModInfo.ID, "gunsmithing", key -> ModContent.GUNSMITHING)));
+        BarelyCoreRegistrations.registerAll(Registries.LOOT_CONDITION_TYPE, List.of(new Entry<MapCodec<? extends LootItemCondition>>(ModInfo.ID, "loot_enabled", key -> LootEnabled.CODEC)));
+        List<Entry<SoundEvent>> sounds = new ArrayList<>();
+        for (String name : SoundNames.ALL) {
+            sounds.add(new Entry<>(ModInfo.ID, name, key -> ModContent.sound(name)));
+        }
+        BarelyCoreRegistrations.registerAll(Registries.SOUND_EVENT, sounds);
+        OaConfig.register();
+        chests();
 
         GunsmithMenu.TYPE = BarelyCoreMenu.register(ModInfo.ID, "gunsmith", GunsmithRef.STREAM_CODEC, GunsmithMenu::new);
         BarelyCorePayloads.playToServer(FieldStripPayload.TYPE, FieldStripPayload.CODEC, (payload, player) -> GunsmithMenu.openFieldStrip(player));
 
+        BarelyCorePayloads.playToServer(CraftPayload.TYPE, CraftPayload.CODEC, GunsmithMenu::make);
+        BarelyCorePayloads.playToServer(InputPayload.TYPE, InputPayload.CODEC, Shooters::input);
+        BarelyCorePayloads.playToClient(ShotPayload.TYPE, ShotPayload.CODEC, (payload, player) -> ON_SHOT.accept(payload));
+        BarelyCorePayloads.playToClient(ActionPayload.TYPE, ActionPayload.CODEC, (payload, player) -> ON_ACTION.accept(payload));
+        BarelyCorePayloads.playToClient(GunData.Sent.TYPE, GunData.Sent.CODEC, (payload, player) -> GunData.use(payload.parts(), payload.rounds()));
+        BarelyCorePayloads.playToClient(Pages.Sent.TYPE, Pages.Sent.CODEC, (payload, player) -> Pages.set(payload.pages()));
+        BarelyCoreEvents.reloadListener(Ids.id("gun_data"), new GunData());
+        BarelyCoreEvents.datapackSync(player -> {
+            GunData.send(player);
+            Pages.send(player);
+        });
+        BarelyCoreEvents.serverTick(server -> {
+            Shooters.tick(server);
+            Bullets.tick();
+        });
+        BarelyCoreEvents.serverStopping(server -> {
+            Shooters.clear();
+            Bullets.clear();
+        });
+        BarelyCoreEvents.playerLeave(Shooters::leave);
+        BarelyCoreEvents.playerJoin(OperatorsArmory::firstBook);
+
         BarelyCoreTabs.register(ModInfo.ID, "main", Component.translatable("itemGroup.oa"), () -> ModContent.items().get("gunsmith_workbench"), output -> {
             output.accept(ModContent.BENCH);
-            GunParts.builds().values().forEach(build -> output.accept(GunItem.stack(build)));
-            ModContent.items().values().stream().filter(item -> item != ModContent.BENCH.asItem()).forEach(output::accept);
+            output.accept(ModContent.items().get("guide_book"));
+            GunParts.builds().values().forEach(build -> output.accept(GunItem.loaded(build)));
+            ModContent.items().forEach((name, item) -> {
+                if (item == ModContent.BENCH.asItem() || name.equals("guide_book")) {
+                    return;
+                }
+                output.accept(item);
+                GunPart part = GunParts.all().get("oa:" + name);
+                if (part != null && part.capacity() > 0) {
+                    output.accept(Rounds.full(part.id(), Rounds.plain(part.caliber())));
+                }
+            });
         });
+    }
+
+    /** Set by the client half. */
+    public static Consumer<ShotPayload> ON_SHOT = shot -> {
+    };
+    public static Consumer<ActionPayload> ON_ACTION = action -> {
+    };
+
+    private static List<String> itemNames() {
+        List<String> names = new ArrayList<>(List.of("gunsmith_workbench", "guide_book"));
+        GunParts.builtIn().keySet().forEach(id -> names.add(id.substring(id.indexOf(':') + 1)));
+        Round.builtIn().keySet().forEach(id -> names.add(id.substring(id.indexOf(':') + 1)));
+        names.add("ammo_box");
+        names.add("cleaning_kit");
+        return names;
+    }
+
+    private static void chests() {
+        for (String chest : GunParts.lootChests()) {
+            BarelyCoreLoot.addTable(Identifier.withDefaultNamespace("chests/" + chest), Ids.id("extra/" + chest));
+        }
+    }
+
+    private static void firstBook(ServerPlayer player) {
+        if (OaConfig.bookOnFirstJoin.get() && player.addTag("oa.guide_book")) {
+            player.getInventory().placeItemBackInInventory(new ItemStack(ModContent.items().get("guide_book")), Prediction.SERVER_ONLY);
+        }
     }
 }

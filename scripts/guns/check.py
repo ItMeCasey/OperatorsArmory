@@ -151,6 +151,6 @@ if __name__ == "__main__":
         for h in clipping(t):
             hits[h] = hits.get(h, 0) + 1
     bad += [f"{a} runs into {c} in {k} builds" for (a, c), k in hits.items()]
-    print(f"{len(PARTS)} parts, {pairs} socket pairs, {len(every)} builds, {len(bad)} problems")
+    print(f"{sum(p['slot'] != 'item' for p in PARTS.values())} parts, {pairs} socket pairs, {len(every)} builds, {len(bad)} problems")
     print("\n".join(bad))
     sys.exit(bool(bad))

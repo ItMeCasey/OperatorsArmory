@@ -213,6 +213,7 @@ public final class SelfTest {
                 check(build.getKey() + " survives the network", ItemStack.matches(gun, ItemStack.STREAM_CODEC.decode(buffer)));
             }
             bench(server);
+            new FireTest(server, SelfTest::check).run();
         } catch (Throwable t) {
             t.printStackTrace();
             check("self test threw " + t, false);

@@ -1,0 +1,328 @@
+package com.itmecasey.oa.client;
+
+import com.itmecasey.barelycore.api.network.BarelyCorePayloads;
+import com.itmecasey.oa.GunItem;
+import com.itmecasey.oa.OaConfig;
+import com.itmecasey.oa.fire.ActionPayload;
+import com.itmecasey.oa.fire.InputPayload;
+import com.itmecasey.oa.fire.InputPayload.Act;
+import com.itmecasey.oa.fire.Muzzle;
+import com.itmecasey.oa.fire.Shooters.Doing;
+import com.itmecasey.oa.fire.ShotPayload;
+import com.itmecasey.oa.gun.GunPart;
+import com.itmecasey.oa.gun.GunParts;
+import com.itmecasey.oa.gun.GunStats;
+import com.itmecasey.oa.gun.Handling;
+import com.itmecasey.oa.gun.PartTree;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.core.BlockPos;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.HumanoidArm;
+import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.BedBlock;
+import net.minecraft.world.level.block.ButtonBlock;
+import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.world.level.block.EntityBlock;
+import net.minecraft.world.level.block.FenceGateBlock;
+import net.minecraft.world.level.block.LeverBlock;
+import net.minecraft.world.level.block.TrapDoorBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.EntityHitResult;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
+
+/** The gun in the player's own hands: which buttons are down, how far it is raised to the eye, and how it moves when it fires. */
+public final class GunHands {
+    private static final float[] ZOOMS = {2, 3, 4, 6, 8, 10, 12};
+    /** How much closer everything looks when aiming without a scope. */
+    private static final float PLAIN_ZOOM = 1.2F;
+    /** The share of a shot's climb that comes back down by itself. */
+    private static final float RETURNS = .45F;
+
+    private static boolean firing;
+    private static boolean clicked;
+    private static boolean using;
+    /** This press of the use button went to a door or a chest, so it does not aim. */
+    private static boolean interacting;
+    private static boolean aimed;
+    private static int sent;
+    private static float aim;
+    private static float aimBefore;
+    private static float kick;
+    private static float kickBefore;
+    private static float up;
+    private static float side;
+    private static float down;
+    private static long shotAt;
+    private static long frameAt;
+    private static Doing doing = Doing.NOTHING;
+    private static float doingTime;
+    private static float doingLeft;
+    private static int zoom = ZOOMS.length;
+
+    private GunHands() {
+    }
+
+    static void reset() {
+        firing = clicked = using = interacting = aimed = false;
+        sent = 0;
+        aim = aimBefore = kick = kickBefore = up = side = down = 0;
+        doing = Doing.NOTHING;
+    }
+
+    public static boolean holding(@Nullable LocalPlayer player) {
+        return player != null && GunItem.isGun(player.getMainHandItem()) && !player.isSpectator();
+    }
+
+    /** The attack button does nothing else while a gun is held. Returns whether the click was taken. */
+    public static boolean onAttack() {
+        if (!holding(Minecraft.getInstance().player)) {
+            return false;
+        }
+        clicked |= !firing;
+        return true;
+    }
+
+    /** The use button aims, unless it was pressed on something that can be used. */
+    public static boolean onUse() {
+        Minecraft minecraft = Minecraft.getInstance();
+        if (!holding(minecraft.player)) {
+            return false;
+        }
+        if (!using) {
+            using = true;
+            interacting = aim < .5F && canUse(minecraft);
+            aimed ^= OaConfig.toggleAim.get() && !interacting;
+        }
+        return !interacting;
+    }
+
+    private static boolean canUse(Minecraft minecraft) {
+        HitResult hit = minecraft.hitResult;
+        if (hit instanceof EntityHitResult entity) {
+            return !(entity.getEntity() instanceof Enemy);
+        }
+        if (!(hit instanceof BlockHitResult block) || hit.getType() == HitResult.Type.MISS || minecraft.player.isSecondaryUseActive()) {
+            return false;
+        }
+        BlockPos pos = block.getBlockPos();
+        BlockState state = minecraft.level.getBlockState(pos);
+        return state.getBlock() instanceof EntityBlock || state.getMenuProvider(minecraft.level, pos) != null || state.getBlock() instanceof DoorBlock || state.getBlock() instanceof TrapDoorBlock
+                || state.getBlock() instanceof FenceGateBlock || state.getBlock() instanceof ButtonBlock || state.getBlock() instanceof LeverBlock || state.getBlock() instanceof BedBlock;
+    }
+
+    static void act(Act act) {
+        if (holding(Minecraft.getInstance().player)) {
+            BarelyCorePayloads.sendToServer(new InputPayload(held(), act.ordinal()));
+        }
+    }
+
+    private static int held() {
+        return sent & (InputPayload.TRIGGER | InputPayload.AIM);
+    }
+
+    static void tick(Minecraft minecraft) {
+        LocalPlayer player = minecraft.player;
+        if (player == null) {
+            reset();
+            return;
+        }
+        boolean active = holding(player) && player.isAlive() && minecraft.gui.screen() == null;
+        boolean trigger = active && minecraft.options.keyAttack.isDown();
+        boolean use = active && minecraft.options.keyUse.isDown();
+        if (use && !using) {
+            onUse();
+        }
+        if (OaConfig.toggleAim.get()) {
+            aimed = active && aimed;
+        } else {
+            aimed = use && !interacting;
+        }
+        step(minecraft, player, active, trigger, aimed && doing == Doing.NOTHING, clicked || trigger && !firing);
+        firing = trigger;
+        clicked = false;
+        if (!use) {
+            using = false;
+            interacting = false;
+        }
+    }
+
+    private static void step(Minecraft minecraft, LocalPlayer player, boolean active, boolean trigger, boolean aiming, boolean pulled) {
+        aimBefore = aim;
+        kickBefore = kick;
+        kick *= .55F;
+        ItemStack gun = player.getMainHandItem();
+        float time = active || aim > 0 && holding(player) ? Handling.aimTime(GunItem.stats(gun)) : 4;
+        aim = Mth.clamp(aim + (aiming ? 1 : -1) / time, 0, 1);
+        if (!holding(player)) {
+            aim = 0;
+        }
+        if (aiming && player.isSprinting()) {
+            player.setSprinting(false);
+        }
+        if (doing != Doing.NOTHING && --doingLeft <= 0) {
+            doing = Doing.NOTHING;
+        }
+        int now = (active && trigger ? InputPayload.TRIGGER : 0) | (active && aiming ? InputPayload.AIM : 0);
+        if (now != sent || active && pulled) {
+            sent = now;
+            BarelyCorePayloads.sendToServer(new InputPayload(now | (active && pulled ? InputPayload.PULLED : 0), -1));
+        }
+    }
+
+    static void shot(ShotPayload shot) {
+        kick = Math.min(1.4F, kick + 1);
+        up += shot.up();
+        side += shot.side();
+        shotAt = System.nanoTime();
+    }
+
+    static void action(ActionPayload action) {
+        doing = action.kind() >= 0 && action.kind() < Doing.values().length ? Doing.values()[action.kind()] : Doing.NOTHING;
+        doingTime = Math.max(1, action.ticks());
+        doingLeft = action.ticks();
+    }
+
+    /** Every frame: the view climbs quickly after a shot and sinks back partway. */
+    public static void frame() {
+        long now = System.nanoTime();
+        float seconds = Math.min(.1F, (now - frameAt) / 1e9F);
+        frameAt = now;
+        LocalPlayer player = Minecraft.getInstance().player;
+        if (player == null || up == 0 && side == 0 && down == 0) {
+            return;
+        }
+        float share = 1 - (float) Math.exp(-seconds * 28);
+        float y = up * share;
+        float x = side * share;
+        up = up < .002F ? 0 : up - y;
+        side = Math.abs(side) < .002F ? 0 : side - x;
+        down += y * RETURNS;
+        float back = 0;
+        if (now - shotAt > 90_000_000L) {
+            back = down * (1 - (float) Math.exp(-seconds * 9));
+            down = down < .002F ? 0 : down - back;
+        }
+        player.turn(x / .15, (back - y) / .15);
+    }
+
+    public static float aim(float partialTick) {
+        float t = Mth.lerp(partialTick, aimBefore, aim);
+        return t * t * (3 - 2 * t);
+    }
+
+    static boolean busy() {
+        return doing != Doing.NOTHING;
+    }
+
+    private static GunPart.@Nullable Sight sight(@Nullable LocalPlayer player) {
+        GunParts.Placed placed = holding(player) ? GunStats.sight(GunItem.tree(player.getMainHandItem())) : null;
+        return placed == null ? null : GunParts.all().get(placed.part()).sight();
+    }
+
+    /** Whether the player is looking through a magnifying scope right now. */
+    public static boolean scoped(float partialTick) {
+        GunPart.Sight sight = sight(Minecraft.getInstance().player);
+        return sight != null && sight.zoom() > 1 && aim(partialTick) > .85F && Minecraft.getInstance().options.getCameraType().isFirstPerson();
+    }
+
+    /** How many times larger things look when the gun is all the way up. */
+    static float magnification() {
+        GunPart.Sight sight = sight(Minecraft.getInstance().player);
+        if (sight == null || sight.zoom() <= 1) {
+            return PLAIN_ZOOM;
+        }
+        float best = sight.zoom();
+        return zoom < ZOOMS.length ? Math.min(best, ZOOMS[zoom]) : best;
+    }
+
+    /** Turning the wheel while aiming through a scope changes how far it magnifies. */
+    public static boolean onScroll(double way) {
+        LocalPlayer player = Minecraft.getInstance().player;
+        GunPart.Sight sight = sight(player);
+        if (sight == null || sight.zoom() <= 1 || aim < .5F || Minecraft.getInstance().gui.screen() != null || way == 0) {
+            return false;
+        }
+        int most = 0;
+        while (most < ZOOMS.length - 1 && ZOOMS[most] < sight.zoom()) {
+            most++;
+        }
+        zoom = Mth.clamp(Math.min(zoom, most) + (way > 0 ? 1 : -1), 0, most);
+        return true;
+    }
+
+    /** The zoom now, on its way from 1 to all of it. */
+    private static float zoomNow(float partialTick) {
+        return Mth.lerp(aim(partialTick), 1, magnification());
+    }
+
+    public static float fov(float fov, float partialTick) {
+        LocalPlayer player = Minecraft.getInstance().player;
+        return !holding(player) || aim == 0 && aimBefore == 0 ? fov : (float) Math.toDegrees(2 * Math.atan(Math.tan(Math.toRadians(fov) / 2) / zoomNow(partialTick)));
+    }
+
+    /** The mouse turns the view more slowly the more it is magnified. The game cubes this number after adding to it. */
+    public static double sensitivity(double slider) {
+        return !holding(Minecraft.getInstance().player) || aim == 0 ? slider : ((slider * .6 + .2) * Math.cbrt(1 / zoomNow(1)) - .2) / .6;
+    }
+
+    /** Carrying a gun slows the player down, which the game would show by zooming in. */
+    public static float walkingFov(float modifier) {
+        LocalPlayer player = Minecraft.getInstance().player;
+        if (!holding(player)) {
+            return modifier;
+        }
+        double slow = Handling.slowdown(GunItem.stats(player.getMainHandItem()), (sent & InputPayload.AIM) != 0, OaConfig.weight.get());
+        return (float) (((modifier * 2 - 1) / (1 - slow) + 1) / 2);
+    }
+
+    /** Puts the gun where it is held. Its own first person transform is applied after this. */
+    public static void hold(PoseStack pose, HumanoidArm arm, ItemStack stack, float partialTick, float equip) {
+        int hand = arm == HumanoidArm.RIGHT ? 1 : -1;
+        LocalPlayer player = Minecraft.getInstance().player;
+        boolean mine = player != null && player.getMainHandItem().getItem() == stack.getItem() && arm == player.getMainArm();
+        float t = mine ? aim(partialTick) : 0;
+        PartTree tree = GunItem.tree(stack);
+        GunPart.View view = Muzzle.view(tree);
+        Vec3 hip = Muzzle.HIP.add(0, -equip * .6, 0);
+        Vec3 aimed = Muzzle.aimed(tree, view).subtract(view.x() / 16, view.y() / 16, view.z() / 16);
+        if (mine && scoped(partialTick)) {
+            // behind the eye: only the view through the scope is left
+            pose.translate(0, 0, 50);
+            return;
+        }
+        Vec3 at = hip.lerp(aimed, t);
+        float push = mine ? Mth.lerp(partialTick, kickBefore, kick) : 0;
+        pose.translate(hand * at.x, at.y + push * .012 * (1 - t), at.z + push * Mth.lerp(t, .07, .045));
+        pose.rotateDegrees(Axis.XP, push * Mth.lerp(t, 2.2F, .25F));
+        if (mine && doing != Doing.NOTHING) {
+            motion(pose, hand, Mth.clamp(1 - (doingLeft - partialTick) / doingTime, 0, 1));
+        }
+    }
+
+    /** A reload tips the gun over and brings it back; the bolt is pulled near the end of it. */
+    private static void motion(PoseStack pose, int hand, float p) {
+        float in = smooth(p / .25F) * smooth((1 - p) / .22F);
+        float reach = doing == Doing.RACK ? .5F : 1;
+        pose.translate(-hand * .1 * in * reach, -.1 * in * reach, .1 * in * reach);
+        pose.rotateDegrees(Axis.XP, 16 * in * reach);
+        pose.rotateDegrees(Axis.ZP, hand * -26 * in * reach);
+        float pull = doing == Doing.RACK ? bump(p, .5F, .22F) : bump(p, .4F, .08F) + bump(p, .72F, .06F);
+        pose.translate(0, doing == Doing.RACK ? 0 : -.05 * pull, .07 * pull);
+    }
+
+    private static float smooth(float x) {
+        float c = Mth.clamp(x, 0, 1);
+        return c * c * (3 - 2 * c);
+    }
+
+    private static float bump(float p, float at, float width) {
+        return smooth(1 - Math.abs(p - at) / width);
+    }
+}

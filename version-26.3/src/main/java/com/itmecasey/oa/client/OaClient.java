@@ -2,24 +2,48 @@ package com.itmecasey.oa.client;
 
 import com.itmecasey.barelycore.api.client.BarelyCoreClient;
 import com.itmecasey.barelycore.api.network.BarelyCorePayloads;
+import com.itmecasey.oa.Ids;
 import com.itmecasey.oa.ModContent;
 import com.itmecasey.oa.ModInfo;
+import com.itmecasey.oa.OaConfig;
+import com.itmecasey.oa.OperatorsArmory;
 import com.itmecasey.oa.bench.FieldStripPayload;
 import com.itmecasey.oa.bench.GunsmithMenu;
+import com.itmecasey.oa.fire.InputPayload.Act;
+import com.itmecasey.oa.guide.GuideBookItem;
 import com.mojang.blaze3d.platform.InputConstants;
+import java.util.function.Consumer;
 import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
 import net.minecraft.resources.Identifier;
 
 /** The client half of {@link com.itmecasey.oa.OperatorsArmory}. */
 public final class OaClient {
+    // core-bypass: the category of the keys that BarelyCoreClient.keyMapping takes
+    private static final KeyMapping.Category KEYS = KeyMapping.Category.register(Identifier.fromNamespaceAndPath(ModInfo.ID, "main"));
+
     private OaClient() {
     }
 
     public static void init() {
+        OaConfig.registerClient();
+        BarelyCoreClient.configScreen(ModInfo.ID);
         BarelyCoreClient.screen(GunsmithMenu.TYPE, GunsmithScreen::new);
         BarelyCoreClient.blockEntityRenderer(ModContent::benchType, context -> new WorkbenchRenderer());
+        key("reload", InputConstants.KEY_R, minecraft -> GunHands.act(minecraft.hasShiftDown() ? Act.RACK : Act.RELOAD));
+        key("fire_mode", InputConstants.KEY_V, minecraft -> GunHands.act(Act.MODE));
+        key("lamp", InputConstants.KEY_H, minecraft -> GunHands.act(Act.LAMP));
+        key("field_strip", InputConstants.KEY_B, minecraft -> BarelyCorePayloads.sendToServer(FieldStripPayload.INSTANCE));
+        BarelyCoreClient.tick(GunHands::tick);
+        BarelyCoreClient.clientLeave(GunHands::reset);
+        BarelyCoreClient.hudLayer(Ids.id("gun"), GunHud::draw);
+        OperatorsArmory.ON_SHOT = GunHands::shot;
+        OperatorsArmory.ON_ACTION = GunHands::action;
+        GuideBookItem.opener = () -> Minecraft.getInstance().gui.setScreen(new GuideScreen());
+    }
+
+    private static void key(String name, int code, Consumer<Minecraft> press) {
         // core-bypass: the key that BarelyCoreClient.keyMapping takes
-        BarelyCoreClient.keyMapping(new KeyMapping("key.oa.field_strip", InputConstants.KEY_V, KeyMapping.Category.register(Identifier.fromNamespaceAndPath(ModInfo.ID, "main"))),
-                minecraft -> BarelyCorePayloads.sendToServer(FieldStripPayload.INSTANCE));
+        BarelyCoreClient.keyMapping(new KeyMapping("key.oa." + name, code, KEYS), press);
     }
 }

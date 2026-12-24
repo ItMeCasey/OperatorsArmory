@@ -11,7 +11,6 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashMap;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -21,7 +20,9 @@ import org.jspecify.annotations.Nullable;
 
 /** The parts and sample builds that ship with the mod, and how a tree of parts is laid out. The models, icons and this data come from one script. */
 public final class GunParts {
-    private static final Map<String, GunPart> PARTS = new LinkedHashMap<>();
+    /** The parts in the mod's own files; the items are made from these. */
+    private static final Map<String, GunPart> BUILT_IN = new LinkedHashMap<>();
+    private static volatile Map<String, GunPart> PARTS;
     private static final Map<String, PartTree> BUILDS = new LinkedHashMap<>();
     /** A bolt-on rail takes what its own side of the gun allows. */
     private static final String SECTION = "rail";
@@ -33,14 +34,14 @@ public final class GunParts {
     private record Turned(String part, int roll) {
     }
 
-
     static {
         JsonObject index = read("gun_parts");
         TOUCH = index.get("touch").getAsFloat();
         for (JsonElement id : index.getAsJsonArray("parts")) {
             String part = id.getAsString();
-            PARTS.put(part, part(part, read("gun_part/" + part.substring(part.indexOf(':') + 1))));
+            BUILT_IN.put(part, part(part, read("gun_part/" + part.substring(part.indexOf(':') + 1))));
         }
+        PARTS = Collections.unmodifiableMap(BUILT_IN);
         read("gun_builds").getAsJsonObject("builds").entrySet().forEach(e -> BUILDS.put(e.getKey(), tree(e.getValue().getAsJsonObject())));
     }
 
@@ -56,11 +57,41 @@ public final class GunParts {
     }
 
     public static Map<String, GunPart> all() {
-        return Collections.unmodifiableMap(PARTS);
+        return PARTS;
+    }
+
+    public static Map<String, GunPart> builtIn() {
+        return Collections.unmodifiableMap(BUILT_IN);
+    }
+
+    /** Puts these parts over the built-in ones: what a datapack, a script or the server changed. Returns what could not be read, by id. */
+    public static Map<String, String> change(Map<String, JsonObject> changed) {
+        Map<String, GunPart> parts = new LinkedHashMap<>(BUILT_IN);
+        Map<String, String> wrong = new LinkedHashMap<>();
+        changed.forEach((id, json) -> {
+            try {
+                parts.put(id, part(id, json));
+            } catch (RuntimeException e) {
+                wrong.put(id, String.valueOf(e.getMessage()));
+            }
+        });
+        PARTS = Collections.unmodifiableMap(parts);
+        SOLID.clear();
+        return wrong;
+    }
+
+    /** The mod's own file for a part or a round, or null when it has none. */
+    public static @Nullable JsonObject shipped(String folder, String id) {
+        return file("/data/" + id.replaceFirst(":", "/" + folder + "/") + ".json");
     }
 
     public static Map<String, PartTree> builds() {
         return Collections.unmodifiableMap(BUILDS);
+    }
+
+    /** The vanilla chests that can hold something from this mod. */
+    public static List<String> lootChests() {
+        return strings(read("loot_chests"), "chests");
     }
 
     /** Whether the part goes on that socket or rail position of a parent turned by {@code roll}. On a rail all of its clamp has to be on the rail. */
@@ -156,8 +187,7 @@ public final class GunParts {
     }
 
     private static GunPart part(String id, JsonObject json) {
-        List<String> slots = new ArrayList<>();
-        json.getAsJsonArray("slots").forEach(s -> slots.add(s.getAsString()));
+        List<String> slots = strings(json, "slots");
         Map<String, GunPart.Socket> sockets = new LinkedHashMap<>();
         json.getAsJsonObject("sockets").entrySet().forEach(e -> sockets.put(e.getKey(), socket(e.getValue().getAsJsonObject())));
         Map<String, GunPart.Rail> rails = new LinkedHashMap<>();
@@ -172,10 +202,6 @@ public final class GunParts {
             JsonObject c = json.getAsJsonObject("clamp");
             clamp = new GunPart.Clamp(face(c), c.get("from").getAsFloat(), c.get("to").getAsFloat());
         }
-        Set<String> encloses = new HashSet<>();
-        if (json.has("encloses")) {
-            json.getAsJsonArray("encloses").forEach(e -> encloses.add(e.getAsString()));
-        }
         List<GunPart.Bounds> solid = new ArrayList<>();
         json.getAsJsonArray("solid").forEach(e -> {
             var b = e.getAsJsonArray();
@@ -186,8 +212,28 @@ public final class GunParts {
         Map<String, Float> stats = new LinkedHashMap<>();
         json.getAsJsonObject("stats").entrySet().forEach(e -> stats.put(e.getKey(), e.getValue().getAsFloat()));
         return new GunPart(id, json.has("gun") ? json.get("gun").getAsString() : "", List.copyOf(slots), Collections.unmodifiableMap(sockets),
-                Collections.unmodifiableMap(rails), json.has("length") ? json.get("length").getAsFloat() : 0, clamp, Set.copyOf(encloses), List.copyOf(solid), bounds,
-                Collections.unmodifiableMap(stats));
+                Collections.unmodifiableMap(rails), json.has("length") ? json.get("length").getAsFloat() : 0, clamp, Set.copyOf(strings(json, "encloses")), List.copyOf(solid), bounds,
+                Collections.unmodifiableMap(stats), json.has("caliber") ? json.get("caliber").getAsString() : "", json.has("capacity") ? json.get("capacity").getAsInt() : 0,
+                List.copyOf(strings(json, "modes")), json.has("sight") ? sight(json.getAsJsonObject("sight")) : null, json.has("view") ? view(json.getAsJsonObject("view")) : null,
+                Set.copyOf(strings(json, "tags")));
+    }
+
+    static List<String> strings(JsonObject json, String name) {
+        List<String> out = new ArrayList<>();
+        if (json.has(name)) {
+            json.getAsJsonArray(name).forEach(e -> out.add(e.getAsString()));
+        }
+        return out;
+    }
+
+    private static GunPart.Sight sight(JsonObject json) {
+        var at = json.getAsJsonArray("at");
+        return new GunPart.Sight(at.get(0).getAsFloat(), at.get(1).getAsFloat(), at.get(2).getAsFloat(), json.has("zoom") ? json.get("zoom").getAsFloat() : 1);
+    }
+
+    private static GunPart.View view(JsonObject json) {
+        var at = json.getAsJsonArray("at");
+        return new GunPart.View(at.get(0).getAsFloat(), at.get(1).getAsFloat(), at.get(2).getAsFloat(), json.get("scale").getAsFloat());
     }
 
     private static GunPart.Socket socket(JsonObject json) {
@@ -209,12 +255,17 @@ public final class GunParts {
     }
 
     private static JsonObject read(String name) {
-        String path = "/data/oa/" + name + ".json";
+        int slash = name.lastIndexOf('/');
+        JsonObject json = slash < 0 ? file("/data/oa/" + name + ".json") : shipped(name.substring(0, slash), "oa:" + name.substring(slash + 1));
+        if (json == null) {
+            throw new IllegalStateException("Missing data/oa/" + name + ".json");
+        }
+        return json;
+    }
+
+    static @Nullable JsonObject file(String path) {
         try (InputStream in = GunParts.class.getResourceAsStream(path)) {
-            if (in == null) {
-                throw new IllegalStateException("Missing " + path);
-            }
-            return JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject();
+            return in == null ? null : JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject();
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }

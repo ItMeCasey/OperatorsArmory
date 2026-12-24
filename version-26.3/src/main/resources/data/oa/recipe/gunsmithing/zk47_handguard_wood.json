@@ -1,0 +1,16 @@
+{
+  "type": "oa:gunsmithing",
+  "ingredients": [
+    {
+      "item": "minecraft:iron_ingot",
+      "count": 1
+    },
+    {
+      "item": "#minecraft:planks",
+      "count": 3
+    }
+  ],
+  "result": {
+    "id": "oa:zk47_handguard_wood"
+  }
+}

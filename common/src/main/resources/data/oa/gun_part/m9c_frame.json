@@ -253,6 +253,21 @@
     "horizontal_recoil": 160,
     "rpm": 450,
     "noise": 44,
-    "weight": 0.2
+    "weight": 0.2,
+    "reload": 34,
+    "durability": 4000,
+    "reliability": 1.2
+  },
+  "caliber": "9x19",
+  "modes": [
+    "semi"
+  ],
+  "view": {
+    "at": [
+      0.0,
+      3.184,
+      -2.612
+    ],
+    "scale": 0.62
   }
 }
