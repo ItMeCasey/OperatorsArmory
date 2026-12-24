@@ -1,10 +1,11 @@
 {
-  "stage": "created",
+  "stage": "tested",
   "id": "oa",
   "name": "Operator's Armory",
   "repo": "ItMeCasey/OperatorsArmory",
   "private": false,
   "approved": "Create it",
   "module": "neoforge-26.3",
-  "core": true
+  "core": true,
+  "tested_commit": "9f98d1d2c91716dea0e175f6538f445b3f2723db"
 }
