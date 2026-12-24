@@ -212,14 +212,20 @@ public class GunsmithMenu extends AbstractContainerMenu {
             change = GunBuild.unmount(tree, spots.get(index).path());
         } else if (action == MOVE) {
             PartTree moved = other >= spots.size() || !canWork(spots.get(other)) ? null : GunBuild.move(tree, spots.get(index).path(), spots.get(other));
-            change = moved == null ? null : new GunBuild.Change(moved, List.of());
+            if (moved == null) {
+                return false;
+            }
+            setGun(Magazines.move(gun, moved, spots.get(index).path(), spots.get(other).path()));
+            sound("bench_mount");
+            broadcastChanges();
+            return true;
         } else {
             return false;
         }
         if (change == null) {
             return false;
         }
-        Magazines.Changed changed = Magazines.apply(gun, change, used);
+        Magazines.Changed changed = Magazines.apply(gun, change, used, spots.get(index).path());
         used.shrink(1);
         setGun(changed.gun());
         changed.removed().forEach(part -> inventory.placeItemBackInInventory(part, Prediction.SERVER_ONLY));

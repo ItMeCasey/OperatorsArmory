@@ -18,6 +18,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.RecipeHolder;
@@ -95,8 +96,10 @@ public final class Pages {
             LootParams params = new LootParams.Builder(level).withParameter(LootContextParams.ORIGIN, Vec3.ZERO).create(LootContextParamSets.CHEST);
             LootTable table = server.reloadableRegistries().getLootTable(ResourceKey.create(Registries.LOOT_TABLE, Ids.id("chests/armory")));
             List<ItemStack> found = new ArrayList<>();
+            // one source for all rolls: seeds in a row start with nearly the same number
+            RandomSource random = RandomSource.create(0);
             for (int i = 0; i < ROLLS; i++) {
-                for (ItemStack stack : table.getRandomItems(params, i)) {
+                for (ItemStack stack : table.getRandomItems(params, random)) {
                     if (found.stream().noneMatch(other -> ItemStack.isSameItemSameComponents(other, stack))) {
                         found.add(stack.copyWithCount(1));
                     }

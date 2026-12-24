@@ -346,7 +346,7 @@ public final class Shooters {
         if (done == Doing.MAGAZINE_OUT) {
             GunBuild.Change change = GunBuild.unmount(tree, spot.path());
             if (change != null) {
-                put(player, Magazines.apply(gun, change, ItemStack.EMPTY));
+                put(player, Magazines.apply(gun, change, ItemStack.EMPTY, List.of()));
             }
             return;
         }
@@ -359,7 +359,7 @@ public final class Shooters {
                 return;
             }
             inventory.getItem(from).shrink(1);
-            gun = put(player, Magazines.apply(gun, change, magazine));
+            gun = put(player, Magazines.apply(gun, change, magazine, spot.path()));
             loaded = GunItem.state(gun);
         } else {
             GunPart magazine = GunItem.magazine(tree);
@@ -382,7 +382,7 @@ public final class Shooters {
         if (!magazine.equals(spot.part())) {
             return GunBuild.mount(tree, spot, magazine);
         }
-        return new GunBuild.Change(tree, List.of(magazine));
+        return new GunBuild.Change(tree, List.of(magazine), List.of(spot.path()));
     }
 
     private static ItemStack put(ServerPlayer player, Magazines.Changed changed) {

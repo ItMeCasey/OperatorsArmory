@@ -35,15 +35,15 @@ public final class GunBuild {
         }
     }
 
-    /** The gun after a change, and every part that came off it. */
-    public record Change(PartTree gun, List<String> removed) {
+    /** The gun after a change, every part that came off it, and where each of those was. */
+    public record Change(PartTree gun, List<String> removed, List<List<String>> from) {
     }
 
     /** Every socket and rail position on the gun, always in the same order. */
     public static List<Spot> spots(PartTree gun) {
         List<Spot> out = new ArrayList<>();
-        if (GunParts.all().containsKey(gun.part())) {
-            spots(gun, GunParts.place(new PartTree(gun.part())).getFirst(), out);
+        for (GunParts.Placed root : GunParts.place(new PartTree(gun.part()))) {
+            spots(gun, root, out);
         }
         return out;
     }
@@ -51,19 +51,19 @@ public final class GunBuild {
     private static void spots(PartTree tree, GunParts.Placed at, List<Spot> out) {
         GunPart part = GunParts.known(tree.part());
         for (String socket : part.sockets().keySet()) {
-            spot(tree, at, socket, out);
+            spot(tree, part, at, socket, out);
         }
         part.rails().forEach((name, rail) -> {
             for (int i = 0; i < rail.count(); i++) {
-                spot(tree, at, name + GunPart.POSITION + i, out);
+                spot(tree, part, at, name + GunPart.POSITION + i, out);
             }
         });
     }
 
-    private static void spot(PartTree tree, GunParts.Placed parent, String socket, List<Spot> out) {
+    private static void spot(PartTree tree, GunPart part, GunParts.Placed parent, String socket, List<Spot> out) {
         PartTree on = tree.parts().get(socket);
         GunParts.Placed at = GunParts.on(parent, socket, on == null ? "" : on.part());
-        out.add(new Spot(at.path(), tree.part(), parent.roll(), GunParts.known(tree.part()).socket(socket), at.x(), at.y(), at.z(), on == null ? null : on.part()));
+        out.add(new Spot(at.path(), tree.part(), parent.roll(), part.socket(socket), at.x(), at.y(), at.z(), on == null ? null : on.part()));
         if (on != null && GunParts.fits(on.part(), tree.part(), socket, parent.roll())) {
             spots(on, at, out);
         }
@@ -102,15 +102,17 @@ public final class GunBuild {
         }
         PartTree old = at(gun, path);
         List<String> removed = new ArrayList<>();
+        List<List<String>> from = new ArrayList<>();
         Map<String, PartTree> kept = new LinkedHashMap<>();
         if (old != null) {
             int roll = spot.roll() + GunParts.spin(part, spot.socket());
             removed.add(old.part());
+            from.add(path);
             old.parts().forEach((socket, child) -> {
                 if (GunParts.fits(child.part(), part, socket, roll)) {
                     kept.put(socket, child);
                 } else {
-                    collect(child, removed);
+                    collect(child, append(path, socket), removed, from);
                 }
             });
         }
@@ -118,11 +120,11 @@ public final class GunBuild {
         // what no longer has room on the new part's rails comes off
         for (String socket : List.copyOf(kept.keySet())) {
             if (GunPart.position(socket) >= 0 && !clear(changed, append(path, socket))) {
-                collect(kept.remove(socket), removed);
+                collect(kept.remove(socket), append(path, socket), removed, from);
                 changed = with(gun, path, new PartTree(part, kept));
             }
         }
-        return clear(changed, path) ? new Change(changed, List.copyOf(removed)) : null;
+        return clear(changed, path) ? new Change(changed, List.copyOf(removed), List.copyOf(from)) : null;
     }
 
     /** Moves a part, with everything mounted on it, to an empty spot. Returns null when it does not fit there or has no room. */
@@ -144,8 +146,9 @@ public final class GunBuild {
             return null;
         }
         List<String> removed = new ArrayList<>();
-        collect(old, removed);
-        return new Change(with(gun, path, null), List.copyOf(removed));
+        List<List<String>> from = new ArrayList<>();
+        collect(old, path, removed, from);
+        return new Change(with(gun, path, null), List.copyOf(removed), List.copyOf(from));
     }
 
     /** The required sockets that are empty. A gun works only when there are none. */
@@ -153,9 +156,10 @@ public final class GunBuild {
         return spots(gun).stream().filter(s -> s.socket().required() && s.part() == null).toList();
     }
 
-    private static void collect(PartTree tree, List<String> out) {
+    private static void collect(PartTree tree, List<String> path, List<String> out, List<List<String>> from) {
         out.add(tree.part());
-        tree.parts().values().forEach(child -> collect(child, out));
+        from.add(path);
+        tree.parts().forEach((socket, child) -> collect(child, append(path, socket), out, from));
     }
 
     private static PartTree with(PartTree tree, List<String> path, @Nullable PartTree part) {

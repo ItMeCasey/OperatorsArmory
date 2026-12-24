@@ -21,7 +21,7 @@ Spend: none
 - [x] Recipes, chest loot and config (w:3)
 - [~] Sounds: vanilla stand-ins play; the final ones are picked by Casey (w:2)
 - [x] Guide book (w:2)
-- [~] Unit tests and headless self test pass locally (w:2)
+- [x] Unit tests and headless self test pass locally (w:2)
 - [ ] Casey has played it and approved it (w:1)
 
 ## Branding and listing
@@ -33,5 +33,6 @@ Spend: none
 ## Testing and release
 - [ ] Shared CI installed and green (w:1)
 - [x] Recipe viewer and in-world info integrations (w:3)
-- [x] ModJS global and KubeJS support (w:3)
+- [x] ModJS global (w:2)
+- [~] KubeJS bridge: written and unit tested, not run yet because KubeJS has no 26.3 build (w:1)
 - [ ] First beta on CurseForge (w:1)

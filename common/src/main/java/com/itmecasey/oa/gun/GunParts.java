@@ -23,6 +23,7 @@ public final class GunParts {
     /** The parts in the mod's own files; the items are made from these. */
     private static final Map<String, GunPart> BUILT_IN = new LinkedHashMap<>();
     private static volatile Map<String, GunPart> PARTS;
+    private static final GunPart.Socket NOWHERE = new GunPart.Socket(0, 0, 0, "", false, false, null);
     private static final Map<String, PartTree> BUILDS = new LinkedHashMap<>();
     /** A bolt-on rail takes what its own side of the gun allows. */
     private static final String SECTION = "rail";
@@ -137,7 +138,8 @@ public final class GunParts {
 
     /** How far a part is turned around the barrel axis on that socket of a parent turned by {@code roll}. */
     public static int roll(String parent, int roll, String socket, String part) {
-        return (roll + spin(part, known(parent).socket(socket))) % 360;
+        GunPart.Socket on = known(parent).socket(socket);
+        return on == null ? roll : (roll + spin(part, on)) % 360;
     }
 
     /** Every part of the gun, the root first. A part that does not fit where the tree has it is left out, with what is mounted on it. */
@@ -161,6 +163,10 @@ public final class GunParts {
     /** Where a part goes on a socket of a placed parent. */
     static Placed on(Placed parent, String socket, String part) {
         GunPart.Socket s = known(parent.part()).socket(socket);
+        if (s == null) {
+            // a reload took the socket away while a frame is drawn
+            s = NOWHERE;
+        }
         GunPart.Bounds point = new GunPart.Bounds(s.x(), s.y(), s.z(), s.x(), s.y(), s.z()).turned(parent.roll()).moved(parent.x(), parent.y(), parent.z());
         List<String> path = new ArrayList<>(parent.path());
         path.add(socket);

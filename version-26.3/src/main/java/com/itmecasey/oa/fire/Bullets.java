@@ -139,7 +139,7 @@ public final class Bullets {
     }
 
     private static boolean canHit(Bullet b, Entity e) {
-        return e != b.owner && e.isPickable() && e.isAlive() && !e.isSpectator() && e != b.owner.getVehicle() && !(e instanceof Player player && !b.owner.canHarmPlayer(player));
+        return e != b.owner && e.isPickable() && e.isAlive() && !e.isSpectator() && e.getRootVehicle() != b.owner.getRootVehicle() && !(e instanceof Player player && !b.owner.canHarmPlayer(player));
     }
 
     /** Where the bullet passes the middle of the body decides, not where it touches the box around it. */
@@ -197,7 +197,12 @@ public final class Bullets {
         int z0 = Mth.floor(from.z) >> 4;
         int x1 = Mth.floor(to.x) >> 4;
         int z1 = Mth.floor(to.z) >> 4;
-        return level.hasChunk(x0, z0) && level.hasChunk(x1, z1) && level.hasChunk(x0, z1) && level.hasChunk(x1, z0);
+        return ready(level, x0, z0) && ready(level, x1, z1) && ready(level, x0, z1) && ready(level, x1, z0);
+    }
+
+    /** hasChunk is also true for a chunk that is still being made, and reading that one waits for it. */
+    private static boolean ready(ServerLevel level, int x, int z) {
+        return level.getChunkSource().getChunkNow(x, z) != null;
     }
 
     /** The first thing in the way, in the bullet's own dimension: its shooter may have left it. */

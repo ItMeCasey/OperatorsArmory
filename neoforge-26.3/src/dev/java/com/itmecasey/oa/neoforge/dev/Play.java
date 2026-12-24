@@ -66,7 +66,11 @@ public final class Play {
             // those that were there before spawning was turned off
             MinecraftServer server = minecraft.getSingleplayerServer();
             server.execute(() -> server.getPlayerList().getPlayers().forEach(player -> run(player, "kill @e[type=slime]")));
-        } else if (built && System.getenv("OA_PLAY").equals("shot") && minecraft.player != null && ++idle % 60 == 0 && idle <= 180) {
+        } else if (built && System.getenv("OA_PLAY").equals("shot") && minecraft.player != null && ++idle % 60 == 0) {
+            if (idle > 180) {
+                minecraft.stop();
+                return;
+            }
             net.minecraft.client.Screenshot.grab(minecraft.gameDirectory, "play_" + idle + ".png", minecraft.gameRenderer.mainRenderTarget(), 1, message -> {
             });
             minecraft.player.setYRot(idle == 60 ? 180 : 0);

@@ -1,6 +1,6 @@
 """Opens a shooting range to play in, with BEI and Show Me What This Is. The world is built the first time and kept after that.
 
-Delete neoforge-26.3/run/play/saves to start over. With the word hidden it runs on the isolated desktop and stops once the world is ready.
+Delete neoforge-26.3/run/play/saves to start over. With the word hidden it runs on the isolated desktop, takes three pictures and quits.
 """
 import os
 import subprocess
@@ -35,11 +35,11 @@ subprocess.run([*launcher, "-Run", "-RunDir", str(FOLDER / "run/play"), "-Comman
 text = ""
 try:
     end = time.time() + 400
-    while time.time() < end and "OA-PLAY ready" not in text and "BUILD FAILED" not in text:
+    while time.time() < end and "BUILD SUCCESSFUL" not in text and "BUILD FAILED" not in text:
         time.sleep(3)
         text = log.read_text(encoding="utf-8", errors="replace") if log.exists() else ""
-    time.sleep(15)
 finally:
     subprocess.run([*launcher, "-Kill"], stdout=subprocess.DEVNULL, check=False)
-print("ready" if "OA-PLAY ready" in text else "NOT READY: " + str(log))
-sys.exit("OA-PLAY ready" not in text)
+done = "OA-PLAY ready" in text and "BUILD SUCCESSFUL" in text
+print("ready" if done else "NOT READY: " + str(log))
+sys.exit(not done)

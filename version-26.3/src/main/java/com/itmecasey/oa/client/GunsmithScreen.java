@@ -19,6 +19,7 @@ import com.itmecasey.oa.gun.GunPart;
 import com.itmecasey.oa.gun.GunParts;
 import com.itmecasey.oa.gun.GunStats;
 import com.itmecasey.oa.gun.PartTree;
+import com.itmecasey.oa.item.Rounds;
 import com.itmecasey.oa.recipe.Pages;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -118,7 +119,7 @@ public final class GunsmithScreen extends CoreContainerScreen<GunsmithMenu> impl
     }
 
     static Component partName(String part) {
-        return new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.parse(part))).getHoverName();
+        return Rounds.name(part);
     }
 
     public GunView view() {

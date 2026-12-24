@@ -22,6 +22,7 @@ import com.itmecasey.oa.item.Rounds;
 import com.itmecasey.oa.recipe.GunsmithingRecipe;
 import com.itmecasey.oa.recipe.Pages;
 import java.util.Collections;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -295,8 +296,9 @@ final class FireTest {
         check.accept("the full magazine is in", GunItem.state(gun()).rounds().size() == 30 && GunItem.state(gun()).rounds().getLast().equals("oa:round_556_ap"));
         check.accept("the old one is back with its rounds", rounds() == before
                 && java.util.stream.IntStream.range(1, 36).mapToObj(i -> player.getInventory().getItem(i)).anyMatch(s -> s.is(ModContent.items().get("iw4_magazine")) && Rounds.in(s).size() == 4));
-        ItemStack bare = Magazines.apply(gun(), GunBuild.unmount(GunItem.tree(gun()), List.of("mag")), ItemStack.EMPTY).removed().getFirst();
+        ItemStack bare = Magazines.apply(gun(), GunBuild.unmount(GunItem.tree(gun()), List.of("mag")), ItemStack.EMPTY, List.of()).removed().getFirst();
         check.accept("a named magazine keeps its name on the gun", bare.getHoverName().getString().equals("Mine") && Rounds.in(bare).size() == 30);
+        marks();
         press(0, InputPayload.Act.RELOAD.ordinal());
         check.accept("a full gun does not reload", Shooters.doing(player) == Shooters.Doing.NOTHING);
         GunItem.setState(gun(), GunItem.state(gun()).withRounds(List.of()));
@@ -356,6 +358,42 @@ final class FireTest {
         ticks(1);
         check.accept("and with wear it does not", GunItem.state(gun()).rounds().size() == 29);
         player.setXRot(0);
+    }
+
+    /** Two parts of the same kind, one of them named: each keeps its own name, also after it was moved. */
+    private void marks() {
+        ItemStack gun = GunItem.loaded(GunParts.builds().get("iw4"));
+        List<GunBuild.Spot> free = new ArrayList<>();
+        for (GunBuild.Spot spot : GunBuild.spots(GunItem.tree(gun))) {
+            if (spot.part() == null && GunBuild.mount(GunItem.tree(gun), spot, "oa:rail_section_short") != null) {
+                free.add(spot);
+            }
+        }
+        List<List<String>> places = new ArrayList<>();
+        for (GunBuild.Spot spot : free) {
+            GunBuild.Change change = places.size() < 2 ? GunBuild.mount(GunItem.tree(gun), spot.path(), "oa:rail_section_short") : null;
+            if (change != null) {
+                ItemStack part = item("rail_section_short", 1);
+                if (places.size() == 1) {
+                    part.set(DataComponents.CUSTOM_NAME, Component.literal("Second"));
+                }
+                gun = Magazines.apply(gun, change, part, spot.path()).gun();
+                places.add(spot.path());
+            }
+        }
+        String plain = Magazines.apply(gun, GunBuild.unmount(GunItem.tree(gun), places.get(0)), ItemStack.EMPTY, List.of()).removed().getFirst().getHoverName().getString();
+        String named = Magazines.apply(gun, GunBuild.unmount(GunItem.tree(gun), places.get(1)), ItemStack.EMPTY, List.of()).removed().getFirst().getHoverName().getString();
+        check.accept("two of the same part keep their own names: " + plain + ", " + named, !plain.equals("Second") && named.equals("Second"));
+        PartTree moved = null;
+        for (GunBuild.Spot spot : GunBuild.spots(GunItem.tree(gun))) {
+            moved = spot.part() == null ? GunBuild.move(GunItem.tree(gun), places.get(1), spot) : null;
+            if (moved != null) {
+                ItemStack after = Magazines.move(gun, moved, places.get(1), spot.path());
+                named = Magazines.apply(after, GunBuild.unmount(moved, spot.path()), ItemStack.EMPTY, List.of()).removed().getFirst().getHoverName().getString();
+                break;
+            }
+        }
+        check.accept("a moved part keeps its name", moved != null && named.equals("Second"));
     }
 
     private void bench() {

@@ -49,10 +49,10 @@ public final class ModContent {
     public static final DataComponentType<Map<String, PartTree>> PARTS = DataComponentType.<Map<String, PartTree>>builder()
             .persistent(PARTS_CODEC).networkSynchronized(ByteBufCodecs.fromCodec(PARTS_CODEC)).build();
 
-    private static final Codec<Map<String, List<DataComponentPatch>>> MARKS_CODEC = Codec.unboundedMap(Codec.STRING, DataComponentPatch.CODEC.listOf());
+    private static final Codec<Map<String, DataComponentPatch>> MARKS_CODEC = Codec.unboundedMap(Codec.STRING, DataComponentPatch.CODEC);
 
-    /** Names and other data mounted parts had as items, by part, so that they have them again when they come off. */
-    public static final DataComponentType<Map<String, List<DataComponentPatch>>> MARKS = DataComponentType.<Map<String, List<DataComponentPatch>>>builder()
+    /** Names and other data mounted parts had as items, by where they are on the gun, so that they have them again when they come off. */
+    public static final DataComponentType<Map<String, DataComponentPatch>> MARKS = DataComponentType.<Map<String, DataComponentPatch>>builder()
             .persistent(MARKS_CODEC).networkSynchronized(ByteBufCodecs.fromCodecWithRegistries(MARKS_CODEC)).ignoreSwapAnimation().build();
 
     /** The rounds in a magazine or a box, the one on top last. */

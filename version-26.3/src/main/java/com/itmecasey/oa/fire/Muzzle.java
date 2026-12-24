@@ -28,10 +28,10 @@ public record Muzzle(Vec3 first, Vec3 third) {
     public static Vec3 aimed(PartTree gun, GunPart.View view) {
         GunParts.Placed sight = GunStats.sight(gun);
         double s = view.scale() / 16;
-        if (sight == null) {
+        GunPart.Sight eye = sight == null ? null : GunParts.known(sight.part()).sight();
+        if (eye == null) {
             return new Vec3(0, -4 * s, -RELIEF);
         }
-        GunPart.Sight eye = GunParts.known(sight.part()).sight();
         return new Vec3(-(sight.x() + eye.x()) * s, -(sight.y() + eye.y()) * s, -RELIEF - (sight.z() + eye.z()) * s);
     }
 

@@ -22,7 +22,9 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.Interaction;
+import net.minecraft.world.entity.ItemSteerable;
 import net.minecraft.world.entity.PlayerRideable;
+import net.minecraft.world.entity.animal.happyghast.HappyGhast;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.decoration.ItemFrame;
 import net.minecraft.world.entity.npc.villager.AbstractVillager;
@@ -113,6 +115,7 @@ public final class GunHands {
         if (hit instanceof EntityHitResult entity) {
             // things whose use matters more than aiming: trades, rides, frames and stands
             return entity.getEntity() instanceof AbstractVillager || entity.getEntity() instanceof VehicleEntity || entity.getEntity() instanceof PlayerRideable
+                    || entity.getEntity() instanceof ItemSteerable || entity.getEntity() instanceof HappyGhast
                     || entity.getEntity() instanceof ItemFrame || entity.getEntity() instanceof ArmorStand || entity.getEntity() instanceof Interaction;
         }
         if (!(hit instanceof BlockHitResult block) || hit.getType() == HitResult.Type.MISS || minecraft.player.isSecondaryUseActive()) {

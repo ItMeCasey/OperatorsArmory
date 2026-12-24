@@ -29,8 +29,33 @@ public final class Magazines {
         return found != null && found.capacity() > 0;
     }
 
-    /** {@code used} is the part that was mounted, or empty when something was only taken off or moved. */
-    public static Changed apply(ItemStack gun, GunBuild.Change change, ItemStack used) {
+    private static String place(List<String> path) {
+        return String.join("/", path);
+    }
+
+    private static void mark(ItemStack gun, Map<String, DataComponentPatch> marks) {
+        if (marks.isEmpty()) {
+            gun.remove(ModContent.MARKS);
+        } else {
+            gun.set(ModContent.MARKS, Map.copyOf(marks));
+        }
+    }
+
+    /** The gun with a part, and everything on it, in another place. */
+    public static ItemStack move(ItemStack gun, PartTree moved, List<String> from, List<String> to) {
+        ItemStack changed = gun.copy();
+        changed.set(ModContent.PARTS, moved.parts());
+        String old = place(from);
+        Map<String, DataComponentPatch> marks = new TreeMap<>();
+        Map<String, DataComponentPatch> before = gun.getOrDefault(ModContent.MARKS, Map.of());
+        before.forEach((place, mark) ->
+                marks.put(place.equals(old) || place.startsWith(old + "/") ? place(to) + place.substring(old.length()) : place, mark));
+        mark(changed, marks);
+        return changed;
+    }
+
+    /** {@code used} is the part that was mounted and {@code at} its place, or empty when something was only taken off. */
+    public static Changed apply(ItemStack gun, GunBuild.Change change, ItemStack used, List<String> at) {
         ItemStack changed = gun.copy();
         if (change.gun().parts().isEmpty()) {
             changed.remove(ModContent.PARTS);
@@ -39,13 +64,13 @@ public final class Magazines {
         }
         GunState state = GunItem.state(gun);
         List<ItemStack> removed = new ArrayList<>();
-        Map<String, List<DataComponentPatch>> marks = new TreeMap<>(gun.getOrDefault(ModContent.MARKS, Map.of()));
-        for (String part : change.removed()) {
+        Map<String, DataComponentPatch> marks = new TreeMap<>(gun.getOrDefault(ModContent.MARKS, Map.of()));
+        for (int i = 0; i < change.removed().size(); i++) {
+            String part = change.removed().get(i);
             ItemStack stack = GunItem.stack(new PartTree(part));
-            List<DataComponentPatch> marked = new ArrayList<>(marks.getOrDefault(part, List.of()));
-            if (!marked.isEmpty()) {
-                stack.applyComponents(marked.removeFirst());
-                marks.put(part, List.copyOf(marked));
+            DataComponentPatch mark = marks.remove(place(change.from().get(i)));
+            if (mark != null) {
+                stack.applyComponents(mark);
             }
             if (holds(part)) {
                 Rounds.set(stack, state.rounds());
@@ -58,16 +83,9 @@ public final class Magazines {
         }
         DataComponentPatch mark = used.getComponentsPatch().forget(type -> type == ModContent.ROUNDS);
         if (!used.isEmpty() && !mark.isEmpty()) {
-            List<DataComponentPatch> marked = new ArrayList<>(marks.getOrDefault(Rounds.id(used), List.of()));
-            marked.add(mark);
-            marks.put(Rounds.id(used), List.copyOf(marked));
+            marks.put(place(at), mark);
         }
-        marks.values().removeIf(List::isEmpty);
-        if (marks.isEmpty()) {
-            changed.remove(ModContent.MARKS);
-        } else {
-            changed.set(ModContent.MARKS, Map.copyOf(marks));
-        }
+        mark(changed, marks);
         if (!state.equals(GunItem.state(gun))) {
             GunItem.setState(changed, state);
         }
