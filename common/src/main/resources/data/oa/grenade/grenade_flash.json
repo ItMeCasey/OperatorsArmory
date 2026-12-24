@@ -1,0 +1,7 @@
+{
+  "kind": "flash",
+  "fuse": 30,
+  "radius": 16,
+  "duration": 110,
+  "noise": 64
+}

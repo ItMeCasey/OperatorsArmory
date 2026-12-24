@@ -1,0 +1,21 @@
+{
+  "type": "oa:gunsmithing",
+  "ingredients": [
+    {
+      "item": "minecraft:iron_ingot",
+      "count": 2
+    },
+    {
+      "item": "minecraft:gunpowder",
+      "count": 3
+    },
+    {
+      "item": "minecraft:iron_nugget",
+      "count": 3
+    }
+  ],
+  "result": {
+    "id": "oa:grenade_mini",
+    "count": 3
+  }
+}

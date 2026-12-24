@@ -1,0 +1,25 @@
+{
+  "type": "oa:gunsmithing",
+  "ingredients": [
+    {
+      "item": "minecraft:iron_ingot",
+      "count": 2
+    },
+    {
+      "item": "minecraft:gunpowder",
+      "count": 2
+    },
+    {
+      "item": "minecraft:paper",
+      "count": 2
+    },
+    {
+      "item": "minecraft:purple_dye",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "oa:grenade_smoke_purple",
+    "count": 2
+  }
+}

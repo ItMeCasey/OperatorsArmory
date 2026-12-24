@@ -36,6 +36,11 @@ CHAPTERS = {
         ("shooting.4", "Lights and Lasers", "laser", "The Light and Laser key turns on what is mounted. A laser makes fire from the hip tighter. Lasers come in six colors, and a gun takes as many as fit on it."),
         ("shooting.6", "Bipods and Magnifiers", None, "A bipod steadies the gun while you crouch and stand still.\n\nA magnifier behind a sight that does not magnify makes it three times as strong."),
         ("shooting.5", "Noise", None, "Monsters that hear a shot come to see what it was. A suppressor makes a gun much quieter, and subsonic rounds more so.")]),
+    "grenades": ("Grenades", "grenade_frag", [
+        ("grenades.1", "Throwing", None, "Hold a grenade in your hand. Hold the attack button to pull the pin and take aim, and let go to throw. The use button does the same with a short toss from below.\n\nThe fuse starts when it leaves your hand. Choosing another item puts the pin back."),
+        ("grenades.2", "Blast Grenades", None, "Walls stop the blast. It breaks glass, plants and other fragile things.\n\nFrag: three and a half seconds, deadly up close.\n\nMini Frag: two seconds, a small blast, and flies the farthest.\n\nHeavy Stick: five seconds and the largest blast. Hard to throw far.\n\nImpact: goes off where it hits."),
+        ("grenades.4", "Flashbangs", None, "A flashbang blinds and deafens whoever sees it go off. Turn away or get behind a wall. Monsters lose sight of you for a while."),
+        ("grenades.3", "Smoke", None, "Smoke pours out for eighteen seconds. Monsters cannot see through it.\n\nIt comes in white, red, orange, yellow, green, blue and purple.")]),
     "care": ("Care", "cleaning_kit", [
         ("care.1", "Heat", None, "Firing heats the gun. A hot gun strays more and can jam. It cools by itself when you stop."),
         ("care.2", "Wear", None, "Every shot wears the gun a little. Below 90% condition it can jam, and the lower it gets the more often.\n\nPut the gun on the workbench with a Cleaning Kit in your inventory and choose the kit from the list. One kit restores half."),

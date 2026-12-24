@@ -1,0 +1,6 @@
+{"layers": [
+  {"preset": "explosion", "color": "#ff9a3c", "radius": 2.4, "life": 22, "light": 12, "sound": ""},
+  {"type": "sparks", "color": "#ffcf7a", "radius": 6, "width": 1.2, "count": 48, "gravity": 0.35, "life": 14},
+  {"type": "puffs", "at": 2, "color": "#6d6861", "outer": "#3a3733", "radius": 2.6, "width": 1.2, "count": 22, "rise": 0.35, "life": 46},
+  {"type": "screen", "shake": 5, "life": 14, "radius": 18}
+]}

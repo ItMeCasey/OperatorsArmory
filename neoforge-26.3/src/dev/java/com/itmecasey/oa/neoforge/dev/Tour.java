@@ -184,6 +184,9 @@ public final class Tour {
         if (only.equals("rounds")) {
             roundsPlan();
         }
+        if (only.equals("grenades")) {
+            grenadesPlan();
+        }
         if (only.equals("viewers")) {
             viewerPlan();
         }
@@ -605,6 +608,73 @@ public final class Tour {
             command("kill @e[type=item]");
             command("difficulty peaceful");
         });
+    }
+
+    /** Grenades in slots, in the hand with the pin in and out, in the air, and what each does. */
+    private static void grenadesPlan() {
+        List<String> names = com.itmecasey.oa.gun.Grenade.builtIn().keySet().stream().map(id -> id.substring(3)).toList();
+        then(200, () -> {
+            scale(4);
+            command("fill -12 " + (g - 1) + " -4 12 " + (g - 1) + " 40 minecraft:smooth_stone");
+            command("fill -12 " + g + " 9 12 " + (g + 9) + " 9 minecraft:air");
+            onServer(player -> {
+                player.getInventory().clearContent();
+                for (int i = 0; i < names.size(); i++) {
+                    player.getInventory().setItem(9 + i, new ItemStack(ModContent.items().get(names.get(i)), 4));
+                }
+            });
+        });
+        then(10, () -> Minecraft.getInstance().setScreenAndShow(new InventoryScreen(Minecraft.getInstance().player)));
+        shot(10, "grenade_slots");
+        then(1, () -> {
+            InventoryScreen open = (InventoryScreen) Minecraft.getInstance().gui.screen();
+            hover((open.width - 176) / 2 + 16, (open.height - 166) / 2 + 92);
+        });
+        shot(10, "grenade_tip");
+        then(5, () -> Minecraft.getInstance().setScreenAndShow(null));
+        for (String name : new String[] {"grenade_frag", "grenade_mini", "grenade_heavy", "grenade_impact", "grenade_flash", "grenade_smoke_red"}) {
+            then(5, () -> hold(new ItemStack(ModContent.items().get(name), 4)));
+            shot(25, "grenade_held_" + name);
+        }
+        then(5, () -> hold(new ItemStack(ModContent.items().get("grenade_frag"), 8)));
+        then(20, () -> attack(true));
+        shot(15, "grenade_over");
+        then(1, () -> Minecraft.getInstance().options.setCameraType(CameraType.THIRD_PERSON_FRONT));
+        shot(10, "grenade_over_third");
+        then(1, () -> Minecraft.getInstance().options.setCameraType(CameraType.FIRST_PERSON));
+        then(5, () -> attack(false));
+        shot(4, "grenade_thrown");
+        shot(8, "grenade_flying");
+        shot(20, "grenade_landed");
+        // the fuse is 70 ticks from the throw
+        shot(35, "grenade_blast_1");
+        shot(3, "grenade_blast_2");
+        shot(4, "grenade_blast_3");
+        shot(12, "grenade_blast_4");
+        then(30, () -> use(true));
+        shot(15, "grenade_under");
+        then(1, () -> use(false));
+        shot(25, "grenade_tossed");
+        then(80, () -> hold(new ItemStack(ModContent.items().get("grenade_flash"), 4)));
+        then(20, () -> attack(true));
+        then(10, () -> attack(false));
+        shot(33, "grenade_flash_1");
+        shot(20, "grenade_flash_2");
+        shot(40, "grenade_flash_3");
+        for (String color : new String[] {"white", "red", "blue"}) {
+            then(90, () -> hold(new ItemStack(ModContent.items().get("grenade_smoke_" + color), 4)));
+            then(20, () -> use(true));
+            then(10, () -> use(false));
+            shot(50, "grenade_smoke_" + color + "_1");
+            shot(60, "grenade_smoke_" + color + "_2");
+            if (color.equals("white")) {
+                then(1, () -> command("tp @s 0.5 " + g + " -12 0 0"));
+                shot(30, "grenade_smoke_white_far");
+                then(1, () -> command("tp @s 0.5 " + g + " 0.5 0 0"));
+            }
+            then(5, () -> command("kill @e[type=oa:grenade]"));
+        }
+        then(20, () -> hold(ItemStack.EMPTY));
     }
 
     /** Every round and box in a slot, its tooltip, in hand from both views and on the ground. */

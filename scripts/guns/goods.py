@@ -1,4 +1,5 @@
 """What is neither a gun part nor a round: the ammo box, the cleaning kit and the guide book. Their models, every recipe and the chest loot."""
+import grenades
 import rounds
 from parts import LASERS, PARTS, b, part, s
 from stats import MAGAZINES, PISTOL_LASERS, STATS, TAGS
@@ -17,7 +18,7 @@ IRON, NUGGET, COPPER, POWDER, PLANKS, STICK = "minecraft:iron_ingot", "minecraft
 POLY, GLASS, REDSTONE = "minecraft:black_dye", "minecraft:glass_pane", "minecraft:redstone"
 # made at the workbench: how many, and what they cost
 RECIPES = {
-    **rounds.RECIPES, "ammo_box": (1, {"minecraft:paper": 6, "minecraft:string": 1}), "cleaning_kit": (1, {"#minecraft:wool": 1, STICK: 2, IRON: 1, COPPER: 1}),
+    **rounds.RECIPES, **grenades.RECIPES, "ammo_box": (1, {"minecraft:paper": 6, "minecraft:string": 1}), "cleaning_kit": (1, {"#minecraft:wool": 1, STICK: 2, IRON: 1, COPPER: 1}),
     "iw4_lower": (1, {IRON: 6, REDSTONE: 1}), "iw4_upper": (1, {IRON: 5}), "iw4_handle": (1, {IRON: 1}), "iw4_barrel_short": (1, {IRON: 5}), "iw4_barrel_long": (1, {IRON: 7}), "iw4_gas_block": (1, {IRON: 1}),
     "iw4_handguard_slotted": (1, {IRON: 3}), "iw4_handguard_quad": (1, {IRON: 4}), "iw4_tube": (1, {IRON: 2}), "iw4_stock_adjustable": (1, {IRON: 1, POLY: 2}), "iw4_stock_fixed": (1, {IRON: 2, POLY: 3}),
     "iw4_grip": (1, {IRON: 1, POLY: 1}), "iw4_magazine": (1, {IRON: 1, POLY: 1}), "iw4_brake": (1, {IRON: 2}),
@@ -47,7 +48,7 @@ RECIPES = {
     "iw4_stock_skeleton": (1, {IRON: 2, POLY: 1}), "iw4_stock_precision": (1, {IRON: 3, POLY: 3})}
 
 # (weight, least, most) in a chest that has something from this mod in it
-LOOT_AMMO = {**rounds.LOOT, "iw4_magazine": (8, 1, 2), "zk47_magazine": (8, 1, 2), "m9c_magazine": (8, 1, 2),
+LOOT_AMMO = {**rounds.LOOT, **grenades.LOOT, "iw4_magazine": (8, 1, 2), "zk47_magazine": (8, 1, 2), "m9c_magazine": (8, 1, 2),
              "m9k_magazine": (6, 1, 2), "ap30_magazine_short": (4, 1, 1), "iw10_magazine": (4, 1, 1), "iw60_box": (2, 1, 1), "iw4_drum": (1, 1, 1), "zk47_drum": (1, 1, 1), "m9c_magazine_long": (2, 1, 1), "cleaning_kit": (6, 1, 1), "ammo_box": (4, 1, 1)}
 LOOT_CHESTS = {"simple_dungeon": .3, "abandoned_mineshaft": .25, "pillager_outpost": .6, "village/village_weaponsmith": .5, "stronghold_corridor": .4, "desert_pyramid": .25, "jungle_temple": .25, "shipwreck_supply": .25,
                "underwater_ruin_big": .2, "woodland_mansion": .4, "bastion_other": .35, "bastion_treasure": .5, "nether_bridge": .3, "end_city_treasure": .5, "ancient_city": .35}

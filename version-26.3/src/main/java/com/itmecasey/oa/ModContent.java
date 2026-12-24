@@ -3,12 +3,15 @@ package com.itmecasey.oa;
 import com.itmecasey.barelycore.api.registration.BarelyCoreRegistrations;
 import com.itmecasey.oa.bench.GunsmithWorkbenchBlock;
 import com.itmecasey.oa.bench.GunsmithWorkbenchBlockEntity;
+import com.itmecasey.oa.fire.ThrownGrenade;
+import com.itmecasey.oa.gun.Grenade;
 import com.itmecasey.oa.gun.GunParts;
 import com.itmecasey.oa.gun.GunState;
 import com.itmecasey.oa.gun.PartTree;
 import com.itmecasey.oa.gun.Round;
 import com.itmecasey.oa.guide.GuideBookItem;
 import com.itmecasey.oa.item.AmmoBoxItem;
+import com.itmecasey.oa.item.GrenadeItem;
 import com.itmecasey.oa.item.HolderItem;
 import com.itmecasey.oa.item.RoundItem;
 import com.itmecasey.oa.item.Rounds;
@@ -28,11 +31,15 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.sounds.SoundEvent;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.damagesource.DamageType;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -83,6 +90,10 @@ public final class ModContent {
     public static final DataComponentType<GunState> STATE = DataComponentType.<GunState>builder()
             .persistent(STATE_CODEC).networkSynchronized(ByteBufCodecs.fromCodec(STATE_CODEC)).ignoreSwapAnimation().build();
 
+    /** On a grenade whose pin is out. True when it is thrown from below. */
+    public static final DataComponentType<Boolean> PULLED = DataComponentType.<Boolean>builder()
+            .persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL).ignoreSwapAnimation().build();
+
     public static final RecipeSerializer<GunsmithingRecipe> GUNSMITHING_SERIALIZER = new RecipeSerializer<>(GunsmithingRecipe.CODEC, GunsmithingRecipe.STREAM);
     public static final RecipeType<GunsmithingRecipe> GUNSMITHING = new RecipeType<>() {
         @Override
@@ -91,6 +102,11 @@ public final class ModContent {
         }
     };
     public static final ResourceKey<DamageType> BULLET = ResourceKey.create(Registries.DAMAGE_TYPE, id("bullet"));
+    public static final ResourceKey<DamageType> GRENADE = ResourceKey.create(Registries.DAMAGE_TYPE, id("grenade"));
+    /** What a frag grenade breaks. */
+    public static final TagKey<Block> FRAGILE = TagKey.create(Registries.BLOCK, id("fragile"));
+    /** What a flashbang does nothing to. */
+    public static final TagKey<EntityType<?>> FLASH_IMMUNE = TagKey.create(Registries.ENTITY_TYPE, id("flash_immune"));
 
     private static final Map<String, SoundEvent> SOUNDS = new LinkedHashMap<>();
 
@@ -101,6 +117,7 @@ public final class ModContent {
 
     private static final Map<String, Item> ITEMS = new LinkedHashMap<>();
     private static BlockEntityType<GunsmithWorkbenchBlockEntity> benchType;
+    private static EntityType<ThrownGrenade> grenadeType;
 
     static {
         ITEMS.put(WORKBENCH, new BlockItem(BENCH, new Item.Properties().setId(ResourceKey.create(Registries.ITEM, id(WORKBENCH))).useBlockDescriptionPrefix()));
@@ -119,6 +136,10 @@ public final class ModContent {
             ITEMS.put(name, new AmmoBoxItem(properties(name).stacksTo(1).component(ROUNDS, Collections.nCopies(Rounds.SMALL_BOX, round)), round, Rounds.SMALL_BOX));
         }
         ITEMS.put("ammo_box", new AmmoBoxItem(properties("ammo_box").stacksTo(1), "", Rounds.BOX));
+        for (String grenade : Grenade.builtIn().keySet()) {
+            String name = grenade.substring(grenade.indexOf(':') + 1);
+            ITEMS.put(name, new GrenadeItem(properties(name).stacksTo(8)));
+        }
         ITEMS.put("cleaning_kit", new Item(properties("cleaning_kit").stacksTo(16)));
     }
 
@@ -147,6 +168,14 @@ public final class ModContent {
             benchType = BarelyCoreRegistrations.blockEntityType(GunsmithWorkbenchBlockEntity::new, BENCH);
         }
         return benchType;
+    }
+
+    public static synchronized EntityType<ThrownGrenade> grenadeType() {
+        if (grenadeType == null) {
+            grenadeType = EntityType.Builder.<ThrownGrenade>of(ThrownGrenade::new, MobCategory.MISC).noLootTable().fireImmune().sized(.25F, .25F).clientTrackingRange(8).updateInterval(5)
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id("grenade")));
+        }
+        return grenadeType;
     }
 
     public static Map<String, Item> items() {

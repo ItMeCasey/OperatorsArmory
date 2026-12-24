@@ -1,0 +1,8 @@
+{
+  "kind": "smoke",
+  "fuse": 30,
+  "radius": 5,
+  "duration": 360,
+  "noise": 12,
+  "color": "#CE2E28"
+}

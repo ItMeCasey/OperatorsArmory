@@ -377,6 +377,83 @@
       }
     ]
   },
+  "pin": {
+    "subtitle": "subtitles.oa.pin",
+    "sounds": [
+      {
+        "name": "minecraft:item.flintandsteel.use",
+        "type": "event",
+        "volume": 0.6,
+        "pitch": 1.6
+      }
+    ]
+  },
+  "throw": {
+    "subtitle": "subtitles.oa.throw",
+    "sounds": [
+      {
+        "name": "minecraft:entity.snowball.throw",
+        "type": "event",
+        "volume": 0.7,
+        "pitch": 0.7
+      }
+    ]
+  },
+  "bounce": {
+    "subtitle": "subtitles.oa.bounce",
+    "sounds": [
+      {
+        "name": "minecraft:block.copper.step",
+        "type": "event",
+        "volume": 0.8,
+        "pitch": 1.2
+      }
+    ]
+  },
+  "frag": {
+    "subtitle": "subtitles.oa.frag",
+    "sounds": [
+      {
+        "name": "minecraft:entity.generic.explode",
+        "type": "event",
+        "volume": 1,
+        "pitch": 1.25
+      }
+    ]
+  },
+  "flash": {
+    "subtitle": "subtitles.oa.flash",
+    "sounds": [
+      {
+        "name": "minecraft:entity.firework_rocket.large_blast",
+        "type": "event",
+        "volume": 1,
+        "pitch": 1.5
+      }
+    ]
+  },
+  "smoke": {
+    "subtitle": "subtitles.oa.smoke",
+    "sounds": [
+      {
+        "name": "minecraft:block.fire.extinguish",
+        "type": "event",
+        "volume": 0.7,
+        "pitch": 0.6
+      }
+    ]
+  },
+  "ringing": {
+    "subtitle": "subtitles.oa.ringing",
+    "sounds": [
+      {
+        "name": "minecraft:block.amethyst_block.resonate",
+        "type": "event",
+        "volume": 0.8,
+        "pitch": 2
+      }
+    ]
+  },
   "bench_make": {
     "subtitle": "subtitles.oa.bench_make",
     "sounds": [

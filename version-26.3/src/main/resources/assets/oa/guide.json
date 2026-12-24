@@ -124,6 +124,24 @@
       ]
     },
     {
+      "key": "grenades",
+      "icon": "oa:grenade_frag",
+      "pages": [
+        {
+          "key": "grenades.1"
+        },
+        {
+          "key": "grenades.2"
+        },
+        {
+          "key": "grenades.4"
+        },
+        {
+          "key": "grenades.3"
+        }
+      ]
+    },
+    {
       "key": "care",
       "icon": "oa:cleaning_kit",
       "pages": [
@@ -1957,6 +1975,284 @@
                 {
                   "item": "minecraft:iron_ingot",
                   "count": 8
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
+            {
+              "result": "oa:grenade_frag",
+              "count": 2,
+              "cells": [
+                {
+                  "item": "minecraft:iron_ingot",
+                  "count": 3
+                },
+                {
+                  "item": "minecraft:gunpowder",
+                  "count": 4
+                },
+                {
+                  "item": "minecraft:iron_nugget",
+                  "count": 2
+                }
+              ]
+            },
+            {
+              "result": "oa:grenade_mini",
+              "count": 3,
+              "cells": [
+                {
+                  "item": "minecraft:iron_ingot",
+                  "count": 2
+                },
+                {
+                  "item": "minecraft:gunpowder",
+                  "count": 3
+                },
+                {
+                  "item": "minecraft:iron_nugget",
+                  "count": 3
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
+            {
+              "result": "oa:grenade_heavy",
+              "count": 1,
+              "cells": [
+                {
+                  "item": "minecraft:iron_ingot",
+                  "count": 3
+                },
+                {
+                  "item": "minecraft:gunpowder",
+                  "count": 5
+                },
+                {
+                  "item": "minecraft:stick",
+                  "count": 1
+                }
+              ]
+            },
+            {
+              "result": "oa:grenade_impact",
+              "count": 2,
+              "cells": [
+                {
+                  "item": "minecraft:iron_ingot",
+                  "count": 3
+                },
+                {
+                  "item": "minecraft:gunpowder",
+                  "count": 4
+                },
+                {
+                  "item": "minecraft:redstone",
+                  "count": 1
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
+            {
+              "result": "oa:grenade_flash",
+              "count": 2,
+              "cells": [
+                {
+                  "item": "minecraft:iron_ingot",
+                  "count": 2
+                },
+                {
+                  "item": "minecraft:gunpowder",
+                  "count": 2
+                },
+                {
+                  "item": "minecraft:glowstone_dust",
+                  "count": 3
+                },
+                {
+                  "item": "minecraft:iron_nugget",
+                  "count": 2
+                }
+              ]
+            },
+            {
+              "result": "oa:grenade_smoke_white",
+              "count": 2,
+              "cells": [
+                {
+                  "item": "minecraft:iron_ingot",
+                  "count": 2
+                },
+                {
+                  "item": "minecraft:gunpowder",
+                  "count": 2
+                },
+                {
+                  "item": "minecraft:paper",
+                  "count": 2
+                },
+                {
+                  "item": "minecraft:white_dye",
+                  "count": 1
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
+            {
+              "result": "oa:grenade_smoke_red",
+              "count": 2,
+              "cells": [
+                {
+                  "item": "minecraft:iron_ingot",
+                  "count": 2
+                },
+                {
+                  "item": "minecraft:gunpowder",
+                  "count": 2
+                },
+                {
+                  "item": "minecraft:paper",
+                  "count": 2
+                },
+                {
+                  "item": "minecraft:red_dye",
+                  "count": 1
+                }
+              ]
+            },
+            {
+              "result": "oa:grenade_smoke_orange",
+              "count": 2,
+              "cells": [
+                {
+                  "item": "minecraft:iron_ingot",
+                  "count": 2
+                },
+                {
+                  "item": "minecraft:gunpowder",
+                  "count": 2
+                },
+                {
+                  "item": "minecraft:paper",
+                  "count": 2
+                },
+                {
+                  "item": "minecraft:orange_dye",
+                  "count": 1
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
+            {
+              "result": "oa:grenade_smoke_yellow",
+              "count": 2,
+              "cells": [
+                {
+                  "item": "minecraft:iron_ingot",
+                  "count": 2
+                },
+                {
+                  "item": "minecraft:gunpowder",
+                  "count": 2
+                },
+                {
+                  "item": "minecraft:paper",
+                  "count": 2
+                },
+                {
+                  "item": "minecraft:yellow_dye",
+                  "count": 1
+                }
+              ]
+            },
+            {
+              "result": "oa:grenade_smoke_green",
+              "count": 2,
+              "cells": [
+                {
+                  "item": "minecraft:iron_ingot",
+                  "count": 2
+                },
+                {
+                  "item": "minecraft:gunpowder",
+                  "count": 2
+                },
+                {
+                  "item": "minecraft:paper",
+                  "count": 2
+                },
+                {
+                  "item": "minecraft:green_dye",
+                  "count": 1
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
+            {
+              "result": "oa:grenade_smoke_blue",
+              "count": 2,
+              "cells": [
+                {
+                  "item": "minecraft:iron_ingot",
+                  "count": 2
+                },
+                {
+                  "item": "minecraft:gunpowder",
+                  "count": 2
+                },
+                {
+                  "item": "minecraft:paper",
+                  "count": 2
+                },
+                {
+                  "item": "minecraft:blue_dye",
+                  "count": 1
+                }
+              ]
+            },
+            {
+              "result": "oa:grenade_smoke_purple",
+              "count": 2,
+              "cells": [
+                {
+                  "item": "minecraft:iron_ingot",
+                  "count": 2
+                },
+                {
+                  "item": "minecraft:gunpowder",
+                  "count": 2
+                },
+                {
+                  "item": "minecraft:paper",
+                  "count": 2
+                },
+                {
+                  "item": "minecraft:purple_dye",
+                  "count": 1
                 }
               ]
             }

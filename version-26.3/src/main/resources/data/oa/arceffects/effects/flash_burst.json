@@ -1,0 +1,6 @@
+{"layers": [
+  {"type": "sparks", "color": "#ffffff", "radius": 4, "width": 1.4, "count": 40, "gravity": 0.2, "life": 10},
+  {"type": "light", "color": "#ffffff", "light": 16, "life": 5},
+  {"type": "puffs", "at": 1, "color": "#f2f2f0", "outer": "#a9aaac", "radius": 1.4, "width": 1.1, "count": 12, "rise": 0.5, "life": 28},
+  {"type": "screen", "shake": 2.5, "life": 10, "radius": 14}
+]}

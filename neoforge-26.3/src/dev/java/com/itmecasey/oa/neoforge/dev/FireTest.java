@@ -10,7 +10,12 @@ import com.itmecasey.oa.data.ScriptGame;
 import com.itmecasey.oa.fire.Bullets;
 import com.itmecasey.oa.fire.InputPayload;
 import com.itmecasey.oa.fire.Noise;
+import com.itmecasey.oa.fire.PinPayload;
 import com.itmecasey.oa.fire.Shooters;
+import com.itmecasey.oa.fire.Smokes;
+import com.itmecasey.oa.fire.ThrownGrenade;
+import com.itmecasey.oa.fire.Throwers;
+import com.itmecasey.oa.gun.Grenade;
 import com.itmecasey.oa.gun.GunBuild;
 import com.itmecasey.oa.gun.GunParts;
 import com.itmecasey.oa.gun.GunState;
@@ -23,6 +28,7 @@ import com.itmecasey.oa.recipe.GunsmithingRecipe;
 import com.itmecasey.oa.recipe.Pages;
 import java.util.Collections;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -36,6 +42,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
@@ -143,6 +150,7 @@ final class FireTest {
         reloading();
         check.accept("the script heard the reload", !SCRIPTS || Round.of("oa:round_9_jhp").damage() == 51);
         actions();
+        grenades();
         jams();
         bench();
         data();
@@ -412,6 +420,126 @@ final class FireTest {
         player.setXRot(0);
     }
 
+    private void pin(PinPayload.Act act) {
+        Throwers.input(new PinPayload(act.ordinal()), player);
+    }
+
+    /** The world's own tick does not run here, so thrown grenades are moved by hand. */
+    private void fly(int n) {
+        for (int i = 0; i < n; i++) {
+            ticks(1);
+            Throwers.tick(player);
+            for (ThrownGrenade grenade : thrown()) {
+                grenade.tick();
+            }
+        }
+    }
+
+    private List<ThrownGrenade> thrown() {
+        return List.copyOf(level.getEntitiesOfClass(ThrownGrenade.class, player.getBoundingBox().inflate(80), Entity::isAlive));
+    }
+
+    private void lob(String name, PinPayload.Act how) {
+        player.getInventory().clearContent();
+        player.getInventory().setItem(0, item(name, 2));
+        ticks(Throwers.AGAIN);
+        pin(how);
+        pin(PinPayload.Act.THROW);
+        fly(Throwers.PIN + 1);
+    }
+
+    private void grenades() {
+        BlockPos floor = player.blockPosition().below();
+        for (BlockPos pos : BlockPos.betweenClosed(floor.offset(-7, 0, -7), floor.offset(7, 0, 60))) {
+            level.setBlock(pos, Blocks.STONE.defaultBlockState(), 2);
+        }
+        player.setXRot(0);
+        player.setYRot(0);
+        player.getInventory().clearContent();
+        player.getInventory().setItem(0, item("grenade_frag", 2));
+        pin(PinPayload.Act.PULL);
+        fly(60);
+        check.accept("a grenade is held as long as the button is", thrown().isEmpty() && Boolean.FALSE.equals(gun().get(ModContent.PULLED)));
+        player.getInventory().setSelectedSlot(1);
+        fly(1);
+        check.accept("choosing something else puts the pin back", !Throwers.pulled(player) && !player.getInventory().getItem(0).has(ModContent.PULLED) && player.getInventory().getItem(0).getCount() == 2);
+        player.getInventory().setSelectedSlot(0);
+        pin(PinPayload.Act.THROW);
+        fly(10);
+        check.accept("nothing is thrown without pulling the pin", thrown().isEmpty());
+        lob("grenade_frag", PinPayload.Act.PULL);
+        check.accept("letting go throws one", thrown().size() == 1 && gun().getCount() == 1 && !gun().has(ModContent.PULLED));
+        fly(66);
+        double far = thrown().isEmpty() ? 0 : thrown().getFirst().getZ() - player.getZ();
+        check.accept("the fuse starts then: " + far, far > 12 && far < 45 && thrown().getFirst().getY() < player.getY() + 1);
+        fly(5);
+        check.accept("and it goes off", thrown().isEmpty());
+        lob("grenade_frag", PinPayload.Act.PULL_UNDERHAND);
+        fly(60);
+        double near = thrown().isEmpty() ? 0 : thrown().getFirst().getZ() - player.getZ();
+        check.accept("a toss from below stays close: " + near, near > 3 && near < far * .7);
+        thrown().forEach(Entity::discard);
+
+        Mob open = target(EntityTypes.ZOMBIE, 14);
+        Mob behind = target(EntityTypes.ZOMBIE, 18);
+        for (BlockPos pos : BlockPos.betweenClosed(floor.offset(-3, 1, 16), floor.offset(3, 4, 16))) {
+            level.setBlock(pos, Blocks.STONE.defaultBlockState(), 2);
+        }
+        BlockPos glass = floor.offset(2, 1, 13);
+        BlockPos dirt = floor.offset(-2, 1, 13);
+        level.setBlock(glass, Blocks.GLASS.defaultBlockState(), 2);
+        level.setBlock(dirt, Blocks.DIRT.defaultBlockState(), 2);
+        explode("grenade_frag", floor, 13);
+        check.accept("a frag kills in the open and not behind a wall: " + open.getHealth() + ", " + behind.getHealth(), !open.isAlive() && behind.getHealth() == behind.getMaxHealth());
+        check.accept("it breaks glass and leaves the rest", level.getBlockState(glass).isAir() && level.getBlockState(dirt).is(Blocks.DIRT) && level.getBlockState(floor.offset(0, 0, 13)).is(Blocks.STONE));
+        open.discard();
+        behind.discard();
+
+        Map<String, Integer> fuses = new HashMap<>();
+        for (String name : List.of("grenade_mini", "grenade_frag", "grenade_heavy", "grenade_impact")) {
+            lob(name, PinPayload.Act.PULL_UNDERHAND);
+            int n = 0;
+            while (!thrown().isEmpty() && ++n < 200) {
+                fly(1);
+            }
+            fuses.put(name, n);
+        }
+        check.accept("each has a fuse of its own: " + fuses, fuses.get("grenade_mini") < fuses.get("grenade_frag") && fuses.get("grenade_frag") < fuses.get("grenade_heavy") && fuses.get("grenade_impact") < 30);
+
+        Mob facing = target(EntityTypes.ZOMBIE, 8);
+        facing.setTarget(player);
+        Mob boss = target(EntityTypes.WARDEN, 9);
+        explode("grenade_flash", floor, 5);
+        check.accept("a flash dazes a monster but not a warden", Smokes.dazed(facing) && facing.getTarget() == null && facing.isAlive() && !Smokes.dazed(boss));
+        fly(150);
+        check.accept("for a while", !Smokes.dazed(facing));
+        boss.discard();
+
+        facing.setPos(player.getX(), player.getY(), player.getZ() + 14);
+        check.accept("a monster sees across open ground", player.getVisibilityPercent(level, facing) > 0);
+        facing.setTarget(player);
+        ThrownGrenade can = explode("grenade_smoke_red", floor, 7);
+        fly(60);
+        check.accept("smoke hides from it", can.isAlive() && player.getVisibilityPercent(level, facing) == 0 && facing.getTarget() == null);
+        fly(400);
+        check.accept("until it is gone", !can.isAlive() && player.getVisibilityPercent(level, facing) > 0);
+        facing.discard();
+        for (BlockPos pos : BlockPos.betweenClosed(floor.offset(-7, 0, -7), floor.offset(7, 5, 60))) {
+            level.setBlock(pos, Blocks.AIR.defaultBlockState(), 2);
+        }
+    }
+
+    /** Lays one down and waits for it. */
+    private ThrownGrenade explode(String name, BlockPos floor, int z) {
+        ThrownGrenade grenade = new ThrownGrenade(level, player, item(name, 1));
+        grenade.setPos(floor.getX() + .5, floor.getY() + 1.01, floor.getZ() + z + .5);
+        level.addFreshEntity(grenade);
+        for (int i = Grenade.of("oa:" + name).fuse(); i > 0; i--) {
+            grenade.tick();
+        }
+        return grenade;
+    }
+
     private void jams() {
         var wear = OaConfig.wear;
         hold("zk47");
@@ -518,7 +646,7 @@ final class FireTest {
         check.accept("a clean gun takes no kit", GunItem.state(entity.gun()).wear() == 0 && !menu.clickMenuButton(player, GunsmithMenu.cleanButton(4)));
 
         long made = server.getRecipeManager().getRecipes().stream().filter(r -> r.value() instanceof GunsmithingRecipe).count();
-        check.accept("everything can be made: " + made, made == GunParts.all().size() + Round.all().size() + Round.builtIn().size() + 2 + (SCRIPTS ? 1 : 0) && Pages.collect(server).size() == made);
+        check.accept("everything can be made: " + made, made == GunParts.all().size() + Round.all().size() + Round.builtIn().size() + Grenade.builtIn().size() + 2 + (SCRIPTS ? 1 : 0) && Pages.collect(server).size() == made);
         player.getInventory().clearContent();
         player.containerMenu = menu;
         player.getInventory().setItem(0, new ItemStack(Items.COPPER_INGOT, 5));

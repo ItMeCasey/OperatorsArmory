@@ -6,6 +6,7 @@ import com.google.gson.JsonNull;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonPrimitive;
 import com.itmecasey.oa.gun.GunPart;
+import com.itmecasey.oa.gun.Grenade;
 import com.itmecasey.oa.gun.GunParts;
 import com.itmecasey.oa.gun.GunStats;
 import com.itmecasey.oa.gun.PartTree;
@@ -26,7 +27,7 @@ public final class OaApi {
         /** Null when the player is not there or holds no gun. */
         Map<String, Object> heldGun(String player);
 
-        /** A part's or round's file as it is now, or null. {@code folder} is {@code gun_part} or {@code round}. */
+        /** A part's or round's file as it is now, or null. {@code folder} is {@code gun_part}, {@code round} or {@code grenade}. */
         JsonObject file(String folder, String id);
 
         /** Null takes the owner's change back. */
@@ -37,6 +38,7 @@ public final class OaApi {
 
     private static final String PART = "gun_part";
     private static final String ROUND = "round";
+    private static final String GRENADE = "grenade";
     private static volatile Game game;
 
     /** Which scripts this object was handed to; what they registered and changed is dropped together on reload. */
@@ -79,6 +81,10 @@ public final class OaApi {
         return List.copyOf(Round.all().keySet());
     }
 
+    public List<String> grenades() {
+        return List.copyOf(Grenade.all().keySet());
+    }
+
     /** The names of the complete guns, such as {@code iw4}. */
     public List<String> guns() {
         return List.copyOf(GunParts.builds().keySet());
@@ -93,6 +99,10 @@ public final class OaApi {
         return read(ROUND, id);
     }
 
+    public Map<String, Object> grenade(String id) {
+        return read(GRENADE, id);
+    }
+
     /** Puts these fields over the part's own. Fields inside {@code stats} are put over one by one; a list replaces the list. */
     public void changePart(String id, Map<?, ?> fields) {
         change(PART, id, fields);
@@ -100,6 +110,10 @@ public final class OaApi {
 
     public void changeRound(String id, Map<?, ?> fields) {
         change(ROUND, id, fields);
+    }
+
+    public void changeGrenade(String id, Map<?, ?> fields) {
+        change(GRENADE, id, fields);
     }
 
     /** Makes an item that exists a part, from everything a part's file has. */
@@ -112,6 +126,11 @@ public final class OaApi {
         needed().change(owner, ROUND, item, json(file).toString());
     }
 
+    /** Makes an item that exists a grenade. */
+    public void addGrenade(String item, Map<?, ?> file) {
+        needed().change(owner, GRENADE, item, json(file).toString());
+    }
+
     /** Takes a change back; a part these scripts added is a plain item again. */
     public void resetPart(String id) {
         needed().change(owner, PART, id, null);
@@ -119,6 +138,10 @@ public final class OaApi {
 
     public void resetRound(String id) {
         needed().change(owner, ROUND, id, null);
+    }
+
+    public void resetGrenade(String id) {
+        needed().change(owner, GRENADE, id, null);
     }
 
     /** What a gun does: the name of a complete gun, or a map with {@code part} and, by socket, {@code parts}. */

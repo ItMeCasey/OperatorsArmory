@@ -102,6 +102,7 @@ public final class Bullets {
     public static void clear() {
         FLYING.clear();
         Noise.clear();
+        Smokes.clear();
     }
 
     /** The first stretch is flown at once, so a shot at something near lands in the tick it was fired. */
@@ -119,6 +120,7 @@ public final class Bullets {
     public static void tick() {
         FLYING.removeIf(bullet -> !fly(bullet));
         Noise.tick();
+        Smokes.tick();
     }
 
     /** Moves the bullet by one tick. False when it is done. */
