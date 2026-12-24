@@ -23,11 +23,107 @@
       }
     ]
   },
+  "shot_g12": {
+    "subtitle": "subtitles.oa.shot_g12",
+    "sounds": [
+      {
+        "name": "oa:shot_g12"
+      }
+    ]
+  },
+  "shot_m9k": {
+    "subtitle": "subtitles.oa.shot_m9k",
+    "sounds": [
+      {
+        "name": "oa:shot_m9k"
+      }
+    ]
+  },
+  "shot_ap30": {
+    "subtitle": "subtitles.oa.shot_ap30",
+    "sounds": [
+      {
+        "name": "oa:shot_ap30"
+      }
+    ]
+  },
+  "shot_iw10": {
+    "subtitle": "subtitles.oa.shot_iw10",
+    "sounds": [
+      {
+        "name": "oa:shot_ap30"
+      }
+    ]
+  },
+  "shot_iw60": {
+    "subtitle": "subtitles.oa.shot_iw60",
+    "sounds": [
+      {
+        "name": "oa:shot_iw60"
+      }
+    ]
+  },
+  "shot_r6": {
+    "subtitle": "subtitles.oa.shot_r6",
+    "sounds": [
+      {
+        "name": "oa:shot_r6"
+      }
+    ]
+  },
+  "suppressed_5_56x45": {
+    "subtitle": "subtitles.oa.suppressed_5_56x45",
+    "sounds": [
+      {
+        "name": "oa:suppressed_5_56x45"
+      }
+    ]
+  },
+  "suppressed_7_62x39": {
+    "subtitle": "subtitles.oa.suppressed_7_62x39",
+    "sounds": [
+      {
+        "name": "oa:suppressed_7_62x39"
+      }
+    ]
+  },
+  "suppressed_9x19": {
+    "subtitle": "subtitles.oa.suppressed_9x19",
+    "sounds": [
+      {
+        "name": "oa:suppressed_9x19"
+      }
+    ]
+  },
+  "suppressed_7_62x51": {
+    "subtitle": "subtitles.oa.suppressed_7_62x51",
+    "sounds": [
+      {
+        "name": "oa:suppressed_7_62x51"
+      }
+    ]
+  },
+  "suppressed_357_magnum": {
+    "subtitle": "subtitles.oa.suppressed_357_magnum",
+    "sounds": [
+      {
+        "name": "oa:suppressed_357_magnum"
+      }
+    ]
+  },
+  "suppressed_12_gauge": {
+    "subtitle": "subtitles.oa.suppressed_12_gauge",
+    "sounds": [
+      {
+        "name": "oa:suppressed_12_gauge"
+      }
+    ]
+  },
   "shot_suppressed": {
     "subtitle": "subtitles.oa.shot_suppressed",
     "sounds": [
       {
-        "name": "oa:shot_suppressed"
+        "name": "oa:suppressed_5_56x45"
       }
     ]
   },
@@ -46,10 +142,71 @@
     "subtitle": "subtitles.oa.rack",
     "sounds": [
       {
-        "name": "minecraft:block.iron_trapdoor.open",
-        "type": "event",
-        "volume": 0.7,
-        "pitch": 1.6
+        "name": "oa:rack_iw4"
+      }
+    ]
+  },
+  "rack_iw4": {
+    "subtitle": "subtitles.oa.rack_iw4",
+    "sounds": [
+      {
+        "name": "oa:rack_iw4"
+      }
+    ]
+  },
+  "rack_zk47": {
+    "subtitle": "subtitles.oa.rack_zk47",
+    "sounds": [
+      {
+        "name": "oa:rack_zk47"
+      }
+    ]
+  },
+  "rack_m9c": {
+    "subtitle": "subtitles.oa.rack_m9c",
+    "sounds": [
+      {
+        "name": "oa:rack_m9c"
+      }
+    ]
+  },
+  "rack_m9k": {
+    "subtitle": "subtitles.oa.rack_m9k",
+    "sounds": [
+      {
+        "name": "oa:rack_m9k"
+      }
+    ]
+  },
+  "rack_iw10": {
+    "subtitle": "subtitles.oa.rack_iw10",
+    "sounds": [
+      {
+        "name": "oa:rack_iw10"
+      }
+    ]
+  },
+  "rack_iw60": {
+    "subtitle": "subtitles.oa.rack_iw60",
+    "sounds": [
+      {
+        "name": "oa:rack_iw60"
+      }
+    ]
+  },
+  "rack_g12": {
+    "subtitle": "subtitles.oa.rack_g12",
+    "sounds": [
+      {
+        "name": "oa:rack_g12"
+      }
+    ]
+  },
+  "rack_ap30": {
+    "subtitle": "subtitles.oa.rack_ap30",
+    "sounds": [
+      {
+        "name": "oa:rack_ap30"
       }
     ]
   },
@@ -57,10 +214,7 @@
     "subtitle": "subtitles.oa.magazine_out",
     "sounds": [
       {
-        "name": "minecraft:item.crossbow.loading_start",
-        "type": "event",
-        "volume": 0.9,
-        "pitch": 1.2
+        "name": "oa:magazine_out"
       }
     ]
   },
@@ -69,6 +223,102 @@
     "sounds": [
       {
         "name": "oa:magazine_in"
+      }
+    ]
+  },
+  "magazine_out_m9k": {
+    "subtitle": "subtitles.oa.magazine_out_m9k",
+    "sounds": [
+      {
+        "name": "oa:magazine_out_m9k"
+      }
+    ]
+  },
+  "magazine_out_ap30": {
+    "subtitle": "subtitles.oa.magazine_out_ap30",
+    "sounds": [
+      {
+        "name": "oa:magazine_out"
+      }
+    ]
+  },
+  "magazine_out_iw10": {
+    "subtitle": "subtitles.oa.magazine_out_iw10",
+    "sounds": [
+      {
+        "name": "oa:magazine_out_iw10"
+      }
+    ]
+  },
+  "magazine_out_iw60": {
+    "subtitle": "subtitles.oa.magazine_out_iw60",
+    "sounds": [
+      {
+        "name": "oa:magazine_out_iw60"
+      }
+    ]
+  },
+  "magazine_in_m9k": {
+    "subtitle": "subtitles.oa.magazine_in_m9k",
+    "sounds": [
+      {
+        "name": "oa:magazine_in_m9k"
+      }
+    ]
+  },
+  "magazine_in_ap30": {
+    "subtitle": "subtitles.oa.magazine_in_ap30",
+    "sounds": [
+      {
+        "name": "oa:magazine_in_ap30"
+      }
+    ]
+  },
+  "magazine_in_iw10": {
+    "subtitle": "subtitles.oa.magazine_in_iw10",
+    "sounds": [
+      {
+        "name": "oa:magazine_in_iw10"
+      }
+    ]
+  },
+  "magazine_in_iw60": {
+    "subtitle": "subtitles.oa.magazine_in_iw60",
+    "sounds": [
+      {
+        "name": "oa:magazine_in_iw60"
+      }
+    ]
+  },
+  "cylinder_out": {
+    "subtitle": "subtitles.oa.cylinder_out",
+    "sounds": [
+      {
+        "name": "oa:cylinder_out"
+      }
+    ]
+  },
+  "cylinder_in": {
+    "subtitle": "subtitles.oa.cylinder_in",
+    "sounds": [
+      {
+        "name": "oa:cylinder_in"
+      }
+    ]
+  },
+  "load_round_g12": {
+    "subtitle": "subtitles.oa.load_round_g12",
+    "sounds": [
+      {
+        "name": "oa:load_round_g12"
+      }
+    ]
+  },
+  "load_round_r6": {
+    "subtitle": "subtitles.oa.load_round_r6",
+    "sounds": [
+      {
+        "name": "oa:load_round_r6"
       }
     ]
   },

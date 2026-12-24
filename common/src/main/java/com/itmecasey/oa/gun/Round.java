@@ -4,6 +4,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import java.util.Collections;
 import java.util.LinkedHashMap;
+import java.util.Locale;
 import java.util.Map;
 import org.jspecify.annotations.Nullable;
 
@@ -70,6 +71,11 @@ public record Round(String id, String caliber, float damage, float speed, float 
             throw new IllegalArgumentException(name + " must be from " + least + " to " + most + ", got " + value);
         }
         return value;
+    }
+
+    /** The caliber as part of a file name: 5.56x45 is 5_56x45. */
+    public String caliberName() {
+        return caliber.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]+", "_").replaceAll("^_|_$", "");
     }
 
     /** The name of the item that is a box of one of the mod's own rounds. */

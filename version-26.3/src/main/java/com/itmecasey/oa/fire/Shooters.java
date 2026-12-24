@@ -29,6 +29,7 @@ import java.util.UUID;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Prediction;
 import net.minecraft.util.RandomSource;
@@ -183,7 +184,7 @@ public final class Shooters {
         shooter.slot = player.getInventory().getSelectedSlot();
         shooter.gun = GunItem.tree(player.getMainHandItem());
         BarelyCorePayloads.sendToPlayer(player, new ActionPayload(doing.ordinal(), ticks));
-        sound(player, doing == Doing.RACK ? "rack" : "magazine_out", .7F, 1);
+        gunSound(player, shooter.gun, doing == Doing.RACK ? "rack" : "magazine_out");
     }
 
     private static void stop(ServerPlayer player, Shooter shooter) {
@@ -309,8 +310,8 @@ public final class Shooters {
         ServerLevel level = player.level();
         boolean quiet = GunStats.has(tree, "suppressor");
         float loud = stats.noise() * round.noise();
-        String name = quiet ? "shot_suppressed" : "shot_" + GunParts.known(tree.part()).gun();
-        level.playSound(null, player, ModContent.sound(name), SoundSource.PLAYERS, quiet ? Math.max(.6F, loud / 24) : Math.max(1, loud / 16), .95F + level.getRandom().nextFloat() * .1F);
+        SoundEvent shot = quiet ? ModContent.sound("suppressed_" + round.caliberName(), "shot_suppressed") : ModContent.sound("shot_" + GunParts.known(tree.part()).gun(), "shot_iw4");
+        level.playSound(null, player, shot, SoundSource.PLAYERS, quiet ? Math.max(.6F, loud / 24) : Math.max(1, loud / 16), .95F + level.getRandom().nextFloat() * .1F);
         Muzzle muzzle = Muzzle.of(tree, aiming, player);
         // thinner while aiming: automatic fire would fog up the sight
         Effects.play(level, quiet ? "suppressor_smoke" : "muzzle_smoke", muzzle.world(player), aiming ? Map.of("intensity", .3, "radius", .12, "count", 3, "life", 9) : Map.of());
@@ -370,7 +371,7 @@ public final class Shooters {
             loaded = loaded.feed();
         }
         GunItem.setState(gun, loaded);
-        sound(player, "magazine_in", .7F, 1);
+        gunSound(player, tree, "magazine_in");
         script(player, "reload", tree, loaded.chamber(), "", loaded.rounds().size());
     }
 
@@ -409,6 +410,11 @@ public final class Shooters {
         if (lamp != null) {
             shooter.lamp = ArcEffects.beam("straight", "laser").from(Anchor.look(player, LAMP_RANGE)).to(Anchor.look(player, LAMP_RANGE)).color(0xFFF2D0).width(0).light(12).life(0).silent().play(level);
         }
+    }
+
+    /** A sound of handling this gun: its own where it has one. */
+    private static void gunSound(ServerPlayer player, PartTree gun, String name) {
+        player.level().playSound(null, player, ModContent.sound(name + "_" + GunParts.known(gun.part()).gun(), name), SoundSource.PLAYERS, .7F, 1);
     }
 
     private static void sound(ServerPlayer player, String name, float volume, float pitch) {

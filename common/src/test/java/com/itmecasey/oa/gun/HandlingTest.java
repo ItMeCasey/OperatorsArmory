@@ -91,6 +91,7 @@ class HandlingTest {
             }
         }
         Round plain = Round.of("oa:round_556_fmj");
+        assertTrue(plain.caliberName().equals("5_56x45"));
         Round piercing = Round.of("oa:round_556_ap");
         Round hollow = Round.of("oa:round_556_jhp");
         assertTrue(piercing.penetration() > plain.penetration() && piercing.damage() < plain.damage());

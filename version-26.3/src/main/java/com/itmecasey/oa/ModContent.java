@@ -130,9 +130,12 @@ public final class ModContent {
     }
 
     public static SoundEvent sound(String name) {
-        SoundEvent sound = SOUNDS.get(name);
-        // a gun a datapack or a script added has no sound of its own
-        return sound == null ? SOUNDS.get("shot_iw4") : sound;
+        return SOUNDS.get(name);
+    }
+
+    /** The sound of one gun or caliber. One a datapack or a script added has none of its own and gets the shared one. */
+    public static SoundEvent sound(String name, String shared) {
+        return SOUNDS.getOrDefault(name, SOUNDS.get(shared));
     }
 
     public static Identifier id(String path) {

@@ -3,16 +3,30 @@
 # sound: the game's sound it stands in for, volume, pitch and subtitle. A take chosen on the listening page is a file in the mod and wins over it
 SOUNDS = {
     "shot_iw4": ("entity.firework_rocket.blast", 1, .75, "Rifle fires"), "shot_zk47": ("entity.firework_rocket.large_blast", 1, .85, "Rifle fires"), "shot_m9c": ("entity.firework_rocket.blast", .9, 1.25, "Pistol fires"),
+    "shot_g12": ("entity.firework_rocket.large_blast", 1, .65, "Shotgun fires"), "shot_m9k": ("entity.firework_rocket.blast", .9, 1.1, "Submachine gun fires"), "shot_ap30": ("entity.firework_rocket.large_blast", 1, .75, "Rifle fires"),
+    "shot_iw10": ("entity.firework_rocket.large_blast", 1, .95, "Rifle fires"), "shot_iw60": ("entity.firework_rocket.blast", 1, .65, "Machine gun fires"), "shot_r6": ("entity.firework_rocket.large_blast", .95, 1.2, "Revolver fires"),
+    # one per caliber; the last is for a caliber from a datapack or a script
+    **{f"suppressed_{c}": ("entity.breeze.shoot", .8, pitch, "Suppressed shot") for c, pitch in (("5_56x45", 1.7), ("7_62x39", 1.5), ("9x19", 1.9), ("7_62x51", 1.3), ("357_magnum", 1.6), ("12_gauge", 1.1))},
     "shot_suppressed": ("entity.breeze.shoot", .8, 1.7, "Suppressed shot"), "dry": ("block.dispenser.fail", .7, 1.7, "Trigger clicks"), "rack": ("block.iron_trapdoor.open", .7, 1.6, "Action cycles"),
-    "magazine_out": ("item.crossbow.loading_start", .9, 1.2, "Magazine comes out"), "magazine_in": ("item.crossbow.loading_end", 1, 1.1, "Magazine clicks in"), "load_round": ("block.chain.place", .6, 1.7, "Round clicks in"),
+    **{f"rack_{g}": ("block.iron_trapdoor.open", .7, pitch, title) for g, pitch, title in (("iw4", 1.6, "Action cycles"), ("zk47", 1.4, "Action cycles"), ("m9c", 1.9, "Slide cycles"), ("m9k", 1.8, "Action cycles"),
+                                                                                       ("iw10", 1.3, "Action cycles"), ("iw60", 1.1, "Action cycles"), ("g12", 1.2, "Pump cycles"), ("ap30", 1.5, "Bolt cycles"))},
+    "magazine_out": ("item.crossbow.loading_start", .9, 1.2, "Magazine comes out"), "magazine_in": ("item.crossbow.loading_end", 1, 1.1, "Magazine clicks in"),
+    **{f"magazine_out_{g}": ("item.crossbow.loading_start", .9, pitch, title) for g, pitch, title in (("m9k", 1.4, "Magazine comes out"), ("ap30", 1.1, "Magazine comes out"), ("iw10", 1, "Magazine comes out"), ("iw60", .8, "Ammo box comes off"))},
+    **{f"magazine_in_{g}": ("item.crossbow.loading_end", 1, pitch, title) for g, pitch, title in (("m9k", 1.3, "Magazine clicks in"), ("ap30", 1, "Magazine clicks in"), ("iw10", .9, "Magazine clicks in"), ("iw60", .7, "Feed cover closes"))},
+    "cylinder_out": ("item.crossbow.loading_start", .8, 1.5, "Cylinder opens"), "cylinder_in": ("item.crossbow.loading_end", .8, 1.5, "Cylinder closes"),
+    "load_round_g12": ("block.chain.place", .7, 1.2, "Shell goes in"), "load_round_r6": ("block.chain.place", .6, 1.9, "Round clicks in"), "load_round": ("block.chain.place", .6, 1.7, "Round clicks in"),
     "mode": ("block.lever.click", .6, 1.7, "Switch clicks"), "hit": ("entity.arrow.hit", .7, 1.3, "Bullet hits"), "bench_mount": ("item.armor.equip_iron", .9, 1.2, "Part goes on"), "bench_remove": ("item.armor.equip_chain", .9, 1.1, "Part comes off"),
     "bench_make": ("block.smithing_table.use", .8, 1.1, "Workbench used"), "clean": ("item.brush.brushing.generic", 1, 1, "Gun is cleaned")}
+# without a take of its own, a sound uses another one's
+SHARED = {"shot_iw10": "shot_ap30", "shot_m9k": "shot_m9c", "shot_iw60": "shot_iw4", "shot_suppressed": "suppressed_5_56x45", "rack": "rack_iw4",
+          **{f"{s}_{g}": s for s in ("magazine_out", "magazine_in") for g in ("m9k", "ap30", "iw10", "iw60")}}
 
 
 def index(chosen):
     """sounds.json: the take in the mod's sounds folder where there is one, else the game's own sound."""
     def entry(name, event, volume, pitch):
-        if (chosen / f"{name}.ogg").is_file():
-            return {"name": f"oa:{name}"}
+        for take in (name, SHARED.get(name)):
+            if take and (chosen / f"{take}.ogg").is_file():
+                return {"name": f"oa:{take}"}
         return {"name": f"minecraft:{event}", "type": "event", "volume": volume, "pitch": pitch}
     return {n: {"subtitle": f"subtitles.oa.{n}", "sounds": [entry(n, *v[:3])]} for n, v in SOUNDS.items()}
