@@ -257,9 +257,13 @@ part("rear_sight", "ClearLine Rear Sight", "rail_top", [
     *s(.4, .2, .4, .7, -.2, .2, "steel", "r")], aim=(0, 1.28, .1), mount="up", grip=(-.8, .8))
 part("front_sight", "ClearLine Front Sight", "rail_top", [
     b(.66, 0, .4, -.6, .7, "gun2"), b(.4, .3, .7, -.4, .5, "gun"), b(.08, .6, 1.85, -.1, .25, "gun", x=.36), b(.08, .6, 1.85, -.1, .25, "gun", x=-.36), b(.05, .6, 1.3, 0, .1, "steel")], mount="up", grip=(-.6, .7))
-part("laser", "Beacon Laser Module", ("rail_top", "rail_side", "rail_under"), [
-    b(.74, 0, .35, -1.6, 1.6, "gun2"), b(.9, .3, 1.25, -1.7, 1.7, "tan"), b(.8, 1.2, 1.42, -1.5, 1.5, "tan"), b(.3, .4, 1.1, -1.95, -1.6, "tan2", x=.5), b(.3, .4, 1.1, -1.95, -1.6, "tan2", x=-.5),
-    b(.17, .58, .92, -1.98, -1.9, "red", x=.5), b(.17, .58, .92, -1.98, -1.9, "black", x=-.5), b(.24, 1.36, 1.55, -.3, .3, "black"), *s(.9, .08, .55, 1.0, .5, 1.2, "tan2"), *tube(.26, 1.6, 1.9, "tan2", .75, .45)], mount="up", grip=(-1.6, 1.6))
+# color: (id, the light)
+LASERS = {"red": ("laser", "#ff2a1a"), "yellow": ("laser_yellow", "#ffc41a"), "green": ("laser_green", "#22ff3c"), "cyan": ("laser_cyan", "#1ae2ff"), "blue": ("laser_blue", "#2a50ff"), "purple": ("laser_purple", "#b02aff")}
+for color, (name, light) in LASERS.items():
+    part(name, f"Beacon {color.title()} Laser", ("rail_top", "rail_side", "rail_under"), [
+        b(.74, 0, .35, -1.6, 1.6, "gun2"), b(.9, .3, 1.25, -1.7, 1.7, "tan"), b(.8, 1.2, 1.42, -1.5, 1.5, "tan"), b(.3, .4, 1.1, -1.95, -1.6, "tan2", x=.5), b(.3, .4, 1.1, -1.95, -1.6, "tan2", x=-.5),
+        b(.17, .58, .92, -1.98, -1.9, f"beam_{color}", x=.5), b(.17, .58, .92, -1.98, -1.9, "black", x=-.5), b(.24, 1.36, 1.55, -.3, .3, "black"), *s(.9, .08, .55, 1.0, .5, 1.2, "tan2"),
+        *s(.9, .06, .5, 1.05, -1.4, .2, f"mark_{color}"), *tube(.26, 1.6, 1.9, "tan2", .75, .45)], mount="up", grip=(-1.6, 1.6), beam=light)
 part("foregrip", "MagCore Vertical Grip", "rail_under", [
     b(.58, -.45, .05, -1.1, 1.1, "poly2"), b(.5, -4.8, -.3, -.62, .62, "poly"), b(.42, -4.75, -.4, -.74, .74, "poly"), *[b(.55, y, y + .24, -.8, .8, "poly2") for y in (-4.4, -3.75, -3.1, -2.45, -1.8, -1.15)], b(.56, -5.0, -4.65, -.8, .8, "black")], mount="down", grip=(-1.1, 1.1))
 part("weapon_light", "Beacon Weapon Light", ("rail_under", "rail_side", "rail_top"), [

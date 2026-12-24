@@ -9,7 +9,7 @@ Spend: none
 
 ## First iteration
 - [x] Prototype outside the game: parts, sockets, assembled guns and icons, with checks (w:3)
-- [x] Final part models and textures for the 42 parts, with icon sprites for every GUI scale (w:5)
+- [x] Final part models and textures for the 47 parts, with icon sprites for every GUI scale (w:5)
 - [x] Assembled gun model and icon seen working in the client (w:4)
 - [x] Part data, sockets, clearance and stats from datapack JSON (w:4)
 - [x] Gunsmith Workbench, its screen and field strip (w:5)
@@ -17,6 +17,7 @@ Spend: none
 - [x] Magazines, ammo, reloading and controls (w:4)
 - [x] Ballistics, recoil, damage, headshots and noise (w:5)
 - [x] Aiming: sights and scopes (w:4)
+- [x] Lasers in six colors, several on one gun, drawn from each lens along the barrel (w:2)
 - [x] Heat, wear, jams and repair (w:3)
 - [x] Recipes, chest loot and config (w:3)
 - [~] Sounds: vanilla stand-ins play; the final ones are picked by Casey (w:2)

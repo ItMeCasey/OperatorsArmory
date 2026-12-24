@@ -914,6 +914,10 @@
                 {
                   "item": "minecraft:amethyst_shard",
                   "count": 1
+                },
+                {
+                  "item": "minecraft:red_dye",
+                  "count": 1
                 }
               ]
             }
@@ -922,6 +926,126 @@
         {
           "key": "recipes",
           "recipes": [
+            {
+              "result": "oa:laser_yellow",
+              "count": 1,
+              "cells": [
+                {
+                  "item": "minecraft:iron_ingot",
+                  "count": 2
+                },
+                {
+                  "item": "minecraft:redstone",
+                  "count": 3
+                },
+                {
+                  "item": "minecraft:amethyst_shard",
+                  "count": 1
+                },
+                {
+                  "item": "minecraft:yellow_dye",
+                  "count": 1
+                }
+              ]
+            },
+            {
+              "result": "oa:laser_green",
+              "count": 1,
+              "cells": [
+                {
+                  "item": "minecraft:iron_ingot",
+                  "count": 2
+                },
+                {
+                  "item": "minecraft:redstone",
+                  "count": 3
+                },
+                {
+                  "item": "minecraft:amethyst_shard",
+                  "count": 1
+                },
+                {
+                  "item": "minecraft:green_dye",
+                  "count": 1
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
+            {
+              "result": "oa:laser_cyan",
+              "count": 1,
+              "cells": [
+                {
+                  "item": "minecraft:iron_ingot",
+                  "count": 2
+                },
+                {
+                  "item": "minecraft:redstone",
+                  "count": 3
+                },
+                {
+                  "item": "minecraft:amethyst_shard",
+                  "count": 1
+                },
+                {
+                  "item": "minecraft:cyan_dye",
+                  "count": 1
+                }
+              ]
+            },
+            {
+              "result": "oa:laser_blue",
+              "count": 1,
+              "cells": [
+                {
+                  "item": "minecraft:iron_ingot",
+                  "count": 2
+                },
+                {
+                  "item": "minecraft:redstone",
+                  "count": 3
+                },
+                {
+                  "item": "minecraft:amethyst_shard",
+                  "count": 1
+                },
+                {
+                  "item": "minecraft:blue_dye",
+                  "count": 1
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
+            {
+              "result": "oa:laser_purple",
+              "count": 1,
+              "cells": [
+                {
+                  "item": "minecraft:iron_ingot",
+                  "count": 2
+                },
+                {
+                  "item": "minecraft:redstone",
+                  "count": 3
+                },
+                {
+                  "item": "minecraft:amethyst_shard",
+                  "count": 1
+                },
+                {
+                  "item": "minecraft:purple_dye",
+                  "count": 1
+                }
+              ]
+            },
             {
               "result": "oa:foregrip",
               "count": 1,
@@ -935,7 +1059,12 @@
                   "count": 1
                 }
               ]
-            },
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
             {
               "result": "oa:weapon_light",
               "count": 1,
@@ -953,12 +1082,7 @@
                   "count": 2
                 }
               ]
-            }
-          ]
-        },
-        {
-          "key": "recipes",
-          "recipes": [
+            },
             {
               "result": "oa:pistol_light",
               "count": 1,
@@ -976,7 +1100,12 @@
                   "count": 1
                 }
               ]
-            },
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
             {
               "result": "oa:rail_section_short",
               "count": 1,
@@ -986,12 +1115,7 @@
                   "count": 1
                 }
               ]
-            }
-          ]
-        },
-        {
-          "key": "recipes",
-          "recipes": [
+            },
             {
               "result": "oa:rail_section_long",
               "count": 1,

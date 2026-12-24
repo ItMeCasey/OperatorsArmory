@@ -12,6 +12,7 @@ import com.itmecasey.oa.client.GunsmithScreen;
 import com.itmecasey.oa.client.GuideScreen;
 import com.itmecasey.oa.client.GunHands;
 import com.itmecasey.oa.fire.InputPayload;
+import com.itmecasey.oa.gun.GunBuild;
 import com.itmecasey.oa.gun.GunParts;
 import com.itmecasey.oa.gun.GunState;
 import com.itmecasey.oa.item.Rounds;
@@ -376,6 +377,40 @@ public final class Tour {
         then(5, () -> attack(false));
     }
 
+    /** Looks from here instead of from the player. */
+    private static void camera(double x, double y, double z, float turn) {
+        Minecraft minecraft = Minecraft.getInstance();
+        var stand = new net.minecraft.world.entity.decoration.ArmorStand(minecraft.level, x, y, z);
+        stand.setInvisible(true);
+        stand.snapTo(x, y - 1.4, z, turn, 0);
+        stand.yHeadRot = stand.yHeadRotO = stand.yBodyRot = stand.yBodyRotO = turn;
+        minecraft.setCameraEntity(stand);
+        minecraft.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+    }
+
+    private static void cameraOff() {
+        Minecraft minecraft = Minecraft.getInstance();
+        minecraft.setCameraEntity(minecraft.player);
+        minecraft.options.setCameraType(CameraType.FIRST_PERSON);
+    }
+
+    /** A laser of these colors on the left, right, bottom and top of one gun. */
+    private static PartTree lasers(String... colors) {
+        PartTree gun = GunBuild.unmount(GunParts.builds().get("iw4_long"), List.of("upper", "handguard", "bottom@3")).gun();
+        String[] at = {"left@3", "right@3", "bottom@3", "top@3"};
+        for (int i = 0; i < colors.length; i++) {
+            gun = GunBuild.mount(gun, List.of("upper", "handguard", at[i]), "oa:" + colors[i]).gun();
+        }
+        return gun;
+    }
+
+    /** The same gun with a laser where it had a light. */
+    private static PartTree swapped(PartTree tree) {
+        java.util.Map<String, PartTree> parts = new java.util.HashMap<>();
+        tree.parts().forEach((socket, child) -> parts.put(socket, child.part().endsWith("_light") ? new PartTree("oa:laser_blue") : swapped(child)));
+        return new PartTree(tree.part(), parts);
+    }
+
     /** Every gun held, aimed, fired and reloaded, and the scope, laser, lamp and warnings. */
     private static void firePlan() {
         then(100, () -> {
@@ -413,17 +448,8 @@ public final class Tour {
         then(2, () -> {
             command("time set noon");
             command("tp @s 0.5 " + g + " 24 0 0");
-            command("summon armor_stand 1.5 " + (g + 1.4) + " 25.2 {Invisible:1b,NoGravity:1b,Marker:1b,Rotation:[-90f,0f]}");
         });
-        then(15, () -> {
-            Minecraft minecraft = Minecraft.getInstance();
-            minecraft.level.entitiesForRendering().forEach(e -> {
-                if (e instanceof net.minecraft.world.entity.decoration.ArmorStand) {
-                    minecraft.setCameraEntity(e);
-                }
-            });
-            minecraft.options.setCameraType(CameraType.THIRD_PERSON_BACK);
-        });
+        then(15, () -> camera(1.5, g + 1.4, 25.2, -90));
         shot(15, "fire_laser_side");
         then(2, () -> command("tp @s 0.5 " + g + " 24 0 25"));
         shot(15, "fire_laser_side_down");
@@ -438,10 +464,72 @@ public final class Tour {
             Minecraft.getInstance().options.keyShift.setDown(false);
             Minecraft.getInstance().setCameraEntity(Minecraft.getInstance().player);
             Minecraft.getInstance().options.setCameraType(CameraType.THIRD_PERSON_FRONT);
-            command("kill @e[type=armor_stand]");
             command("time set midnight");
         });
         shot(15, "fire_laser_third");
+        // every color at once, then the other guns and mounts
+        then(2, () -> {
+            command("time set noon");
+            command("tp @s 0.5 " + g + " 24 0 0");
+            hold(GunItem.loaded(lasers("laser", "laser_green", "laser_blue", "laser_yellow")));
+        });
+        then(20, () -> act(InputPayload.Act.LAMP));
+        shot(30, "fire_lasers_third");
+        then(2, () -> {
+            Minecraft.getInstance().options.setCameraType(CameraType.FIRST_PERSON);
+            command("time set midnight");
+            command("tp @s 0.5 " + g + " 30 0 2");
+        });
+        shot(20, "fire_lasers");
+        then(2, () -> hold(GunItem.loaded(lasers("laser_purple", "laser_cyan"))));
+        then(20, () -> act(InputPayload.Act.LAMP));
+        shot(20, "fire_lasers_more");
+        then(2, () -> camera(1.5, g + 1.4, 31.2, -90));
+        shot(15, "fire_lasers_more_side");
+        then(2, () -> {
+            hold(GunItem.loaded(lasers("laser", "laser_green", "laser_blue", "laser_yellow")));
+        });
+        then(20, () -> act(InputPayload.Act.LAMP));
+        shot(20, "fire_lasers_side");
+        then(2, Tour::cameraOff);
+        for (String gun : new String[] {"iw4_rails", "zk47_modern"}) {
+            then(2, () -> {
+                command("time set noon");
+                command("tp @s 0.5 " + g + " 24 0 0");
+                hold(GunItem.loaded(swapped(GunParts.builds().get(gun))));
+                Minecraft.getInstance().options.setCameraType(CameraType.FIRST_PERSON);
+            });
+            then(20, () -> act(InputPayload.Act.LAMP));
+            shot(20, "fire_lasers_" + gun);
+            then(2, () -> camera(1.5, g + 1.4, 25.2, -90));
+            shot(15, "fire_lasers_" + gun + "_side");
+            then(2, Tour::cameraOff);
+        }
+        // the holder is out of the picture, the beam is in it
+        then(2, () -> {
+            hold(loaded("iw4"));
+            camera(1, g + 1.4, 36, -90);
+        });
+        then(20, () -> act(InputPayload.Act.LAMP));
+        shot(20, "fire_lasers_away");
+        then(2, Tour::cameraOff);
+        // up against a wall, and behind a pane
+        for (String block : new String[] {"stone", "glass"}) {
+            then(2, () -> {
+                command("fill -2 " + g + " 25 3 " + (g + 3) + " 25 minecraft:" + block);
+                command("tp @s 0.5 " + g + " 24.2 0 0");
+            });
+            shot(20, "fire_lasers_close_" + block);
+        }
+        then(2, () -> {
+            command("fill -2 " + g + " 25 3 " + (g + 3) + " 25 minecraft:air");
+            command("tp @s 0.5 " + g + " 24 0 0");
+            hold(GunItem.loaded(GunBuild.mount(GunParts.builds().get("iw4_long"), List.of("upper", "handguard", "left@3"), "oa:laser_green").gun()));
+        });
+        then(20, () -> act(InputPayload.Act.LAMP));
+        then(2, () -> use(true));
+        shot(25, "fire_lasers_scope");
+        then(2, () -> use(false));
         if (LASER) {
             return;
         }

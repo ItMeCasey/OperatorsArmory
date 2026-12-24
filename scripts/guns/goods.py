@@ -1,5 +1,5 @@
 """What is not a gun part: rounds, the ammo box, the cleaning kit and the guide book. Their models, the rounds' numbers, every recipe and the chest loot."""
-from parts import PARTS, b, part, s, tube
+from parts import LASERS, PARTS, b, part, s, tube
 
 R = 1.35  # rounds are drawn a little fatter than they are, or they would be needles
 
@@ -53,7 +53,7 @@ RECIPES = {
     "zk47_cover": (1, {IRON: 2}), "zk47_cover_rail": (1, {IRON: 3}), "zk47_stock_wood": (1, {IRON: 1, PLANKS: 4}), "zk47_stock_folding": (1, {IRON: 4}), "zk47_grip": (1, {IRON: 1, PLANKS: 1}), "zk47_magazine": (1, {IRON: 2}), "zk47_brake": (1, {IRON: 1}),
     "m9c_frame": (1, {IRON: 2, POLY: 2, REDSTONE: 1}), "m9c_slide": (1, {IRON: 4}), "m9c_barrel": (1, {IRON: 2}), "m9c_magazine": (1, {IRON: 1}),
     "suppressor": (1, {IRON: 5, "#minecraft:wool": 1}), "holo_sight": (1, {IRON: 2, GLASS: 1, REDSTONE: 2, "minecraft:gold_ingot": 1}), "scope": (1, {IRON: 4, GLASS: 3, "minecraft:amethyst_shard": 2}), "micro_dot": (1, {IRON: 1, GLASS: 1, REDSTONE: 1}),
-    "rear_sight": (1, {IRON: 1}), "front_sight": (1, {IRON: 1}), "laser": (1, {IRON: 2, REDSTONE: 3, "minecraft:amethyst_shard": 1}), "foregrip": (1, {IRON: 1, POLY: 1}), "weapon_light": (1, {IRON: 2, REDSTONE: 1, "minecraft:glowstone_dust": 2}),
+    "rear_sight": (1, {IRON: 1}), "front_sight": (1, {IRON: 1}), **{name: (1, {IRON: 2, REDSTONE: 3, "minecraft:amethyst_shard": 1, f"minecraft:{color}_dye": 1}) for color, (name, _) in LASERS.items()}, "foregrip": (1, {IRON: 1, POLY: 1}), "weapon_light": (1, {IRON: 2, REDSTONE: 1, "minecraft:glowstone_dust": 2}),
     "pistol_light": (1, {IRON: 1, REDSTONE: 1, "minecraft:glowstone_dust": 1}), "rail_section_short": (1, {IRON: 1}), "rail_section_long": (1, {IRON: 2})}
 
 # (weight, least, most) in a chest that has something from this mod in it
@@ -73,5 +73,5 @@ def loot(saved, samples):
     count = lambda lo, hi: {"type": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": lo, "max": hi}}
     return {"type": "minecraft:chest", "pools": [
         {"rolls": {"type": "minecraft:uniform", "min": 1, "max": 2}, "entries": [entry(n, w, count(lo, hi)) if hi > 1 else entry(n, w) for n, (w, lo, hi) in LOOT_AMMO.items()]},
-        {"rolls": 1, "condition": {"type": "minecraft:random_chance", "chance": .5}, "entries": [entry(n, 2 if n in ("scope", "holo_sight", "suppressor", "laser") else 4) for n in parts]},
+        {"rolls": 1, "condition": {"type": "minecraft:random_chance", "chance": .5}, "entries": [entry(n, 1 if n.startswith("laser") else 2 if n in ("scope", "holo_sight", "suppressor") else 4) for n in parts]},
         {"rolls": 1, "condition": {"type": "minecraft:random_chance", "chance": .07}, "entries": guns}], "random_sequence": "oa:chests/armory"}

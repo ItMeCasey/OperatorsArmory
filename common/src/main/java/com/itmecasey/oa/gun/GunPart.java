@@ -13,7 +13,7 @@ import org.jspecify.annotations.Nullable;
  */
 public record GunPart(String id, String gun, List<String> slots, Map<String, Socket> sockets, Map<String, Rail> rails, float length, @Nullable Clamp clamp,
         Set<String> encloses, List<Bounds> solid, Bounds bounds, Map<String, Float> stats, String caliber, int capacity, List<String> modes, @Nullable Sight sight,
-        @Nullable View view, Set<String> tags) {
+        @Nullable View view, @Nullable Beam beam, Set<String> tags) {
     /** What separates a rail's name from the position on it, as in {@code top@3}. */
     public static final char POSITION = '@';
 
@@ -40,6 +40,10 @@ public record GunPart(String id, String gun, List<String> slots, Map<String, Soc
 
     /** Where the eye goes to look through the part, and how many times larger things look through it. */
     public record Sight(float x, float y, float z, float zoom) {
+    }
+
+    /** The light of a laser: where it comes out of the part, and its color as 0xRRGGBB. */
+    public record Beam(float x, float y, float z, int color) {
     }
 
     /** How the holder sees the gun, and how others see it in the holder's hand. */

@@ -297,6 +297,9 @@ def main():
             data["caliber"], data["capacity"] = MAGAZINES[n]
         if n in SIGHTS or "aim" in p:
             data["sight"] = {"at": n3(SIGHTS.get(n) or p["aim"]), **({"zoom": p["zoom"]} if "zoom" in p else {})}
+        if "beam" in p:
+            lens = next(x for x in p["boxes"] if x["m"].startswith("beam_"))
+            data["beam"] = {"at": n3([(lens["a"][0] + lens["b"][0]) / 2, (lens["a"][1] + lens["b"][1]) / 2, lens["a"][2]]), "color": p["beam"]}
         if n in TAGS:
             data["tags"] = list(TAGS[n])
         put(DATA / f"{n}.json", data)

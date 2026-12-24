@@ -197,4 +197,13 @@ class GunBuildTest {
         assertEquals(42, zk.ergonomics(), .01);
         assertEquals(3.31, zk.weight(), .01);
     }
+
+    @Test
+    void severalLasersEachKeepTheirColor() {
+        PartTree gun = GunParts.builds().get("iw4_long");
+        gun = GunBuild.mount(gun, List.of("upper", "handguard", "left@3"), "oa:laser").gun();
+        gun = GunBuild.mount(gun, List.of("upper", "handguard", "right@3"), "oa:laser_green").gun();
+        List<Integer> colors = GunParts.place(gun).stream().map(p -> GunParts.known(p.part()).beam()).filter(java.util.Objects::nonNull).map(GunPart.Beam::color).sorted().toList();
+        assertEquals(List.of(0x22FF3C, 0xFF2A1A), colors);
+    }
 }

@@ -12,6 +12,10 @@
     {
       "item": "minecraft:amethyst_shard",
       "count": 1
+    },
+    {
+      "item": "minecraft:red_dye",
+      "count": 1
     }
   ],
   "result": {

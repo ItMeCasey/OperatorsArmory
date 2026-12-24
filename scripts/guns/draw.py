@@ -18,7 +18,10 @@ MATERIALS = {
     "oak": ((172, 134, 82), 6, .8, "wood"), "oak2": ((134, 98, 56), 5, .7, "wood"), "frame": ((92, 96, 104), 7, 1.1, ""), "frame2": ((58, 61, 68), 5, 1.0, ""), "mat": ((46, 122, 92), 3, .5, "grid"),
     "peg": ((186, 152, 108), 4, .8, "holes"), "olive": ((98, 108, 62), 5, 1.0, ""), "olive2": ((70, 78, 44), 4, .8, ""), "handle": ((190, 52, 40), 4, .8, ""),
     "blue": ((58, 92, 186), 3, .6, ""), "red2": ((206, 62, 40), 3, .6, ""), "paper": ((222, 212, 186), 5, .4, "wood"), "lamp2": ((232, 232, 226), 3, .5, "")}
-GLOWS = {"red", "lamp"}
+# the light of each laser: its lens, and the plain stripe that shows the color on the body
+LASERS = {"red": (255, 58, 40), "yellow": (255, 206, 40), "green": (58, 240, 78), "cyan": (52, 226, 255), "blue": (62, 96, 255), "purple": (186, 74, 255)}
+MATERIALS |= {f"beam_{k}": (v, 0, 0, "") for k, v in LASERS.items()} | {f"mark_{k}": (tuple(int(q * .82) for q in v), 3, .5, "") for k, v in LASERS.items()}
+GLOWS = {"red", "lamp", *(f"beam_{k}" for k in LASERS)}
 _painted = {}
 
 

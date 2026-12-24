@@ -62,6 +62,9 @@ public final class AssembledModel implements ItemModel {
     private record Layer(Mesh mesh, Matrix4fc at, boolean magazine) {
     }
 
+    private record Layout(List<Layer> layers, List<LaserBeam.Lens> lenses) {
+    }
+
     private record Key(int icon, Map<String, PartTree> parts) {
     }
 
@@ -69,7 +72,7 @@ public final class AssembledModel implements ItemModel {
     private final Map<String, Part> parts;
     private final List<Icon> alone;
     private final List<Icon> icons;
-    private final Map<Key, List<Layer>> layouts = new ConcurrentHashMap<>();
+    private final Map<Key, Layout> layouts = new ConcurrentHashMap<>();
     private volatile @Nullable Object laidOutWith;
 
     private AssembledModel(String root, Map<String, Part> parts, List<Icon> alone, List<Icon> icons) {
@@ -93,7 +96,8 @@ public final class AssembledModel implements ItemModel {
             laidOutWith = GunParts.all();
             layouts.clear();
         }
-        List<Layer> layers = layouts.computeIfAbsent(key, k -> icon < 0 ? model(k.parts()) : icon(icons.get(icon), k.parts()));
+        Layout layout = layouts.computeIfAbsent(key, k -> icon < 0 ? model(k.parts()) : new Layout(icon(icons.get(icon), k.parts()), List.of()));
+        List<Layer> layers = layout.layers();
         ModelRenderProperties look = icon < 0 ? parts.get(root).look() : icons.get(icon).look();
         ItemTransform transform = look.transforms().getTransform(context);
         output.ensureCapacity(layers.size());
@@ -110,13 +114,10 @@ public final class AssembledModel implements ItemModel {
             state.setParticleMaterial(look.particleMaterial());
             state.setQuads(layer.mesh().quads());
         }
-        if ((context.firstPerson() || context == ItemDisplayContext.THIRD_PERSON_LEFT_HAND || context == ItemDisplayContext.THIRD_PERSON_RIGHT_HAND) && GunItem.state(item).lamp()) {
-            LaserBeam.Lasers lasers = LaserBeam.of(new PartTree(root, mounted), context.firstPerson(), owner == null ? null : owner.asLivingEntity());
-            if (lasers != null) {
-                ItemStackRenderState.LayerRenderState state = output.newLayer();
-                state.setItemTransform(transform);
-                state.setupSpecialModel(LaserBeam.INSTANCE, lasers);
-            }
+        if (!layout.lenses().isEmpty() && (context.firstPerson() || context == ItemDisplayContext.THIRD_PERSON_LEFT_HAND || context == ItemDisplayContext.THIRD_PERSON_RIGHT_HAND) && GunItem.state(item).lamp()) {
+            ItemStackRenderState.LayerRenderState state = output.newLayer();
+            state.setItemTransform(transform);
+            state.setupSpecialModel(LaserBeam.INSTANCE, new LaserBeam.Lasers(layout.lenses(), context.firstPerson(), owner == null ? null : owner.asLivingEntity()));
         }
     }
 
@@ -130,9 +131,10 @@ public final class AssembledModel implements ItemModel {
         return icons.size() - 1;
     }
 
-    private List<Layer> model(Map<String, PartTree> mounted) {
+    private Layout model(Map<String, PartTree> mounted) {
         List<Layer> out = new ArrayList<>();
-        for (GunParts.Placed p : GunParts.place(new PartTree(root, mounted))) {
+        List<GunParts.Placed> placed = GunParts.place(new PartTree(root, mounted));
+        for (GunParts.Placed p : placed) {
             Part part = parts.get(p.part());
             if (part != null) {
                 out.add(new Layer(part.mesh(), new Matrix4f().translation((p.x() + 8) / 16, (p.y() + 8) / 16, (p.z() + 8) / 16)
@@ -140,7 +142,7 @@ public final class AssembledModel implements ItemModel {
                         GunParts.all().containsKey(p.part()) && GunParts.known(p.part()).capacity() > 0));
             }
         }
-        return List.copyOf(out);
+        return new Layout(List.copyOf(out), LaserBeam.lenses(placed));
     }
 
     private List<Layer> icon(Icon icon, Map<String, PartTree> mounted) {

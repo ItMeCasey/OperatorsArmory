@@ -325,7 +325,32 @@
         {
           "type": "minecraft:item",
           "name": "oa:laser",
-          "weight": 2
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "oa:laser_yellow",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "oa:laser_green",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "oa:laser_cyan",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "oa:laser_blue",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "oa:laser_purple",
+          "weight": 1
         },
         {
           "type": "minecraft:item",

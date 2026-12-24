@@ -25,7 +25,7 @@ CHAPTERS = {
         ("shooting.1", "Firing and Aiming", "aim", "The attack button fires, the use button aims. Crouch and stand still to shoot straighter. A hit to the head does {headshot} times the damage."),
         ("shooting.2", "Scopes", "scope", "Turn the mouse wheel while aiming to change how far a scope magnifies. Bullets take time to arrive and fall on the way."),
         ("shooting.3", "Reloading", None, "Reload puts in the fullest magazine you carry and gives the old one back. A round stays in the chamber, so reload before the gun is empty.\n\nCrouch or hold Shift with the Reload key to work the action by hand.\n\nFire Mode changes between automatic and single shots."),
-        ("shooting.4", "Lights and Lasers", "laser", "The Light and Laser key turns on what is mounted. A laser makes fire from the hip tighter."),
+        ("shooting.4", "Lights and Lasers", "laser", "The Light and Laser key turns on what is mounted. A laser makes fire from the hip tighter. Lasers come in six colors, and a gun takes as many as fit on it."),
         ("shooting.5", "Noise", None, "Monsters that hear a shot come to see what it was. A suppressor makes a gun much quieter, and subsonic rounds more so.")]),
     "care": ("Care", "cleaning_kit", [
         ("care.1", "Heat", None, "Firing heats the gun. A hot gun strays more and can jam. It cools by itself when you stop."),

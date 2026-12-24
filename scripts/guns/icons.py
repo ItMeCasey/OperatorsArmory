@@ -26,7 +26,7 @@ def order(name, roll=0):
     if "mount" not in PARTS[name]:
         return ORDER.index(PARTS[name]["slot"])
     side = {90: "far ", 270: "near "}.get((FACE[PARTS[name]["mount"]] + roll) % 360, "")
-    return ORDER.index(side + ("section" if PARTS[name]["slot"] == "mlok" else name))
+    return ORDER.index(side + ("section" if PARTS[name]["slot"] == "mlok" else "laser" if name.startswith("laser") else name))
 
 
 def dilate(m):

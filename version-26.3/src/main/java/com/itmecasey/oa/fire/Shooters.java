@@ -396,7 +396,7 @@ public final class Shooters {
     private static void lights(ServerPlayer player, Shooter shooter, ItemStack gun) {
         PartTree tree = GunItem.isGun(gun) && GunItem.state(gun).lamp() ? GunItem.tree(gun) : null;
         GunParts.Placed lamp = tree == null ? null : GunStats.find(tree, "light");
-        int now = lamp == null ? 0 : Objects.hash(tree, player.level().dimension(), shooter.aiming);
+        int now = lamp == null ? 0 : Objects.hash(tree, player.level().dimension());
         if (now == shooter.lampParts || player.level().getEntity(player.getId()) != player) {
             return;
         }

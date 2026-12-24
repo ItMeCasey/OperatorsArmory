@@ -6,20 +6,26 @@ import com.itmecasey.arceffects.core.Catalog;
 import com.itmecasey.arceffects.core.Ctx;
 import com.itmecasey.arceffects.core.Spec;
 import com.itmecasey.arceffects.core.V;
+import com.itmecasey.oa.GunItem;
 import com.itmecasey.oa.gun.GunPart;
 import com.itmecasey.oa.gun.GunParts;
 import com.itmecasey.oa.gun.PartTree;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.math.Axis;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
-import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.special.SpecialModelRenderer;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ClipContext;
@@ -28,37 +34,57 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import org.joml.Matrix4f;
-import org.joml.Quaterniond;
-import org.joml.Vector3d;
 import org.joml.Vector3f;
 import org.joml.Vector3fc;
 import org.jspecify.annotations.Nullable;
 
-/** The beam of a laser. It is drawn as a piece of the gun, so it leaves the lens along the barrel however the gun is held. */
-final class LaserBeam implements SpecialModelRenderer<LaserBeam.Lasers> {
+/** The beams of the lasers on a gun. They are drawn as a piece of the gun, so each leaves its lens along the barrel however the gun is held. */
+public final class LaserBeam implements SpecialModelRenderer<LaserBeam.Lasers> {
     static final LaserBeam INSTANCE = new LaserBeam();
-    /** The red lens, in units from the seam of the laser. */
-    private static final GunPart.Bounds LENS = new GunPart.Bounds(.85F, .75F, -1.98F, .85F, .75F, -1.98F);
-    private static final int COLOR = 0xFF2A1A;
-    private static final Spec BEAM = Spec.beam("straight", "laser", COLOR).width(.22F).intensity(.7F).life(0).without(Spec.END_GLOW);
+    private static final Spec BEAM = Spec.beam("straight", "laser", 0xFFFFFF).width(.22F).intensity(.7F).life(0).without(Spec.END_GLOW);
     private static final double RANGE = 48;
+    /** Filled again for every use: the game draws one thing at a time. */
+    private static final Canvas CANVAS = new Canvas(new V(0, 0, 0));
 
-    /** The lenses, in the space of the gun's model, and what is known about who holds them. */
-    record Lasers(List<Vector3f> lenses, boolean firstPerson, @Nullable Entity holder) {
+    /** Where light comes out, in the space of the gun's model, and its color. */
+    record Lens(Vector3f at, int color) {
+    }
+
+    /** The lenses, and what is known about who holds them. */
+    record Lasers(List<Lens> lenses, boolean firstPerson, @Nullable Entity holder) {
+    }
+
+    /** One beam as it is drawn. {@code end} is null when the light is stopped before it leaves the gun, {@code dot} is 0 when it meets nothing. */
+    private record Ray(V start, @Nullable V end, double dot, int color) {
     }
 
     private LaserBeam() {
     }
 
-    static @Nullable Lasers of(PartTree gun, boolean firstPerson, @Nullable Entity holder) {
-        List<Vector3f> lenses = new ArrayList<>();
-        for (GunParts.Placed part : GunParts.place(gun)) {
-            if (GunParts.known(part.part()).has("laser")) {
-                GunPart.Bounds lens = LENS.turned(part.roll()).moved(part.x(), part.y(), part.z());
-                lenses.add(new Vector3f(lens.x0() + 8, lens.y0() + 8, lens.z0() + 8).div(16));
+    static List<Lens> lenses(List<GunParts.Placed> gun) {
+        List<Lens> lenses = new ArrayList<>();
+        for (GunParts.Placed part : gun) {
+            GunPart.Beam beam = GunParts.known(part.part()).beam();
+            if (beam != null) {
+                GunPart.Bounds at = new GunPart.Bounds(beam.x(), beam.y(), beam.z(), beam.x(), beam.y(), beam.z()).turned(part.roll()).moved(part.x(), part.y(), part.z());
+                lenses.add(new Lens(new Vector3f(at.x0() + 8, at.y0() + 8, at.z0() + 8).div(16), beam.color()));
             }
         }
-        return lenses.isEmpty() ? null : new Lasers(lenses, firstPerson, holder);
+        return List.copyOf(lenses);
+    }
+
+    /** Whether a player who is out of sight has a beam that may be in sight. The beam is only drawn when its holder is. */
+    public static boolean inSight(Entity entity, Frustum view, float partialTick) {
+        if (!(entity instanceof Player player) || !GunItem.isGun(player.getMainHandItem()) || !GunItem.state(player.getMainHandItem()).lamp() || !shines(GunItem.tree(player.getMainHandItem()))) {
+            return false;
+        }
+        // crouching tilts the gun away from where the player looks
+        return view.isVisible(player.getInterpolatedBoundingBox(partialTick).expandTowards(player.getViewVector(partialTick).scale(RANGE)).inflate(player.isCrouching() ? RANGE / 2 : 2));
+    }
+
+    private static boolean shines(PartTree tree) {
+        GunPart part = GunParts.known(tree.part());
+        return part != null && part.beam() != null || tree.parts().values().stream().anyMatch(LaserBeam::shines);
     }
 
     @Override
@@ -70,66 +96,104 @@ final class LaserBeam implements SpecialModelRenderer<LaserBeam.Lasers> {
         }
         Matrix4f gun = poseStack.last().pose();
         Vector3f barrel = gun.transformDirection(new Vector3f(0, 0, -1));
-        if (barrel.length() > 4) {
+        if (!lasers.firstPerson() && barrel.length() > .7F * (lasers.holder() instanceof LivingEntity holder ? Math.max(1, holder.getScale()) : 1)) {
             // the player's picture in a menu
             return;
         }
         barrel.normalize();
         float partialTick = minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false);
         boolean scoped = lasers.firstPerson() && GunHands.scoped(partialTick);
-        Canvas canvas = new Canvas(new V(0, 0, 0));
-        for (Vector3f lens : lasers.lenses()) {
-            Vector3f from = scoped ? new Vector3f() : gun.transformPosition(new Vector3f(lens));
-            double reach = reach(minecraft, level, lasers, from, barrel, partialTick);
+        CameraRenderState camera = minecraft.gameRenderer.gameRenderState().levelRenderState.cameraRenderState;
+        Matrix4f toWorld = lasers.firstPerson() ? handToWorld(minecraft, camera) : new Matrix4f();
+        Vec3 way = vec(toWorld.transformDirection(new Vector3f(barrel)));
+        Vec3 eye = lasers.firstPerson() || lasers.holder() == null ? minecraft.gameRenderer.mainCamera().position() : lasers.holder().getEyePosition(partialTick);
+        // as large on the screen from anywhere, also when the view is magnified
+        double zoom = lasers.firstPerson() ? half(camera.hudFov) / half(70) : 1;
+        List<Ray> rays = new ArrayList<>();
+        for (Lens lens : lasers.lenses()) {
+            Vector3f from = scoped ? new Vector3f() : gun.transformPosition(new Vector3f(lens.at()));
             V start = new V(from.x, from.y, from.z);
-            V end = start.add(new V(barrel.x, barrel.y, barrel.z).mul(Math.abs(reach)));
-            if (!scoped) {
-                double time = level.getGameTime() + partialTick;
-                Catalog.draw(canvas, new Ctx(BEAM.tune(BEAM.tune().spread((float) (1 + Math.abs(reach) * .2))), List.of(start, end), 100 + time % 100000, 1e6, 0, Ctx.World.EMPTY, time));
+            Vec3 real = minecraft.gameRenderer.mainCamera().position().add(vec(toWorld.transformPosition(new Vector3f(from))));
+            if (!scoped && lasers.holder() != null && hit(level, lasers.holder(), eye, real) != null) {
+                // the lens is in or behind something: the light stops right there
+                rays.add(new Ray(start, null, size(start, zoom), lens.color()));
+                continue;
             }
-            if (reach > 0) {
-                // as large on the screen from anywhere, and in front of the surface it is on
-                double size = .06 + end.len() * .012;
-                canvas.spark(end.mul(Math.max(0, 1 - size / Math.max(size, end.len()))), size, COLOR, 1);
-            }
+            Vec3 stop = hit(level, lasers.holder(), real, real.add(way.normalize().scale(RANGE)));
+            V end = start.add(new V(barrel.x, barrel.y, barrel.z).mul(stop == null ? RANGE : stop.distanceTo(real) / way.length()));
+            rays.add(new Ray(start, end, stop == null ? 0 : size(end, zoom), lens.color()));
         }
+        double time = level.getGameTime() + partialTick;
         // the points are already where they are drawn
-        collector.order(2).submitCustomGeometry(new PoseStack(), RenderTypes.GLOW, (pose, out) -> write(pose, out, canvas.glow));
-        if (canvas.shade.vertices() > 0) {
-            collector.order(1).submitCustomGeometry(new PoseStack(), RenderTypes.SHADE, (pose, out) -> write(pose, out, canvas.shade));
-        }
+        collector.order(1).submitCustomGeometry(new PoseStack(), RenderTypes.SHADE, (pose, out) -> write(pose, out, draw(rays, scoped, time).shade));
+        collector.order(2).submitCustomGeometry(new PoseStack(), RenderTypes.GLOW, (pose, out) -> write(pose, out, draw(rays, scoped, time).glow));
     }
 
-    /** How far the light goes before it meets something, or minus the full range when it meets nothing. */
-    private static double reach(Minecraft minecraft, ClientLevel level, Lasers lasers, Vector3f from, Vector3f barrel, float partialTick) {
-        Camera camera = minecraft.gameRenderer.mainCamera();
-        Vec3 start;
-        Vec3 way;
-        if (lasers.firstPerson()) {
-            // the hand is drawn with its own field of view, seen along the camera
-            double wide = Math.tan(Math.toRadians(camera.getFov() / 2)) / Math.tan(Math.toRadians(Camera.BASE_HUD_FOV / 2));
-            start = camera.position().add(seen(camera, from, wide));
-            way = seen(camera, barrel, wide);
-        } else {
-            start = camera.position().add(from.x, from.y, from.z);
-            way = new Vec3(barrel.x, barrel.y, barrel.z);
+    private static Canvas draw(List<Ray> rays, boolean scoped, double time) {
+        CANVAS.reset(new V(0, 0, 0));
+        for (Ray ray : rays) {
+            if (ray.end() != null && !scoped) {
+                Catalog.draw(CANVAS, new Ctx(BEAM.color(ray.color()), List.of(ray.start(), ray.end()), 100 + time % 100000, 1e6, 0, Ctx.World.EMPTY, time));
+            }
+            if (ray.dot() > 0) {
+                V at = ray.end() == null ? ray.start() : ray.end();
+                // in front of the surface it is on
+                CANVAS.spark(at.mul(Math.max(0, 1 - ray.dot() / Math.max(ray.dot(), at.len()))), ray.dot(), ray.color(), 1);
+            }
         }
-        Vec3 end = start.add(way.scale(RANGE));
-        HitResult hit = level.clip(new ClipContext(start, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, CollisionContext.empty()));
-        if (hit.getType() != HitResult.Type.MISS) {
-            end = hit.getLocation();
-        }
-        if (lasers.holder() != null) {
-            HitResult body = ProjectileUtil.getEntityHitResult(level, lasers.holder(), start, end, new AABB(start, end).inflate(1), e -> e.isPickable() && !e.isSpectator(), 0);
-            hit = body == null ? hit : body;
-        }
-        return hit.getType() == HitResult.Type.MISS ? -RANGE : hit.getLocation().distanceTo(start) / way.length();
+        return CANVAS;
     }
 
-    private static Vec3 seen(Camera camera, Vector3f p, double wide) {
-        Quaterniond turn = new Quaterniond(camera.rotation());
-        Vector3d at = new Vector3d(p).rotate(turn.conjugate(new Quaterniond())).mul(wide, wide, 1).rotate(turn);
-        return new Vec3(at.x, at.y, at.z);
+    private static double size(V at, double zoom) {
+        return (.06 + at.len() * .012) * zoom;
+    }
+
+    /** What stops the light, as it would stop a bullet. */
+    private static @Nullable Vec3 hit(ClientLevel level, @Nullable Entity holder, Vec3 from, Vec3 to) {
+        HitResult block = level.clip(new ClipContext(from, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, CollisionContext.empty()));
+        Vec3 end = block.getType() == HitResult.Type.MISS ? null : block.getLocation();
+        if (holder != null) {
+            Vec3 last = end == null ? to : end;
+            HitResult body = ProjectileUtil.getEntityHitResult(level, holder, from, last, new AABB(from, last).inflate(1),
+                    e -> e.isPickable() && e.isAlive() && !e.isSpectator() && e.getRootVehicle() != holder.getRootVehicle(), 0);
+            return body == null ? end : body.getLocation();
+        }
+        return end;
+    }
+
+    /** The hand is drawn with its own field of view and sways with the steps of the player. This turns a place as it is drawn there into the place it is seen at. */
+    private static Matrix4f handToWorld(Minecraft minecraft, CameraRenderState camera) {
+        float wide = (float) (half(minecraft.gameRenderer.mainCamera().getFov()) / half(camera.hudFov));
+        var options = minecraft.gameRenderer.gameRenderState().optionsRenderState;
+        return new Matrix4f(camera.viewRotationMatrix).invert().mul(sway(camera, options.bobView, options.damageTiltStrength).invert()).scale(wide, wide, 1).mul(camera.viewRotationMatrix);
+    }
+
+    /** What the game does to the view when the player is hurt and walks. */
+    private static Matrix4f sway(CameraRenderState camera, boolean bobbing, double tilt) {
+        var seen = camera.entityRenderState;
+        PoseStack pose = new PoseStack();
+        if (seen.isLiving && seen.hurtTime >= 0 && seen.hurtDuration > 0 && !seen.preventFlinch) {
+            float hurt = seen.hurtTime / seen.hurtDuration;
+            hurt = Mth.sin(hurt * hurt * hurt * hurt * Mth.PI);
+            pose.rotateDegrees(Axis.YP, -seen.hurtDir);
+            pose.rotateDegrees(Axis.ZP, (float) (-hurt * 14 * tilt));
+            pose.rotateDegrees(Axis.YP, seen.hurtDir);
+        }
+        if (bobbing && seen.isPlayer) {
+            float step = seen.backwardsInterpolatedWalkDistance * Mth.PI;
+            pose.translate(Mth.sin(step) * seen.bob * .5F, -Math.abs(Mth.cos(step) * seen.bob), 0);
+            pose.rotateDegrees(Axis.ZP, Mth.sin(step) * seen.bob * 3);
+            pose.rotateDegrees(Axis.XP, Math.abs(Mth.cos(step - .2F) * seen.bob) * 5);
+        }
+        return new Matrix4f(pose.last().pose());
+    }
+
+    private static double half(float fov) {
+        return Math.tan(Math.toRadians(fov / 2));
+    }
+
+    private static Vec3 vec(Vector3f p) {
+        return new Vec3(p.x, p.y, p.z);
     }
 
     private static void write(PoseStack.Pose pose, VertexConsumer out, Canvas.Buffer buffer) {

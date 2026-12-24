@@ -22,7 +22,7 @@ Mod id `oa`, repository `OperatorsArmory`, public, MIT.
 **IW-4 parts (14):** lower receiver (root), upper receiver, charging handle, 10.3" barrel, 14.5" barrel, gas block, buffer tube, slotted handguard, quad-rail handguard, adjustable stock, fixed stock, grip, muzzle brake, 30-round magazine.
 **ZK-47 parts (12):** receiver (root), barrel, gas tube, wood handguard, railed handguard, dust cover, railed dust cover, wood stock, folding stock, grip, magazine, muzzle brake.
 **M9C parts (4):** frame (root), slide, barrel, magazine.
-**Shared parts (9):** iron sights, holographic sight, micro red dot, low-power variable scope, suppressor, vertical foregrip, weapon light, laser module, pistol light.
+**Shared parts (9):** iron sights, holographic sight, micro red dot, low-power variable scope, suppressor, vertical foregrip, weapon light, laser module in six colors (red, yellow, green, cyan, blue, purple), pistol light. A gun takes as many lasers as fit.
 **Ammo (7 rounds and an ammo box):** 5.56 FMJ, AP, subsonic, tracer; 7.62x39 FMJ; 9x19 FMJ, JHP.
 **Other:** Gunsmith Workbench (two blocks wide), cleaning kit, guide book.
 

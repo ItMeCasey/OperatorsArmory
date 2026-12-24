@@ -232,6 +232,7 @@ public final class GunParts {
                 Collections.unmodifiableMap(rails), json.has("length") ? json.get("length").getAsFloat() : 0, clamp, Set.copyOf(strings(json, "encloses")), List.copyOf(solid), bounds,
                 Collections.unmodifiableMap(stats), json.has("caliber") ? json.get("caliber").getAsString() : "", json.has("capacity") ? capacity(json.get("capacity").getAsInt()) : 0,
                 List.copyOf(strings(json, "modes")), json.has("sight") ? sight(json.getAsJsonObject("sight")) : null, json.has("view") ? view(json.getAsJsonObject("view")) : null,
+                json.has("beam") ? beam(json.getAsJsonObject("beam")) : null,
                 Set.copyOf(strings(json, "tags")));
     }
 
@@ -257,6 +258,15 @@ public final class GunParts {
     private static GunPart.Sight sight(JsonObject json) {
         var at = json.getAsJsonArray("at");
         return new GunPart.Sight(at.get(0).getAsFloat(), at.get(1).getAsFloat(), at.get(2).getAsFloat(), json.has("zoom") ? json.get("zoom").getAsFloat() : 1);
+    }
+
+    private static GunPart.Beam beam(JsonObject json) {
+        var at = json.getAsJsonArray("at");
+        String color = json.get("color").getAsString();
+        if (!color.matches("#[0-9a-fA-F]{6}")) {
+            throw new IllegalArgumentException("color must look like #ff2a1a, got " + color);
+        }
+        return new GunPart.Beam(at.get(0).getAsFloat(), at.get(1).getAsFloat(), at.get(2).getAsFloat(), Integer.parseInt(color.substring(1), 16));
     }
 
     private static GunPart.View view(JsonObject json) {
