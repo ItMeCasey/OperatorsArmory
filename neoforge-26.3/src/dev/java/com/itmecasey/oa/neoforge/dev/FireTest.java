@@ -153,6 +153,7 @@ final class FireTest {
                 && Round.of("oa:round_9_fmj").drag() < .1);
         loading();
         shooting();
+        through();
         armor();
         reloading();
         check.accept("the script heard the reload", !SCRIPTS || Round.of("oa:round_9_jhp").damage() == 51);
@@ -273,6 +274,57 @@ final class FireTest {
         zombie.discard();
         body.discard();
         hold("iw4");
+    }
+
+    /** Half hearts lost behind a wall of these, one after the other, to one shot of this round. */
+    private float behind(String round, net.minecraft.world.level.block.Block... wall) {
+        BlockPos at = player.blockPosition().offset(0, 1, 3);
+        for (int i = 0; i < wall.length; i++) {
+            level.setBlock(at.south(i), wall[i].defaultBlockState(), 2);
+        }
+        Mob mob = target(EntityTypes.IRON_GOLEM, 9);
+        look(mob.position().add(0, 1.4, 0));
+        GunItem.setState(gun(), GunItem.state(gun()).withChamber(round));
+        press(0, -1);
+        ticks(20);
+        press(InputPayload.AIM | InputPayload.PULLED, -1);
+        ticks(3);
+        float took = mob.getMaxHealth() - mob.getHealth();
+        mob.discard();
+        return took;
+    }
+
+    private void clear() {
+        BlockPos at = player.blockPosition().offset(0, 1, 3);
+        for (int i = 0; i < 4; i++) {
+            level.setBlock(at.south(i), Blocks.AIR.defaultBlockState(), 2);
+        }
+    }
+
+    private void through() {
+        hold("iw4");
+        String ap = "oa:round_556_ap";
+        float bare = behind(ap);
+        float planks = behind(ap, Blocks.OAK_PLANKS);
+        BlockPos at = player.blockPosition().offset(0, 1, 3);
+        check.accept("a round goes through planks and loses some of it: " + bare + " " + planks, planks > 0 && planks < bare * .9 && level.getBlockState(at).is(Blocks.OAK_PLANKS));
+        check.accept("not through two blocks of them", behind(ap, Blocks.OAK_PLANKS, Blocks.OAK_PLANKS) == 0);
+        clear();
+        check.accept("a weak round stays in one", behind("oa:round_556_subsonic", Blocks.OAK_PLANKS) == 0);
+        clear();
+        check.accept("stone stops everything", behind(ap, Blocks.STONE) == 0);
+        clear();
+        check.accept("so does a block of iron", behind(ap, Blocks.IRON_BLOCK) == 0);
+        clear();
+        float wool = behind(FMJ, Blocks.WOOL.white());
+        clear();
+        float glass = behind(FMJ, Blocks.GLASS);
+        check.accept("wool costs little, and glass shatters: " + wool + " " + glass, wool > planks * .8 && glass > wool && level.getBlockState(at).isAir());
+        var through = com.itmecasey.oa.OaConfig.through;
+        com.itmecasey.oa.OaConfig.through = () -> false;
+        check.accept("it can be turned off", behind(ap, Blocks.OAK_PLANKS) == 0);
+        com.itmecasey.oa.OaConfig.through = through;
+        clear();
     }
 
     private void shooting() {

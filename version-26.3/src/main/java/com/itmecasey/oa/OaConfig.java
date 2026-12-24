@@ -8,6 +8,8 @@ public final class OaConfig {
     public static Supplier<Double> headshot = () -> 2.0;
     public static Supplier<Boolean> drop = () -> true;
     public static Supplier<Boolean> drag = () -> true;
+    public static Supplier<Boolean> through = () -> true;
+    public static Supplier<Boolean> shatter = () -> true;
     public static Supplier<Double> recoil = () -> 1.0;
     public static Supplier<Boolean> heat = () -> true;
     public static Supplier<Boolean> wear = () -> true;
@@ -32,6 +34,8 @@ public final class OaConfig {
         headshot = b.comment("How many times more a hit to the head does.").define("headshot", 2.0, 1.0, 100.0);
         drop = b.comment("Bullets fall as they fly.").define("bulletDrop", true);
         drag = b.comment("Bullets lose speed and damage as they fly.").define("bulletDrag", true);
+        through = b.comment("Bullets go through wood, leaves, wool, glass and thin metal when they are strong enough.").define("bulletsGoThrough", true);
+        shatter = b.comment("Bullets break glass and other fragile blocks.").define("bulletsBreakFragileBlocks", true);
         recoil = b.comment("How far shots move the view, as a factor.").define("recoil", 1.0, 0.0, 10.0);
         heat = b.comment("Guns get hot. A hot gun is less accurate and can jam.").define("heat", true);
         wear = b.comment("Guns wear out as they are fired, and armor as it is hit.").define("wear", true);

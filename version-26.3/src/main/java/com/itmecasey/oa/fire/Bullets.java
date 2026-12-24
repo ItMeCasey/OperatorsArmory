@@ -2,6 +2,7 @@ package com.itmecasey.oa.fire;
 
 import com.itmecasey.arceffects.api.ArcEffects;
 import com.itmecasey.arceffects.api.ScreenEffects;
+import com.itmecasey.barelycore.api.event.BarelyCorePermissions;
 import com.itmecasey.oa.ModContent;
 import com.itmecasey.oa.OaConfig;
 import com.itmecasey.oa.gun.Armor;
@@ -44,7 +45,7 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
-/** Every bullet in the air. They are not entities: each tick a bullet covers its stretch of the flight and stops at the first thing in it. */
+/** Every bullet in the air. They are not entities: each tick a bullet covers its stretch of the flight and stops at the first thing in it that it cannot get through. */
 public final class Bullets {
     private static final int LIFE = 200;
     private static final double FARTHEST = 1500;
@@ -83,6 +84,8 @@ public final class Bullets {
         Vec3 going;
         double flown;
         int age;
+        /** Armor levels it lost to what it went through. */
+        double lost;
 
         Bullet(ServerLevel level, ServerPlayer owner, String gun, Round round, Vec3 at, Vec3 going, Volley volley) {
             this.volley = volley;
@@ -156,7 +159,10 @@ public final class Bullets {
                 flying = false;
             } else if (block.getType() != HitResult.Type.MISS) {
                 land(b, block);
-                flying = false;
+                double behind = through(b, block, now * 20);
+                flying = behind >= 0;
+                // the way through the block is part of this tick's stretch
+                left += step - went - Math.max(0, behind);
             }
         }
         if (b.round.tracer() >= 0 && start.distanceToSqr(b.at) > 4) {
@@ -168,6 +174,45 @@ public final class Bullets {
             b.going = b.going.add(0, -Flight.GRAVITY, 0);
         }
         return flying && b.going.length() > SPENT;
+    }
+
+    /** Takes the bullet through the block it hit. How far that was, or -1 when it stays in it. */
+    private static double through(Bullet b, BlockHitResult hit, double metersPerSecond) {
+        BlockPos pos = hit.getBlockPos();
+        BlockState state = b.level.getBlockState(pos);
+        Flight.Cover cover = !OaConfig.through.get() ? null : state.is(ModContent.FRAGILE) ? Flight.Cover.BRITTLE : state.is(ModContent.SOFT_COVER) ? Flight.Cover.SOFT
+                : state.is(ModContent.WOOD_COVER) ? Flight.Cover.WOOD : state.is(ModContent.METAL_COVER) ? Flight.Cover.METAL : null;
+        if (cover == Flight.Cover.BRITTLE || !OaConfig.through.get() && state.is(ModContent.FRAGILE)) {
+            shatter(b, pos);
+        }
+        if (cover == null) {
+            return -1;
+        }
+        // from behind the block back to where the bullet went in
+        Vec3 way = b.going.normalize();
+        BlockHitResult back = state.getCollisionShape(b.level, pos).clip(b.at.add(way.scale(3)), b.at, pos);
+        double deep = back == null ? 0 : back.getLocation().distanceTo(b.at);
+        double cost = cover.cost(deep);
+        double share = Flight.through(pierce(b, metersPerSecond), cost);
+        if (share <= 0) {
+            return -1;
+        }
+        b.lost += cost;
+        b.going = b.going.scale(share);
+        b.at = b.at.add(way.scale(deep + 1e-3));
+        b.flown += deep;
+        return deep + 1e-3;
+    }
+
+    private static void shatter(Bullet b, BlockPos pos) {
+        if (OaConfig.shatter.get() && BarelyCorePermissions.mayBreak(b.owner, pos)) {
+            b.level.destroyBlock(pos, false, b.owner);
+        }
+    }
+
+    /** The armor level that just stops the bullet now. */
+    private static double pierce(Bullet b, double metersPerSecond) {
+        return Math.max(0, Flight.pierce(b.round, metersPerSecond) - b.lost);
     }
 
     private static boolean canHit(Bullet b, Entity e) {
@@ -202,7 +247,7 @@ public final class Bullets {
         double damage = Flight.damage(b.round, metersPerSecond) * OaConfig.damage.get() * (head ? OaConfig.headshot.get() : 1);
         DamageSource source = new DamageSource(b.level.registryAccess().lookupOrThrow(Registries.DAMAGE_TYPE).getOrThrow(ModContent.BULLET), b.owner);
         float dealt = (float) damage;
-        Worn.Hit armor = body == null ? null : Worn.hit(body, zone(body, at, b.going), Flight.pierce(b.round, metersPerSecond), damage);
+        Worn.Hit armor = body == null ? null : Worn.hit(body, zone(body, at, b.going), pierce(b, metersPerSecond), damage);
         double normal = body == null ? 0 : body.getArmorValue() - Worn.points(body);
         if (armor != null) {
             dealt *= (float) armor.outcome().share();

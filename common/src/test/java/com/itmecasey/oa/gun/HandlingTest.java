@@ -29,6 +29,16 @@ class HandlingTest {
     }
 
     @Test
+    void aBulletHasToBeBetterThanWhatIsInItsWay() {
+        double planks = Flight.Cover.WOOD.cost(1);
+        assertEquals(0, Flight.through(2, planks));
+        assertTrue(Flight.through(3, planks) > .5 && Flight.through(3, planks) < Flight.through(5, planks));
+        assertEquals(1, Flight.through(1, Flight.Cover.WOOD.cost(0)));
+        assertTrue(Flight.through(2, Flight.Cover.METAL.cost(3 / 16.0)) > 0);
+        assertEquals(0, Flight.through(6, Flight.Cover.METAL.cost(1)));
+    }
+
+    @Test
     void onlyAWornOrHotGunJams() {
         assertEquals(0, Handling.jamChance(1, 0, 1));
         assertEquals(0, Handling.jamChance(.9F, .8F, 1));

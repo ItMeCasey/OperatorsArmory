@@ -400,6 +400,14 @@ def main():
         put(data / f"minecraft/tags/damage_type/{tag}.json", {"values": ["oa:bullet", "oa:grenade"] if tag != "is_explosion" else ["oa:grenade"]})
     put(data / "oa/tags/block/fragile.json", {"values": ["#c:glass_blocks", "#c:glass_panes", "#minecraft:flowers", "#minecraft:flower_pots", "#minecraft:candles", "#minecraft:saplings", "minecraft:short_grass",
         "minecraft:tall_grass", "minecraft:fern", "minecraft:large_fern", "minecraft:vine", "minecraft:cobweb", "minecraft:decorated_pot", "minecraft:lantern", "minecraft:soul_lantern"]})
+    # what bullets go through; tags of other mods count too, and a missing one is no error
+    for cover, values in (("soft", ["#minecraft:leaves", "#minecraft:wool", "#minecraft:wool_slabs", "#minecraft:wool_stairs", "#minecraft:wool_carpets", "#minecraft:beds", "minecraft:hay_block", "minecraft:sponge", "minecraft:wet_sponge", "minecraft:melon", "minecraft:pumpkin",
+                                    "minecraft:carved_pumpkin", "minecraft:jack_o_lantern", "minecraft:cactus", "minecraft:bamboo", "minecraft:cake", "minecraft:snow", "minecraft:snow_block", "minecraft:honeycomb_block", "minecraft:dried_kelp_block"]),
+                          ("wood", ["#minecraft:planks", "#minecraft:logs", "#minecraft:wooden_doors", "#minecraft:wooden_trapdoors", "#minecraft:wooden_stairs", "#minecraft:wooden_slabs", "#minecraft:wooden_fences", "#minecraft:fence_gates",
+                                    "#minecraft:all_signs", "#c:bookshelves", "#c:chests/wooden", "#c:barrels/wooden", "minecraft:crafting_table", "minecraft:composter", "minecraft:ladder", "minecraft:loom", "minecraft:lectern",
+                                    "minecraft:cartography_table", "minecraft:fletching_table", "minecraft:note_block", "minecraft:jukebox", "minecraft:beehive", "minecraft:bee_nest"]),
+                          ("metal", ["#minecraft:doors", "#minecraft:trapdoors", "#c:bars", "minecraft:hopper", "minecraft:cauldron", "minecraft:water_cauldron"])):
+        put(data / f"oa/tags/block/{cover}_cover.json", {"values": [{"id": v, "required": False} for v in values]})
     put(data / "oa/tags/entity_type/flash_immune.json", {"values": ["minecraft:warden", "minecraft:wither", "minecraft:ender_dragon"]})
     for tag in ("bypasses_armor",):
         put(data / f"minecraft/tags/damage_type/{tag}.json", {"values": ["oa:bullet"]})

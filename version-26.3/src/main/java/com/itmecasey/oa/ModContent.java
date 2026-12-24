@@ -116,6 +116,10 @@ public final class ModContent {
     public static final ResourceKey<DamageType> BULLET = ResourceKey.create(Registries.DAMAGE_TYPE, id("bullet"));
     public static final ResourceKey<DamageType> GRENADE = ResourceKey.create(Registries.DAMAGE_TYPE, id("grenade"));
     /** What a frag grenade breaks. */
+    /** What bullets go through, if they are strong enough. */
+    public static final TagKey<Block> SOFT_COVER = TagKey.create(Registries.BLOCK, id("soft_cover"));
+    public static final TagKey<Block> WOOD_COVER = TagKey.create(Registries.BLOCK, id("wood_cover"));
+    public static final TagKey<Block> METAL_COVER = TagKey.create(Registries.BLOCK, id("metal_cover"));
     public static final TagKey<Block> FRAGILE = TagKey.create(Registries.BLOCK, id("fragile"));
     /** What a heavy hit with a crowbar opens. */
     public static final TagKey<Block> PRIED_OPEN = TagKey.create(Registries.BLOCK, id("pried_open"));

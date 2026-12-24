@@ -133,10 +133,21 @@ A stun makes monsters lose their target and slows players. The same one cannot b
 ## Armor
 The plan is in `ARMOR.md`.
 
+## Movement, cover and builds
+Chosen by Casey (2026-12-24) from a list for the extraction series. Mobs with guns, medical, gear and loot, raids and traders are their own mods.
+
+- **Leaning.** Hold Z or C with a gun in hand (keys can be changed). View and shots move to the side, never into a wall. Others see the body lean, and the leaning part can be hit.
+- **Stamina.** Legs are used by sprinting and jumping, arms by aiming and heavy hits; a heavier gun uses both faster. Empty legs stop a sprint, empty arms make the aim sway and heavy hits weak. Two bars show while they are not full.
+- **Resting.** A gun held still over the edge of a block is steadier, and a bipod works there without crouching.
+- **Magazine check.** Y looks at the magazine. The rounds left are shown for a moment after a check or a reload; a config option shows them all the time.
+- **Quick keys.** One for grenades and one for melee: it takes the first one in the hotbar, and pressing it again goes back. After a throw it goes back by itself.
+- **Through cover.** Bullets go through blocks in the tags `oa:soft_cover`, `oa:wood_cover` and `oa:metal_cover` when they pierce more than the block costs, and come out slower. A block of planks costs 2.5 armor levels, a door .5. Blocks in `oa:fragile` shatter; nothing else breaks.
+- **Saved builds.** The workbench keeps builds by name, on the player's own computer, and puts one together from the parts in the inventory.
+- **Firing range.** Paper and steel targets show each hit with its damage, distance and place on the body, and how tight the group is.
+
 ## Later
 - The rest of the parts library from the pack.
 - Worn surplus parts.
-- Preset saving and the test-fire range from the concept screen.
 - Limb damage, which would be a separate medical mod. Kitted slots for slings or rigs.
 - Ports to other versions and loaders, 26.4 first.
 
