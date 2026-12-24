@@ -403,6 +403,53 @@ m9k_mag("m9k_magazine", "Marek M9K 30-Round Magazine", 7.4)
 m9k_mag("m9k_magazine_short", "Marek M9K 20-Round Magazine", 4.8)
 
 
+# ================================================================= Apex AP-30
+part("ap30_action", "Apex AP-30 Action", "root", [
+    b(.74, -1.0, 1.1, -5.5, 6.0, "gun"), b(.6, 1.0, 1.4, -5.45, 5.9, "gun"), b(.6, -1.25, -.9, -5.4, 5.9, "gun2"), b(.8, -1.05, 1.15, -5.6, -4.5, "gun2"), b(.8, -1.05, 1.15, 5.0, 6.05, "gun2"), *rail(-5.45, 5.9, 1.85),
+    *s(.74, .06, -.1, 1.0, -3.7, 1.4, "black", "r"), *s(.74, .1, .1, .8, -3.4, .9, "steel", "r"), *s(.74, .12, -.35, -.1, -3.9, 1.6, "gun2", "r"), *s(.74, .06, -.5, .6, -3.8, 4.2, "gun2", "l"), *s(.74, .2, .1, .5, 4.1, 4.8, "steel", "l"),
+    b(.4, -2.5, -1.1, .9, 3.9, "gun2"), b(.13, -3.0, -2.3, 2.3, 2.65, "steel"), b(.13, -3.75, -2.9, 2.1, 2.45, "steel"), *[r for z in (-4.2, 2.2, 4.4) for r in s(.8 if z < -4 else .74, .08, -.75, -.45, z, z + .3, "steel")]],
+    dict(barrel=((0, 0, -5.5), "ap30_barrel"), bolt=((0, 0, 6.0), "ap30_bolt"), chassis=((0, -1.2, 0), "ap30_chassis")), rails=dict(top=mounts("up", 1.7, -5.45, 5.9, "rail_top")), gun="ap30", gun_title="Apex AP-30")
+part("ap30_bolt", "Apex AP-30 Bolt", "ap30_bolt", [
+    *tube(.52, -1.0, 1.4, "steel"), *tube(.64, .3, 1.9, "gun2"), *tube(.5, 1.8, 2.3, "gun"), b(.1, .5, .8, .6, 1.7, "steel"), b(.24, -.45, .2, -1.5, -.75, "steel", x=.98), b(.14, -1.9, .1, -1.45, -.8, "steel", (12, 0, -1.1), x=1.2), b(.32, -2.7, -1.6, -1.35, -.35, "gun2", (12, 0, -1.1), x=1.24),
+    b(.35, -2.5, -1.8, -1.45, -.25, "black", (12, 0, -1.1), x=1.24)])
+
+
+def ap30_barrel(name, title, inches):
+    n = inches * 25.4 * MM * SHORT
+    part(name, title, "ap30_barrel", [*tube(.76, -2.2, 0, "gun2"), *tube(.64, -n * .55, -2.0, "gun"), *tube(.56, -n + 1.0, -n * .55 + .1, "gun"), *tube(.42, -n, -n + 1.1, "steel"), *tube(.46, -n + .2, -n + .3, "gun2"), *tube(.46, -n + .5, -n + .6, "gun2"),
+         *s(.467, .06, -.16, .16, -n * .52, -3.0, "gun2"), *s(.41, .06, -.14, .14, -n + 2.0, -n * .58, "gun2")], dict(muzzle=((0, 0, -n + .9), "muzzle")), length=n)
+
+
+ap30_barrel("ap30_barrel_short", 'Apex AP-30 20" Barrel', 20)
+ap30_barrel("ap30_barrel_long", 'Apex AP-30 24" Match Barrel', 24)
+part("ap30_chassis", "Apex AP-30 Chassis", "ap30_chassis", [
+    b(.86, -1.35, .15, -17.2, -5.4, "tan"), b(.7, -1.6, -1.2, -17.0, -5.4, "tan2"), *[q for x in (.8, -.8) for q in (b(.1, .1, 1.25, -17.2, -5.6, "tan", x=x), b(.12, -1.3, 1.35, -17.4, -16.7, "tan2", x=x))], *[r for i in range(5) for r in s(.9, .06, -.35, .4, -16.2 + 2.1 * i, -14.7 + 2.1 * i, "black")],
+    *rail(-17.0, -6.0, -2.0, "gun2", down=True), b(.84, -1.75, .2, -5.6, 6.6, "tan"), b(.88, -3.0, -1.0, -5.4, -.2, "tan"), b(.92, -3.15, -2.75, -5.5, -.1, "tan2"), *s(.88, .08, -2.6, -.9, -4.7, -4.3, "tan2"), *s(.88, .08, -2.6, -.9, -1.3, -.9, "tan2"),
+    *s(.84, .06, -1.0, -.6, .6, 5.6, "tan2"), b(.24, -3.4, -3.12, -.2, 3.9, "gun2"), b(.24, -3.3, -1.7, 3.6, 3.9, "gun2"), b(.2, -2.9, -2.2, .0, .3, "steel"), b(.74, -2.0, -.1, 3.7, 8.1, "tan"), b(.8, -1.55, .25, 7.4, 8.4, "gun2"),
+    *[r for z in (-5.0, .3, 6.0) for r in s(.84, .1, -.5, -.2, z, z + .3, "steel")]],
+    dict(mag=((0, -2.95, -2.8), "ap30_mag"), grip=((0, -1.95, 5.4), "iw4_grip"), stock=((0, -.55, 8.4), "ap30_stock")), rails=dict(bottom=mounts("down", -1.85, -17.0, -6.0, "rail_under")))
+part("ap30_chassis_walnut", "Apex AP-30 Walnut Stock", "ap30_chassis", [
+    b(.84, -1.5, .15, -16.0, -5.4, "wood"), b(.7, -1.75, -1.4, -15.4, -5.4, "wood"), b(.88, -1.55, .2, -17.4, -15.9, "gun2"), *s(.84, .06, -1.0, -.5, -14.4, -6.6, "wood2"), b(.88, -1.75, .2, -5.6, 5.2, "wood"), b(.8, -2.5, -1.5, -5.4, .2, "wood"), b(.82, -2.7, -2.4, -5.2, 0, "gun2"),
+    *s(.88, .06, -1.2, -.8, .4, 4.8, "wood2"), b(.24, -3.4, -3.12, .0, 4.0, "gun2"), b(.24, -3.3, -1.7, 3.8, 4.1, "gun2"), b(.24, -3.3, -1.7, -.1, .2, "gun2"),
+    b(.7, -2.0, .0, 4.6, 9.4, "wood", (-12, -.2, 4.8)), b(.66, -3.3, -1.4, 4.9, 8.6, "wood", (10, -1.5, 6.4)), b(.69, -2.9, -2.0, 5.5, 8.3, "wood2", (10, -1.5, 6.4)),
+    b(.7, -2.5, -.1, 8.0, 20.8, "wood", (-3, -.5, 8)), b(.72, -4.2, -1.9, 9.6, 20.8, "wood", (-6, -2.0, 9.6)), b(.6, -.6, .3, 9.4, 19.6, "wood", (-2, -.5, 8)), b(.5, .2, .6, 10.4, 18.6, "wood", (-2, -.5, 8)), *s(.7, .06, -1.9, -1.5, 10.6, 19.6, "wood2", tilt=(-3, -.5, 8)), *s(.72, .06, -3.3, -2.9, 11.0, 19.8, "wood2", tilt=(-6, -2.0, 9.6)),
+    b(.76, -5.6, -.45, 20.5, 20.95, "gun2"), b(.8, -5.7, -.35, 20.9, 21.7, "black"), b(.2, -5.3, -4.6, 17.6, 18.3, "steel")], dict(mag=((0, -2.55, -2.6), "ap30_mag")),
+    rails=dict(under=dict(at=(0, -1.72, -13.6), count=1, pitch=3, face="down", kind="rail_under")))
+part("ap30_stock", "Apex AP-30 Adjustable Stock", "ap30_stock", [
+    b(.72, -.42, .8, -.1, 1.2, "gun2"), *tube(.36, -.1, 1.1, "steel", .1, .72), b(.62, -.75, .6, 1.0, 12.4, "tan"), b(.66, -.3, .2, 1.8, 11.4, "tan2"), b(.2, .4, 1.5, 4.6, 5.1, "steel"), b(.2, .4, 1.5, 9.2, 9.7, "steel"), b(.7, 1.1, 1.95, 3.6, 10.8, "poly"), b(.56, 1.85, 2.2, 3.9, 10.5, "poly"),
+    b(.56, -3.7, -.6, 8.4, 12.4, "tan"), b(.54, -2.6, -.5, 5.4, 9.2, "tan", (-26, -.7, 5.4)), *s(.56, .06, -3.0, -1.3, 9.2, 11.4, "black"), *s(.62, .16, -.5, .3, 7.0, 7.8, "steel"), b(.7, -4.0, 1.9, 12.3, 13.0, "gun2"), b(.3, -.4, .4, 12.9, 13.4, "steel"), b(.76, -4.3, 2.1, 13.3, 14.2, "black"),
+    *[b(.79, y, y + .24, 13.4, 14.26, "poly2") for y in (-3.6, -2.7, -1.8, -.9, 0, .9)], b(.3, -4.5, -3.6, 9.6, 10.4, "gun2"), b(.4, -4.8, -4.4, 9.4, 10.6, "black")])
+part("ap30_stock_adapter", "MagCore AP-30 Stock Adapter", "ap30_stock", [b(.78, -.42, .85, 0, .7, "gun"), b(.7, -.4, .75, .6, 1.2, "gun2"), *s(.78, .08, 0, .4, .2, .5, "steel")], dict(tube=((0, 0, 1.2), "iw4_tube")))
+
+
+def ap30_mag(name, title, n):
+    part(name, title, "ap30_mag", [b(.6, -n, 1.3, -2.1, 2.1, "gun"), *s(.6, .08, -n + .2, 0, -1.4, -1.0, "gun2"), *s(.6, .08, -n + .2, 0, 1.0, 1.4, "gun2"), *s(.6, .06, -n + .5, -.3, -.3, .3, "gun2"), b(.7, -n - .45, -n + .05, -2.3, 2.3, "poly2"), b(.32, 1.2, 1.55, -1.8, 1.2, "brass"), b(.2, 1.25, 1.55, -2.05, -1.7, "copper")])
+
+
+ap30_mag("ap30_magazine", "Apex AP-30 10-Round Magazine", 4.0)
+ap30_mag("ap30_magazine_short", "Apex AP-30 5-Round Magazine", 1.7)
+
+
 # ================================================================= bulk
 # Real proportions look like sticks next to a player whose arm is 4 units wide, so everything is thicker than life.
 WIDE, ROUND, DEEP = 1.7, 1.35, 1.35  # DEEP: handguards hang lower under the barrel
@@ -552,3 +599,16 @@ def m9k(barrel="short", hg="poly", stock="folding", muzzle=None, optic="micro_do
 SAMPLES |= {"m9k": m9k(), "m9k_silent": m9k("silent", stock="pdw", optic="holo_sight"), "m9k_modern": m9k("long", "quad", "adapter", "iw4_brake", "holo_sight", "foregrip")}
 CHOICES["m9k"] = m9k, dict(barrel=("short", "long", "silent"), hg=("poly", "quad", "slotted"), stock=("folding", "pdw", "adapter", None), muzzle=(None, *MUZZLES), optic=(None, *OPTICS), under=(None, *UNDER), mag=("m9k_magazine", "m9k_magazine_short"),
                            buttstock=("adjustable", "fixed"))
+
+
+def ap30(barrel="long", chassis="tactical", stock="adjustable", muzzle=None, optic="scope", under=None, mag="ap30_magazine", buttstock="adjustable"):
+    if chassis == "walnut":
+        body = tree("ap30_chassis_walnut", mag=tree(mag), **({"under@0": tree(under)} if under else {}))
+    else:
+        end = tree("ap30_stock_adapter", tube=tree("iw4_tube", stock=tree(f"iw4_stock_{buttstock}"))) if stock == "adapter" else tree("ap30_stock")
+        body = tree("ap30_chassis", mag=tree(mag), grip=tree("iw4_grip"), stock=end, **({"bottom@3": tree(under)} if under else {}))
+    return tree("ap30_action", barrel=tree(f"ap30_barrel_{barrel}", **(dict(muzzle=tree(muzzle)) if muzzle else {})), bolt=tree("ap30_bolt"), chassis=body, **({"top@4": tree(optic)} if optic else {}))
+
+
+SAMPLES |= {"ap30": ap30(), "ap30_hunter": ap30("short", "walnut", mag="ap30_magazine_short"), "ap30_quiet": ap30("short", stock="adapter", muzzle="suppressor", under="foregrip", buttstock="fixed")}
+CHOICES["ap30"] = ap30, dict(barrel=("long", "short"), chassis=("tactical", "walnut"), stock=("adjustable", "adapter"), muzzle=(None, *MUZZLES), optic=(None, *OPTICS), under=(None, *UNDER), mag=("ap30_magazine", "ap30_magazine_short"), buttstock=("adjustable", "fixed"))

@@ -15,7 +15,7 @@ SIZES = (32, 48, 64, 80, 96, 128)
 VIEW = view(0, 0, 45)
 OUTLINE = (17, 17, 22, 255)
 # back to front
-ORDER = ["g12_side", "far laser", "far weapon_light", "far section", "g12_barrel", "m9k_barrel", "shotgun_muzzle", "g12_tube", "iw4_barrel", "zk47_barrel", "m9c_barrel", "iw4_mag", "m9k_mag", "zk47_mag", "m9c_mag", "iw4_gas", "iw4_tube", "iw4_handle", "muzzle", "zk47_gas_tube", "root", "g12_top", "g12_stock", "m9k_stock", "iw4_grip", "zk47_grip", "iw4_upper", "m9c_slide", "zk47_cover",
+ORDER = ["g12_side", "far laser", "far weapon_light", "far section", "g12_barrel", "m9k_barrel", "ap30_barrel", "shotgun_muzzle", "g12_tube", "iw4_barrel", "zk47_barrel", "m9c_barrel", "iw4_mag", "m9k_mag", "ap30_mag", "zk47_mag", "m9c_mag", "iw4_gas", "iw4_tube", "iw4_handle", "muzzle", "zk47_gas_tube", "root", "g12_top", "ap30_chassis", "ap30_bolt", "ap30_stock", "g12_stock", "m9k_stock", "iw4_grip", "zk47_grip", "iw4_upper", "m9c_slide", "zk47_cover",
          "iw4_stock", "zk47_stock", "iw4_handguard", "zk47_handguard", "g12_pump", "m9k_handguard", "section", "foregrip", "weapon_light", "pistol_light", "scope", "holo_sight", "micro_dot", "rear_sight", "front_sight", "laser",
          "near section", "near weapon_light", "near laser", "item"]
 _sprites, _nudge = {}, {}
