@@ -20,9 +20,11 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Quaternionf;
+import org.joml.Vector3f;
 import org.jspecify.annotations.Nullable;
 
-/** The holes in a target, and the numbers of the last shot over it. They grow with the distance, so that the shooter can read them. */
+/** The holes in a target, and the numbers of the last shot over it. They grow with the distance, so that the shooter can read them,
+ * and show only over the target in front of the crosshair, so that a row of targets does not write over itself. */
 final class TargetRenderer implements BlockEntityRenderer<TargetBlockEntity, TargetRenderer.State> {
     private static final int FULL = 0xF000F0;
     private static final int HOLE = 0xFF141416;
@@ -34,6 +36,8 @@ final class TargetRenderer implements BlockEntityRenderer<TargetBlockEntity, Tar
     private static final float TEXT = .02F;
     /** Blocks from which on the numbers grow. */
     private static final double GROWS = 7;
+    /** Blocks beside the crosshair up to which the numbers show, for numbers that have not grown. */
+    private static final float BESIDE = .95F;
     private static final int LINE = 10;
     private static final int SEEN = 256;
 
@@ -43,6 +47,8 @@ final class TargetRenderer implements BlockEntityRenderer<TargetBlockEntity, Tar
         boolean steel;
         float turn;
         float size;
+        float east;
+        float south;
     }
 
     private final Font font;
@@ -66,7 +72,10 @@ final class TargetRenderer implements BlockEntityRenderer<TargetBlockEntity, Tar
         if (state.marks.isEmpty()) {
             return;
         }
-        state.size = TEXT * (float) Math.max(1, Vec3.atCenterOf(target.getBlockPos()).distanceTo(camera) / GROWS);
+        Vec3 from = Vec3.atCenterOf(target.getBlockPos()).subtract(camera);
+        state.size = TEXT * (float) Math.max(1, from.length() / GROWS);
+        state.east = (float) from.x;
+        state.south = (float) from.z;
         Component zone = Component.translatable(target.zone() == null ? "zone.oa.none" : "zone.oa." + target.zone().name().toLowerCase(Locale.ROOT));
         state.lines.add(Component.translatable("gui.oa.target.damage", zone, String.format(Locale.ROOT, "%.1f", target.damage())));
         state.lines.add(Component.translatable("gui.oa.target.distance", String.format(Locale.ROOT, "%.0f", target.meters())));
@@ -101,6 +110,10 @@ final class TargetRenderer implements BlockEntityRenderer<TargetBlockEntity, Tar
             }
         });
         pose.popPose();
+        if (!aimedAt(state, camera)) {
+            pose.popPose();
+            return;
+        }
         pose.translate(0, 2.1F, 0);
         pose.rotate(camera.orientation);
         pose.scale(state.size, -state.size, state.size);
@@ -109,6 +122,14 @@ final class TargetRenderer implements BlockEntityRenderer<TargetBlockEntity, Tar
             collector.submitText(pose, -font.width(line) / 2F, (i - state.lines.size()) * LINE, line.getVisualOrderText(), false, Font.DisplayMode.NORMAL, FULL, 0xFFFFFFFF, BACK, 0);
         }
         pose.popPose();
+    }
+
+    private static boolean aimedAt(State state, CameraRenderState camera) {
+        Vector3f look = camera.orientation.transform(new Vector3f(0, 0, -1));
+        float flat = (float) Math.hypot(look.x, look.z);
+        float ahead = state.east * look.x + state.south * look.z;
+        float beside = Math.abs(state.east * look.z - state.south * look.x);
+        return ahead > 0 && beside < flat * BESIDE * state.size / TEXT;
     }
 
     private static void spot(PoseStack.Pose pose, VertexConsumer out, TargetBlockEntity.Mark mark, float r, float z, int color, int light) {

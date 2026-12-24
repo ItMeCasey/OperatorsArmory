@@ -67,7 +67,7 @@ Spend: PixelLab subscription (item pictures), ElevenLabs credits (sound takes)
 - [x] Leaning, stamina, gun resting, magazine check and quick keys, unit and server self tests passed (w:4)
 - [x] Saved builds in the workbench, server self test passed (w:3)
 - [x] Paper and steel targets that show the hits, server self test passed (w:3)
-- [ ] Seen in the client: leaning, bars, targets and the saved builds screen (w:2)
+- [x] Seen in the client: leaning, bars, targets and the saved builds screen (w:2)
 - [ ] Steel target sound picked by Casey; it plays a stand-in from the game (w:1)
 - [ ] Casey has used them and approved them (w:1)
 

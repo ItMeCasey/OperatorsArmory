@@ -1046,9 +1046,9 @@ public final class Tour {
         then(8, () -> Minecraft.getInstance().options.keyAttack.setDown(false));
         then(10, () -> use(false));
         shot(15, "handling_targets");
-        then(5, () -> command("tp @s 1.5 " + g + " 3.8 0 5"));
+        then(5, () -> command("tp @s 1.5 " + g + " 3.8 20 5"));
         shot(15, "handling_targets_near");
-        then(5, () -> command("tp @s 1.5 " + g + " 9 180 5"));
+        then(5, () -> command("tp @s 1.5 " + g + " 8.4 170 15"));
         shot(15, "handling_targets_back");
         then(5, () -> command("tp @s 0.5 " + g + " -3.5 0 0"));
         then(5, () -> {
