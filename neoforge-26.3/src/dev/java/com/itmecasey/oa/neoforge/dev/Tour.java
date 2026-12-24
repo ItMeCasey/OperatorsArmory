@@ -51,6 +51,7 @@ import net.minecraft.world.level.storage.LevelStorageSource;
 /** Development-only. Shows every sample gun in slots, in the hand, in frames and up close, saves frames to run/screenshots and quits. */
 public final class Tour {
     private static final String WORLD = "oa_shots";
+    private static final boolean LASER = "laser".equals(System.getenv("OA_TOUR"));
 
     private record Step(int delay, Runnable action) {
     }
@@ -173,7 +174,7 @@ public final class Tour {
             command("fill -12 " + g + " 9 12 " + (g + 9) + " 9 minecraft:light_gray_concrete");
         });
         String only = System.getenv("OA_TOUR");
-        if (only.equals("fire") || only.equals("1")) {
+        if (only.equals("fire") || LASER || only.equals("1")) {
             firePlan();
         }
         if (only.equals("book") || only.equals("1")) {
@@ -287,20 +288,7 @@ public final class Tour {
         onServer(player -> GunItem.setState(player.getMainHandItem(), change.apply(GunItem.state(player.getMainHandItem()))));
     }
 
-    /** Every gun held, aimed, fired and reloaded, and the scope, laser, lamp and warnings. */
-    private static void firePlan() {
-        then(100, () -> {
-            scale(3);
-            command("difficulty easy");
-            command("fill -12 " + (g - 1) + " -4 12 " + (g - 1) + " 60 minecraft:grass_block");
-            command("fill -12 " + g + " 9 12 " + (g + 9) + " 9 minecraft:air");
-            command("fill -8 " + g + " 40 8 " + (g + 5) + " 40 minecraft:spruce_planks");
-            command("fill 3 " + g + " 9 4 " + g + " 9 minecraft:hay_block");
-            command("fill -4 " + g + " 14 -3 " + (g + 1) + " 14 minecraft:hay_block");
-            for (int[] at : new int[][] {{0, 12}, {2, 20}, {-2, 30}, {0, 38}}) {
-                command("summon husk " + (at[0] + .5) + " " + g + " " + (at[1] + .5) + " {NoAI:1b,Rotation:[180f,0f],PersistenceRequired:1b,Health:20f}");
-            }
-        });
+    private static void shots(int g) {
         for (String gun : new String[] {"iw4", "iw4_irons", "iw4_long", "zk47", "zk47_modern", "m9c", "m9c_full"}) {
             if (!GunParts.builds().containsKey(gun)) {
                 continue;
@@ -386,6 +374,25 @@ public final class Tour {
         }
         then(1, () -> onServer(player -> System.out.println("OA-TOUR tracer " + GunItem.state(player.getMainHandItem()) + " " + com.itmecasey.oa.fire.Shooters.doing(player))));
         then(5, () -> attack(false));
+    }
+
+    /** Every gun held, aimed, fired and reloaded, and the scope, laser, lamp and warnings. */
+    private static void firePlan() {
+        then(100, () -> {
+            scale(3);
+            command("difficulty easy");
+            command("fill -12 " + (g - 1) + " -4 12 " + (g - 1) + " 60 minecraft:grass_block");
+            command("fill -12 " + g + " 9 12 " + (g + 9) + " 9 minecraft:air");
+            command("fill -8 " + g + " 40 8 " + (g + 5) + " 40 minecraft:spruce_planks");
+            command("fill 3 " + g + " 9 4 " + g + " 9 minecraft:hay_block");
+            command("fill -4 " + g + " 14 -3 " + (g + 1) + " 14 minecraft:hay_block");
+            for (int[] at : new int[][] {{0, 12}, {2, 20}, {-2, 30}, {0, 38}}) {
+                command("summon husk " + (at[0] + .5) + " " + g + " " + (at[1] + .5) + " {NoAI:1b,Rotation:[180f,0f],PersistenceRequired:1b,Health:20f}");
+            }
+        });
+        if (!LASER) {
+            shots(g);
+        }
         then(5, () -> {
             Minecraft.getInstance().options.setCameraType(CameraType.FIRST_PERSON);
             command("time set midnight");
@@ -394,8 +401,50 @@ public final class Tour {
         });
         then(20, () -> act(InputPayload.Act.LAMP));
         shot(30, "fire_laser");
-        then(5, () -> Minecraft.getInstance().options.setCameraType(CameraType.THIRD_PERSON_FRONT));
+        then(2, () -> use(true));
+        shot(25, "fire_laser_aim");
+        then(2, () -> {
+            use(false);
+            command("tp @s 0.5 " + g + " 34 0 5");
+        });
+        shot(20, "fire_laser_wall");
+        then(2, () -> command("tp @s 0.5 " + g + " 24 0 8"));
+        // from the side: a camera that looks along the beam makes it seem bent
+        then(2, () -> {
+            command("time set noon");
+            command("tp @s 0.5 " + g + " 24 0 0");
+            command("summon armor_stand 1.5 " + (g + 1.4) + " 25.2 {Invisible:1b,NoGravity:1b,Marker:1b,Rotation:[-90f,0f]}");
+        });
+        then(15, () -> {
+            Minecraft minecraft = Minecraft.getInstance();
+            minecraft.level.entitiesForRendering().forEach(e -> {
+                if (e instanceof net.minecraft.world.entity.decoration.ArmorStand) {
+                    minecraft.setCameraEntity(e);
+                }
+            });
+            minecraft.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+        });
+        shot(15, "fire_laser_side");
+        then(2, () -> command("tp @s 0.5 " + g + " 24 0 25"));
+        shot(15, "fire_laser_side_down");
+        then(2, () -> command("tp @s 0.5 " + g + " 24 0 -25"));
+        shot(15, "fire_laser_side_up");
+        then(2, () -> {
+            command("tp @s 0.5 " + g + " 24 0 0");
+            Minecraft.getInstance().options.keyShift.setDown(true);
+        });
+        shot(15, "fire_laser_side_crouch");
+        then(2, () -> {
+            Minecraft.getInstance().options.keyShift.setDown(false);
+            Minecraft.getInstance().setCameraEntity(Minecraft.getInstance().player);
+            Minecraft.getInstance().options.setCameraType(CameraType.THIRD_PERSON_FRONT);
+            command("kill @e[type=armor_stand]");
+            command("time set midnight");
+        });
         shot(15, "fire_laser_third");
+        if (LASER) {
+            return;
+        }
         then(5, () -> {
             Minecraft.getInstance().options.setCameraType(CameraType.FIRST_PERSON);
             hold(loaded(GunParts.builds().containsKey("m9c_full") ? "m9c_full" : "m9c"));

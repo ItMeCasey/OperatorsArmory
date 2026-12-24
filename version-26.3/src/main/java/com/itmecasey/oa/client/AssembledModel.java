@@ -1,5 +1,6 @@
 package com.itmecasey.oa.client;
 
+import com.itmecasey.oa.GunItem;
 import com.itmecasey.oa.ModContent;
 import com.itmecasey.oa.gun.GunParts;
 import com.itmecasey.oa.gun.PartTree;
@@ -108,6 +109,14 @@ public final class AssembledModel implements ItemModel {
             state.setUsesBlockLight(look.usesBlockLight());
             state.setParticleMaterial(look.particleMaterial());
             state.setQuads(layer.mesh().quads());
+        }
+        if ((context.firstPerson() || context == ItemDisplayContext.THIRD_PERSON_LEFT_HAND || context == ItemDisplayContext.THIRD_PERSON_RIGHT_HAND) && GunItem.state(item).lamp()) {
+            LaserBeam.Lasers lasers = LaserBeam.of(new PartTree(root, mounted), context.firstPerson(), owner == null ? null : owner.asLivingEntity());
+            if (lasers != null) {
+                ItemStackRenderState.LayerRenderState state = output.newLayer();
+                state.setItemTransform(transform);
+                state.setupSpecialModel(LaserBeam.INSTANCE, lasers);
+            }
         }
     }
 

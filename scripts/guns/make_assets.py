@@ -291,7 +291,8 @@ def main():
             data["caliber"], data["modes"], *numbers = GUNS[n]
             data["stats"] |= dict(zip(("reload", "durability", "reliability"), numbers))
             first = display(n)["firstperson_righthand"]
-            data["view"] = {"at": first["translation"], "scale": first["scale"][0]}
+            third = display(n)["thirdperson_righthand"]
+            data["view"] = {"at": first["translation"], "scale": first["scale"][0], "third": {"at": third["translation"], "scale": third["scale"][0]}}
         if n in MAGAZINES:
             data["caliber"], data["capacity"] = MAGAZINES[n]
         if n in SIGHTS or "aim" in p:

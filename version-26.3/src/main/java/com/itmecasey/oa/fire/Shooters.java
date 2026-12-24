@@ -66,7 +66,6 @@ public final class Shooters {
         long until;
         int slot = -1;
         @Nullable PartTree gun;
-        @Nullable UUID laser;
         @Nullable UUID lamp;
         int lampParts;
     }
@@ -312,7 +311,7 @@ public final class Shooters {
         float loud = stats.noise() * round.noise();
         String name = quiet ? "shot_suppressed" : "shot_" + GunParts.known(tree.part()).gun();
         level.playSound(null, player, ModContent.sound(name), SoundSource.PLAYERS, quiet ? Math.max(.6F, loud / 24) : Math.max(1, loud / 16), .95F + level.getRandom().nextFloat() * .1F);
-        Muzzle muzzle = Muzzle.of(tree, aiming);
+        Muzzle muzzle = Muzzle.of(tree, aiming, player);
         // thinner while aiming: automatic fire would fog up the sight
         Effects.play(level, quiet ? "suppressor_smoke" : "muzzle_smoke", muzzle.world(player), aiming ? Map.of("intensity", .3, "radius", .12, "count", 3, "life", 9) : Map.of());
         if (!quiet && level.getEntity(player.getId()) == player) {
@@ -393,28 +392,19 @@ public final class Shooters {
         player.getInventory().placeItemBackInInventory(stack, Prediction.SERVER_ONLY);
     }
 
-    /** The laser and the lamp are effects that last until they are stopped. */
+    /** The lamp is an effect that lasts until it is stopped. */
     private static void lights(ServerPlayer player, Shooter shooter, ItemStack gun) {
         PartTree tree = GunItem.isGun(gun) && GunItem.state(gun).lamp() ? GunItem.tree(gun) : null;
-        GunParts.Placed laser = tree == null ? null : GunStats.find(tree, "laser");
         GunParts.Placed lamp = tree == null ? null : GunStats.find(tree, "light");
-        int now = laser == null && lamp == null ? 0 : Objects.hash(tree, player.level().dimension(), shooter.aiming);
+        int now = lamp == null ? 0 : Objects.hash(tree, player.level().dimension(), shooter.aiming);
         if (now == shooter.lampParts || player.level().getEntity(player.getId()) != player) {
             return;
         }
         shooter.lampParts = now;
         ServerLevel level = player.level();
-        if (shooter.laser != null) {
-            ArcEffects.stop(level, player.position(), shooter.laser);
-            shooter.laser = null;
-        }
         if (shooter.lamp != null) {
             ArcEffects.stop(level, player.position(), shooter.lamp);
             shooter.lamp = null;
-        }
-        if (laser != null) {
-            shooter.laser = ArcEffects.beam("straight", "laser").from(Muzzle.at(tree, laser, shooter.aiming).anchor(player, 0)).to(Anchor.look(player, 48)).color(0xFF2A1A).width(.22F)
-                    .intensity(.7F).life(0).silent().play(level);
         }
         if (lamp != null) {
             shooter.lamp = ArcEffects.beam("straight", "laser").from(Anchor.look(player, LAMP_RANGE)).to(Anchor.look(player, LAMP_RANGE)).color(0xFFF2D0).width(0).light(12).life(0).silent().play(level);

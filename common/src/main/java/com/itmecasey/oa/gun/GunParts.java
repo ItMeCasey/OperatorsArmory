@@ -260,8 +260,12 @@ public final class GunParts {
     }
 
     private static GunPart.View view(JsonObject json) {
+        return new GunPart.View(held(json), json.has("third") ? held(json.getAsJsonObject("third")) : new GunPart.Held(.565F, 1.015F, -.436F, .42F));
+    }
+
+    private static GunPart.Held held(JsonObject json) {
         var at = json.getAsJsonArray("at");
-        return new GunPart.View(at.get(0).getAsFloat(), at.get(1).getAsFloat(), at.get(2).getAsFloat(), json.get("scale").getAsFloat());
+        return new GunPart.Held(at.get(0).getAsFloat(), at.get(1).getAsFloat(), at.get(2).getAsFloat(), json.get("scale").getAsFloat());
     }
 
     private static GunPart.Socket socket(JsonObject json) {

@@ -8,6 +8,7 @@ import com.itmecasey.oa.gun.PartTree;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
+import org.joml.Vector3d;
 
 /** A point on a held gun, as right, up and forward of the eyes: once as the holder sees it and once as everybody else does. */
 public record Muzzle(Vec3 first, Vec3 third) {
@@ -16,16 +17,12 @@ public record Muzzle(Vec3 first, Vec3 third) {
     /** How far in front of the eye a sight is held. */
     public static final double RELIEF = .55;
 
-    public static Muzzle of(PartTree gun, boolean aiming) {
-        return at(gun, GunStats.muzzle(gun), aiming);
-    }
-
-    static Muzzle at(PartTree gun, GunParts.Placed part, boolean aiming) {
-        return at(gun, new float[] {part.x(), part.y(), part.bounds().z0()}, aiming);
+    static Muzzle of(PartTree gun, boolean aiming, Player player) {
+        return at(gun, GunStats.muzzle(gun), aiming, player);
     }
 
     /** Where the gun's seam is drawn when it is aimed, so that the sight is in front of the eye. */
-    public static Vec3 aimed(PartTree gun, GunPart.View view) {
+    public static Vec3 aimed(PartTree gun, GunPart.Held view) {
         GunParts.Placed sight = GunStats.sight(gun);
         double s = view.scale() / 16;
         GunPart.Sight eye = sight == null ? null : GunParts.known(sight.part()).sight();
@@ -35,16 +32,32 @@ public record Muzzle(Vec3 first, Vec3 third) {
         return new Vec3(-(sight.x() + eye.x()) * s, -(sight.y() + eye.y()) * s, -RELIEF - (sight.z() + eye.z()) * s);
     }
 
-    private static Muzzle at(PartTree gun, float[] point, boolean aiming) {
-        GunPart.View view = view(gun);
+    private static Muzzle at(PartTree gun, float[] point, boolean aiming, Player player) {
+        GunPart.Held view = view(gun).first();
         double s = view.scale() / 16;
         Vec3 seam = aiming ? aimed(gun, view) : HIP.add(view.x() / 16, view.y() / 16, view.z() / 16);
-        return new Muzzle(new Vec3(seam.x + point[0] * s, seam.y + point[1] * s, -(seam.z + point[2] * s)), new Vec3(.3 + point[0] / 28, -.3 + point[1] / 28, .55 - point[2] / 28));
+        return new Muzzle(new Vec3(seam.x + point[0] * s, seam.y + point[1] * s, -(seam.z + point[2] * s)), third(view(gun).third(), point, player.getXRot(), player.isCrouching()));
+    }
+
+    /**
+     * Follows the game's own steps from a point on the gun to the hand, the arm in the two-handed hold and the body, and turns
+     * the result into right, up and forward of the eyes.
+     */
+    static Vec3 third(GunPart.Held held, float[] point, float pitch, boolean crouching) {
+        double down = Math.toRadians(pitch);
+        // the turn the item has in the hand, as in make_assets.py
+        Vector3d p = new Vector3d(point[0], point[1], point[2]).mul(held.scale()).rotateY(Math.toRadians(-17)).rotateX(Math.toRadians(6))
+                .add(held.x(), held.y(), held.z()).add(1, 2, -10)
+                .rotateY(Math.PI).rotateX(-Math.PI / 2)
+                .rotateX(-Math.PI / 2 + .1 + down + (crouching ? .4 : 0)).rotateY(-.3)
+                .add(-5, crouching ? 5.2 : 2, 0).mul(.9375 / 16);
+        double up = 1.501 * .9375 - p.y - (crouching ? .125 * .9375 + 1.27 : 1.62);
+        return new Vec3(-p.x, up * Math.cos(down) - p.z * Math.sin(down), -up * Math.sin(down) - p.z * Math.cos(down));
     }
 
     public static GunPart.View view(PartTree gun) {
         GunPart root = GunParts.known(gun.part());
-        return root == null || root.view() == null ? new GunPart.View(0, 3, 0, .55F) : root.view();
+        return root == null || root.view() == null ? new GunPart.View(new GunPart.Held(0, 3, 0, .55F), new GunPart.Held(.565F, 1.015F, -.436F, .42F)) : root.view();
     }
 
     public Anchor anchor(Player player, double forward) {

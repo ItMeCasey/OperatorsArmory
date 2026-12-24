@@ -42,8 +42,12 @@ public record GunPart(String id, String gun, List<String> slots, Map<String, Soc
     public record Sight(float x, float y, float z, float zoom) {
     }
 
-    /** How the holder sees the gun: where its seam is from the hand, in units, and how large it is drawn. */
-    public record View(float x, float y, float z, float scale) {
+    /** How the holder sees the gun, and how others see it in the holder's hand. */
+    public record View(Held first, Held third) {
+    }
+
+    /** Where a gun's seam is from the hand, in units, and how large it is drawn. */
+    public record Held(float x, float y, float z, float scale) {
     }
 
     /** The space something takes up, from the part's seam. */

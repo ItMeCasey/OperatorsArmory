@@ -299,7 +299,7 @@ public final class GunHands {
         boolean mine = player != null && player.getMainHandItem().getItem() == stack.getItem() && arm == player.getMainArm();
         float t = mine ? aim(partialTick) : 0;
         PartTree tree = GunItem.tree(stack);
-        GunPart.View view = Muzzle.view(tree);
+        GunPart.Held view = Muzzle.view(tree).first();
         Vec3 hip = Muzzle.HIP.add(0, -equip * .6, 0);
         Vec3 aimed = Muzzle.aimed(tree, view).subtract(view.x() / 16, view.y() / 16, view.z() / 16);
         if (mine && scoped(partialTick)) {
