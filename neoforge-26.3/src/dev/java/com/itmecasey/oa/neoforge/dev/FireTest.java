@@ -209,7 +209,12 @@ final class FireTest {
         float head = zombie.getMaxHealth() - zombie.getHealth();
         check.accept("a head shot does twice as much right after: " + head, Math.abs(head / body - 2) < .1);
         zombie.setHealth(20);
+        var bare = com.itmecasey.oa.fire.Bullets.surface(zombie);
+        zombie.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.LEATHER_CHESTPLATE));
+        var leather = com.itmecasey.oa.fire.Bullets.surface(zombie);
         zombie.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.DIAMOND_CHESTPLATE));
+        check.accept("hit markers tell skin, leather and metal apart: " + bare + " " + leather + " " + com.itmecasey.oa.fire.Bullets.surface(zombie),
+                (bare + " " + leather + " " + com.itmecasey.oa.fire.Bullets.surface(zombie)).equals("FLESH CLOTH METAL"));
         zombie.setItemSlot(EquipmentSlot.LEGS, new ItemStack(Items.DIAMOND_LEGGINGS));
         look(zombie.position().add(0, 1, 0));
         zombie.tick();
@@ -489,6 +494,9 @@ final class FireTest {
             }
         }
         check.accept("chests hold ammunition, parts and whole used guns: " + all + " items, " + guns + " guns", all > 300 && guns > 5 && guns < 60);
+        for (String effect : List.of("muzzle_smoke", "suppressor_smoke", "bullet_dust", "bullet_sparks")) {
+            check.accept("Arc Effects knows " + effect, com.itmecasey.arceffects.api.ArcScripts.hasEffect("oa:" + effect));
+        }
         long kinds = Pages.loot(server).stream().filter(page -> GunItem.isGun(page.output())).count();
         check.accept("viewers list all of it: " + Pages.loot(server).size() + ", " + kinds + " guns", kinds >= GunParts.builds().size() && Pages.loot(server).size() > 45);
         for (String chest : GunParts.lootChests()) {

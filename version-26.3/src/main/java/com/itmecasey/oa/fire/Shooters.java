@@ -26,7 +26,6 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -314,10 +313,9 @@ public final class Shooters {
         String name = quiet ? "shot_suppressed" : "shot_" + GunParts.known(tree.part()).gun();
         level.playSound(null, player, ModContent.sound(name), SoundSource.PLAYERS, quiet ? Math.max(.6F, loud / 24) : Math.max(1, loud / 16), .95F + level.getRandom().nextFloat() * .1F);
         Muzzle muzzle = Muzzle.of(tree, aiming);
-        if (quiet) {
-            Vec3 at = muzzle.world(player);
-            level.sendParticles(ParticleTypes.WHITE_SMOKE, at.x, at.y, at.z, 1, .02, .02, .02, .005);
-        } else if (level.getEntity(player.getId()) == player) {
+        // thinner while aiming: automatic fire would fog up the sight
+        Effects.play(level, quiet ? "suppressor_smoke" : "muzzle_smoke", muzzle.world(player), aiming ? Map.of("intensity", .3, "radius", .12, "count", 3, "life", 9) : Map.of());
+        if (!quiet && level.getEntity(player.getId()) == player) {
             // a machine that acts as a player is not in the world, and has no hand to draw at
             ArcEffects.preset("bullet").from(muzzle.anchor(player, 0)).to(muzzle.anchor(player, .35)).color(0xFFB040).width(.55F).life(4).light(7).silent().play(level);
         }

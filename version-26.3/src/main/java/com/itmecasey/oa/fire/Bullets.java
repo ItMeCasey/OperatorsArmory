@@ -9,6 +9,7 @@ import com.itmecasey.oa.gun.Round;
 import com.itmecasey.oa.script.ScriptEvents;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.BlockParticleOption;
@@ -17,10 +18,12 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.damagesource.CombatRules;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -70,6 +73,8 @@ public final class Bullets {
             this.going = going;
         }
     }
+
+    private static final List<EquipmentSlot> ARMOR = List.of(EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET);
 
     private Bullets() {
     }
@@ -162,11 +167,16 @@ public final class Bullets {
         }
         boolean alive = body == null || body.isAlive();
         float before = body == null ? 0 : body.getHealth() + body.getAbsorptionAmount();
+        boolean blocking = body != null && body.isBlocking();
+        ScreenEffects.Surface surface = surface(body);
         if (!target.hurtServer(b.level, source, dealt)) {
+            if (blocking) {
+                ScreenEffects.hitMarker(b.owner, 0xFFFFFF, ScreenEffects.Surface.SHIELD);
+            }
             return;
         }
         if (body != null) {
-            for (EquipmentSlot slot : List.of(EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET)) {
+            for (EquipmentSlot slot : ARMOR) {
                 ItemStack worn = body.getItemBySlot(slot);
                 var equippable = worn.get(DataComponents.EQUIPPABLE);
                 if (equippable != null && equippable.damageOnHurt() && worn.isDamageableItem()) {
@@ -176,12 +186,28 @@ public final class Bullets {
         }
         b.level.playSound(null, at.x, at.y, at.z, ModContent.sound("hit"), SoundSource.PLAYERS, .8F, .95F + b.level.getRandom().nextFloat() * .1F);
         boolean killed = alive && body != null && !body.isAlive();
-        ScreenEffects.hitMarker(b.owner, killed ? 0xD0463C : head ? 0xFFC040 : 0xFFFFFF, body != null && body.getArmorValue() > 0 ? ScreenEffects.Surface.METAL : ScreenEffects.Surface.FLESH);
+        ScreenEffects.hitMarker(b.owner, killed ? 0xD0463C : head ? 0xFFC040 : 0xFFFFFF, surface);
         double took = body == null ? dealt : Math.max(0, before - Math.max(0, body.getHealth() + body.getAbsorptionAmount()));
         script(b, "hit", target, at, took, head);
         if (killed) {
             script(b, "kill", target, at, took, head);
         }
+    }
+
+    /** What the hit marker sounds like. Armor points do not say: zombies have some without wearing any. */
+    public static ScreenEffects.Surface surface(@Nullable LivingEntity body) {
+        ScreenEffects.Surface surface = ScreenEffects.Surface.FLESH;
+        for (EquipmentSlot slot : ARMOR) {
+            ItemStack worn = body == null ? ItemStack.EMPTY : body.getItemBySlot(slot);
+            var equippable = worn.get(DataComponents.EQUIPPABLE);
+            if (equippable != null && worn.has(DataComponents.MAX_DAMAGE)) {
+                if (!equippable.equipSound().equals(SoundEvents.ARMOR_EQUIP_LEATHER)) {
+                    return ScreenEffects.Surface.METAL;
+                }
+                surface = ScreenEffects.Surface.CLOTH;
+            }
+        }
+        return surface;
     }
 
     private static void script(Bullet b, String event, Entity target, Vec3 at, double damage, boolean head) {
@@ -224,7 +250,13 @@ public final class Bullets {
         BlockState state = b.level.getBlockState(hit.getBlockPos());
         Vec3 at = hit.getLocation();
         Vec3 out = Vec3.atLowerCornerOf(hit.getDirection().getUnitVec3i());
-        b.level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, state), true, false, at.x + out.x * .05, at.y + out.y * .05, at.z + out.z * .05, 7, .03, .03, .03, .06);
+        b.level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, state), true, false, at.x + out.x * .15, at.y + out.y * .15, at.z + out.z * .15, 7, .03, .03, .03, .06);
+        int color = state.getMapColor(b.level, hit.getBlockPos()).col;
+        Effects.play(b.level, "bullet_dust", at.add(out.scale(.2)), color == 0 ? Map.of() : Map.of("color", ARGB.srgbLerp(.45F, color, 0xFFFFFF) & 0xFFFFFF));
+        if (state.requiresCorrectToolForDrops()) {
+            // stone and metal
+            Effects.play(b.level, "bullet_sparks", at.add(out.scale(.08)));
+        }
         SoundType sound = state.getSoundType(b.level, hit.getBlockPos(), b.owner);
         b.level.playSound(null, at.x, at.y, at.z, sound.getHitSound(), SoundSource.BLOCKS, 1, sound.getPitch() * 1.3F);
         b.level.gameEvent(b.owner, GameEvent.PROJECTILE_LAND, at);

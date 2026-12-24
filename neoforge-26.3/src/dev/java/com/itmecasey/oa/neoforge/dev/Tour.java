@@ -321,6 +321,8 @@ public final class Tour {
             then(12, () -> attack(true));
             shot(3, "fire_" + gun + "_flash");
             then(1, () -> attack(false));
+            shot(1, "fire_" + gun + "_smoke_1");
+            shot(3, "fire_" + gun + "_smoke_2");
             then(12, () -> act(InputPayload.Act.RELOAD));
         }
         then(5, () -> {
@@ -355,6 +357,23 @@ public final class Tour {
         for (int i = 0; i < 3; i++) {
             shot(1, "fire_tracer_side_" + i);
         }
+        // what a bullet does to stone, dirt and planks
+        then(5, () -> {
+            command("tp @s 0.5 " + g + " 0.5 0 0");
+            command("fill -1 " + g + " 4 -1 " + (g + 2) + " 4 minecraft:stone");
+            command("fill 0 " + g + " 4 0 " + (g + 2) + " 4 minecraft:dirt");
+            command("fill 1 " + g + " 4 1 " + (g + 2) + " 4 minecraft:oak_planks");
+        });
+        then(20, () -> onServer(player -> {
+            for (int x = -1; x <= 1; x++) {
+                com.itmecasey.oa.fire.Bullets.fire((net.minecraft.server.level.ServerLevel) player.level(), player, "", com.itmecasey.oa.gun.Round.of("oa:round_556_fmj"),
+                        new net.minecraft.world.phys.Vec3(x + .5, g + 1.6, 1.5), new net.minecraft.world.phys.Vec3(0, 0, 4));
+            }
+        }));
+        for (int i = 0; i < 4; i++) {
+            shot(2, "fire_impact_" + i);
+        }
+        then(1, () -> command("fill -1 " + g + " 4 1 " + (g + 2) + " 4 minecraft:air"));
         then(5, () -> {
             ItemStack gun = loaded("zk47");
             hold(gun);
