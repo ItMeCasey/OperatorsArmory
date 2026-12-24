@@ -91,7 +91,12 @@ public final class AssembledModel implements ItemModel {
         }
     }
 
-    private record Part(Mesh mesh, ModelRenderProperties look, List<Float> seam) {
+    /** {@code bones}: for armor on limbs, what of it is on which. */
+    private record Part(Mesh mesh, ModelRenderProperties look, List<Float> seam, Map<String, Mesh> bones) {
+        /** What of the part is on this limb; empty asks for what is on none, null for all of it. */
+        @Nullable Mesh on(@Nullable String bone) {
+            return bone == null ? mesh : bones.isEmpty() ? bone.isEmpty() ? mesh : null : bones.get(bone);
+        }
     }
 
     private record Icon(IconSheet sheet, ModelRenderProperties look, Map<String, List<Mesh>> sprites) {
@@ -106,8 +111,10 @@ public final class AssembledModel implements ItemModel {
     private record Layout(List<Layer> layers, List<LaserBeam.Lens> lenses) {
     }
 
-    private record Key(int icon, Map<String, PartTree> parts) {
+    private record Key(int icon, Map<String, PartTree> parts, @Nullable String bone, boolean lowered) {
     }
+
+    private static @Nullable String bone;
 
     private final String root;
     private final Map<String, Part> parts;
@@ -123,13 +130,23 @@ public final class AssembledModel implements ItemModel {
         this.icons = icons;
     }
 
+    /** While {@code draw} runs, models are only what is on this limb. The game draws on one thread. */
+    static void onlyOn(String limb, Runnable draw) {
+        bone = limb;
+        try {
+            draw.run();
+        } finally {
+            bone = null;
+        }
+    }
+
     @Override
     public void update(ItemStackRenderState output, ItemStack item, ItemModelResolver resolver, ItemDisplayContext context, @Nullable ClientLevel level,
             @Nullable ItemOwner owner, int seed) {
         Map<String, PartTree> mounted = item.getOrDefault(ModContent.PARTS, Map.of());
         List<Icon> icons = mounted.isEmpty() ? alone : this.icons;
         int icon = context == ItemDisplayContext.GUI ? iconFor(icons, 16 * (int) Minecraft.getInstance().getWindow().getGuiScale()) : -1;
-        Key key = new Key(icon, mounted);
+        Key key = new Key(icon, mounted, icon < 0 ? bone : null, icon < 0 && item.getOrDefault(ModContent.GOGGLES, false));
         output.appendModelIdentityElement(this);
         output.appendModelIdentityElement(key);
         if (layouts.size() > REMEMBERED || laidOutWith != GunParts.all()) {
@@ -137,7 +154,7 @@ public final class AssembledModel implements ItemModel {
             laidOutWith = GunParts.all();
             layouts.clear();
         }
-        Layout layout = layouts.computeIfAbsent(key, k -> icon < 0 ? model(k.parts()) : new Layout(icon(icons.get(icon), k.parts()), List.of()));
+        Layout layout = layouts.computeIfAbsent(key, k -> icon < 0 ? model(k) : new Layout(icon(icons.get(icon), k.parts()), List.of()));
         List<Layer> layers = layout.layers();
         ModelRenderProperties look = icon < 0 ? parts.get(root).look() : icons.get(icon).look();
         ItemTransform transform = look.transforms().getTransform(context);
@@ -173,11 +190,11 @@ public final class AssembledModel implements ItemModel {
         return icons.size() - 1;
     }
 
-    private Layout model(Map<String, PartTree> mounted) {
+    private Layout model(Key key) {
         List<Layer> out = new ArrayList<>();
         // an ammo box or a grenade is no gun part, and is just its own model
         boolean gun = GunParts.all().containsKey(root);
-        List<GunParts.Placed> placed = gun ? GunParts.place(new PartTree(root, mounted)) : List.of(new GunParts.Placed(root, 0, 0, 0, 0, List.of(), null, null));
+        List<GunParts.Placed> placed = gun ? GunParts.place(new PartTree(root, key.parts())) : List.of(new GunParts.Placed(root, 0, 0, 0, 0, List.of(), null, null));
         Map<List<String>, Mover> moving = new HashMap<>();
         for (GunParts.Placed p : placed) {
             Part part = parts.get(p.part());
@@ -188,9 +205,12 @@ public final class AssembledModel implements ItemModel {
             if (motion != Motion.NONE) {
                 moving.put(p.path(), new Mover(motion, around));
             }
-            if (part != null) {
-                out.add(new Layer(part.mesh(), new Matrix4f().translation((p.x() + 8) / 16, (p.y() + 8) / 16, (p.z() + 8) / 16)
-                        .rotateZ((float) Math.toRadians(p.roll())).translate(-part.seam().get(0) / 16, -part.seam().get(1) / 16, -part.seam().get(2) / 16),
+            Mesh mesh = part == null ? null : part.on(key.bone());
+            if (mesh != null) {
+                // goggles are stored swung up
+                float swing = key.lowered() && gun && GunParts.known(p.part()).has("goggles") ? -90 : 0;
+                out.add(new Layer(mesh, new Matrix4f().translation((p.x() + 8) / 16, (p.y() + 8) / 16, (p.z() + 8) / 16)
+                        .rotateZ((float) Math.toRadians(p.roll())).rotateX((float) Math.toRadians(swing)).translate(-part.seam().get(0) / 16, -part.seam().get(1) / 16, -part.seam().get(2) / 16),
                         motion, around));
             }
         }
@@ -230,10 +250,11 @@ public final class AssembledModel implements ItemModel {
     }
 
     /** One part's model, and where in it the part's seam is. */
-    public record PartModel(Identifier model, List<Float> seam) {
+    public record PartModel(Identifier model, List<Float> seam, Map<String, Identifier> bones) {
         static final Codec<PartModel> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Identifier.CODEC.fieldOf("model").forGetter(PartModel::model),
-                Codec.FLOAT.listOf(3, 3).fieldOf("seam").forGetter(PartModel::seam)).apply(i, PartModel::new));
+                Codec.FLOAT.listOf(3, 3).fieldOf("seam").forGetter(PartModel::seam),
+                Codec.unboundedMap(Codec.STRING, Identifier.CODEC).optionalFieldOf("bones", Map.of()).forGetter(PartModel::bones)).apply(i, PartModel::new));
     }
 
     /** The sprites for one icon size: which faces of the sheet each part uses, and the pixel steps between parts. */
@@ -263,7 +284,10 @@ public final class AssembledModel implements ItemModel {
 
         @Override
         public void resolveDependencies(Resolver resolver) {
-            parts.values().forEach(p -> resolver.markDependency(p.model()));
+            parts.values().forEach(p -> {
+                resolver.markDependency(p.model());
+                p.bones().values().forEach(resolver::markDependency);
+            });
             alone.forEach(s -> resolver.markDependency(s.sheet()));
             icons.forEach(s -> resolver.markDependency(s.sheet()));
         }
@@ -272,7 +296,11 @@ public final class AssembledModel implements ItemModel {
         public ItemModel bake(ItemModel.BakingContext context, Matrix4fc transformation) {
             ModelBaker baker = context.blockModelBaker();
             Map<String, Part> models = new HashMap<>();
-            parts.forEach((id, p) -> models.put(id, new Part(Mesh.of(quads(baker, p.model())), look(baker, p.model()), p.seam())));
+            parts.forEach((id, p) -> {
+                Map<String, Mesh> bones = new HashMap<>();
+                p.bones().forEach((name, model) -> bones.put(name, Mesh.of(quads(baker, model))));
+                models.put(id, new Part(Mesh.of(quads(baker, p.model())), look(baker, p.model()), p.seam(), bones));
+            });
             return new AssembledModel(root, models, bake(baker, alone), bake(baker, icons));
         }
 

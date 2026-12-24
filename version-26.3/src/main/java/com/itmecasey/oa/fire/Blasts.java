@@ -130,6 +130,8 @@ final class Blasts {
             if (body instanceof ServerPlayer player) {
                 // a wall keeps the light out better than the noise
                 int deaf = (int) (grenade.duration() * Math.max(0, 1 - distance / grenade.radius()) * (seen ? 1 : .4));
+                blind = Gear.wears(player, "visor") ? (int) (blind * Gear.SHADED) : blind;
+                deaf = Gear.wears(player, "ear_protection") ? (int) (deaf * Gear.QUIET) : deaf;
                 if (blind > 0 || deaf > 0) {
                     BarelyCorePayloads.sendToPlayer(player, new FlashPayload(blind, deaf));
                 }

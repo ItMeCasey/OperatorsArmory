@@ -107,6 +107,11 @@ public final class GunView extends CoreWidget implements HoverInfo {
     private Layout layout() {
         PartTree gun = GunItem.tree(menu.gun());
         if (layout == null || !layout.gun().equals(gun)) {
+            if (layout == null || !layout.gun().part().equals(gun.part())) {
+                // a gun is seen from its side, armor from the front
+                yaw = GunParts.known(gun.part()).isRoot() ? -70 : -30;
+                turnTo = null;
+            }
             layout = Layout.of(gun);
         }
         return layout;
@@ -130,7 +135,7 @@ public final class GunView extends CoreWidget implements HoverInfo {
     }
 
     private float scale(GunBox box) {
-        return zoom * 16 * Math.min((width - 36) / box.length(), (height - 32) / box.height());
+        return zoom * 16 * Math.min((width - 36) / Math.max(box.length(), box.width()), (height - 32) / box.height());
     }
 
     @Override

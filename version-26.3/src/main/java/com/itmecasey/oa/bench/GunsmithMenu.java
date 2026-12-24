@@ -5,8 +5,8 @@ import com.itmecasey.oa.GunItem;
 import com.itmecasey.oa.ModContent;
 import com.itmecasey.oa.OaConfig;
 import com.itmecasey.oa.gun.GunBuild;
-import com.itmecasey.oa.gun.GunState;
 import com.itmecasey.oa.gun.PartTree;
+import com.itmecasey.oa.item.ArmorItem;
 import com.itmecasey.oa.item.Magazines;
 import com.itmecasey.oa.recipe.GunsmithingRecipe;
 import com.itmecasey.oa.recipe.Pages;
@@ -57,7 +57,7 @@ public class GunsmithMenu extends AbstractContainerMenu {
             addSlot(new Slot(bench, 0, GUN_X, GUN_Y) {
                 @Override
                 public boolean mayPlace(ItemStack stack) {
-                    return stack.getItem() instanceof GunItem;
+                    return canHold(stack);
                 }
 
                 @Override
@@ -109,7 +109,7 @@ public class GunsmithMenu extends AbstractContainerMenu {
 
     public ItemStack gun() {
         ItemStack stack = atBench() ? bench.getItem(0) : inventory.getItem(ref.slot());
-        return stack.getItem() instanceof GunItem ? stack : ItemStack.EMPTY;
+        return canHold(stack) ? stack : ItemStack.EMPTY;
     }
 
     /** Whether the part on this socket can be changed here. */
@@ -133,8 +133,30 @@ public class GunsmithMenu extends AbstractContainerMenu {
         return CLEAN << 2 * BITS | inventorySlot;
     }
 
-    public static boolean isCleaningKit(ItemStack stack) {
-        return stack.is(ModContent.items().get("cleaning_kit"));
+    /** Guns, armor and armor plates. */
+    private static boolean canHold(ItemStack stack) {
+        return stack.getItem() instanceof GunItem || stack.getItem() instanceof ArmorItem;
+    }
+
+    /** The wear of what is on the bench, from 0 to 1. */
+    public static float wear(ItemStack stack) {
+        return stack.getItem() instanceof ArmorItem ? ArmorItem.worst(stack) : GunItem.state(stack).wear();
+    }
+
+    /** Whether this kit takes the wear off that gun or armor. */
+    public static boolean isKit(ItemStack kit, ItemStack worn) {
+        return kit.is(ModContent.items().get(worn.getItem() instanceof ArmorItem ? "armor_repair_kit" : "cleaning_kit"));
+    }
+
+    /** The same gun or armor after one kit. */
+    public static ItemStack cleaned(ItemStack worn) {
+        ItemStack changed = worn.copy();
+        if (worn.getItem() instanceof ArmorItem) {
+            ArmorItem.mend(changed, CLEANS);
+        } else {
+            GunItem.setState(changed, GunItem.state(worn).withWear(GunItem.state(worn).wear() - CLEANS));
+        }
+        return changed;
     }
 
     /** Makes something from the inventory at the bench this player has open. */
@@ -170,14 +192,11 @@ public class GunsmithMenu extends AbstractContainerMenu {
     }
 
     private boolean clean(ItemStack gun, ItemStack kit) {
-        GunState state = GunItem.state(gun);
-        if (!atBench() || !isCleaningKit(kit) || state.wear() <= 0) {
+        if (!atBench() || !isKit(kit, gun) || wear(gun) <= 0) {
             return false;
         }
         kit.shrink(1);
-        ItemStack changed = gun.copy();
-        GunItem.setState(changed, state.withWear(state.wear() - CLEANS));
-        setGun(changed);
+        setGun(cleaned(gun));
         sound("clean");
         broadcastChanges();
         return true;
@@ -227,6 +246,7 @@ public class GunsmithMenu extends AbstractContainerMenu {
         }
         Magazines.Changed changed = Magazines.apply(gun, change, used, spots.get(index).path());
         used.shrink(1);
+        ArmorItem.fit(changed.gun());
         setGun(changed.gun());
         changed.removed().forEach(part -> inventory.placeItemBackInInventory(part, Prediction.SERVER_ONLY));
         sound(action == UNMOUNT ? "bench_remove" : "bench_mount");

@@ -157,10 +157,10 @@ def workbench():
 
 
 LANG = {
-    "block.oa.gunsmith_workbench": "Gunsmith Workbench", "container.oa.field_strip": "Field Strip", "key.oa.field_strip": "Field Strip", "key.oa.reload": "Reload", "key.oa.fire_mode": "Fire Mode", "key.oa.lamp": "Light and Laser", "key.category.oa.main": "Operator's Armory",
+    "block.oa.gunsmith_workbench": "Gunsmith Workbench", "container.oa.field_strip": "Field Strip", "key.oa.field_strip": "Field Strip", "key.oa.gear": "Worn Gear", "key.oa.goggles": "Night Vision Goggles", "key.oa.headlamp": "Headlamp", "container.oa.gear": "Worn Gear", "gui.oa.plates": "Plates", "gui.oa.pouches": "Pouches", "key.oa.reload": "Reload", "key.oa.fire_mode": "Fire Mode", "key.oa.lamp": "Light and Laser", "key.category.oa.main": "Operator's Armory",
     **{f"socket.oa.{k}": v for k, v in dict(upper="Upper Receiver", mag="Magazine", grip="Grip", tube="Buffer Tube", barrel="Barrel", handguard="Handguard", handle="Charging Handle", optic="Optic",
-                                             muzzle="Muzzle", gas="Gas Block", top="Top Rail", bottom="Bottom Rail", left="Left Rail", right="Right Rail", rail="Rail", mount_left="Left Mount", mount_right="Right Mount", mount_bottom="Bottom Mount", under="Underbarrel", stock="Stock", gas_tube="Gas Tube", cover="Dust Cover", slide="Slide", shell_tube="Tube Magazine", pump="Pump", side="Side Mount", bolt="Bolt", chassis="Chassis", cylinder="Cylinder").items()},
-    **{f"stat.oa.{k}": v for k, v in dict(ergonomics="Ergonomics", vertical_recoil="Vertical Recoil", horizontal_recoil="Horizontal Recoil", velocity="Velocity", accuracy="Accuracy", weight="Weight", noise="Noise", armor_level="Armor Level", condition="Condition", damage="Damage", penetration="Armor Penetration", recoil="Recoil", heat="Heat", wear="Wear", fuse="Fuse", radius="Radius", duration="Duration").items()},
+                                             muzzle="Muzzle", gas="Gas Block", top="Top Rail", bottom="Bottom Rail", left="Left Rail", right="Right Rail", rail="Rail", mount_left="Left Mount", mount_right="Right Mount", mount_bottom="Bottom Mount", under="Underbarrel", stock="Stock", gas_tube="Gas Tube", cover="Dust Cover", slide="Slide", shell_tube="Tube Magazine", pump="Pump", side="Side Mount", bolt="Bolt", chassis="Chassis", cylinder="Cylinder", front="Front Plate", back="Back Plate", sides="Side Plates", neck="Neck Guard", shoulders="Shoulder Pads", groin="Groin Guard", mount="Goggles", lamp="Headlamp", ears="Ear Protection", visor="Visor", nape="Neck Flap", thighs="Thigh Guards", knees="Knee Guards", **{f"pouch_{i}": f"Pouch {i}" for i in range(1, 7)}).items()},
+    **{f"stat.oa.{k}": v for k, v in dict(ergonomics="Ergonomics", vertical_recoil="Vertical Recoil", horizontal_recoil="Horizontal Recoil", velocity="Velocity", accuracy="Accuracy", weight="Weight", noise="Noise", armor_level="Armor Level", armor="Armor", zone_head="Head", zone_face="Face", zone_neck="Neck", zone_chest="Chest", zone_back="Back", zone_sides="Sides", zone_groin="Groin", zone_thighs="Thighs", zone_shins="Lower Legs", condition="Condition", damage="Damage", penetration="Armor Penetration", recoil="Recoil", heat="Heat", wear="Wear", fuse="Fuse", radius="Radius", duration="Duration").items()},
     **{f"mode.oa.{k}": v for k, v in dict(auto="Auto", burst="Burst", semi="Semi", pump="Pump", bolt="Bolt", double="Double Action").items()}, **{f"jam.oa.{k}": v for k, v in dict(misfire="Misfire", stovepipe="Stovepipe", double_feed="Double Feed").items()},
     **{f"subtitles.oa.{k}": v[3] for k, v in sounds.SOUNDS.items()}, "death.attack.oa.bullet": "%1$s was shot by %2$s", "death.attack.oa.bullet.item": "%1$s was shot by %2$s using %3$s", "death.attack.oa.grenade": "%1$s was blown up by %2$s", "death.attack.oa.grenade.item": "%1$s was blown up by %2$s using %3$s", "entity.oa.grenade": "Grenade",
     "gui.oa.condition": "%s%%", "gui.oa.build": "Build", "gui.oa.craft": "Craft", "gui.oa.make": "Make", "gui.oa.make_all": "Make All", "gui.oa.guide": "Operator's Armory Guide", "gui.oa.previous": "Previous", "gui.oa.next": "Next", "gui.oa.missing_part": "No %s",
@@ -191,6 +191,8 @@ def models():
         seams[name] = n3(seam); out = []
         for x in e:
             out.append(element(x, seam, spots, unit, "#parts"))
+        for bone in dict.fromkeys(x["bone"] for x in e if "bone" in x):  # armor on limbs is worn in pieces
+            put(ASSETS / f"models/item/part/{name}_{bone}.json", {"textures": {"parts": "oa:item/part/parts", "particle": "oa:item/part/parts"}, "elements": [q for q, x in zip(out, e) if x["bone"] == bone]})
         put(ASSETS / f"models/item/part/{name}.json", {"textures": {"parts": "oa:item/part/parts", "particle": "oa:item/part/parts"}, "display": display(whole), "elements": out})
     return seams
 
@@ -270,7 +272,7 @@ def sheet(job):
             a, o = made[n, layer]; h, w = a.shape[:2]; x, y = spots[n, layer]
             image[y:y + h, x:x + w] = a
             left, top, k = 8 - (o[0] + 1) * 16 / px, 8 + (o[1] + 1) * 16 / px, 16 / px
-            z = 8 + (.05 * (1 + (icons.order(*n) if n[0] in PARTS else n[0].count("/") * 20)) if layer == 0 and gun != "loose" else 0)
+            z = 8 + (.05 * (1 + (icons.order(*n) if n[0] in PARTS else 25 + icons.nearness(*n[0].split("/")[:2]))) if layer == 0 and gun != "loose" else 0)
             assert -16 <= min(left, top - h * k) and max(left + w * k, top) <= 32, f"{n} is too far from its origin for an icon"
             elements.append({"from": [left, top - h * k, z], "to": [left + w * k, top, z], "faces": {"south": {"uv": [x * unit, y * unit, (x + w) * unit, (y + h) * unit], "texture": "#sprites"}}})
     info = {"px": px, "sheet": f"oa:item/icon/{gun}_{px}", "sprites": faces}
@@ -299,7 +301,8 @@ def main():
         done = sorted((f.result() for f in drawing), key=lambda d: (d[1], [*guns, "loose"].index(d[0])))
         rails = dict(zip(SAMPLES, [f.result() for f in rails]))
     def model(n):
-        return {"model": f"oa:item/part/{n}", "seam": seams[n]}
+        bones = dict.fromkeys(x["bone"] for x in PARTS.get(n, {"boxes": ()})["boxes"] if "bone" in x)
+        return {"model": f"oa:item/part/{n}", "seam": seams[n], **({"bones": {k: f"oa:item/part/{n}_{k}" for k in bones}} if bones else {})}
     for gun, px, image, elements, _, _ in done:
         picture(ASSETS / f"textures/item/icon/{gun}_{px}.png", image)
         put(ASSETS / f"models/item/icon/{gun}_{px}.json", {"gui_light": "front", "textures": {"sprites": f"oa:item/icon/{gun}_{px}", "particle": f"oa:item/icon/{gun}_{px}"}, "elements": elements})
@@ -377,7 +380,11 @@ def main():
     put(ASSETS / "guide.json", guide.book(("gunsmith_workbench", 1, cells)))
     put(ASSETS / "sounds.json", sounds.index(ASSETS / "sounds"))
     picture(ASSETS / "textures/gui/scope.png", scope())
-    put(ASSETS / "equipment/worn.json", {"layers": {}})  # ArmorLayer.java draws it instead
+    convolve = {"vertex_shader": "minecraft:core/screenquad", "fragment_shader": "minecraft:post/color_convolve", "inputs": [{"sampler_name": "In", "target": "minecraft:main"}], "output": "swap", "uniforms": {"ColorConfig": [
+        {"name": n, "type": "vec3", "value": [round(k * q, 3) for q in (.3, .59, .11)]} for n, k in (("RedMatrix", .32), ("GreenMatrix", 1.25), ("BlueMatrix", .38))]}}
+    copy = {"vertex_shader": "minecraft:core/screenquad", "fragment_shader": "minecraft:post/blit", "inputs": [{"sampler_name": "In", "target": "swap"}], "output": "minecraft:main", "uniforms": {"BlitConfig": [{"name": "ColorModulate", "type": "vec4", "value": [1.0, 1.0, 1.0, 1.0]}]}}
+    put(ASSETS / "post_effect/night_vision.json", {"targets": {"swap": {}}, "passes": [convolve, copy]})
+    put(ASSETS / "equipment/worn.json", {"layers": {"wolf_body": [{"texture": "minecraft:armadillo_scute"}]}})  # ArmorLayer.java draws it instead; the game wants some layer, and no wolf wears this
     # Cases.java colors it
     picture(ASSETS / "textures/misc/white.png", np.full((4, 4, 4), 255, np.uint8))
     put(DATA.parent / "loot_chests.json", {"chests": list(goods.LOOT_CHESTS)})
@@ -390,7 +397,7 @@ def main():
     put(data / "oa/tags/entity_type/flash_immune.json", {"values": ["minecraft:warden", "minecraft:wither", "minecraft:ender_dragon"]})
     for tag in ("bypasses_armor",):
         put(data / f"minecraft/tags/damage_type/{tag}.json", {"values": ["oa:bullet"]})
-    put(ASSETS / "lang/en_us.json", {"itemGroup.oa": "Operator's Armory", "recipe.oa.gunsmithing": "Gunsmithing", "config.jade.plugin_oa.gunsmith_workbench": "Gunsmith Workbench", "recipe.oa.assembly": "Gun Assembly", "recipe.oa.repair": "Gun Repair", "recipe.oa.loot": "Found in Chests", **LANG, **guide.words(), **{f"item.oa.{n}": p["title"] for n, p in PARTS.items()}, **{f"item.oa.{n}": title for n, title in rounds.TITLES.items()}, **{f"gun.oa.{p['gun']}": p["gun_title"] for p in PARTS.values() if "gun" in p}})
+    put(ASSETS / "lang/en_us.json", {"itemGroup.oa": "Operator's Armory", "recipe.oa.gunsmithing": "Gunsmithing", "config.jade.plugin_oa.gunsmith_workbench": "Gunsmith Workbench", "recipe.oa.assembly": "Assembly", "recipe.oa.repair": "Repair", "recipe.oa.loot": "Found in Chests", **LANG, **guide.words(), **{f"item.oa.{n}": p["title"] for n, p in PARTS.items()}, **{f"item.oa.{n}": title for n, title in rounds.TITLES.items()}, **{f"gun.oa.{p['gun']}": p["gun_title"] for p in PARTS.values() if "gun" in p}})
     put(ROOT / "common/src/test/resources/rail_positions.json", rails)
     stale = [f for d in (ASSETS / "models", ASSETS / "textures", ASSETS / "items", ASSETS / "blockstates", DATA, DATA.parent / "round", DATA.parent / "grenade", data / "oa/recipe") for f in d.rglob("*") if f.is_file() and f not in OUT and f.parent != PICTURES]
     # scripts/guide_pictures.py cuts these out of the client tour's frames

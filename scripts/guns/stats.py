@@ -14,7 +14,7 @@ REQUIRED = {"iw4_lower": ("upper", "grip", "tube"), "iw4_upper": ("barrel", "han
             "ap30_action": ("barrel", "bolt", "chassis"), "ap30_chassis": ("grip",), "iw10_lower": ("upper", "grip", "tube"), "iw10_upper": ("barrel", "handle"), "iw10_barrel_short": ("gas",), "iw10_barrel_long": ("gas",),
             "iw60_receiver": ("cover", "barrel", "grip", "tube"), "r6_frame": ("barrel", "cylinder", "grip")}
 # what comes off without a workbench
-FIELD = ("iw4_mag", "zk47_mag", "m9c_mag", "m9k_mag", "ap30_mag", "iw10_mag", "iw60_box", "muzzle", "shotgun_muzzle", "pistol_optic", "rail", "rail_top", "rail_side", "rail_under", "pistol_rail")
+FIELD = ["iw4_mag", "zk47_mag", "m9c_mag", "m9k_mag", "ap30_mag", "iw10_mag", "iw60_box", "muzzle", "shotgun_muzzle", "pistol_optic", "rail", "rail_top", "rail_side", "rail_under", "pistol_rail"]
 
 
 def root(ergonomics, vertical, horizontal, rpm, noise, weight):

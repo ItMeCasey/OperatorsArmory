@@ -8,6 +8,7 @@ import com.itmecasey.barelycore.api.event.BarelyCoreEvents;
 import com.itmecasey.barelycore.api.loot.BarelyCoreLoot;
 import com.itmecasey.barelycore.api.network.BarelyCorePayloads;
 import com.itmecasey.oa.bench.FieldStripPayload;
+import com.itmecasey.oa.bench.GearMenu;
 import com.itmecasey.oa.bench.GunsmithMenu;
 import com.itmecasey.oa.bench.GunsmithRef;
 import com.itmecasey.oa.bench.CraftPayload;
@@ -21,6 +22,8 @@ import com.itmecasey.oa.fire.ActionPayload;
 import com.itmecasey.oa.fire.CasePayload;
 import com.itmecasey.oa.fire.Bullets;
 import com.itmecasey.oa.fire.FlashPayload;
+import com.itmecasey.oa.fire.Gear;
+import com.itmecasey.oa.fire.GearPayload;
 import com.itmecasey.oa.fire.InputPayload;
 import com.itmecasey.oa.fire.PinPayload;
 import com.itmecasey.oa.fire.Shooters;
@@ -41,6 +44,7 @@ import java.util.function.Consumer;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
@@ -78,6 +82,8 @@ public final class OperatorsArmory {
         components.add(new Entry<>(ModInfo.ID, "rounds", key -> ModContent.ROUNDS));
         components.add(new Entry<>(ModInfo.ID, "state", key -> ModContent.STATE));
         components.add(new Entry<>(ModInfo.ID, "wear", key -> ModContent.WEAR));
+        components.add(new Entry<>(ModInfo.ID, "goggles", key -> ModContent.GOGGLES));
+        components.add(new Entry<>(ModInfo.ID, "headlamp", key -> ModContent.HEADLAMP));
         components.add(new Entry<>(ModInfo.ID, "pulled", key -> ModContent.PULLED));
         BarelyCoreRegistrations.registerAll(Registries.DATA_COMPONENT_TYPE, components);
         BarelyCoreRegistrations.registerAll(Registries.RECIPE_SERIALIZER, List.of(new Entry<RecipeSerializer<?>>(ModInfo.ID, "gunsmithing", key -> ModContent.GUNSMITHING_SERIALIZER)));
@@ -96,6 +102,8 @@ public final class OperatorsArmory {
 
         BarelyCorePayloads.playToServer(CraftPayload.TYPE, CraftPayload.CODEC, GunsmithMenu::make);
         BarelyCorePayloads.playToServer(InputPayload.TYPE, InputPayload.CODEC, Shooters::input);
+        GearMenu.TYPE = BarelyCoreMenu.register(ModInfo.ID, "gear", ByteBufCodecs.BOOL.cast(), GearMenu::new);
+        BarelyCorePayloads.playToServer(GearPayload.TYPE, GearPayload.CODEC, Gear::input);
         BarelyCorePayloads.playToServer(PinPayload.TYPE, PinPayload.CODEC, Throwers::input);
         BarelyCorePayloads.playToClient(FlashPayload.TYPE, FlashPayload.CODEC, (payload, player) -> ON_FLASH.accept(payload));
         BarelyCorePayloads.playToClient(ShotPayload.TYPE, ShotPayload.CODEC, (payload, player) -> ON_SHOT.accept(payload));
@@ -111,6 +119,7 @@ public final class OperatorsArmory {
         BarelyCoreEvents.serverTick(server -> {
             Shooters.tick(server);
             Throwers.tick(server);
+            Gear.tick(server);
             Bullets.tick();
             GunData.tick(server);
         });
@@ -118,11 +127,13 @@ public final class OperatorsArmory {
         BarelyCoreEvents.serverStopping(server -> {
             Shooters.clear();
             Throwers.clear();
+            Gear.clear();
             Bullets.clear();
             ScriptGame.server(null);
         });
         BarelyCoreEvents.playerLeave(Shooters::leave);
         BarelyCoreEvents.playerLeave(Throwers::leave);
+        BarelyCoreEvents.playerLeave(Gear::leave);
         BarelyCoreEvents.playerJoin(OperatorsArmory::firstBook);
 
         scripts();
@@ -174,6 +185,7 @@ public final class OperatorsArmory {
         names.add("ammo_box");
         Grenade.builtIn().keySet().forEach(id -> names.add(id.substring(id.indexOf(':') + 1)));
         names.add("cleaning_kit");
+        names.add("armor_repair_kit");
         return names;
     }
 

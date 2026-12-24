@@ -96,6 +96,12 @@ public final class ModContent {
     public static final DataComponentType<Float> WEAR = DataComponentType.<Float>builder()
             .persistent(Codec.floatRange(0, 1)).networkSynchronized(ByteBufCodecs.FLOAT).ignoreSwapAnimation().build();
 
+    /** On a helmet whose goggles are down, and on one whose headlamp is on. */
+    public static final DataComponentType<Boolean> GOGGLES = DataComponentType.<Boolean>builder()
+            .persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL).ignoreSwapAnimation().build();
+    public static final DataComponentType<Boolean> HEADLAMP = DataComponentType.<Boolean>builder()
+            .persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL).ignoreSwapAnimation().build();
+
     /** On a grenade whose pin is out. True when it is thrown from below. */
     public static final DataComponentType<Boolean> PULLED = DataComponentType.<Boolean>builder()
             .persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL).ignoreSwapAnimation().build();
@@ -147,6 +153,7 @@ public final class ModContent {
             ITEMS.put(name, new GrenadeItem(properties(name).stacksTo(8)));
         }
         ITEMS.put("cleaning_kit", new Item(properties("cleaning_kit").stacksTo(16)));
+        ITEMS.put("armor_repair_kit", new Item(properties("armor_repair_kit").stacksTo(16)));
     }
 
     private ModContent() {

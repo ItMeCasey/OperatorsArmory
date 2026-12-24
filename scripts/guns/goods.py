@@ -11,6 +11,9 @@ part("ammo_box", "Ammo Box", "item", [
 part("cleaning_kit", "Cleaning Kit", "item", [
     b(2.4, 0, 1.7, -3.8, 3.8, "olive"), b(2.5, 1.6, 2.5, -3.9, 3.9, "olive2"), *s(2.4, .16, 1.2, 1.9, -2.6, -1.9, "steel"), *s(2.4, .16, 1.2, 1.9, 1.9, 2.6, "steel"), b(.25, 2.4, 3.0, -1.4, -1.1, "frame2"), b(.25, 2.4, 3.0, 1.1, 1.4, "frame2"),
     b(.25, 2.9, 3.2, -1.4, 1.4, "frame2"), *s(2.4, .06, .4, .8, -.9, .9, "lamp2"), *s(2.4, .06, .1, 1.1, -.2, .2, "lamp2")])
+part("armor_repair_kit", "Armor Repair Kit", "item", [
+    b(2.6, 0, 2.0, -3.6, 3.6, "canvas"), b(2.7, 1.8, 2.4, -3.7, 3.7, "canvas2"), b(.5, 2.3, 2.6, -3.75, 3.75, "canvas3"), *s(2.6, .2, .5, 1.6, -2.8, -.6, "canvas2"), *s(2.6, .2, .5, 1.6, .6, 2.8, "canvas2"), *s(2.6, .26, 1.4, 1.75, -2.9, -.5, "canvas3"), *s(2.6, .26, 1.4, 1.75, .5, 2.9, "canvas3"),
+    b(1.5, 2.3, 2.75, -1.9, -.7, "poly"), b(1.3, 2.7, 2.85, -1.7, -.9, "poly2"), b(.55, 2.3, 3.3, .9, 2.0, "steel"), b(.2, 2.3, 3.1, .3, .6, "red2"), b(.8, .7, 1.4, 3.5, 3.75, "steel"), b(.8, .7, 1.4, -3.75, -3.5, "steel")])
 part("guide_book", "Operator's Armory Guide", "item", [
     b(.55, 0, 6.4, -2.4, 2.4, "gun2", x=0), b(.42, .2, 6.2, -2.5, 2.2, "paper"), b(.62, -.05, 6.45, 1.9, 2.5, "gun"), *s(.55, .06, 4.2, 4.9, -1.7, 1.3, "brass"), *s(.55, .06, 1.6, 1.9, -1.3, .9, "brass"), *s(.55, .06, 1.6, 3.6, -.35, -.05, "brass"),
     *s(.55, .06, 2.4, 2.7, -1.3, .9, "brass"), *s(.55, .07, 0, .7, -2.4, -1.7, "steel"), *s(.55, .07, 5.7, 6.4, -2.4, -1.7, "steel")])
@@ -23,6 +26,12 @@ RECIPES = {
     **rounds.RECIPES, **grenades.RECIPES, "ammo_box": (1, {"minecraft:paper": 6, "minecraft:string": 1}), "cleaning_kit": (1, {"#minecraft:wool": 1, STICK: 2, IRON: 1, COPPER: 1}),
     "plate_carrier": (1, {LEATHER: 4, WOOL: 2, STRING: 4, IRON: 1}), "ballistic_helmet": (1, {LEATHER: 2, IRON: 4, STRING: 4, POLY: 1}), "plate_steel": (1, {IRON: 9}), "plate_poly": (1, {"minecraft:slime_ball": 3, STRING: 8, WOOL: 1}),
     "plate_ceramic": (1, {"minecraft:brick": 8, IRON: 3, WOOL: 1}), "plate_ceramic_heavy": (1, {"minecraft:brick": 12, "minecraft:diamond": 1, IRON: 4, WOOL: 1}),
+    "soft_vest": (1, {LEATHER: 3, WOOL: 3, STRING: 6}), "assault_vest": (1, {LEATHER: 8, WOOL: 4, STRING: 8, IRON: 2}), "bump_helmet": (1, {POLY: 2, IRON: 1, LEATHER: 1}), "heavy_helmet": (1, {IRON: 9, LEATHER: 2, STRING: 2}),
+    "combat_trousers": (1, {WOOL: 4, LEATHER: 2, STRING: 2}), "combat_boots": (1, {LEATHER: 4, POLY: 1, STRING: 1}), "side_plates_steel": (1, {IRON: 5}), "side_plates_ceramic": (1, {"minecraft:brick": 5, IRON: 2}),
+    "neck_guard": (1, {LEATHER: 1, WOOL: 1, STRING: 3}), "shoulder_pads": (1, {LEATHER: 2, WOOL: 2, STRING: 4}), "groin_guard": (1, {LEATHER: 1, WOOL: 1, STRING: 3}), "magazine_pouch": (1, {LEATHER: 1, STRING: 1}), "shell_pouch": (1, {LEATHER: 1, STRING: 2}),
+    "grenade_pouch": (1, {LEATHER: 2, IRON: 1}), "night_vision": (1, {IRON: 3, GLASS: 2, REDSTONE: 3, "minecraft:ender_eye": 1}), "headlamp": (1, {IRON: 1, REDSTONE: 1, "minecraft:glowstone_dust": 2}), "ear_protection": (1, {IRON: 1, WOOL: 1, POLY: 1}),
+    "visor": (1, {GLASS: 3, POLY: 1}), "face_shield": (1, {GLASS: 6, IRON: 3}), "neck_flap": (1, {LEATHER: 1, STRING: 2}), "thigh_guards": (1, {IRON: 2, POLY: 2, LEATHER: 1}), "knee_guards": (1, {IRON: 2, POLY: 1, LEATHER: 1}),
+    "armor_repair_kit": (1, {LEATHER: 1, STRING: 4, IRON: 2, "minecraft:brick": 2}),
     "iw4_lower": (1, {IRON: 6, REDSTONE: 1}), "iw4_upper": (1, {IRON: 5}), "iw4_handle": (1, {IRON: 1}), "iw4_barrel_short": (1, {IRON: 5}), "iw4_barrel_long": (1, {IRON: 7}), "iw4_gas_block": (1, {IRON: 1}),
     "iw4_handguard_slotted": (1, {IRON: 3}), "iw4_handguard_quad": (1, {IRON: 4}), "iw4_tube": (1, {IRON: 2}), "iw4_stock_adjustable": (1, {IRON: 1, POLY: 2}), "iw4_stock_fixed": (1, {IRON: 2, POLY: 3}),
     "iw4_grip": (1, {IRON: 1, POLY: 1}), "iw4_magazine": (1, {IRON: 1, POLY: 1}), "iw4_brake": (1, {IRON: 2}),
@@ -53,7 +62,7 @@ RECIPES = {
 
 # (weight, least, most) in a chest that has something from this mod in it
 LOOT_AMMO = {**rounds.LOOT, **grenades.LOOT, "iw4_magazine": (8, 1, 2), "zk47_magazine": (8, 1, 2), "m9c_magazine": (8, 1, 2),
-             "m9k_magazine": (6, 1, 2), "ap30_magazine_short": (4, 1, 1), "iw10_magazine": (4, 1, 1), "iw60_box": (2, 1, 1), "iw4_drum": (1, 1, 1), "zk47_drum": (1, 1, 1), "m9c_magazine_long": (2, 1, 1), "cleaning_kit": (6, 1, 1), "ammo_box": (4, 1, 1)}
+             "m9k_magazine": (6, 1, 2), "ap30_magazine_short": (4, 1, 1), "iw10_magazine": (4, 1, 1), "iw60_box": (2, 1, 1), "iw4_drum": (1, 1, 1), "zk47_drum": (1, 1, 1), "m9c_magazine_long": (2, 1, 1), "cleaning_kit": (6, 1, 1), "armor_repair_kit": (4, 1, 1), "ammo_box": (4, 1, 1)}
 LOOT_CHESTS = {"simple_dungeon": .3, "abandoned_mineshaft": .25, "pillager_outpost": .6, "village/village_weaponsmith": .5, "stronghold_corridor": .4, "desert_pyramid": .25, "jungle_temple": .25, "shipwreck_supply": .25,
                "underwater_ruin_big": .2, "woodland_mansion": .4, "bastion_other": .35, "bastion_treasure": .5, "nether_bridge": .3, "end_city_treasure": .5, "ancient_city": .35}
 
@@ -64,7 +73,7 @@ def loot(saved, samples):
         return {"type": "minecraft:item", "name": f"oa:{name}", "weight": weight, **({"modifier": more[0]} if more else {})}
     parts = [n for n in STATS if n not in MAGAZINES or "loose" in TAGS.get(n, ())]
     plain = ("iw4_irons", "zk47", "m9c", "g12_field", "m9k", "ap30_hunter", "r6")
-    rare = ("scope", "holo_sight", "suppressor", "long_scope", "prism_scope", "suppressor_compact", "suppressor_shotgun", "iw60_receiver")
+    rare = ("scope", "holo_sight", "suppressor", "long_scope", "prism_scope", "suppressor_compact", "suppressor_shotgun", "iw60_receiver", "night_vision", "plate_ceramic_heavy", "assault_vest", "heavy_helmet", "face_shield")
     guns = [entry(t[0], 3 if k in plain else 1, {"type": "minecraft:set_components", "components": {
         "oa:parts": saved(t)["parts"], "oa:state": {"wear": .35 if k in plain else .2}}}) for k, t in samples.items()]
     count = lambda lo, hi: {"type": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": lo, "max": hi}}

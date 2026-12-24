@@ -1,0 +1,16 @@
+{
+  "type": "oa:gunsmithing",
+  "ingredients": [
+    {
+      "item": "minecraft:glass_pane",
+      "count": 6
+    },
+    {
+      "item": "minecraft:iron_ingot",
+      "count": 3
+    }
+  ],
+  "result": {
+    "id": "oa:face_shield"
+  }
+}

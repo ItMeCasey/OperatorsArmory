@@ -8,7 +8,7 @@ Operator's Armory is the base for Casey's later military mods: it holds the shar
 - Protection: plates rated against rounds. Only the covered part of the body is protected.
 - Slots: the four normal armor slots.
 - First gear: vests in three weights, helmets in three weights, leg and foot armor.
-- Attachments: protection add-ons, pouches, helmet electronics. No looks-only parts yet.
+- Attachments: protection add-ons, pouches, helmet electronics. Looks-only clothing was raised on 2026-12-24, see Clothing.
 - Other damage: about iron level.
 - Mobs: never wear it.
 
@@ -66,9 +66,22 @@ Every part has a weight. The total slows walking and sprinting, and slows aiming
 ## Helmet electronics
 Night vision goggles flip down with a key and show green, brighter in the dark. The headlamp lights the world the way the weapon light does. Ear protection softens gunfire nearby and flashbang ringing. None of them need batteries.
 
+## Keys and rules as built, 2026-12-24
+- K opens the worn gear, N swings the goggles, J turns the headlamp on. All can be changed.
+- The armor repair kit takes half of the wear off every part, at the workbench.
+- A grenade pouch fills the empty hand after a throw. A pouch keeps what is in it when it or the vest comes off.
+- Reloading from a pouch takes 80% of the time, and the old magazine goes back into the same pouch.
+- Ear protection leaves 35% of gunfire and of a flashbang's ringing. A visor or face shield leaves 60% of the blinding.
+- Weight slows walking by 0.9% for each kilogram, at most 30%.
+
 ## Models and icons
 The guns' way: one scripted box model per part, at one scale, with named sockets. The worn model, the item icon and the socket data all come from it. Parts are fixed to a body part (head, chest, arms, legs), so they move with the player. Square boxes only.
 Checks that fail the build: every part touches its socket, no part runs into another in any build, nothing pokes through the body while walking, crouching or aiming, and every icon is one connected piece.
+
+## Clothing (raised by Casey, 2026-12-24; proposal, nothing built)
+Looks only: no protection, no weight. It has its own slots on the worn gear screen, because the four armor slots are taken.
+- Combat shirt, jacket, gloves, balaclava and shemagh, cap and beanie, glasses. Drawn under the armor; a helmet hides hats.
+- Solid colors and camouflage for clothing and armor, so that a set matches.
 
 ## For add-on mods
 - Armor parts, plates and levels are data files, read the way gun parts and rounds are. A new carrier, plate or helmet needs a JSON file and a model, no code.

@@ -12,7 +12,8 @@
       "accepts": "plate",
       "covers": [
         "chest"
-      ]
+      ],
+      "field_strip": true
     },
     "back": {
       "at": [
@@ -23,7 +24,65 @@
       "accepts": "plate",
       "covers": [
         "back"
-      ]
+      ],
+      "field_strip": true
+    },
+    "sides": {
+      "at": [
+        4.5,
+        -2.2,
+        0.0
+      ],
+      "accepts": "side_plate",
+      "field_strip": true
+    },
+    "neck": {
+      "at": [
+        0.0,
+        5.0,
+        -2.85
+      ],
+      "accepts": "neck_guard"
+    },
+    "shoulders": {
+      "at": [
+        4.1,
+        6.2,
+        0.0
+      ],
+      "accepts": "shoulder_pads"
+    },
+    "pouch_1": {
+      "at": [
+        2.7,
+        -2.3,
+        -4.3
+      ],
+      "accepts": "pouch"
+    },
+    "pouch_2": {
+      "at": [
+        0.9,
+        -2.3,
+        -4.3
+      ],
+      "accepts": "pouch"
+    },
+    "pouch_3": {
+      "at": [
+        -0.9,
+        -2.3,
+        -4.3
+      ],
+      "accepts": "pouch"
+    },
+    "pouch_4": {
+      "at": [
+        -2.7,
+        -2.3,
+        -4.3
+      ],
+      "accepts": "pouch"
     }
   },
   "solid": [

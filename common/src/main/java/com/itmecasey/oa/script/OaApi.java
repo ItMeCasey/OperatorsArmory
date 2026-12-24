@@ -27,6 +27,9 @@ public final class OaApi {
         /** Null when the player is not there or holds no gun. */
         Map<String, Object> heldGun(String player);
 
+        /** The mod's armor a player wears, by slot. Null when the player is not there. */
+        Map<String, Object> wornArmor(String player);
+
         /** A part's or round's file as it is now, or null. {@code folder} is {@code gun_part}, {@code round} or {@code grenade}. */
         JsonObject file(String folder, String id);
 
@@ -144,6 +147,11 @@ public final class OaApi {
         needed().change(owner, GRENADE, id, null);
     }
 
+    /** The names of the complete pieces of armor, such as {@code plate_carrier}. */
+    public List<String> armor() {
+        return List.copyOf(GunParts.armor().keySet());
+    }
+
     /** What a gun does: the name of a complete gun, or a map with {@code part} and, by socket, {@code parts}. */
     public Map<String, Object> statsFor(Object gun) {
         PartTree tree = gun instanceof Map<?, ?> map ? tree(map) : GunParts.builds().get(String.valueOf(gun));
@@ -156,6 +164,14 @@ public final class OaApi {
     /** The gun a player holds: its parts, rounds, condition and numbers. Null when they hold none. */
     public Map<String, Object> heldGun(String player) {
         return game == null ? null : game.heldGun(player);
+    }
+
+    /**
+     * The mod's armor a player wears, by {@code head}, {@code chest}, {@code legs} and {@code feet}: its {@code part}, {@code parts}, {@code condition},
+     * {@code weight} and by place the {@code levels} it has now. Null when the player is not there.
+     */
+    public Map<String, Object> wornArmor(String player) {
+        return game == null ? null : game.wornArmor(player);
     }
 
     public static Map<String, Object> stats(GunStats stats) {

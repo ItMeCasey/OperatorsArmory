@@ -15,6 +15,18 @@ record GunBox(GunPart.Bounds bounds) {
         return bounds.x1();
     }
 
+    float width() {
+        return bounds.x1() - bounds.x0();
+    }
+
+    float bottom() {
+        return bounds.y0();
+    }
+
+    float back() {
+        return bounds.z1();
+    }
+
     float height() {
         return bounds.y1() - bounds.y0();
     }

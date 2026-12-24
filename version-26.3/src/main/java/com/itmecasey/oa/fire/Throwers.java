@@ -2,6 +2,7 @@ package com.itmecasey.oa.fire;
 
 import com.itmecasey.oa.ModContent;
 import com.itmecasey.oa.gun.Grenade;
+import com.itmecasey.oa.item.Pouches;
 import com.itmecasey.oa.item.Rounds;
 import com.itmecasey.oa.script.ScriptEvents;
 import java.util.HashMap;
@@ -127,6 +128,13 @@ public final class Throwers {
         grenade.shootFromRotation(player, player.getXRot(), player.getYRot(), thrower.underhand ? -14 : -4, (thrower.underhand ? UNDERHAND : OVERHAND) * Grenade.of(id).speed(), .5F);
         level.addFreshEntity(grenade);
         held.consume(1, player);
+        if (held.isEmpty()) {
+            int next = Pouches.find(player, stack -> Rounds.id(stack).equals(id));
+            if (next >= 0) {
+                player.getInventory().setItem(thrower.slot, Pouches.get(player, next));
+                Pouches.set(player, next, ItemStack.EMPTY);
+            }
+        }
         NEXT.put(player.getUUID(), level.getGameTime() + AGAIN);
         player.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, false);
         sound(player, "throw", .7F);

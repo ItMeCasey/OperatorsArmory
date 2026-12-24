@@ -68,6 +68,22 @@ public final class Armor {
         return wear >= 1 ? 0 : Math.max(0, guard.level() - (wear > .75 ? 2 : wear > .5 ? 1 : 0));
     }
 
+    /** The places a piece for this slot can cover. */
+    public static List<Zone> zones(GunPart.Slot slot) {
+        return switch (slot) {
+            case HEAD -> List.of(Zone.HEAD, Zone.FACE, Zone.NECK);
+            case CHEST -> List.of(Zone.NECK, Zone.CHEST, Zone.BACK, Zone.SIDES, Zone.GROIN);
+            case LEGS -> List.of(Zone.THIGHS, Zone.SHINS);
+            case FEET -> List.of();
+        };
+    }
+
+    /** The level over a place when nothing is worn yet. */
+    public static int level(PartTree armor, Zone zone) {
+        Cover cover = cover(armor, zone, path -> 0);
+        return cover == null ? 0 : cover.level();
+    }
+
     /** The best part over a place, or null when nothing there stops bullets. Layers do not add up. */
     public static @Nullable Cover cover(PartTree armor, Zone zone, ToDoubleFunction<List<String>> wear) {
         Cover best = null;

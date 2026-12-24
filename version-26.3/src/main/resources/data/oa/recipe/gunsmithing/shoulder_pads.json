@@ -1,0 +1,20 @@
+{
+  "type": "oa:gunsmithing",
+  "ingredients": [
+    {
+      "item": "minecraft:leather",
+      "count": 2
+    },
+    {
+      "item": "#minecraft:wool",
+      "count": 2
+    },
+    {
+      "item": "minecraft:string",
+      "count": 4
+    }
+  ],
+  "result": {
+    "id": "oa:shoulder_pads"
+  }
+}

@@ -24,20 +24,35 @@ public final class ArmorLayer<S extends HumanoidRenderState, M extends HumanoidM
     @Override
     public void submit(PoseStack pose, SubmitNodeCollector collector, int light, S state, float yRot, float xRot) {
         if (!state.isInvisible) {
-            piece(pose, collector, light, state, state.headEquipment, getParentModel().head, 28);
-            piece(pose, collector, light, state, state.chestEquipment, getParentModel().body, 18);
+            M model = getParentModel();
+            piece(pose, collector, light, state, state.headEquipment, "", model.head, 28);
+            piece(pose, collector, light, state, state.chestEquipment, "", model.body, 18);
+            limbs(pose, collector, light, state, state.chestEquipment, "arm", model.rightArm, model.leftArm, 18);
+            piece(pose, collector, light, state, state.legsEquipment, "body", model.body, 7);
+            limbs(pose, collector, light, state, state.legsEquipment, "leg", model.rightLeg, model.leftLeg, 7);
+            limbs(pose, collector, light, state, state.feetEquipment, "leg", model.rightLeg, model.leftLeg, 3);
         }
     }
 
-    /** {@code middle}: how high above the feet the origin of the piece is, in pixels; armor.py has the same numbers. */
-    private void piece(PoseStack pose, SubmitNodeCollector collector, int light, S state, ItemStack stack, ModelPart bone, int middle) {
+    private void limbs(PoseStack pose, SubmitNodeCollector collector, int light, S state, ItemStack stack, String limb, ModelPart right, ModelPart left, int middle) {
+        piece(pose, collector, light, state, stack, "right_" + limb, right, middle);
+        piece(pose, collector, light, state, stack, "left_" + limb, left, middle);
+    }
+
+    /** {@code only}: the part of the body to draw, or empty for everything that is on no limb. {@code middle}: how high above the feet the origin of the piece is, in pixels; armor.py has the same numbers. */
+    private void piece(PoseStack pose, SubmitNodeCollector collector, int light, S state, ItemStack stack, String only, ModelPart bone, int middle) {
         if (!ArmorItem.isWorn(stack)) {
             return;
         }
         ItemStackRenderState model = new ItemStackRenderState();
-        Minecraft.getInstance().getItemModelResolver().updateForTopItem(model, stack, ItemDisplayContext.HEAD, null, null, 0);
+        AssembledModel.onlyOn(only, () -> Minecraft.getInstance().getItemModelResolver().updateForTopItem(model, stack, ItemDisplayContext.HEAD, null, null, 0));
+        if (model.isEmpty()) {
+            return;
+        }
         pose.pushPose();
         bone.translateAndRotate(pose);
+        // limbs turn around their own joint, the parts are measured from the middle of the body
+        pose.translate(-bone.getInitialPose().x() / 16, -bone.getInitialPose().y() / 16, -bone.getInitialPose().z() / 16);
         // the parts are measured upward, the game's models down from the neck, which is 24 pixels high
         pose.translate(0, (24 - middle) / 16F, 0);
         pose.rotateDegrees(Axis.ZP, 180);

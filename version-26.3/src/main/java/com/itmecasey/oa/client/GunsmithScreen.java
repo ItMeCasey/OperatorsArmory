@@ -14,17 +14,21 @@ import com.itmecasey.barelycore.api.theme.Theme.Color;
 import com.itmecasey.oa.GunItem;
 import com.itmecasey.oa.bench.CraftPayload;
 import com.itmecasey.oa.bench.GunsmithMenu;
+import com.itmecasey.oa.gun.Armor;
 import com.itmecasey.oa.gun.GunBuild;
 import com.itmecasey.oa.gun.GunPart;
 import com.itmecasey.oa.gun.GunParts;
 import com.itmecasey.oa.gun.GunStats;
 import com.itmecasey.oa.gun.PartTree;
+import com.itmecasey.oa.item.ArmorItem;
 import com.itmecasey.oa.item.Rounds;
 import com.itmecasey.oa.recipe.Pages;
 import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.function.ToDoubleFunction;
@@ -57,18 +61,19 @@ public final class GunsmithScreen extends CoreContainerScreen<GunsmithMenu> impl
     private static final int WORSE = 0xFFD0463C;
 
     /** One of the numbers, how far its bar goes, and whether more is better. */
-    private record Stat(String name, ToDoubleFunction<GunStats> value, double full, boolean more, String format, boolean unit) {
+    private record Stat<T>(String name, ToDoubleFunction<T> value, double full, boolean more, String format, boolean unit) {
     }
 
-    private static final List<Stat> STATS = List.of(
-            new Stat("ergonomics", GunStats::ergonomics, 100, true, "%.0f", false),
-            new Stat("vertical_recoil", GunStats::verticalRecoil, 150, false, "%.0f", false),
-            new Stat("horizontal_recoil", GunStats::horizontalRecoil, 350, false, "%.0f", false),
-            new Stat("velocity", GunStats::velocity, 1000, true, "%.0f", true),
-            new Stat("accuracy", GunStats::accuracy, 5, false, "%.2f", true),
-            new Stat("weight", GunStats::weight, 6, false, "%.2f", true),
-            new Stat("noise", GunStats::noise, 100, false, "%.0f", true));
-    private static final Stat CONDITION = new Stat("condition", stats -> 0, 100, true, "%.0f", true);
+    private static final List<Stat<GunStats>> STATS = List.of(
+            new Stat<>("ergonomics", GunStats::ergonomics, 100, true, "%.0f", false),
+            new Stat<>("vertical_recoil", GunStats::verticalRecoil, 150, false, "%.0f", false),
+            new Stat<>("horizontal_recoil", GunStats::horizontalRecoil, 350, false, "%.0f", false),
+            new Stat<>("velocity", GunStats::velocity, 1000, true, "%.0f", true),
+            new Stat<>("accuracy", GunStats::accuracy, 5, false, "%.2f", true),
+            new Stat<>("weight", GunStats::weight, 6, false, "%.2f", true),
+            new Stat<>("noise", GunStats::noise, 100, false, "%.0f", true));
+    private static final Stat<GunStats> CONDITION = new Stat<>("condition", stats -> 0, 100, true, "%.0f", true);
+    private static final Map<GunPart.Slot, List<Stat<PartTree>>> ARMOR_STATS = new EnumMap<>(GunPart.Slot.class);
     private static final int STAT_ROW = 15;
     private static final int CELL = 20;
     private static final int COLUMNS = 13;
@@ -258,7 +263,7 @@ public final class GunsmithScreen extends CoreContainerScreen<GunsmithMenu> impl
         for (int i = 0; i < 36; i++) {
             stacks.add(id(inventory.getItem(i)));
         }
-        boolean worn = tree != null && menu.atBench() && GunItem.state(menu.gun()).wear() > 0;
+        boolean worn = tree != null && menu.atBench() && GunsmithMenu.wear(menu.gun()) > 0;
         State now = new State(tree, selected, placing, stacks, worn);
         if (now.equals(state)) {
             return;
@@ -277,7 +282,7 @@ public final class GunsmithScreen extends CoreContainerScreen<GunsmithMenu> impl
         spot = spot();
         List<Choice> found = new ArrayList<>();
         for (int i = 0; i < 36 && worn && selected == null && placing == null; i++) {
-            if (GunsmithMenu.isCleaningKit(inventory.getItem(i))) {
+            if (GunsmithMenu.isKit(inventory.getItem(i), menu.gun())) {
                 found.add(new Choice(inventory.getItem(i), i, List.of(), tree));
                 break;
             }
@@ -375,13 +380,40 @@ public final class GunsmithScreen extends CoreContainerScreen<GunsmithMenu> impl
         if (preview == null) {
             preview = overSlot(mouseX - panelLeft(), mouseY - panelTop());
         }
-        GunStats now = GunStats.of(tree);
-        GunStats then = preview == null ? now : GunStats.of(preview);
-        for (int i = 0; i < STATS.size(); i++) {
-            stat(canvas, STATS.get(i), now, then, TOP + i * STAT_ROW);
+        int rows;
+        if (menu.gun().getItem() instanceof ArmorItem) {
+            rows = stats(canvas, armorStats(tree), tree, preview == null ? tree : preview);
+        } else {
+            rows = stats(canvas, STATS, GunStats.of(tree), GunStats.of(preview == null ? tree : preview));
         }
-        double condition = GunItem.state(menu.gun()).condition() * 100;
-        number(canvas, CONDITION, condition, cleaning ? Math.min(100, condition + GunsmithMenu.CLEANS * 100) : condition, TOP + STATS.size() * STAT_ROW);
+        double condition = (1 - GunsmithMenu.wear(menu.gun())) * 100;
+        number(canvas, CONDITION, condition, cleaning ? Math.min(100, condition + GunsmithMenu.CLEANS * 100) : condition, TOP + rows * STAT_ROW);
+    }
+
+    /** The level over every place this piece can cover, or for a loose plate every place it is made for. */
+    private static List<Stat<PartTree>> armorStats(PartTree tree) {
+        GunPart part = GunParts.known(tree.part());
+        if (part.worn() == null) {
+            return armorStats(part.guard() == null ? List.of() : List.copyOf(part.guard().zones()));
+        }
+        return ARMOR_STATS.computeIfAbsent(part.worn(), slot -> armorStats(Armor.zones(slot)));
+    }
+
+    private static List<Stat<PartTree>> armorStats(List<Armor.Zone> zones) {
+        List<Stat<PartTree>> out = new ArrayList<>();
+        out.add(new Stat<>("armor", ArmorItem::points, 12, true, "%.0f", false));
+        for (Armor.Zone zone : zones) {
+            out.add(new Stat<>("zone_" + zone.name().toLowerCase(Locale.ROOT), tree -> Armor.level(tree, zone), 5, true, "%.0f", false));
+        }
+        out.add(new Stat<>("weight", ArmorItem::weight, 25, false, "%.2f", true));
+        return List.copyOf(out);
+    }
+
+    private static <T> int stats(Canvas canvas, List<Stat<T>> stats, T now, T then) {
+        for (int i = 0; i < stats.size(); i++) {
+            stat(canvas, stats.get(i), now, then, TOP + i * STAT_ROW);
+        }
+        return stats.size();
     }
 
     /** What the chosen recipe needs, and how much of it is there. */
@@ -421,11 +453,11 @@ public final class GunsmithScreen extends CoreContainerScreen<GunsmithMenu> impl
         return null;
     }
 
-    private static void stat(Canvas canvas, Stat stat, GunStats now, GunStats then, int y) {
+    private static <T> void stat(Canvas canvas, Stat<T> stat, T now, T then, int y) {
         number(canvas, stat, stat.value().applyAsDouble(now), stat.value().applyAsDouble(then), y);
     }
 
-    private static void number(Canvas canvas, Stat stat, double before, double after, int y) {
+    private static void number(Canvas canvas, Stat<?> stat, double before, double after, int y) {
         String number = String.format(Locale.ROOT, stat.format(), after);
         boolean changed = !number.equals(String.format(Locale.ROOT, stat.format(), before));
         // no barrel: nothing to show, and never an improvement

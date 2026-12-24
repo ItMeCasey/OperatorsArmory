@@ -19,7 +19,7 @@ OUTLINE = (17, 17, 22, 255)
 # back to front
 ORDER = ["g12_side", "far laser", "far weapon_light", "far section", "g12_barrel", "m9k_barrel", "iw10_barrel", "iw60_barrel", "ap30_barrel", "shotgun_muzzle", "g12_tube", "iw4_barrel", "zk47_barrel", "m9c_barrel", "r6_barrel", "iw4_mag", "m9k_mag", "iw10_mag", "iw60_box", "ap30_mag", "zk47_mag", "m9c_mag", "iw4_gas", "iw4_tube", "iw4_handle", "muzzle", "zk47_gas_tube", "root", "r6_cylinder", "r6_grip", "g12_top", "ap30_chassis", "ap30_bolt", "ap30_stock", "g12_stock", "m9k_stock", "iw4_grip", "zk47_grip", "iw4_upper", "iw10_upper", "iw60_cover", "m9c_slide", "zk47_cover",
          "iw4_stock", "zk47_stock", "iw4_handguard", "zk47_handguard", "g12_pump", "m9k_handguard", "iw10_handguard", "iw60_handguard", "section", "foregrip", "weapon_light", "pistol_light", "scope", "holo_sight", "micro_dot", "rear_sight", "front_sight", "laser",
-         "near section", "near weapon_light", "near laser", "plate", "item"]
+         "near section", "near weapon_light", "near laser", "plate", "side_plate", "neck_guard", "shoulder_pads", "groin_guard", "pouch", "goggles", "headlamp", "ear_protection", "visor", "face_shield", "neck_flap", "thigh_guards", "knee_guards", "item"]
 _sprites, _nudge = {}, {}
 
 
@@ -113,6 +113,12 @@ def seen(parent, key, child, sc):
 
 
 @cache
+def nearness(parent, key):
+    """How near a socket of a piece of armor is to the viewer, in units. What is nearer is drawn over the rest."""
+    return float(LOOSE[2] @ np.array(socket(parent, key)[0], float))
+
+
+@cache
 def step(parent, key, sc, roll=0):
     """Whole pixels from the parent's origin to the socket."""
     p = look(parent) @ np.array(turned(socket(parent, key)[0], roll), float)
@@ -185,7 +191,7 @@ def fit_alone(name, px):
 def inside(t, sc, at):
     """What is seen of the parts mounted on a piece of armor: pixels, the pixel of the origin in them, and where that goes."""
     out = []
-    for k, sub in t[1].items():
+    for k, sub in sorted(t[1].items(), key=lambda q: nearness(t[0], q[0])):
         d = step(t[0], k, sc); there = (at[0] + d[0], at[1] + d[1])
         out += ([(*s, there)] if (s := seen(t[0], k, sub[0], sc)) else []) + inside(sub, sc, there)
     return out

@@ -30,6 +30,11 @@ class OaApiTest {
         }
 
         @Override
+        public Map<String, Object> wornArmor(String player) {
+            return Map.of();
+        }
+
+        @Override
         public JsonObject file(String folder, String id) {
             return changed.containsKey(id) ? JsonParser.parseString(changed.get(id)).getAsJsonObject() : GunParts.shipped(folder, id);
         }

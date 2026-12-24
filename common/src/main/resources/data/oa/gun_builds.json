@@ -1128,6 +1128,9 @@
     }
   },
   "armor": {
+    "soft_vest": {
+      "part": "oa:soft_vest"
+    },
     "plate_carrier": {
       "part": "oa:plate_carrier",
       "parts": {
@@ -1139,19 +1142,143 @@
         }
       }
     },
-    "plate_carrier_heavy": {
+    "plate_carrier_loaded": {
       "part": "oa:plate_carrier",
+      "parts": {
+        "front": {
+          "part": "oa:plate_ceramic"
+        },
+        "back": {
+          "part": "oa:plate_ceramic"
+        },
+        "sides": {
+          "part": "oa:side_plates_ceramic"
+        },
+        "pouch_1": {
+          "part": "oa:magazine_pouch"
+        },
+        "pouch_2": {
+          "part": "oa:magazine_pouch"
+        },
+        "pouch_3": {
+          "part": "oa:magazine_pouch"
+        },
+        "pouch_4": {
+          "part": "oa:grenade_pouch"
+        }
+      }
+    },
+    "assault_vest": {
+      "part": "oa:assault_vest",
       "parts": {
         "front": {
           "part": "oa:plate_ceramic_heavy"
         },
         "back": {
           "part": "oa:plate_ceramic_heavy"
+        },
+        "sides": {
+          "part": "oa:side_plates_steel"
+        },
+        "neck": {
+          "part": "oa:neck_guard"
+        },
+        "shoulders": {
+          "part": "oa:shoulder_pads"
+        },
+        "groin": {
+          "part": "oa:groin_guard"
+        },
+        "pouch_1": {
+          "part": "oa:magazine_pouch"
+        },
+        "pouch_2": {
+          "part": "oa:magazine_pouch"
+        },
+        "pouch_3": {
+          "part": "oa:shell_pouch"
+        },
+        "pouch_4": {
+          "part": "oa:grenade_pouch"
+        },
+        "pouch_5": {
+          "part": "oa:magazine_pouch"
+        },
+        "pouch_6": {
+          "part": "oa:magazine_pouch"
+        }
+      }
+    },
+    "bump_helmet": {
+      "part": "oa:bump_helmet"
+    },
+    "bump_helmet_night": {
+      "part": "oa:bump_helmet",
+      "parts": {
+        "mount": {
+          "part": "oa:night_vision"
+        },
+        "ears": {
+          "part": "oa:ear_protection"
         }
       }
     },
     "ballistic_helmet": {
       "part": "oa:ballistic_helmet"
+    },
+    "ballistic_helmet_visor": {
+      "part": "oa:ballistic_helmet",
+      "parts": {
+        "mount": {
+          "part": "oa:night_vision"
+        },
+        "lamp": {
+          "part": "oa:headlamp"
+        },
+        "ears": {
+          "part": "oa:ear_protection"
+        },
+        "visor": {
+          "part": "oa:visor"
+        },
+        "nape": {
+          "part": "oa:neck_flap"
+        }
+      }
+    },
+    "heavy_helmet": {
+      "part": "oa:heavy_helmet"
+    },
+    "heavy_helmet_shield": {
+      "part": "oa:heavy_helmet",
+      "parts": {
+        "visor": {
+          "part": "oa:face_shield"
+        },
+        "lamp": {
+          "part": "oa:headlamp"
+        },
+        "ears": {
+          "part": "oa:ear_protection"
+        }
+      }
+    },
+    "combat_trousers": {
+      "part": "oa:combat_trousers"
+    },
+    "combat_trousers_guards": {
+      "part": "oa:combat_trousers",
+      "parts": {
+        "thighs": {
+          "part": "oa:thigh_guards"
+        },
+        "knees": {
+          "part": "oa:knee_guards"
+        }
+      }
+    },
+    "combat_boots": {
+      "part": "oa:combat_boots"
     }
   }
 }

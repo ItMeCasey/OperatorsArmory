@@ -54,6 +54,21 @@ public final class Handling {
         return (weight ? Math.min(.25, stats.weight() * .018) : 0) + (aiming ? .3 : 0);
     }
 
+    /** The share of walking speed that armor of this weight costs. */
+    public static double burden(double kilograms, boolean weight) {
+        return weight ? Math.min(.3, kilograms * .009) : 0;
+    }
+
+    /** Ticks that armor of this weight adds to bringing the gun up. */
+    public static float drawn(double kilograms, boolean weight) {
+        return weight ? (float) Math.min(2, kilograms * .06) : 0;
+    }
+
+    /** From a pouch it goes faster. */
+    public static int fromPouch(int ticks) {
+        return Math.round(ticks * .8F);
+    }
+
     public static int reloadTime(float base, GunStats stats, boolean empty) {
         return Math.round(base * (1.25F - stats.ergonomics() / 200)) + (empty ? 8 : 0);
     }

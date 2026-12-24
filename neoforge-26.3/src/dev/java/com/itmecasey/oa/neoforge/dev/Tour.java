@@ -2,6 +2,10 @@ package com.itmecasey.oa.neoforge.dev;
 
 import com.itmecasey.barelycore.api.client.BarelyCoreClient;
 import com.itmecasey.oa.client.Cases;
+import com.itmecasey.barelycore.api.network.BarelyCorePayloads;
+import com.itmecasey.oa.bench.GearMenu;
+import com.itmecasey.oa.fire.GearPayload;
+import com.itmecasey.oa.item.Pouches;
 import com.itmecasey.oa.GunItem;
 import com.itmecasey.oa.ModContent;
 import com.itmecasey.barelycore.api.network.BarelyCorePayloads;
@@ -677,61 +681,121 @@ public final class Tour {
     private static void armorPlan() {
         List<ItemStack> all = new ArrayList<>();
         GunParts.armor().values().forEach(build -> all.add(ArmorItem.stack(build)));
-        ModContent.items().values().stream().filter(ArmorItem.class::isInstance).forEach(item -> all.add(new ItemStack(item)));
+        ModContent.items().values().stream().filter(ArmorItem.class::isInstance).filter(item -> GunParts.known(Rounds.id(new ItemStack(item))).worn() == null).forEach(item -> all.add(new ItemStack(item)));
+        all.add(new ItemStack(ModContent.items().get("armor_repair_kit")));
+        String[] full = {"ballistic_helmet_visor", "assault_vest", "combat_trousers_guards", "combat_boots"};
         then(200, () -> onServer(player -> {
             player.getInventory().clearContent();
-            for (int i = 0; i < all.size(); i++) {
-                player.getInventory().setItem(9 + i, all.get(i));
+            for (int i = 0; i < Math.min(all.size(), 36); i++) {
+                player.getInventory().setItem((9 + i) % 36, all.get(i));
             }
-            player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, wearing("ballistic_helmet"));
-            player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, wearing("plate_carrier"));
+            dress(player, full);
         }));
         then(10, () -> Minecraft.getInstance().setScreenAndShow(new InventoryScreen(Minecraft.getInstance().player)));
-        for (int s : new int[] {2, 4, 8}) {
+        for (int s : new int[] {4, 8}) {
             then(5, () -> scale(s));
             shot(25, "armor_slots_" + s);
         }
         then(1, () -> {
             InventoryScreen open = (InventoryScreen) Minecraft.getInstance().gui.screen();
-            hover((open.width - 176) / 2 + 16, (open.height - 166) / 2 + 92);
+            hover((open.width - 176) / 2 + 16 + 18 * 3, (open.height - 166) / 2 + 92);
         });
         shot(10, "armor_tip");
         then(5, () -> {
             Minecraft.getInstance().setScreenAndShow(null);
             scale(4);
+            onServer(player -> {
+                Pouches.Pouch first = Pouches.all(player).getFirst();
+                Pouches.set(player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.CHEST), first, 0, Rounds.full("oa:iw4_magazine", "oa:round_556_ap"));
+                GearMenu.open(player);
+            });
+        });
+        shot(30, "armor_gear");
+        then(1, () -> scale(8));
+        shot(15, "armor_gear_8");
+        then(5, () -> {
+            Minecraft.getInstance().player.closeContainer();
+            scale(4);
             onServer(player -> player.getInventory().clearContent());
             ItemStack rifle = GunItem.stack(GunParts.builds().get("iw4"));
-            float[] turns = {0, 40, 90, 140, 180};
-            for (int i = 0; i < turns.length; i++) {
-                model(3 - i * 1.25, 3.6, turns[i], false, ItemStack.EMPTY, wearing("ballistic_helmet"), wearing("plate_carrier"));
+            String[][] sets = {{"ballistic_helmet", "soft_vest", "combat_trousers", "combat_boots"}, {"bump_helmet_night", "plate_carrier_loaded", "combat_trousers", "combat_boots"}, full,
+                    {"heavy_helmet_shield", "assault_vest", "combat_trousers_guards", "combat_boots"}};
+            for (int i = 0; i < sets.length; i++) {
+                for (int back = 0; back < 2; back++) {
+                    model(4 - i * 1.4 - back * 6.5, 3.6, 25 + back * 150, false, back == 0 && i % 2 == 1 ? rifle : ItemStack.EMPTY, java.util.Arrays.stream(sets[i]).map(Tour::wearing).toArray(ItemStack[]::new));
+                }
             }
-            model(-7, 3.6, 25, false, rifle, wearing("ballistic_helmet"), wearing("plate_carrier"));
-            model(-8.5, 3.6, 25, true, rifle, wearing("ballistic_helmet"), wearing("plate_carrier"));
-            model(-10, 3.6, 205, true, rifle, wearing("ballistic_helmet"), wearing("plate_carrier"));
-            String[] plates = {"plate_steel", "plate_poly", "plate_ceramic", "plate_ceramic_heavy"};
-            for (int i = 0; i < 4; i++) {
-                PartTree build = new PartTree("oa:plate_carrier", java.util.Map.of("front", new PartTree("oa:" + plates[i])));
-                model(10.5 - i * 1.2, 3.6, 25, false, ItemStack.EMPTY, ArmorItem.stack(build));
-            }
+            ItemStack down = wearing("bump_helmet_night");
+            down.set(ModContent.GOGGLES, true);
+            model(-10, 3.6, 25, false, ItemStack.EMPTY, down, wearing("soft_vest"));
+            model(-11.2, 3.6, 90, false, ItemStack.EMPTY, down, wearing("soft_vest"));
+            model(-12.5, 3.6, 40, true, rifle, wearing(full[0]), wearing(full[1]), wearing(full[2]), wearing(full[3]));
         });
-        String[][] looks = {{"worn", "0.5", "0.2"}, {"close", "2.4", "1.6"}, {"back", "-1.6", "1.6"}, {"gun", "-8.5", "0.8"}, {"plates", "8.7", "1.0"}};
+        String[][] looks = {{"sets", "1.9", "-0.2"}, {"sets_back", "-4.6", "-0.2"}, {"set_1", "3.3", "1.5"}, {"set_2", "0.5", "1.5"}, {"goggles", "-11.2", "1.2"}};
         for (String[] look : looks) {
             then(15, () -> command("tp @s " + look[1] + " " + (g - .2) + " " + look[2] + " 0 3"));
             shot(20, "armor_" + look[0]);
         }
+        // walking, so that the legs swing
         then(5, () -> {
-            command("tp @s 0.5 " + g + " -2.5 200 0");
+            command("tp @s 0.5 " + g + " -6 180 0");
+            onServer(player -> {
+                dress(player, full);
+                player.getInventory().setItem(player.getInventory().getSelectedSlot(), GunItem.stack(GunParts.builds().get("iw4")));
+            });
             Minecraft.getInstance().options.setCameraType(CameraType.THIRD_PERSON_FRONT);
         });
-        then(1, () -> onServer(player -> {
-            player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, wearing("ballistic_helmet"));
-            player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, wearing("plate_carrier"));
-        }));
         shot(20, "armor_player");
-        then(1, () -> onServer(player -> player.getInventory().setItem(player.getInventory().getSelectedSlot(), GunItem.stack(GunParts.builds().get("iw4")))));
-        shot(20, "armor_player_gun");
-        then(5, () -> Minecraft.getInstance().options.setCameraType(CameraType.FIRST_PERSON));
-        shot(20, "armor_first");
+        then(1, () -> Minecraft.getInstance().options.keyUp.setDown(true));
+        for (int i = 0; i < 3; i++) {
+            shot(7, "armor_walk_" + i);
+        }
+        then(1, () -> Minecraft.getInstance().options.keyUp.setDown(false));
+        then(5, () -> {
+            Minecraft.getInstance().options.setCameraType(CameraType.FIRST_PERSON);
+            command("time set midnight");
+            command("tp @s 0.5 " + g + " -2 0 5");
+        });
+        shot(40, "armor_night_before");
+        then(1, () -> BarelyCorePayloads.sendToServer(new GearPayload(GearPayload.HEADLAMP)));
+        shot(30, "armor_night_lamp");
+        then(1, () -> {
+            BarelyCorePayloads.sendToServer(new GearPayload(GearPayload.HEADLAMP));
+            BarelyCorePayloads.sendToServer(new GearPayload(GearPayload.GOGGLES));
+        });
+        shot(30, "armor_night_goggles");
+        BlockPos pos = new BlockPos(20, g, 5);
+        then(5, () -> {
+            command("time set noon");
+            onServer(player -> {
+                player.getInventory().clearContent();
+                for (int x = 0; x < 4; x += 3) {
+                    var state = ModContent.BENCH.defaultBlockState();
+                    player.level().setBlockAndUpdate(pos.east(x), state);
+                    ModContent.BENCH.setPlacedBy(player.level(), pos.east(x), state, player, ItemStack.EMPTY);
+                    ((GunsmithWorkbenchBlockEntity) player.level().getBlockEntity(pos.east(x))).container().setItem(0, wearing(x == 0 ? "assault_vest" : "ballistic_helmet_visor"));
+                }
+                String[] parts = {"plate_steel", "plate_poly", "neck_guard", "magazine_pouch", "grenade_pouch", "armor_repair_kit"};
+                for (int i = 0; i < parts.length; i++) {
+                    player.getInventory().setItem(i, new ItemStack(ModContent.items().get(parts[i])));
+                }
+                player.getInventory().setSelectedSlot(8);
+            });
+            command("tp @s 21.5 " + (g + 1) + " 2.6 0 38");
+        });
+        shot(40, "armor_bench");
+        for (int x = 0; x < 4; x += 3) {
+            int at = x;
+            then(5, () -> onServer(player -> GunsmithMenu.openBench(player, (GunsmithWorkbenchBlockEntity) player.level().getBlockEntity(pos.east(at)))));
+            shot(30, "armor_bench_screen_" + at);
+        }
+    }
+
+    private static void dress(ServerPlayer player, String... builds) {
+        for (String build : builds) {
+            ItemStack piece = wearing(build);
+            player.setItemSlot(piece.get(net.minecraft.core.component.DataComponents.EQUIPPABLE).slot(), piece);
+        }
     }
 
     private static void grenadesPlan() {
@@ -877,14 +941,20 @@ public final class Tour {
             command("tp @s 1 " + g + " 2 0 35");
         });
         shot(60, "look_at");
-        ItemStack[] asked = {new ItemStack(ModContent.items().get("round_556_ap")), new ItemStack(ModContent.items().get("zk47_receiver")), loaded("iw4"), new ItemStack(ModContent.BENCH), new ItemStack(ModContent.items().get("cleaning_kit")), new ItemStack(net.minecraft.world.item.Items.CHEST)};
-        String[] names = {"round", "receiver", "gun", "bench_uses", "kit_uses", "chest_uses"};
+        then(1, () -> onServer(player -> {
+            ItemStack vest = wearing("assault_vest");
+            ArmorItem.wearDown(vest, List.of("front"), .4);
+            ((GunsmithWorkbenchBlockEntity) player.level().getBlockEntity(pos)).container().setItem(0, vest);
+        }));
+        shot(40, "look_at_armor");
+        ItemStack[] asked = {new ItemStack(ModContent.items().get("round_556_ap")), new ItemStack(ModContent.items().get("zk47_receiver")), loaded("iw4"), new ItemStack(ModContent.BENCH), new ItemStack(ModContent.items().get("cleaning_kit")), new ItemStack(net.minecraft.world.item.Items.CHEST), new ItemStack(ModContent.items().get("armor_repair_kit")), wearing("assault_vest")};
+        String[] names = {"round", "receiver", "gun", "bench_uses", "kit_uses", "chest_uses", "repair_uses", "vest"};
         for (int i = 0; i < asked.length; i++) {
             int n = i;
             then(10, () -> Minecraft.getInstance().setScreenAndShow(new InventoryScreen(Minecraft.getInstance().player)));
             then(20, () -> {
                 System.out.println("OA-TOUR viewer " + (GuideScreen.viewer != null) + " pages " + com.itmecasey.oa.recipe.Pages.all().size());
-                GuideScreen.viewer.accept(asked[n], n >= 3);
+                GuideScreen.viewer.accept(asked[n], n >= 3 && n < 7);
             });
             shot(30, "viewer_" + names[i]);
             then(5, () -> Minecraft.getInstance().setScreenAndShow(null));

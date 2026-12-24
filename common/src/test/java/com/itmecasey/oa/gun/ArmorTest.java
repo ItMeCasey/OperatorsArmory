@@ -110,6 +110,30 @@ class ArmorTest {
     }
 
     @Test
+    void everyPieceCoversOnlyPlacesOfItsSlot() {
+        GunParts.armor().forEach((name, build) -> {
+            GunPart.Slot slot = GunParts.known(build.part()).worn();
+            for (GunParts.Placed placed : GunParts.place(build)) {
+                GunPart.Guard guard = GunParts.known(placed.part()).guard();
+                if (guard != null && !GunParts.known(placed.part()).id().equals("oa:shoulder_pads")) {
+                    assertTrue(Armor.zones(slot).containsAll(guard.zones()), name + " " + placed.part() + " " + guard.zones());
+                }
+            }
+        });
+    }
+
+    @Test
+    void theHeaviestSetIsSlowButNotStuck() {
+        double heavy = 0;
+        for (String name : List.of("assault_vest", "heavy_helmet_shield", "combat_trousers_guards", "combat_boots")) {
+            heavy += GunParts.place(GunParts.armor().get(name)).stream().mapToDouble(p -> GunParts.known(p.part()).stat("weight")).sum();
+        }
+        assertTrue(Handling.burden(heavy, true) > .15 && Handling.burden(heavy, true) <= .3, heavy + " kg");
+        assertEquals(0, Handling.burden(heavy, false));
+        assertEquals(80, Handling.fromPouch(100));
+    }
+
+    @Test
     void blastsAreHeldOffByLevel() {
         assertEquals(1, Armor.blast(0, 0));
         assertTrue(Armor.blast(5, 3) < Armor.blast(2, 2) && Armor.blast(2, 2) < 1);
