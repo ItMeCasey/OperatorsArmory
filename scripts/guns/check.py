@@ -55,9 +55,10 @@ def clash(a, ar, c, cr, d):
     return _seen[key]
 
 
-def clipping(t):
+def clipping(t, added=None):
+    """Which parts of a gun run into each other. added: only look at this last part, when the rest is known to be clear."""
     rows, hit = assemble(t), set()
-    for r, q in itertools.combinations(rows, 2):
+    for r, q in itertools.combinations(rows, 2) if added is None else ((r, added) for r in rows):
         if q[3] == r[0] or r[3] == q[0] or q[1] in PARTS[r[0]].get("encloses", ()) or r[1] in PARTS[q[0]].get("encloses", ()):
             continue
         if clash(r[0], r[5], q[0], q[5], np.array(q[2], float) - np.array(r[2], float)):
@@ -100,11 +101,9 @@ def exists(t):
 
 def bare(gun):
     """The guns that extra parts are tried on: every rail there is, with nothing on it."""
-    if gun in CHOICES:
-        make, choices = CHOICES[gun]
-        out = [strip(make(**{k: v[min(i, len(v) - 1)] for k, v in choices.items()})) for i in range(max(map(len, choices.values())))]
-        return [t for i, t in enumerate(out) if t not in out[:i]]
-    return {"iw4": [iw4("short", "slotted", "adjustable", None, None, None), iw4("long", "quad", "fixed", None, None, None)], "zk47": [zk47("wood", "zk47_cover"), zk47("rail", "zk47_cover_rail", "folding")], "m9c": [m9c()]}[gun]
+    make, choices = CHOICES[gun]
+    out = [strip(make(**{k: v[min(i, len(v) - 1)] for k, v in choices.items()})) for i in range(max(map(len, choices.values())))]
+    return [t for i, t in enumerate(out) if t not in out[:i]]
 
 
 @functools.cache
@@ -119,13 +118,17 @@ def moved(gun):
                 keys = [k for k, parent in at.items() if fits(parent, k, f"rail_section_{size}")]
                 bases += [put(base, (*side[:-1], keys[(len(keys) - 1) // 2]), (f"rail_section_{size}", {}))] if keys else []
     for base in bases:
+        assert not clipping(base), (base, clipping(base))
+        where = {r[0]: r[2] for r in assemble(base)}  # a bare gun has each part once
         for path, parent, roll, on in list(spots(base)):
             if "@" not in path[-1] or on:
                 continue
             for child in PARTS:
                 if fits(parent, path[-1], child, roll):
                     t = put(base, path, (child, {}))
-                    if not clipping(t):
+                    point, kind, _ = socket(parent, path[-1])
+                    row = (child, kind, tuple(p + q for p, q in zip(where[parent], turned(point, roll))), parent, path[-1], (roll + spin(parent, path[-1], child)) % 360)
+                    if not clipping(base, row):
                         out.append(t); used.add((parent, path[-1].split("@")[0], child))
     return out, used
 
@@ -153,8 +156,8 @@ def combined(make, choices):
     return out
 
 
-def builds(gun):
-    """Combinations of parts for one gun."""
+def builds(gun, extra=True):
+    """Combinations of parts for one gun. The first three guns also have every combination of their first parts."""
     muzzles, under = ("iw4_brake", "zk47_brake", "suppressor"), (None, "foregrip", "weapon_light")
     optics = (None, "holo_sight", "scope", "micro_dot")
     out = []
@@ -166,10 +169,9 @@ def builds(gun):
             out += [zk47(hg, "zk47_cover_rail", stock, muzzle, o, u) for o in optics]
     elif gun == "m9c":
         out = [m9c(*c) for c in itertools.product((None, "micro_dot"), (None, *muzzles), (None, "pistol_light"))]
-    else:
-        out = combined(*CHOICES[gun])
+    out += combined(*CHOICES[gun])
     out += [t for t in SAMPLES.values() if PARTS.get(t[0], {}).get("gun") == gun]
-    return [t for t in out if exists(t)] + moved(gun)[0]
+    return [t for t in out if exists(t)] + (moved(gun)[0] if extra else [])
 
 
 def guns():
@@ -178,11 +180,12 @@ def guns():
 
 def test(gun):
     """How many builds a gun has, which parts run into each other, and which part was seen on which rail."""
-    hits, every = {}, builds(gun)
+    hits, every = {}, builds(gun, False)
     for t in every:
         for h in clipping(t):
             hits[h] = hits.get(h, 0) + 1
-    return len(every), hits, moved(gun)[1]
+    out, used = moved(gun)
+    return len(every) + len(out), hits, used
 
 
 if __name__ == "__main__":

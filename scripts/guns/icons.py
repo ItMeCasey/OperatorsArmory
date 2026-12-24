@@ -123,14 +123,16 @@ def icon(t, sc, root, px):
 
 
 def loose(m):
-    """True when the gun is not one connected piece."""
-    m = np.pad(m, 1); seen = np.zeros_like(m); seen[tuple(np.argwhere(m)[0])] = True
+    """True when the gun is not one connected piece. Spreads from one pixel, a whole row or column of touching pixels at a time."""
+    m = np.pad(m, 1); down = m.T
+    rows, columns = np.cumsum(~m).reshape(m.shape), np.cumsum(~down).reshape(down.shape)  # the same number along a run of pixels
+    seen = np.zeros_like(m); seen[tuple(np.argwhere(m)[0])] = True
     while True:
-        g = seen.copy(); g[1:] |= seen[:-1]; g[:-1] |= seen[1:]
-        h = g.copy(); h[:, 1:] |= g[:, :-1]; h[:, :-1] |= g[:, 1:]; h &= m
-        if (h == seen).all():
-            return not (h == m).all()
-        seen = h
+        g = (np.bincount(rows[seen], minlength=rows[-1, -1] + 1) > 0)[rows] & m
+        h = (np.bincount(columns[g.T], minlength=columns[-1, -1] + 1) > 0)[columns] & down
+        if (h.T == seen).all():
+            return not (seen == m).all()
+        seen = h.T
 
 
 def by_gun():
@@ -138,22 +140,36 @@ def by_gun():
     return {gun: builds(gun) for gun in guns()}
 
 
-def test(job):
+def fitted(job):
+    """The zoom of one gun, and how many builds there are to look at."""
     gun, px = job
     from check import builds
-    trees = builds(gun); sc, root = fit(trees, px)
-    return gun, len(trees), (sc, root), sum(loose(icon(t, sc, root, px)[1]) for t in trees)
+    trees = builds(gun)
+    return gun, len(trees), fit(trees, px)
+
+
+PIECES = 8
+
+
+def test(job):
+    """How many icons in every eighth build of a gun have a loose piece."""
+    gun, px, (sc, root), i = job
+    from check import builds
+    return gun, sum(loose(icon(t, sc, root, px)[1]) for t in builds(gun)[i::PIECES])
 
 
 if __name__ == "__main__":  # python icons.py px [out.png [gun ...]]
     from concurrent.futures import ProcessPoolExecutor
 
     from check import guns
-    px, bad, fits, only = int(sys.argv[1]), 0, {}, sys.argv[3:] or guns()
-    with ProcessPoolExecutor(min(6, len(only))) as ex:
-        for gun, count, fits[gun], n in ex.map(test, [(g, px) for g in only]):
-            bad += n
-            print(f"{px} px {gun}: {count} icons at {fits[gun][0]:.2f} px per unit, {n} with a loose piece", flush=True)
+    px, only = int(sys.argv[1]), sys.argv[3:] or guns()
+    with ProcessPoolExecutor(8) as ex:
+        found = {gun: (count, zoom) for gun, count, zoom in ex.map(fitted, [(g, px) for g in only])}
+        fits, bad = {g: z for g, (_, z) in found.items()}, dict.fromkeys(only, 0)
+        for gun, n in ex.map(test, [(g, px, fits[g], i) for g in sorted(only, key=lambda g: -found[g][0]) for i in range(PIECES)]):
+            bad[gun] += n
+    for gun, (count, (sc, _)) in found.items():
+        print(f"{px} px {gun}: {count} icons at {sc:.2f} px per unit, {bad[gun]} with a loose piece", flush=True)
     if len(sys.argv) > 2:
         from PIL import Image
         shown = [t for t in SAMPLES.values() if PARTS[t[0]]["gun"] in only]
@@ -162,4 +178,4 @@ if __name__ == "__main__":  # python icons.py px [out.png [gun ...]]
             im = Image.fromarray(icon(t, *fits[PARTS[t[0]]["gun"]], px)[0]).resize((256, 256), Image.NEAREST if px in (32, 64, 128) else Image.BOX)
             sheet.alpha_composite(im, (i % 6 * 266 + 5, i // 6 * 266 + 5))
         sheet.save(sys.argv[2])
-    sys.exit(bad > 0)
+    sys.exit(any(bad.values()))

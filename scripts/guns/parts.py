@@ -350,7 +350,7 @@ part("g12_top_rail", "Garrison G-12 Receiver Rail", "g12_top", [b(.5, -.1, .3, -
 part("g12_shell_carrier", "Garrison G-12 Shell Carrier", "g12_side", [
     b(.06, -.75, .75, -3.3, 3.3, "gun2", x=-.03), b(.2, -.45, .25, -3.3, 3.3, "poly", x=-.24), *[q for i in range(6) for q in (b(.2, -.8, 1.5, -3.1 + 1.06 * i, -2.3 + 1.06 * i, "red2", x=-.36), b(.22, -1.3, -.75, -3.14 + 1.06 * i, -2.26 + 1.06 * i, "brass", x=-.36))]])
 part("choke_breacher", "HushTech Breacher Choke", "shotgun_muzzle", [
-    *tube(.74, -2.6, 0, "gun2"), *tube(.8, -.6, -.2, "gun"), *[r for z in (-1.0, -1.7) for r in s(.62, .14, -.4, .4, z - .3, z, "black")], *[b(.16, y, y + .4, -3.1, -2.5, "gun2", x=x) for x in (-.42, .42) for y in (-.88, -.2, .48)], *tube(.45, -2.64, -2.5, "black")])
+    *tube(.74, -2.6, 0, "gun2"), *tube(.8, -.6, -.2, "gun"), *[r for z in (-1.0, -1.7) for r in s(.74 * .73, .14, -.4, .4, z - .3, z, "black")], *[b(.16, y, y + .4, -3.1, -2.5, "gun2", x=x) for x in (-.42, .42) for y in (-.88, -.2, .48)], *tube(.45, -2.64, -2.5, "black")])
 part("suppressor_shotgun", "HushTech Shotgun Suppressor", "shotgun_muzzle", [
     *tube(.76, -1.0, 0, "gun2"), b(.78, -.95, 1.75, -11.5, -.8, "dark"), b(.82, -1.0, 1.8, -1.8, -.9, "gun2"), b(.82, -1.0, 1.8, -11.6, -10.8, "gun2"), *[b(.8, -.98, 1.78, z, z + .3, "gun") for z in (-8.6, -6.3, -4.0)], *tube(.42, -11.64, -11.4, "black"),
     b(.09, 1.75, 2.1, -11.3, -10.9, "gun2")])
@@ -586,6 +586,89 @@ r6_grip("r6_grip_wood", "Marek R6 Wood Grip", "wood", "wood2", (-4.5, -3.9, -3.3
 r6_grip("r6_grip_rubber", "MagCore R6 Rubber Grip", "poly", "poly2", (-4.6, -4.2, -3.8, -3.4, -3.0, -2.6, -2.2))
 
 
+# ================================================================= more attachments
+def flat(r):
+    """The half width to give s() so that its plates lie on a tube of this radius."""
+    return r * .92 * 1.35 / 1.7
+
+
+part("flash_hider", "HushTech Flash Hider", "muzzle", [
+    *tube(.56, -1.2, 0, "gun2"), *tube(.62, -.5, -.2, "gun"), *[b(.13, y - .19, y + .19, -2.9, -1.1, "gun2", x=x) for x in (-.3, .3) for y in (-.46, .46)], *tube(.34, -1.35, -1.1, "black"), *tube(.5, -1.75, -1.6, "gun")])
+part("compensator", "HushTech Compensator", "muzzle", [
+    *tube(.74, -3.6, -.5, "gun2"), *tube(.6, -.7, 0, "gun2"), *tube(.8, -.9, -.5, "gun"), *tube(.78, -3.7, -3.3, "gun"), *[r for z in (-3.1, -2.35, -1.6) for r in s(flat(.74), .06, -.5, .5, z, z + .42, "black")], *[b(.28, .88, .96, z, z + .42, "black") for z in (-3.1, -2.35, -1.6)], *tube(.32, -3.74, -3.6, "black")])
+part("suppressor_compact", "HushTech Compact Suppressor", "muzzle", [
+    *tube(.78, -4.7, -.7, "dark"), *tube(.72, -1.0, 0, "gun2"), *tube(.84, -1.5, -.8, "gun2"), *tube(.83, -4.9, -4.3, "gun2"), *[q for z in (-3.7, -3.0, -2.3) for q in tube(.81, z, z + .3, "gun")], *tube(.36, -4.94, -4.8, "black")])
+
+
+def leg(side):
+    """A bipod leg, swung out to the side."""
+    x, y = side * .42, -.95
+    def seg(w, y0, y1, z0, z1, m):
+        return dict(a=(x - w, y0, z0), b=(x + w, y1, z1), m=m, rot=("z", side * 17, (x, y, 0)), tube=(x, y))
+    return [seg(.3, -4.6, -.6, -.36, .36, "gun"), seg(.22, -7.2, -4.4, -.26, .26, "steel"), seg(.34, -4.9, -4.4, -.42, .42, "gun2"), seg(.36, -7.7, -7.0, -.5, .5, "black")]
+
+
+part("bipod", "Apex Bipod", "rail_under", [
+    b(.58, -.45, .05, -1.2, 1.2, "gun2"), b(.72, -1.25, -.4, -.8, .8, "gun"), b(.4, -1.45, -.6, -1.0, 1.0, "gun2"), *s(.72, .1, -1.0, -.7, -.2, .2, "steel"), *leg(1), *leg(-1)], mount="down", grip=(-1.2, 1.2), like="foregrip")
+part("angled_grip", "MagCore Angled Grip", "rail_under", [
+    b(.58, -.45, .05, -1.8, 1.8, "poly2"), b(.52, -1.5, -.3, -2.2, 2.2, "poly", (-22, -.4, -2.0)), b(.5, -2.9, -.4, .9, 1.9, "poly"), b(.55, -1.65, -1.35, -1.6, 1.9, "poly2", (-22, -.4, -2.0)), *[b(.54, -1.3, -.7, z, z + .25, "poly2", (-22, -.4, -2.0)) for z in (-.9, -.2, .5, 1.2)]],
+    mount="down", grip=(-1.8, 1.8), like="foregrip")
+part("stubby_grip", "MagCore Stubby Grip", "rail_under", [
+    b(.58, -.45, .05, -1.1, 1.1, "poly2"), b(.5, -2.9, -.3, -.8, .8, "poly"), b(.44, -2.8, -.4, -.92, .92, "poly"), *[b(.55, y, y + .24, -.98, .98, "poly2") for y in (-2.45, -1.85, -1.25)], b(.58, -3.15, -2.8, -.98, .98, "black")], mount="down", grip=(-1.1, 1.1), like="foregrip")
+part("tube_dot", "ClearLine Tube Red Dot", "rail_top", [
+    b(.68, 0, .4, -1.4, 1.4, "gun2"), b(.46, .3, 1.25, -1.1, 1.1, "gun"), b(.72, 1.05, 1.35, -2.4, 2.0, "gun"), b(.72, 3.1, 3.4, -2.4, 2.0, "gun"), *[b(.09, 1.2, 3.25, -2.4, 2.0, "gun", x=x) for x in (-.66, .66)],
+    *[q for z in (-2.6, 1.6) for q in (b(.8, .98, 1.3, z, z + .6, "gun2"), b(.8, 3.15, 3.47, z, z + .6, "gun2"), b(.1, 1.0, 3.45, z, z + .6, "gun2", x=.72), b(.1, 1.0, 3.45, z, z + .6, "gun2", x=-.72))],
+    b(.62, 1.3, 3.15, -2.1, -2.0, "glass"), b(.62, 1.3, 3.15, 1.5, 1.6, "glass"), b(.035, 2.17, 2.29, 1.44, 1.46, "red"), *s(.75, .3, 1.8, 2.7, -.6, .4, "gun2", "r"), *s(.75, .38, 2.0, 2.5, -.35, .15, "steel", "r"), b(.34, 3.35, 3.75, -.5, .3, "gun2"), *s(.68, .24, .05, .3, -.5, .5, "steel", "l")],
+    aim=(0, 2.23, 1.45), mount="up", grip=(-1.4, 1.4), like="holo_sight")
+part("prism_scope", "ClearLine 4x Prism Scope", "rail_top", [
+    b(.68, 0, .4, -2.0, 2.0, "gun2"), b(.5, .3, 1.1, -1.7, 1.7, "gun"), b(.74, .9, 2.9, -1.5, 2.0, "gun"), b(.6, 2.8, 3.1, -1.3, 1.8, "gun"), *tube(.92, -4.4, -1.3, "gun", 1.95), *tube(1.02, -4.6, -3.9, "gun2", 1.95), *tube(.8, 1.8, 3.4, "gun2", 1.95), *tube(.86, 3.1, 3.7, "gun", 1.95),
+    b(.2, 3.05, 3.25, -3.4, .8, "gun2"), b(.1, 3.2, 3.32, -3.2, .6, "red2"), *s(.74, .24, 1.6, 2.4, -.4, .4, "gun2", "r"), b(.3, 3.05, 3.5, 1.0, 1.6, "gun2"), *s(.74, .06, 1.1, 1.4, -1.2, 1.6, "gun2"), b(.52, 1.1, 2.8, -4.63, -4.6, "lens"), b(.42, 1.25, 2.65, 3.7, 3.73, "lens"),
+    *s(.68, .24, .05, .3, -.5, .5, "steel", "l")], aim=(0, 1.95, 3.7), zoom=4, mount="up", grip=(-2.0, 2.0), like="scope")
+part("long_scope", "ClearLine 4-16x Scope", "rail_top", [
+    b(.68, 0, .35, -3.0, 3.0, "gun2"), b(.42, .25, 1.7, -2.6, -1.7, "gun2"), b(.42, .25, 1.7, 1.7, 2.6, "gun2"), *tube(.84, -2.7, -1.6, "gun2", 2.4), *tube(.84, 1.6, 2.7, "gun2", 2.4), *tube(.64, -6.6, 6.0, "gun", 2.4),
+    *tube(.86, -7.4, -6.3, "gun", 2.4), *tube(1.1, -11.4, -7.2, "gun", 2.4), *tube(1.16, -11.6, -10.9, "gun2", 2.4), *tube(1.14, -8.0, -7.6, "gun2", 2.4), *tube(.86, 5.0, 8.6, "gun", 2.4), *tube(.95, 5.4, 6.5, "gun2", 2.4), *tube(.92, 8.2, 8.9, "gun2", 2.4),
+    *tube(.76, -.7, .7, "gun2", 2.4), b(.46, 3.1, 4.0, -.5, .5, "gun2"), b(.4, 3.9, 4.3, -.42, .42, "gun"), b(.34, 1.95, 2.85, -.5, .5, "gun2", x=.86), b(.34, 1.95, 2.85, -.5, .5, "gun2", x=-.86), b(.1, 3.3, 3.8, 5.8, 6.1, "steel"),
+    b(.78, 1.2, 3.6, -11.63, -11.6, "lens"), b(.6, 1.45, 3.35, 8.9, 8.93, "lens"), *s(.68, .22, .04, .3, -2.4, -1.6, "steel", "l"), *s(.68, .22, .04, .3, 1.6, 2.4, "steel", "l")], aim=(0, 2.4, 8.9), zoom=16, mount="up", grip=(-3.0, 3.0), like="scope")
+part("magnifier", "ClearLine Flip Magnifier", "rail_top", [
+    b(.68, 0, .4, -1.2, 1.2, "gun2"), b(.4, .3, 1.3, -.7, .7, "gun"), *s(.5, .3, .2, 1.5, -.8, .8, "gun2", "r"), *s(.5, .38, .5, .9, -1.0, 1.0, "steel", "r"), *tube(.84, -1.9, 1.7, "gun", 2.26), *tube(.94, -2.3, -1.6, "gun2", 2.26), *tube(.94, 1.4, 2.1, "gun2", 2.26), *tube(.9, -.4, .4, "gun2", 2.26),
+    b(.5, 1.4, 3.1, -2.33, -2.3, "lens"), b(.5, 1.4, 3.1, 2.1, 2.13, "lens")], aim=(0, 2.26, 2.1), mount="up", grip=(-1.2, 1.2), like="scope")
+for _color, (_name, _light) in LASERS.items():
+    part(f"pistol_{_name}", f"Beacon Compact {_color.title()} Laser", "pistol_rail", [
+        b(.5, -.3, .05, -1.2, 1.2, "gun2"), b(.64, -1.4, -.25, -1.6, 1.1, "tan"), b(.5, -1.6, -1.3, -1.4, .9, "tan2"), b(.36, -1.25, -.45, -1.8, -1.5, "tan2"), b(.2, -1.05, -.65, -1.84, -1.75, f"beam_{_color}"), *s(.64, .06, -1.05, -.6, -1.1, .2, f"mark_{_color}"), b(.46, -1.15, -.5, 1.0, 1.35, "black"), *s(.64, .08, -.5, -.3, .4, .8, "steel")],
+        mount="down", grip=(-.4, .4), beam=_light, like="pistol_light")
+part("pistol_combo", "Beacon Light and Laser Combo", "pistol_rail", [
+    b(.5, -.3, .05, -1.4, 1.4, "gun2"), b(.7, -1.75, -.25, -1.5, 1.3, "tan"), *tube(.74, -2.6, -1.4, "tan2", -1.0), *tube(.56, -2.64, -2.5, "lamp", -1.0), b(.5, -2.6, -1.7, -2.3, .9, "tan"), b(.42, -2.45, -1.85, -2.5, -2.2, "tan2"), b(.18, -2.32, -1.98, -2.54, -2.45, "beam_red"),
+    *s(.5, .06, -2.4, -2.05, -1.5, -.3, "mark_red"), *s(.7, .06, -1.3, -.6, -.9, .5, "tan2"), b(.5, -1.5, -.5, 1.2, 1.6, "black"), *s(.7, .1, -.55, -.3, -.2, .2, "steel")], mount="down", grip=(-.4, .4), beam=LASERS["red"][1], like="pistol_light")
+
+part("iw4_magazine_short", "MagCore IW-4 20-Round Magazine", "iw4_mag", [
+    b(.56, -2.4, 1.7, -1.7, 1.7, "poly"), b(.54, -5.0, -2.2, -1.7, 1.7, "poly", (-8, -2.3, 1.7)), *s(.55, .08, -4.7, -.6, -1.2, -.85, "poly2", tilt=(-6, -2.3, 1.7)), *s(.55, .08, -4.7, -.6, .75, 1.1, "poly2", tilt=(-6, -2.3, 1.7)),
+    *[b(.6, y, y + .26, -1.62, 1.62, "poly2", (-8, -2.3, 1.7)) for y in (-3.2, -4.1)], b(.66, -5.5, -4.8, -1.95, 1.85, "poly2", (-8, -2.3, 1.7)), b(.3, 1.6, 1.95, -1.5, 1.2, "brass"), b(.2, 1.65, 2.0, -1.7, -1.3, "copper")])
+
+
+def drum(name, title, slot, m, m2, neck, depth, y, r):
+    """A drum magazine: crossed slabs around a hub, with ribs from the hub out."""
+    e = [b(neck[0], y + r - 1.2, neck[1], -depth, depth, m), b(1.0, y - r * .72, y + r * .72, -r, r, m), b(.98, y - r, y + r, -r * .72, r * .72, m), b(1.04, y - r * .86, y + r * .86, -r * .86, r * .86, m),
+         *s(1.04, .08, y - r * .6, y + r * .6, -r * .6, r * .6, m2), *s(1.12, .1, y - r * .42, y + r * .42, -r * .42, r * .42, m), *s(1.22, .08, y - .55, y + .55, -.55, .55, "steel"),
+         *s(1.04, .12, y - r * .8, y + r * .8, -.18, .18, m2), *s(1.04, .12, y - .18, y + .18, -r * .8, r * .8, m2), b(neck[0] + .05, y + r - .1, y + r + .35, -depth - .06, depth + .06, m2), b(neck[0] * .55, neck[1] - .1, neck[1] + .28, -depth + .2, depth - .5, "brass"), b(neck[0] * .36, neck[1] - .05, neck[1] + .3, -depth, -depth + .4, "copper")]
+    part(name, title, slot, e)
+
+
+drum("iw4_drum", "MagCore IW-4 60-Round Drum", "iw4_mag", "poly", "poly2", (.56, 1.7), 1.7, -4.9, 3.3)
+drum("zk47_drum", "Zarya ZK-47 75-Round Drum", "zk47_mag", "gun", "gun2", (.62, 1.3), 2.1, -5.2, 3.8)
+part("m9c_magazine_long", "Marek M9C 33-Round Magazine", "m9c_mag", [
+    b(.46, -4.6, 4.9, -.95, .95, "gun2", (17, 0, 0)), *s(.46, .05, -4.2, 4.4, -.3, .1, "steel", tilt=(17, 0, 0)), b(.74, -.55, -.05, -1.5, 1.4, "poly2", (17, 0, 0)), *[b(.5, y, y + .2, -1.0, 1.0, "gun", (17, 0, 0)) for y in (-3.6, -2.6, -1.6)], b(.62, -5.1, -4.5, -1.25, 1.2, "poly2", (17, 0, 0)),
+    b(.56, -5.25, -5.0, -1.1, 1.05, "poly", (17, 0, 0)), b(.24, 4.8, 5.1, -.8, .6, "brass", (17, 0, 0))])
+iw_barrel("iw4_barrel_rifle", 'Ironworks IW-4 20" Barrel', 20, 9.2)
+handguard("iw4_handguard_long", "MagCore Long Slotted Handguard", 285, False)
+part("iw4_stock_skeleton", "MagCore Skeleton Stock", "iw4_stock", [
+    b(.68, -.85, .85, 0, 1.9, "gun"), b(.72, -.6, .6, .3, .8, "gun2"), b(.34, .15, .75, 1.7, 9.6, "gun"), b(.38, .32, .56, 2.4, 9.0, "gun2"), b(.32, -1.3, -.65, 1.0, 9.9, "gun", (-24, -.8, 1.0)), b(.28, -2.9, .3, 5.4, 5.9, "gun"), b(.5, -5.2, .95, 9.2, 9.8, "gun2"), b(.62, -5.4, 1.05, 9.7, 10.3, "black"),
+    *[b(.65, y, y + .22, 9.8, 10.35, "poly2") for y in (-4.7, -3.8, -2.9, -2.0, -1.1, -.2)], *s(.68, .1, -.5, -.1, 1.1, 1.5, "steel")])
+part("iw4_stock_precision", "Apex Precision Stock", "iw4_stock", [
+    b(.72, -.95, .9, 0, 9.4, "poly"), *s(.72, .06, -.25, .2, .8, 8.8, "poly2"), b(.2, .8, 1.3, 3.4, 3.9, "steel"), b(.2, .8, 1.3, 7.2, 7.7, "steel"), b(.68, 1.15, 1.75, 2.4, 8.7, "poly"), b(.54, 1.65, 1.95, 2.7, 8.4, "poly2"), b(.66, -4.2, -.8, 5.4, 9.4, "poly"), b(.6, -2.6, -.7, 2.4, 6.4, "poly", (-24, -.8, 2.4)),
+    *s(.66, .06, -3.4, -1.5, 6.4, 8.6, "black"), *s(.72, .18, -.5, .1, 4.8, 5.6, "steel"), b(.72, -4.5, 1.2, 9.3, 9.9, "gun2"), b(.3, -2.0, -1.2, 9.8, 10.3, "steel"), b(.76, -4.8, 1.4, 10.2, 11.0, "black"), *[b(.79, y, y + .22, 10.3, 11.06, "poly2") for y in (-4.1, -3.2, -2.3, -1.4, -.5, .4)],
+    b(.34, -4.7, -4.1, 6.6, 7.6, "gun2")])
+
+
 # ================================================================= bulk
 # Real proportions look like sticks next to a player whose arm is 4 units wide, so everything is thicker than life.
 WIDE, ROUND, DEEP = 1.7, 1.35, 1.35  # DEEP: handguards hang lower under the barrel
@@ -679,7 +762,9 @@ def assemble(t, pos=(0, 0, 0), kind=None, parent=None, at=None, roll=0):
     return out
 
 
-def iw4(barrel="short", hg="slotted", stock="adjustable", muzzle="suppressor", optic="holo_sight", top="laser", under=None, left=None, right=None):
+def iw4(barrel="short", hg="slotted", stock="adjustable", muzzle="suppressor", optic="holo_sight", top="laser", under=None, left=None, right=None, mag="iw4_magazine"):
+    if hg == "long":  # it would cover the muzzle of the shorter barrels
+        barrel = "rifle"
     h = {}
     for side, name in (("bottom", under), ("left", left), ("right", right)):
         if name and hg == "quad":
@@ -692,26 +777,29 @@ def iw4(barrel="short", hg="slotted", stock="adjustable", muzzle="suppressor", o
         h["top@0"] = tree("front_sight")
     up = dict(barrel=tree(f"iw4_barrel_{barrel}", gas=tree("iw4_gas_block"), **(dict(muzzle=tree(muzzle)) if muzzle else {})), handguard=tree(f"iw4_handguard_{hg}", **h), handle=tree("iw4_handle"))
     up["top@4" if optic else "top@10"] = tree(optic or "rear_sight")
-    return tree("iw4_lower", upper=tree("iw4_upper", **up), mag=tree("iw4_magazine"), grip=tree("iw4_grip"), tube=tree("iw4_tube", stock=tree(f"iw4_stock_{stock}")))
+    return tree("iw4_lower", upper=tree("iw4_upper", **up), mag=tree(mag), grip=tree("iw4_grip"), tube=tree("iw4_tube", stock=tree(f"iw4_stock_{stock}")))
 
 
-def zk47(hg="wood", cover="zk47_cover", stock="wood", muzzle="zk47_brake", optic=None, under=None):
+def zk47(hg="wood", cover="zk47_cover", stock="wood", muzzle="zk47_brake", optic=None, under=None, mag="zk47_magazine"):
     return tree("zk47_receiver", barrel=tree("zk47_barrel", **(dict(muzzle=tree(muzzle)) if muzzle else {})), gas_tube=tree("zk47_gas_tube"), handguard=tree(f"zk47_handguard_{hg}", **({"bottom@2" if hg == "rail" else "under@0": tree(under)} if under else {})),
-                cover=tree(cover, **({"top@5": tree(optic)} if optic else {})), stock=tree(f"zk47_stock_{stock}"), grip=tree("zk47_grip"), mag=tree("zk47_magazine"))
+                cover=tree(cover, **({"top@5": tree(optic)} if optic and cover == "zk47_cover_rail" else {})), stock=tree(f"zk47_stock_{stock}"), grip=tree("zk47_grip"), mag=tree(mag))
 
 
-def m9c(optic=None, muzzle=None, light=None):
+def m9c(optic=None, muzzle=None, light=None, mag="m9c_magazine"):
     slide = dict(barrel=tree("m9c_barrel", **(dict(muzzle=tree(muzzle)) if muzzle else {})))
     if optic:
         slide["optic"] = tree(optic)
-    return tree("m9c_frame", slide=tree("m9c_slide", **slide), mag=tree("m9c_magazine"), **({"under@1": tree(light)} if light else {}))
+    return tree("m9c_frame", slide=tree("m9c_slide", **slide), mag=tree(mag), **({"under@1": tree(light)} if light else {}))
 
 
 SAMPLES = {"iw4": iw4(), "iw4_long": iw4("long", "quad", "fixed", "iw4_brake", "scope", None, "foregrip"), "iw4_rails": iw4("long", "slotted", "adjustable", "iw4_brake", "micro_dot", None, "foregrip", "laser", "weapon_light"), "iw4_irons": iw4("long", optic=None, muzzle="iw4_brake"),
            "zk47": zk47(), "zk47_modern": zk47("rail", "zk47_cover_rail", "folding", "suppressor", "holo_sight", "weapon_light"), "m9c": m9c(), "m9c_full": m9c("micro_dot", "suppressor", "pistol_light")}
 # for the newer guns: how to build one, and what there is to choose from for each argument. The first of each is the standard
 CHOICES = {}
-MUZZLES, OPTICS, UNDER = ("iw4_brake", "zk47_brake", "suppressor"), ("holo_sight", "scope", "micro_dot"), ("foregrip", "weapon_light")
+MUZZLES = ("iw4_brake", "zk47_brake", "suppressor", "flash_hider", "compensator", "suppressor_compact")
+OPTICS = ("holo_sight", "scope", "micro_dot", "tube_dot", "prism_scope", "long_scope", "magnifier")
+UNDER = ("foregrip", "weapon_light", "bipod", "angled_grip", "stubby_grip")
+IW4_STOCKS = ("adjustable", "fixed", "skeleton", "precision")
 
 
 def g12(barrel="short", tube="standard", pump="poly", stock="poly", muzzle=None, optic=None, under=None, saddle=False, buttstock="adjustable"):
@@ -723,7 +811,7 @@ def g12(barrel="short", tube="standard", pump="poly", stock="poly", muzzle=None,
 
 SAMPLES |= {"g12": g12(), "g12_field": g12("long", pump="wood", stock="wood"), "g12_tactical": g12("short", "extended", "rail", "adapter", "choke_breacher", "holo_sight", "foregrip", True)}
 CHOICES["g12"] = g12, dict(barrel=("short", "long"), tube=("standard", "extended"), pump=("poly", "rail", "wood"), stock=("poly", "wood", "adapter"), muzzle=(None, "choke_breacher", "suppressor_shotgun"),
-                           optic=(None, *OPTICS), under=(None, *UNDER), saddle=(False, True), buttstock=("adjustable", "fixed"))
+                           optic=(None, *OPTICS), under=(None, *UNDER), saddle=(False, True), buttstock=IW4_STOCKS)
 
 
 def m9k(barrel="short", hg="poly", stock="folding", muzzle=None, optic="micro_dot", under=None, mag="m9k_magazine", buttstock="adjustable"):
@@ -734,7 +822,7 @@ def m9k(barrel="short", hg="poly", stock="folding", muzzle=None, optic="micro_do
 
 SAMPLES |= {"m9k": m9k(), "m9k_silent": m9k("silent", stock="pdw", optic="holo_sight"), "m9k_modern": m9k("long", "quad", "adapter", "iw4_brake", "holo_sight", "foregrip")}
 CHOICES["m9k"] = m9k, dict(barrel=("short", "long", "silent"), hg=("poly", "quad", "slotted"), stock=("folding", "pdw", "adapter", None), muzzle=(None, *MUZZLES), optic=(None, *OPTICS), under=(None, *UNDER), mag=("m9k_magazine", "m9k_magazine_short"),
-                           buttstock=("adjustable", "fixed"))
+                           buttstock=IW4_STOCKS)
 
 
 def ap30(barrel="long", chassis="tactical", stock="adjustable", muzzle=None, optic="scope", under=None, mag="ap30_magazine", buttstock="adjustable"):
@@ -746,8 +834,8 @@ def ap30(barrel="long", chassis="tactical", stock="adjustable", muzzle=None, opt
     return tree("ap30_action", barrel=tree(f"ap30_barrel_{barrel}", **(dict(muzzle=tree(muzzle)) if muzzle else {})), bolt=tree("ap30_bolt"), chassis=body, **({"top@4": tree(optic)} if optic else {}))
 
 
-SAMPLES |= {"ap30": ap30(), "ap30_hunter": ap30("short", "walnut", mag="ap30_magazine_short"), "ap30_quiet": ap30("short", stock="adapter", muzzle="suppressor", under="foregrip", buttstock="fixed")}
-CHOICES["ap30"] = ap30, dict(barrel=("long", "short"), chassis=("tactical", "walnut"), stock=("adjustable", "adapter"), muzzle=(None, *MUZZLES), optic=(None, *OPTICS), under=(None, *UNDER), mag=("ap30_magazine", "ap30_magazine_short"), buttstock=("adjustable", "fixed"))
+SAMPLES |= {"ap30": ap30(optic="long_scope", under="bipod"), "ap30_hunter": ap30("short", "walnut", mag="ap30_magazine_short"), "ap30_quiet": ap30("short", stock="adapter", muzzle="suppressor", under="foregrip", buttstock="fixed")}
+CHOICES["ap30"] = ap30, dict(barrel=("long", "short"), chassis=("tactical", "walnut"), stock=("adjustable", "adapter"), muzzle=(None, *MUZZLES), optic=(None, *OPTICS), under=(None, *UNDER), mag=("ap30_magazine", "ap30_magazine_short"), buttstock=IW4_STOCKS)
 
 
 def iw10(barrel="long", hg="slotted", stock="fixed", muzzle="iw4_brake", optic="scope", under=None, mag="iw10_magazine"):
@@ -757,7 +845,7 @@ def iw10(barrel="long", hg="slotted", stock="fixed", muzzle="iw4_brake", optic="
 
 
 SAMPLES |= {"iw10": iw10(), "iw10_short": iw10("short", "quad", "adjustable", "iw4_brake", "holo_sight", "foregrip"), "iw10_quiet": iw10("short", "slotted", "adjustable", "suppressor", "scope", "weapon_light", "iw10_magazine_short")}
-CHOICES["iw10"] = iw10, dict(barrel=("long", "short"), hg=("slotted", "quad"), stock=("fixed", "adjustable"), muzzle=(None, *MUZZLES), optic=(None, *OPTICS), under=(None, *UNDER), mag=("iw10_magazine", "iw10_magazine_short"))
+CHOICES["iw10"] = iw10, dict(barrel=("long", "short"), hg=("slotted", "quad"), stock=IW4_STOCKS, muzzle=(None, *MUZZLES), optic=(None, *OPTICS), under=(None, *UNDER), mag=("iw10_magazine", "iw10_magazine_short"))
 
 
 def iw60(barrel="long", hg="poly", cover="iw60_cover", stock="fixed", muzzle="iw4_brake", optic=None, under=None, mag="iw60_box"):
@@ -765,8 +853,8 @@ def iw60(barrel="long", hg="poly", cover="iw60_cover", stock="fixed", muzzle="iw
                 handguard=tree(f"iw60_handguard_{hg}", **({"bottom@3": tree(under)} if under else {})), mag=tree(mag), grip=tree("iw4_grip"), tube=tree("iw4_tube", stock=tree(f"iw4_stock_{stock}")))
 
 
-SAMPLES |= {"iw60": iw60(), "iw60_modern": iw60("short", "rail", "iw60_cover_rail", "adjustable", "iw4_brake", "holo_sight", "foregrip"), "iw60_heavy": iw60("long", "rail", "iw60_cover_rail", "fixed", "suppressor", "scope", None, "iw60_box_large")}
-CHOICES["iw60"] = iw60, dict(barrel=("long", "short"), hg=("poly", "rail"), cover=("iw60_cover_rail", "iw60_cover"), stock=("fixed", "adjustable"), muzzle=(None, *MUZZLES), optic=(None, *OPTICS), under=(None, *UNDER), mag=("iw60_box", "iw60_box_large"))
+SAMPLES |= {"iw60": iw60(under="bipod"), "iw60_modern": iw60("short", "rail", "iw60_cover_rail", "adjustable", "iw4_brake", "holo_sight", "foregrip"), "iw60_heavy": iw60("long", "rail", "iw60_cover_rail", "fixed", "suppressor", "scope", None, "iw60_box_large")}
+CHOICES["iw60"] = iw60, dict(barrel=("long", "short"), hg=("poly", "rail"), cover=("iw60_cover_rail", "iw60_cover"), stock=IW4_STOCKS, muzzle=(None, *MUZZLES), optic=(None, *OPTICS), under=(None, *UNDER), mag=("iw60_box", "iw60_box_large"))
 
 
 def r6(barrel="medium", cylinder="r6_cylinder", grip="wood", optic=None, light=None):
@@ -775,3 +863,11 @@ def r6(barrel="medium", cylinder="r6_cylinder", grip="wood", optic=None, light=N
 
 SAMPLES |= {"r6": r6(), "r6_snub": r6("short", "r6_cylinder", "rubber"), "r6_full": r6("long", "r6_cylinder_heavy", "rubber", "micro_dot", "pistol_light")}
 CHOICES["r6"] = r6, dict(barrel=("medium", "short", "long"), cylinder=("r6_cylinder", "r6_cylinder_heavy"), grip=("wood", "rubber"), optic=(None, "micro_dot"), light=(None, "pistol_light"))
+
+
+SAMPLES |= {"iw4_marksman": iw4("rifle", "long", "precision", "compensator", "long_scope", None, "bipod", mag="iw4_magazine_short"), "iw4_breacher": iw4("short", "quad", "skeleton", "suppressor_compact", "tube_dot", None, "angled_grip", mag="iw4_drum"),
+            "zk47_drum": zk47("rail", "zk47_cover_rail", "folding", "flash_hider", "prism_scope", "stubby_grip", "zk47_drum"), "m9c_laser": m9c(None, None, "pistol_laser_green", "m9c_magazine_long"), "m9c_combo": m9c("micro_dot", "suppressor_compact", "pistol_combo")}
+CHOICES |= {
+    "iw4": (iw4, dict(barrel=("short", "long", "rifle"), hg=("slotted", "quad", "long"), stock=IW4_STOCKS, muzzle=(None, *MUZZLES), optic=(None, *OPTICS), top=(None, "laser"), under=(None, *UNDER), mag=("iw4_magazine", "iw4_magazine_short", "iw4_drum"))),
+    "zk47": (zk47, dict(hg=("wood", "rail"), cover=("zk47_cover", "zk47_cover_rail"), stock=("wood", "folding"), muzzle=(None, *MUZZLES), optic=(None, *OPTICS), under=(None, *UNDER), mag=("zk47_magazine", "zk47_drum"))),
+    "m9c": (m9c, dict(optic=(None, "micro_dot"), muzzle=(None, *MUZZLES), light=(None, "pistol_light", "pistol_combo", "pistol_laser"), mag=("m9c_magazine", "m9c_magazine_long")))}
