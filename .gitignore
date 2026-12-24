@@ -35,3 +35,6 @@ docs/frames/
 frames/
 gallery/*.mp4
 sound-review/
+
+# The asset pack: reference only, large, and it shows real brand names
+art/pack/

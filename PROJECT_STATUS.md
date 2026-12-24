@@ -8,7 +8,18 @@ Spend: none
 - [x] Repository, pinned scaffold and Command Center entry (w:1)
 
 ## First iteration
-- [ ] Feature code (w:5)
+- [x] Prototype outside the game: parts, sockets, assembled guns and icons, with checks (w:3)
+- [ ] Final part models and textures for the 39 parts, with 64 and 128 px icon sprites (w:5)
+- [ ] Assembled gun model and icon seen working in the client (w:4)
+- [ ] Part data, sockets, clearance and stats from datapack JSON (w:4)
+- [ ] Gunsmith Workbench, its screen and field strip (w:5)
+- [ ] Magazines, ammo, reloading and controls (w:4)
+- [ ] Ballistics, recoil, damage, headshots and noise (w:5)
+- [ ] Aiming: sights and scopes (w:4)
+- [ ] Heat, wear, jams and repair (w:3)
+- [ ] Recipes, chest loot and config (w:3)
+- [ ] Sounds, picked by Casey (w:2)
+- [ ] Guide book (w:2)
 - [ ] Unit tests and headless self test pass locally (w:2)
 - [ ] Casey has played it and approved it (w:1)
 

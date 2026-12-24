@@ -4,7 +4,8 @@
   "curseforge": {
     "project_id": 0,
     "requires": [
-      "barely-core"
+      "barely-core",
+      "arc-effects"
     ]
   },
   "selftest": {
