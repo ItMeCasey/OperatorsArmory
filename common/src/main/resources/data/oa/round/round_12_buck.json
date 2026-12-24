@@ -1,9 +1,9 @@
 {
   "caliber": "12 gauge",
-  "damage": 4,
+  "damage": 3.4,
   "speed": 400,
-  "penetration": 0.05,
+  "penetration": 0.18,
   "drag": 0.006,
-  "pellets": 8,
-  "spread": 110
+  "pellets": 9,
+  "spread": 130
 }

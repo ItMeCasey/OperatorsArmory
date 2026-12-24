@@ -87,6 +87,12 @@
         },
         {
           "key": "ammo.3"
+        },
+        {
+          "key": "ammo.4"
+        },
+        {
+          "key": "ammo.5"
         }
       ]
     },
@@ -219,6 +225,33 @@
               ]
             },
             {
+              "result": "oa:box_556_fmj",
+              "count": 1,
+              "cells": [
+                {
+                  "item": "minecraft:paper",
+                  "count": 4
+                },
+                {
+                  "item": "minecraft:copper_ingot",
+                  "count": 16
+                },
+                {
+                  "item": "minecraft:gunpowder",
+                  "count": 16
+                },
+                {
+                  "item": "minecraft:iron_nugget",
+                  "count": 32
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
+            {
               "result": "oa:round_556_ap",
               "count": 16,
               "cells": [
@@ -228,7 +261,11 @@
                 },
                 {
                   "item": "minecraft:gunpowder",
-                  "count": 3
+                  "count": 2
+                },
+                {
+                  "item": "minecraft:iron_nugget",
+                  "count": 4
                 },
                 {
                   "item": "minecraft:iron_ingot",
@@ -237,6 +274,81 @@
                 {
                   "item": "minecraft:flint",
                   "count": 1
+                }
+              ]
+            },
+            {
+              "result": "oa:box_556_ap",
+              "count": 1,
+              "cells": [
+                {
+                  "item": "minecraft:paper",
+                  "count": 4
+                },
+                {
+                  "item": "minecraft:copper_ingot",
+                  "count": 16
+                },
+                {
+                  "item": "minecraft:gunpowder",
+                  "count": 16
+                },
+                {
+                  "item": "minecraft:iron_nugget",
+                  "count": 32
+                },
+                {
+                  "item": "minecraft:iron_ingot",
+                  "count": 8
+                },
+                {
+                  "item": "minecraft:flint",
+                  "count": 8
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
+            {
+              "result": "oa:round_556_jhp",
+              "count": 16,
+              "cells": [
+                {
+                  "item": "minecraft:copper_ingot",
+                  "count": 3
+                },
+                {
+                  "item": "minecraft:gunpowder",
+                  "count": 2
+                },
+                {
+                  "item": "minecraft:iron_nugget",
+                  "count": 4
+                }
+              ]
+            },
+            {
+              "result": "oa:box_556_jhp",
+              "count": 1,
+              "cells": [
+                {
+                  "item": "minecraft:paper",
+                  "count": 4
+                },
+                {
+                  "item": "minecraft:copper_ingot",
+                  "count": 24
+                },
+                {
+                  "item": "minecraft:gunpowder",
+                  "count": 16
+                },
+                {
+                  "item": "minecraft:iron_nugget",
+                  "count": 32
                 }
               ]
             }
@@ -255,7 +367,7 @@
                 },
                 {
                   "item": "minecraft:gunpowder",
-                  "count": 1
+                  "count": 2
                 },
                 {
                   "item": "minecraft:iron_nugget",
@@ -263,6 +375,33 @@
                 }
               ]
             },
+            {
+              "result": "oa:box_556_subsonic",
+              "count": 1,
+              "cells": [
+                {
+                  "item": "minecraft:paper",
+                  "count": 4
+                },
+                {
+                  "item": "minecraft:copper_ingot",
+                  "count": 16
+                },
+                {
+                  "item": "minecraft:gunpowder",
+                  "count": 16
+                },
+                {
+                  "item": "minecraft:iron_nugget",
+                  "count": 48
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
             {
               "result": "oa:round_556_tracer",
               "count": 16,
@@ -282,6 +421,85 @@
                 {
                   "item": "minecraft:glowstone_dust",
                   "count": 1
+                }
+              ]
+            },
+            {
+              "result": "oa:box_556_tracer",
+              "count": 1,
+              "cells": [
+                {
+                  "item": "minecraft:paper",
+                  "count": 4
+                },
+                {
+                  "item": "minecraft:copper_ingot",
+                  "count": 16
+                },
+                {
+                  "item": "minecraft:gunpowder",
+                  "count": 16
+                },
+                {
+                  "item": "minecraft:iron_nugget",
+                  "count": 32
+                },
+                {
+                  "item": "minecraft:glowstone_dust",
+                  "count": 8
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
+            {
+              "result": "oa:round_556_match",
+              "count": 16,
+              "cells": [
+                {
+                  "item": "minecraft:copper_ingot",
+                  "count": 2
+                },
+                {
+                  "item": "minecraft:gunpowder",
+                  "count": 2
+                },
+                {
+                  "item": "minecraft:iron_nugget",
+                  "count": 4
+                },
+                {
+                  "item": "minecraft:gold_nugget",
+                  "count": 2
+                }
+              ]
+            },
+            {
+              "result": "oa:box_556_match",
+              "count": 1,
+              "cells": [
+                {
+                  "item": "minecraft:paper",
+                  "count": 4
+                },
+                {
+                  "item": "minecraft:copper_ingot",
+                  "count": 16
+                },
+                {
+                  "item": "minecraft:gunpowder",
+                  "count": 16
+                },
+                {
+                  "item": "minecraft:iron_nugget",
+                  "count": 32
+                },
+                {
+                  "item": "minecraft:gold_nugget",
+                  "count": 16
                 }
               ]
             }
@@ -309,8 +527,239 @@
               ]
             },
             {
+              "result": "oa:box_762_fmj",
+              "count": 1,
+              "cells": [
+                {
+                  "item": "minecraft:paper",
+                  "count": 4
+                },
+                {
+                  "item": "minecraft:iron_ingot",
+                  "count": 8
+                },
+                {
+                  "item": "minecraft:copper_ingot",
+                  "count": 8
+                },
+                {
+                  "item": "minecraft:gunpowder",
+                  "count": 24
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
+            {
+              "result": "oa:round_762_ap",
+              "count": 16,
+              "cells": [
+                {
+                  "item": "minecraft:iron_ingot",
+                  "count": 2
+                },
+                {
+                  "item": "minecraft:copper_ingot",
+                  "count": 1
+                },
+                {
+                  "item": "minecraft:gunpowder",
+                  "count": 3
+                },
+                {
+                  "item": "minecraft:flint",
+                  "count": 1
+                }
+              ]
+            },
+            {
+              "result": "oa:box_762_ap",
+              "count": 1,
+              "cells": [
+                {
+                  "item": "minecraft:paper",
+                  "count": 4
+                },
+                {
+                  "item": "minecraft:iron_ingot",
+                  "count": 16
+                },
+                {
+                  "item": "minecraft:copper_ingot",
+                  "count": 8
+                },
+                {
+                  "item": "minecraft:gunpowder",
+                  "count": 24
+                },
+                {
+                  "item": "minecraft:flint",
+                  "count": 8
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
+            {
+              "result": "oa:round_762_jhp",
+              "count": 16,
+              "cells": [
+                {
+                  "item": "minecraft:iron_ingot",
+                  "count": 1
+                },
+                {
+                  "item": "minecraft:copper_ingot",
+                  "count": 2
+                },
+                {
+                  "item": "minecraft:gunpowder",
+                  "count": 3
+                }
+              ]
+            },
+            {
+              "result": "oa:box_762_jhp",
+              "count": 1,
+              "cells": [
+                {
+                  "item": "minecraft:paper",
+                  "count": 4
+                },
+                {
+                  "item": "minecraft:iron_ingot",
+                  "count": 8
+                },
+                {
+                  "item": "minecraft:copper_ingot",
+                  "count": 16
+                },
+                {
+                  "item": "minecraft:gunpowder",
+                  "count": 24
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
+            {
+              "result": "oa:round_762_subsonic",
+              "count": 16,
+              "cells": [
+                {
+                  "item": "minecraft:iron_ingot",
+                  "count": 1
+                },
+                {
+                  "item": "minecraft:copper_ingot",
+                  "count": 1
+                },
+                {
+                  "item": "minecraft:gunpowder",
+                  "count": 3
+                },
+                {
+                  "item": "minecraft:iron_nugget",
+                  "count": 2
+                }
+              ]
+            },
+            {
+              "result": "oa:box_762_subsonic",
+              "count": 1,
+              "cells": [
+                {
+                  "item": "minecraft:paper",
+                  "count": 4
+                },
+                {
+                  "item": "minecraft:iron_ingot",
+                  "count": 8
+                },
+                {
+                  "item": "minecraft:copper_ingot",
+                  "count": 8
+                },
+                {
+                  "item": "minecraft:gunpowder",
+                  "count": 24
+                },
+                {
+                  "item": "minecraft:iron_nugget",
+                  "count": 16
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
+            {
+              "result": "oa:round_762_tracer",
+              "count": 16,
+              "cells": [
+                {
+                  "item": "minecraft:iron_ingot",
+                  "count": 1
+                },
+                {
+                  "item": "minecraft:copper_ingot",
+                  "count": 1
+                },
+                {
+                  "item": "minecraft:gunpowder",
+                  "count": 3
+                },
+                {
+                  "item": "minecraft:glowstone_dust",
+                  "count": 1
+                }
+              ]
+            },
+            {
+              "result": "oa:box_762_tracer",
+              "count": 1,
+              "cells": [
+                {
+                  "item": "minecraft:paper",
+                  "count": 4
+                },
+                {
+                  "item": "minecraft:iron_ingot",
+                  "count": 8
+                },
+                {
+                  "item": "minecraft:copper_ingot",
+                  "count": 8
+                },
+                {
+                  "item": "minecraft:gunpowder",
+                  "count": 24
+                },
+                {
+                  "item": "minecraft:glowstone_dust",
+                  "count": 8
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
+            {
               "result": "oa:round_9_fmj",
-              "count": 20,
+              "count": 16,
               "cells": [
                 {
                   "item": "minecraft:copper_ingot",
@@ -322,7 +771,29 @@
                 },
                 {
                   "item": "minecraft:iron_nugget",
+                  "count": 3
+                }
+              ]
+            },
+            {
+              "result": "oa:box_9_fmj",
+              "count": 1,
+              "cells": [
+                {
+                  "item": "minecraft:paper",
                   "count": 4
+                },
+                {
+                  "item": "minecraft:copper_ingot",
+                  "count": 16
+                },
+                {
+                  "item": "minecraft:gunpowder",
+                  "count": 8
+                },
+                {
+                  "item": "minecraft:iron_nugget",
+                  "count": 24
                 }
               ]
             }
@@ -333,7 +804,7 @@
           "recipes": [
             {
               "result": "oa:round_9_jhp",
-              "count": 20,
+              "count": 16,
               "cells": [
                 {
                   "item": "minecraft:copper_ingot",
@@ -345,10 +816,1155 @@
                 },
                 {
                   "item": "minecraft:iron_nugget",
+                  "count": 3
+                }
+              ]
+            },
+            {
+              "result": "oa:box_9_jhp",
+              "count": 1,
+              "cells": [
+                {
+                  "item": "minecraft:paper",
+                  "count": 4
+                },
+                {
+                  "item": "minecraft:copper_ingot",
+                  "count": 24
+                },
+                {
+                  "item": "minecraft:gunpowder",
+                  "count": 8
+                },
+                {
+                  "item": "minecraft:iron_nugget",
+                  "count": 24
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
+            {
+              "result": "oa:round_9_ap",
+              "count": 16,
+              "cells": [
+                {
+                  "item": "minecraft:copper_ingot",
+                  "count": 2
+                },
+                {
+                  "item": "minecraft:gunpowder",
+                  "count": 1
+                },
+                {
+                  "item": "minecraft:iron_nugget",
+                  "count": 3
+                },
+                {
+                  "item": "minecraft:iron_ingot",
+                  "count": 1
+                },
+                {
+                  "item": "minecraft:flint",
+                  "count": 1
+                }
+              ]
+            },
+            {
+              "result": "oa:box_9_ap",
+              "count": 1,
+              "cells": [
+                {
+                  "item": "minecraft:paper",
+                  "count": 4
+                },
+                {
+                  "item": "minecraft:copper_ingot",
+                  "count": 16
+                },
+                {
+                  "item": "minecraft:gunpowder",
+                  "count": 8
+                },
+                {
+                  "item": "minecraft:iron_nugget",
+                  "count": 24
+                },
+                {
+                  "item": "minecraft:iron_ingot",
+                  "count": 8
+                },
+                {
+                  "item": "minecraft:flint",
+                  "count": 8
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
+            {
+              "result": "oa:round_9_subsonic",
+              "count": 16,
+              "cells": [
+                {
+                  "item": "minecraft:copper_ingot",
+                  "count": 2
+                },
+                {
+                  "item": "minecraft:gunpowder",
+                  "count": 1
+                },
+                {
+                  "item": "minecraft:iron_nugget",
+                  "count": 5
+                }
+              ]
+            },
+            {
+              "result": "oa:box_9_subsonic",
+              "count": 1,
+              "cells": [
+                {
+                  "item": "minecraft:paper",
+                  "count": 4
+                },
+                {
+                  "item": "minecraft:copper_ingot",
+                  "count": 16
+                },
+                {
+                  "item": "minecraft:gunpowder",
+                  "count": 8
+                },
+                {
+                  "item": "minecraft:iron_nugget",
+                  "count": 40
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
+            {
+              "result": "oa:round_9_hot",
+              "count": 16,
+              "cells": [
+                {
+                  "item": "minecraft:copper_ingot",
+                  "count": 2
+                },
+                {
+                  "item": "minecraft:gunpowder",
+                  "count": 3
+                },
+                {
+                  "item": "minecraft:iron_nugget",
+                  "count": 3
+                }
+              ]
+            },
+            {
+              "result": "oa:box_9_hot",
+              "count": 1,
+              "cells": [
+                {
+                  "item": "minecraft:paper",
+                  "count": 4
+                },
+                {
+                  "item": "minecraft:copper_ingot",
+                  "count": 16
+                },
+                {
+                  "item": "minecraft:gunpowder",
+                  "count": 24
+                },
+                {
+                  "item": "minecraft:iron_nugget",
+                  "count": 24
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
+            {
+              "result": "oa:round_9_tracer",
+              "count": 16,
+              "cells": [
+                {
+                  "item": "minecraft:copper_ingot",
+                  "count": 2
+                },
+                {
+                  "item": "minecraft:gunpowder",
+                  "count": 1
+                },
+                {
+                  "item": "minecraft:iron_nugget",
+                  "count": 3
+                },
+                {
+                  "item": "minecraft:glowstone_dust",
+                  "count": 1
+                }
+              ]
+            },
+            {
+              "result": "oa:box_9_tracer",
+              "count": 1,
+              "cells": [
+                {
+                  "item": "minecraft:paper",
+                  "count": 4
+                },
+                {
+                  "item": "minecraft:copper_ingot",
+                  "count": 16
+                },
+                {
+                  "item": "minecraft:gunpowder",
+                  "count": 8
+                },
+                {
+                  "item": "minecraft:iron_nugget",
+                  "count": 24
+                },
+                {
+                  "item": "minecraft:glowstone_dust",
+                  "count": 8
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
+            {
+              "result": "oa:round_762x51_fmj",
+              "count": 16,
+              "cells": [
+                {
+                  "item": "minecraft:copper_ingot",
+                  "count": 3
+                },
+                {
+                  "item": "minecraft:gunpowder",
+                  "count": 4
+                },
+                {
+                  "item": "minecraft:iron_nugget",
+                  "count": 5
+                }
+              ]
+            },
+            {
+              "result": "oa:box_762x51_fmj",
+              "count": 1,
+              "cells": [
+                {
+                  "item": "minecraft:paper",
+                  "count": 4
+                },
+                {
+                  "item": "minecraft:copper_ingot",
+                  "count": 24
+                },
+                {
+                  "item": "minecraft:gunpowder",
+                  "count": 32
+                },
+                {
+                  "item": "minecraft:iron_nugget",
+                  "count": 40
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
+            {
+              "result": "oa:round_762x51_ap",
+              "count": 16,
+              "cells": [
+                {
+                  "item": "minecraft:copper_ingot",
+                  "count": 3
+                },
+                {
+                  "item": "minecraft:gunpowder",
+                  "count": 4
+                },
+                {
+                  "item": "minecraft:iron_nugget",
+                  "count": 5
+                },
+                {
+                  "item": "minecraft:iron_ingot",
+                  "count": 1
+                },
+                {
+                  "item": "minecraft:flint",
+                  "count": 1
+                }
+              ]
+            },
+            {
+              "result": "oa:box_762x51_ap",
+              "count": 1,
+              "cells": [
+                {
+                  "item": "minecraft:paper",
+                  "count": 4
+                },
+                {
+                  "item": "minecraft:copper_ingot",
+                  "count": 24
+                },
+                {
+                  "item": "minecraft:gunpowder",
+                  "count": 32
+                },
+                {
+                  "item": "minecraft:iron_nugget",
+                  "count": 40
+                },
+                {
+                  "item": "minecraft:iron_ingot",
+                  "count": 8
+                },
+                {
+                  "item": "minecraft:flint",
+                  "count": 8
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
+            {
+              "result": "oa:round_762x51_jhp",
+              "count": 16,
+              "cells": [
+                {
+                  "item": "minecraft:copper_ingot",
+                  "count": 4
+                },
+                {
+                  "item": "minecraft:gunpowder",
+                  "count": 4
+                },
+                {
+                  "item": "minecraft:iron_nugget",
+                  "count": 5
+                }
+              ]
+            },
+            {
+              "result": "oa:box_762x51_jhp",
+              "count": 1,
+              "cells": [
+                {
+                  "item": "minecraft:paper",
+                  "count": 4
+                },
+                {
+                  "item": "minecraft:copper_ingot",
+                  "count": 32
+                },
+                {
+                  "item": "minecraft:gunpowder",
+                  "count": 32
+                },
+                {
+                  "item": "minecraft:iron_nugget",
+                  "count": 40
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
+            {
+              "result": "oa:round_762x51_subsonic",
+              "count": 16,
+              "cells": [
+                {
+                  "item": "minecraft:copper_ingot",
+                  "count": 3
+                },
+                {
+                  "item": "minecraft:gunpowder",
+                  "count": 4
+                },
+                {
+                  "item": "minecraft:iron_nugget",
+                  "count": 7
+                }
+              ]
+            },
+            {
+              "result": "oa:box_762x51_subsonic",
+              "count": 1,
+              "cells": [
+                {
+                  "item": "minecraft:paper",
+                  "count": 4
+                },
+                {
+                  "item": "minecraft:copper_ingot",
+                  "count": 24
+                },
+                {
+                  "item": "minecraft:gunpowder",
+                  "count": 32
+                },
+                {
+                  "item": "minecraft:iron_nugget",
+                  "count": 56
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
+            {
+              "result": "oa:round_762x51_tracer",
+              "count": 16,
+              "cells": [
+                {
+                  "item": "minecraft:copper_ingot",
+                  "count": 3
+                },
+                {
+                  "item": "minecraft:gunpowder",
+                  "count": 4
+                },
+                {
+                  "item": "minecraft:iron_nugget",
+                  "count": 5
+                },
+                {
+                  "item": "minecraft:glowstone_dust",
+                  "count": 1
+                }
+              ]
+            },
+            {
+              "result": "oa:box_762x51_tracer",
+              "count": 1,
+              "cells": [
+                {
+                  "item": "minecraft:paper",
+                  "count": 4
+                },
+                {
+                  "item": "minecraft:copper_ingot",
+                  "count": 24
+                },
+                {
+                  "item": "minecraft:gunpowder",
+                  "count": 32
+                },
+                {
+                  "item": "minecraft:iron_nugget",
+                  "count": 40
+                },
+                {
+                  "item": "minecraft:glowstone_dust",
+                  "count": 8
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
+            {
+              "result": "oa:round_762x51_match",
+              "count": 16,
+              "cells": [
+                {
+                  "item": "minecraft:copper_ingot",
+                  "count": 3
+                },
+                {
+                  "item": "minecraft:gunpowder",
+                  "count": 4
+                },
+                {
+                  "item": "minecraft:iron_nugget",
+                  "count": 5
+                },
+                {
+                  "item": "minecraft:gold_nugget",
                   "count": 2
                 }
               ]
             },
+            {
+              "result": "oa:box_762x51_match",
+              "count": 1,
+              "cells": [
+                {
+                  "item": "minecraft:paper",
+                  "count": 4
+                },
+                {
+                  "item": "minecraft:copper_ingot",
+                  "count": 24
+                },
+                {
+                  "item": "minecraft:gunpowder",
+                  "count": 32
+                },
+                {
+                  "item": "minecraft:iron_nugget",
+                  "count": 40
+                },
+                {
+                  "item": "minecraft:gold_nugget",
+                  "count": 16
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
+            {
+              "result": "oa:round_357_fmj",
+              "count": 16,
+              "cells": [
+                {
+                  "item": "minecraft:copper_ingot",
+                  "count": 2
+                },
+                {
+                  "item": "minecraft:gunpowder",
+                  "count": 3
+                },
+                {
+                  "item": "minecraft:iron_nugget",
+                  "count": 4
+                }
+              ]
+            },
+            {
+              "result": "oa:box_357_fmj",
+              "count": 1,
+              "cells": [
+                {
+                  "item": "minecraft:paper",
+                  "count": 4
+                },
+                {
+                  "item": "minecraft:copper_ingot",
+                  "count": 16
+                },
+                {
+                  "item": "minecraft:gunpowder",
+                  "count": 24
+                },
+                {
+                  "item": "minecraft:iron_nugget",
+                  "count": 32
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
+            {
+              "result": "oa:round_357_jhp",
+              "count": 16,
+              "cells": [
+                {
+                  "item": "minecraft:copper_ingot",
+                  "count": 3
+                },
+                {
+                  "item": "minecraft:gunpowder",
+                  "count": 3
+                },
+                {
+                  "item": "minecraft:iron_nugget",
+                  "count": 4
+                }
+              ]
+            },
+            {
+              "result": "oa:box_357_jhp",
+              "count": 1,
+              "cells": [
+                {
+                  "item": "minecraft:paper",
+                  "count": 4
+                },
+                {
+                  "item": "minecraft:copper_ingot",
+                  "count": 24
+                },
+                {
+                  "item": "minecraft:gunpowder",
+                  "count": 24
+                },
+                {
+                  "item": "minecraft:iron_nugget",
+                  "count": 32
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
+            {
+              "result": "oa:round_357_ap",
+              "count": 16,
+              "cells": [
+                {
+                  "item": "minecraft:copper_ingot",
+                  "count": 2
+                },
+                {
+                  "item": "minecraft:gunpowder",
+                  "count": 3
+                },
+                {
+                  "item": "minecraft:iron_nugget",
+                  "count": 4
+                },
+                {
+                  "item": "minecraft:iron_ingot",
+                  "count": 1
+                },
+                {
+                  "item": "minecraft:flint",
+                  "count": 1
+                }
+              ]
+            },
+            {
+              "result": "oa:box_357_ap",
+              "count": 1,
+              "cells": [
+                {
+                  "item": "minecraft:paper",
+                  "count": 4
+                },
+                {
+                  "item": "minecraft:copper_ingot",
+                  "count": 16
+                },
+                {
+                  "item": "minecraft:gunpowder",
+                  "count": 24
+                },
+                {
+                  "item": "minecraft:iron_nugget",
+                  "count": 32
+                },
+                {
+                  "item": "minecraft:iron_ingot",
+                  "count": 8
+                },
+                {
+                  "item": "minecraft:flint",
+                  "count": 8
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
+            {
+              "result": "oa:round_357_hot",
+              "count": 16,
+              "cells": [
+                {
+                  "item": "minecraft:copper_ingot",
+                  "count": 2
+                },
+                {
+                  "item": "minecraft:gunpowder",
+                  "count": 5
+                },
+                {
+                  "item": "minecraft:iron_nugget",
+                  "count": 4
+                }
+              ]
+            },
+            {
+              "result": "oa:box_357_hot",
+              "count": 1,
+              "cells": [
+                {
+                  "item": "minecraft:paper",
+                  "count": 4
+                },
+                {
+                  "item": "minecraft:copper_ingot",
+                  "count": 16
+                },
+                {
+                  "item": "minecraft:gunpowder",
+                  "count": 40
+                },
+                {
+                  "item": "minecraft:iron_nugget",
+                  "count": 32
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
+            {
+              "result": "oa:round_357_light",
+              "count": 16,
+              "cells": [
+                {
+                  "item": "minecraft:copper_ingot",
+                  "count": 2
+                },
+                {
+                  "item": "minecraft:gunpowder",
+                  "count": 3
+                },
+                {
+                  "item": "minecraft:iron_nugget",
+                  "count": 4
+                }
+              ]
+            },
+            {
+              "result": "oa:box_357_light",
+              "count": 1,
+              "cells": [
+                {
+                  "item": "minecraft:paper",
+                  "count": 4
+                },
+                {
+                  "item": "minecraft:copper_ingot",
+                  "count": 16
+                },
+                {
+                  "item": "minecraft:gunpowder",
+                  "count": 24
+                },
+                {
+                  "item": "minecraft:iron_nugget",
+                  "count": 32
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
+            {
+              "result": "oa:round_357_shot",
+              "count": 16,
+              "cells": [
+                {
+                  "item": "minecraft:copper_ingot",
+                  "count": 2
+                },
+                {
+                  "item": "minecraft:gunpowder",
+                  "count": 3
+                },
+                {
+                  "item": "minecraft:iron_nugget",
+                  "count": 7
+                }
+              ]
+            },
+            {
+              "result": "oa:box_357_shot",
+              "count": 1,
+              "cells": [
+                {
+                  "item": "minecraft:paper",
+                  "count": 4
+                },
+                {
+                  "item": "minecraft:copper_ingot",
+                  "count": 16
+                },
+                {
+                  "item": "minecraft:gunpowder",
+                  "count": 24
+                },
+                {
+                  "item": "minecraft:iron_nugget",
+                  "count": 56
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
+            {
+              "result": "oa:round_12_buck",
+              "count": 16,
+              "cells": [
+                {
+                  "item": "minecraft:copper_ingot",
+                  "count": 1
+                },
+                {
+                  "item": "minecraft:gunpowder",
+                  "count": 3
+                },
+                {
+                  "item": "minecraft:paper",
+                  "count": 2
+                },
+                {
+                  "item": "minecraft:iron_nugget",
+                  "count": 6
+                }
+              ]
+            },
+            {
+              "result": "oa:box_12_buck",
+              "count": 1,
+              "cells": [
+                {
+                  "item": "minecraft:paper",
+                  "count": 20
+                },
+                {
+                  "item": "minecraft:copper_ingot",
+                  "count": 8
+                },
+                {
+                  "item": "minecraft:gunpowder",
+                  "count": 24
+                },
+                {
+                  "item": "minecraft:iron_nugget",
+                  "count": 48
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
+            {
+              "result": "oa:round_12_buck4",
+              "count": 16,
+              "cells": [
+                {
+                  "item": "minecraft:copper_ingot",
+                  "count": 1
+                },
+                {
+                  "item": "minecraft:gunpowder",
+                  "count": 3
+                },
+                {
+                  "item": "minecraft:paper",
+                  "count": 2
+                },
+                {
+                  "item": "minecraft:iron_nugget",
+                  "count": 7
+                }
+              ]
+            },
+            {
+              "result": "oa:box_12_buck4",
+              "count": 1,
+              "cells": [
+                {
+                  "item": "minecraft:paper",
+                  "count": 20
+                },
+                {
+                  "item": "minecraft:copper_ingot",
+                  "count": 8
+                },
+                {
+                  "item": "minecraft:gunpowder",
+                  "count": 24
+                },
+                {
+                  "item": "minecraft:iron_nugget",
+                  "count": 56
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
+            {
+              "result": "oa:round_12_bird",
+              "count": 16,
+              "cells": [
+                {
+                  "item": "minecraft:copper_ingot",
+                  "count": 1
+                },
+                {
+                  "item": "minecraft:gunpowder",
+                  "count": 3
+                },
+                {
+                  "item": "minecraft:paper",
+                  "count": 2
+                },
+                {
+                  "item": "minecraft:iron_nugget",
+                  "count": 6
+                }
+              ]
+            },
+            {
+              "result": "oa:box_12_bird",
+              "count": 1,
+              "cells": [
+                {
+                  "item": "minecraft:paper",
+                  "count": 20
+                },
+                {
+                  "item": "minecraft:copper_ingot",
+                  "count": 8
+                },
+                {
+                  "item": "minecraft:gunpowder",
+                  "count": 24
+                },
+                {
+                  "item": "minecraft:iron_nugget",
+                  "count": 48
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
+            {
+              "result": "oa:round_12_slug",
+              "count": 16,
+              "cells": [
+                {
+                  "item": "minecraft:copper_ingot",
+                  "count": 1
+                },
+                {
+                  "item": "minecraft:gunpowder",
+                  "count": 3
+                },
+                {
+                  "item": "minecraft:paper",
+                  "count": 2
+                },
+                {
+                  "item": "minecraft:iron_nugget",
+                  "count": 6
+                },
+                {
+                  "item": "minecraft:flint",
+                  "count": 1
+                }
+              ]
+            },
+            {
+              "result": "oa:box_12_slug",
+              "count": 1,
+              "cells": [
+                {
+                  "item": "minecraft:paper",
+                  "count": 20
+                },
+                {
+                  "item": "minecraft:copper_ingot",
+                  "count": 8
+                },
+                {
+                  "item": "minecraft:gunpowder",
+                  "count": 24
+                },
+                {
+                  "item": "minecraft:iron_nugget",
+                  "count": 48
+                },
+                {
+                  "item": "minecraft:flint",
+                  "count": 8
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
+            {
+              "result": "oa:round_12_apslug",
+              "count": 16,
+              "cells": [
+                {
+                  "item": "minecraft:copper_ingot",
+                  "count": 1
+                },
+                {
+                  "item": "minecraft:gunpowder",
+                  "count": 3
+                },
+                {
+                  "item": "minecraft:paper",
+                  "count": 2
+                },
+                {
+                  "item": "minecraft:iron_nugget",
+                  "count": 6
+                },
+                {
+                  "item": "minecraft:iron_ingot",
+                  "count": 1
+                },
+                {
+                  "item": "minecraft:flint",
+                  "count": 1
+                }
+              ]
+            },
+            {
+              "result": "oa:box_12_apslug",
+              "count": 1,
+              "cells": [
+                {
+                  "item": "minecraft:paper",
+                  "count": 20
+                },
+                {
+                  "item": "minecraft:copper_ingot",
+                  "count": 8
+                },
+                {
+                  "item": "minecraft:gunpowder",
+                  "count": 24
+                },
+                {
+                  "item": "minecraft:iron_nugget",
+                  "count": 48
+                },
+                {
+                  "item": "minecraft:iron_ingot",
+                  "count": 8
+                },
+                {
+                  "item": "minecraft:flint",
+                  "count": 8
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
+            {
+              "result": "oa:round_12_flechette",
+              "count": 16,
+              "cells": [
+                {
+                  "item": "minecraft:copper_ingot",
+                  "count": 1
+                },
+                {
+                  "item": "minecraft:gunpowder",
+                  "count": 3
+                },
+                {
+                  "item": "minecraft:paper",
+                  "count": 2
+                },
+                {
+                  "item": "minecraft:iron_nugget",
+                  "count": 6
+                },
+                {
+                  "item": "minecraft:iron_ingot",
+                  "count": 1
+                }
+              ]
+            },
+            {
+              "result": "oa:box_12_flechette",
+              "count": 1,
+              "cells": [
+                {
+                  "item": "minecraft:paper",
+                  "count": 20
+                },
+                {
+                  "item": "minecraft:copper_ingot",
+                  "count": 8
+                },
+                {
+                  "item": "minecraft:gunpowder",
+                  "count": 24
+                },
+                {
+                  "item": "minecraft:iron_nugget",
+                  "count": 48
+                },
+                {
+                  "item": "minecraft:iron_ingot",
+                  "count": 8
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
             {
               "result": "oa:ammo_box",
               "count": 1,
@@ -362,12 +1978,7 @@
                   "count": 1
                 }
               ]
-            }
-          ]
-        },
-        {
-          "key": "recipes",
-          "recipes": [
+            },
             {
               "result": "oa:cleaning_kit",
               "count": 1,
@@ -389,7 +2000,12 @@
                   "count": 1
                 }
               ]
-            },
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
             {
               "result": "oa:iw4_lower",
               "count": 1,
@@ -403,12 +2019,7 @@
                   "count": 1
                 }
               ]
-            }
-          ]
-        },
-        {
-          "key": "recipes",
-          "recipes": [
+            },
             {
               "result": "oa:iw4_upper",
               "count": 1,
@@ -418,7 +2029,12 @@
                   "count": 5
                 }
               ]
-            },
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
             {
               "result": "oa:iw4_handle",
               "count": 1,
@@ -428,12 +2044,7 @@
                   "count": 1
                 }
               ]
-            }
-          ]
-        },
-        {
-          "key": "recipes",
-          "recipes": [
+            },
             {
               "result": "oa:iw4_barrel_short",
               "count": 1,
@@ -443,7 +2054,12 @@
                   "count": 5
                 }
               ]
-            },
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
             {
               "result": "oa:iw4_barrel_long",
               "count": 1,
@@ -453,12 +2069,7 @@
                   "count": 7
                 }
               ]
-            }
-          ]
-        },
-        {
-          "key": "recipes",
-          "recipes": [
+            },
             {
               "result": "oa:iw4_gas_block",
               "count": 1,
@@ -468,7 +2079,12 @@
                   "count": 1
                 }
               ]
-            },
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
             {
               "result": "oa:iw4_handguard_slotted",
               "count": 1,
@@ -478,12 +2094,7 @@
                   "count": 3
                 }
               ]
-            }
-          ]
-        },
-        {
-          "key": "recipes",
-          "recipes": [
+            },
             {
               "result": "oa:iw4_handguard_quad",
               "count": 1,
@@ -493,7 +2104,12 @@
                   "count": 4
                 }
               ]
-            },
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
             {
               "result": "oa:iw4_tube",
               "count": 1,
@@ -503,12 +2119,7 @@
                   "count": 2
                 }
               ]
-            }
-          ]
-        },
-        {
-          "key": "recipes",
-          "recipes": [
+            },
             {
               "result": "oa:iw4_stock_adjustable",
               "count": 1,
@@ -522,7 +2133,12 @@
                   "count": 2
                 }
               ]
-            },
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
             {
               "result": "oa:iw4_stock_fixed",
               "count": 1,
@@ -536,12 +2152,7 @@
                   "count": 3
                 }
               ]
-            }
-          ]
-        },
-        {
-          "key": "recipes",
-          "recipes": [
+            },
             {
               "result": "oa:iw4_grip",
               "count": 1,
@@ -555,7 +2166,12 @@
                   "count": 1
                 }
               ]
-            },
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
             {
               "result": "oa:iw4_magazine",
               "count": 1,
@@ -569,12 +2185,7 @@
                   "count": 1
                 }
               ]
-            }
-          ]
-        },
-        {
-          "key": "recipes",
-          "recipes": [
+            },
             {
               "result": "oa:iw4_brake",
               "count": 1,
@@ -584,7 +2195,12 @@
                   "count": 2
                 }
               ]
-            },
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
             {
               "result": "oa:zk47_receiver",
               "count": 1,
@@ -598,12 +2214,7 @@
                   "count": 1
                 }
               ]
-            }
-          ]
-        },
-        {
-          "key": "recipes",
-          "recipes": [
+            },
             {
               "result": "oa:zk47_barrel",
               "count": 1,
@@ -613,7 +2224,12 @@
                   "count": 7
                 }
               ]
-            },
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
             {
               "result": "oa:zk47_gas_tube",
               "count": 1,
@@ -627,12 +2243,7 @@
                   "count": 1
                 }
               ]
-            }
-          ]
-        },
-        {
-          "key": "recipes",
-          "recipes": [
+            },
             {
               "result": "oa:zk47_handguard_wood",
               "count": 1,
@@ -646,7 +2257,12 @@
                   "count": 3
                 }
               ]
-            },
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
             {
               "result": "oa:zk47_handguard_rail",
               "count": 1,
@@ -656,12 +2272,7 @@
                   "count": 4
                 }
               ]
-            }
-          ]
-        },
-        {
-          "key": "recipes",
-          "recipes": [
+            },
             {
               "result": "oa:zk47_cover",
               "count": 1,
@@ -671,7 +2282,12 @@
                   "count": 2
                 }
               ]
-            },
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
             {
               "result": "oa:zk47_cover_rail",
               "count": 1,
@@ -681,12 +2297,7 @@
                   "count": 3
                 }
               ]
-            }
-          ]
-        },
-        {
-          "key": "recipes",
-          "recipes": [
+            },
             {
               "result": "oa:zk47_stock_wood",
               "count": 1,
@@ -700,7 +2311,12 @@
                   "count": 4
                 }
               ]
-            },
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
             {
               "result": "oa:zk47_stock_folding",
               "count": 1,
@@ -710,12 +2326,7 @@
                   "count": 4
                 }
               ]
-            }
-          ]
-        },
-        {
-          "key": "recipes",
-          "recipes": [
+            },
             {
               "result": "oa:zk47_grip",
               "count": 1,
@@ -729,7 +2340,12 @@
                   "count": 1
                 }
               ]
-            },
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
             {
               "result": "oa:zk47_magazine",
               "count": 1,
@@ -739,12 +2355,7 @@
                   "count": 2
                 }
               ]
-            }
-          ]
-        },
-        {
-          "key": "recipes",
-          "recipes": [
+            },
             {
               "result": "oa:zk47_brake",
               "count": 1,
@@ -754,7 +2365,12 @@
                   "count": 1
                 }
               ]
-            },
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
             {
               "result": "oa:m9c_frame",
               "count": 1,
@@ -772,12 +2388,7 @@
                   "count": 1
                 }
               ]
-            }
-          ]
-        },
-        {
-          "key": "recipes",
-          "recipes": [
+            },
             {
               "result": "oa:m9c_slide",
               "count": 1,
@@ -787,7 +2398,12 @@
                   "count": 4
                 }
               ]
-            },
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
             {
               "result": "oa:m9c_barrel",
               "count": 1,
@@ -797,12 +2413,7 @@
                   "count": 2
                 }
               ]
-            }
-          ]
-        },
-        {
-          "key": "recipes",
-          "recipes": [
+            },
             {
               "result": "oa:m9c_magazine",
               "count": 1,
@@ -812,7 +2423,12 @@
                   "count": 1
                 }
               ]
-            },
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
             {
               "result": "oa:suppressor",
               "count": 1,
@@ -826,12 +2442,7 @@
                   "count": 1
                 }
               ]
-            }
-          ]
-        },
-        {
-          "key": "recipes",
-          "recipes": [
+            },
             {
               "result": "oa:holo_sight",
               "count": 1,
@@ -853,7 +2464,12 @@
                   "count": 1
                 }
               ]
-            },
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
             {
               "result": "oa:scope",
               "count": 1,
@@ -871,12 +2487,7 @@
                   "count": 2
                 }
               ]
-            }
-          ]
-        },
-        {
-          "key": "recipes",
-          "recipes": [
+            },
             {
               "result": "oa:micro_dot",
               "count": 1,
@@ -894,9 +2505,24 @@
                   "count": 1
                 }
               ]
-            },
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
             {
               "result": "oa:rear_sight",
+              "count": 1,
+              "cells": [
+                {
+                  "item": "minecraft:iron_ingot",
+                  "count": 1
+                }
+              ]
+            },
+            {
+              "result": "oa:front_sight",
               "count": 1,
               "cells": [
                 {
@@ -910,16 +2536,6 @@
         {
           "key": "recipes",
           "recipes": [
-            {
-              "result": "oa:front_sight",
-              "count": 1,
-              "cells": [
-                {
-                  "item": "minecraft:iron_ingot",
-                  "count": 1
-                }
-              ]
-            },
             {
               "result": "oa:laser",
               "count": 1,
@@ -941,12 +2557,7 @@
                   "count": 1
                 }
               ]
-            }
-          ]
-        },
-        {
-          "key": "recipes",
-          "recipes": [
+            },
             {
               "result": "oa:laser_yellow",
               "count": 1,
@@ -968,7 +2579,12 @@
                   "count": 1
                 }
               ]
-            },
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
             {
               "result": "oa:laser_green",
               "count": 1,
@@ -990,12 +2606,7 @@
                   "count": 1
                 }
               ]
-            }
-          ]
-        },
-        {
-          "key": "recipes",
-          "recipes": [
+            },
             {
               "result": "oa:laser_cyan",
               "count": 1,
@@ -1017,7 +2628,12 @@
                   "count": 1
                 }
               ]
-            },
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
             {
               "result": "oa:laser_blue",
               "count": 1,
@@ -1039,12 +2655,7 @@
                   "count": 1
                 }
               ]
-            }
-          ]
-        },
-        {
-          "key": "recipes",
-          "recipes": [
+            },
             {
               "result": "oa:laser_purple",
               "count": 1,
@@ -1066,7 +2677,12 @@
                   "count": 1
                 }
               ]
-            },
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
             {
               "result": "oa:foregrip",
               "count": 1,
@@ -1080,12 +2696,7 @@
                   "count": 1
                 }
               ]
-            }
-          ]
-        },
-        {
-          "key": "recipes",
-          "recipes": [
+            },
             {
               "result": "oa:weapon_light",
               "count": 1,
@@ -1103,7 +2714,12 @@
                   "count": 2
                 }
               ]
-            },
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
             {
               "result": "oa:pistol_light",
               "count": 1,
@@ -1121,12 +2737,7 @@
                   "count": 1
                 }
               ]
-            }
-          ]
-        },
-        {
-          "key": "recipes",
-          "recipes": [
+            },
             {
               "result": "oa:rail_section_short",
               "count": 1,
@@ -1136,7 +2747,12 @@
                   "count": 1
                 }
               ]
-            },
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
             {
               "result": "oa:rail_section_long",
               "count": 1,
@@ -1146,147 +2762,7 @@
                   "count": 2
                 }
               ]
-            }
-          ]
-        },
-        {
-          "key": "recipes",
-          "recipes": [
-            {
-              "result": "oa:round_12_buck",
-              "count": 8,
-              "cells": [
-                {
-                  "item": "minecraft:paper",
-                  "count": 2
-                },
-                {
-                  "item": "minecraft:copper_ingot",
-                  "count": 1
-                },
-                {
-                  "item": "minecraft:gunpowder",
-                  "count": 2
-                },
-                {
-                  "item": "minecraft:iron_nugget",
-                  "count": 6
-                }
-              ]
             },
-            {
-              "result": "oa:round_12_slug",
-              "count": 8,
-              "cells": [
-                {
-                  "item": "minecraft:paper",
-                  "count": 2
-                },
-                {
-                  "item": "minecraft:copper_ingot",
-                  "count": 1
-                },
-                {
-                  "item": "minecraft:gunpowder",
-                  "count": 2
-                },
-                {
-                  "item": "minecraft:iron_ingot",
-                  "count": 1
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "key": "recipes",
-          "recipes": [
-            {
-              "result": "oa:round_762x51_fmj",
-              "count": 12,
-              "cells": [
-                {
-                  "item": "minecraft:copper_ingot",
-                  "count": 3
-                },
-                {
-                  "item": "minecraft:gunpowder",
-                  "count": 3
-                },
-                {
-                  "item": "minecraft:iron_nugget",
-                  "count": 4
-                }
-              ]
-            },
-            {
-              "result": "oa:round_762x51_ap",
-              "count": 12,
-              "cells": [
-                {
-                  "item": "minecraft:copper_ingot",
-                  "count": 3
-                },
-                {
-                  "item": "minecraft:gunpowder",
-                  "count": 4
-                },
-                {
-                  "item": "minecraft:iron_ingot",
-                  "count": 1
-                },
-                {
-                  "item": "minecraft:flint",
-                  "count": 1
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "key": "recipes",
-          "recipes": [
-            {
-              "result": "oa:round_357_fmj",
-              "count": 12,
-              "cells": [
-                {
-                  "item": "minecraft:copper_ingot",
-                  "count": 2
-                },
-                {
-                  "item": "minecraft:gunpowder",
-                  "count": 2
-                },
-                {
-                  "item": "minecraft:iron_nugget",
-                  "count": 3
-                }
-              ]
-            },
-            {
-              "result": "oa:round_357_jhp",
-              "count": 12,
-              "cells": [
-                {
-                  "item": "minecraft:copper_ingot",
-                  "count": 3
-                },
-                {
-                  "item": "minecraft:gunpowder",
-                  "count": 2
-                },
-                {
-                  "item": "minecraft:iron_nugget",
-                  "count": 1
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "key": "recipes",
-          "recipes": [
             {
               "result": "oa:g12_receiver",
               "count": 1,
@@ -1300,7 +2776,12 @@
                   "count": 1
                 }
               ]
-            },
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
             {
               "result": "oa:g12_barrel_short",
               "count": 1,
@@ -1310,12 +2791,7 @@
                   "count": 5
                 }
               ]
-            }
-          ]
-        },
-        {
-          "key": "recipes",
-          "recipes": [
+            },
             {
               "result": "oa:g12_barrel_long",
               "count": 1,
@@ -1325,7 +2801,12 @@
                   "count": 7
                 }
               ]
-            },
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
             {
               "result": "oa:g12_tube_standard",
               "count": 1,
@@ -1335,12 +2816,7 @@
                   "count": 2
                 }
               ]
-            }
-          ]
-        },
-        {
-          "key": "recipes",
-          "recipes": [
+            },
             {
               "result": "oa:g12_tube_extended",
               "count": 1,
@@ -1350,7 +2826,12 @@
                   "count": 3
                 }
               ]
-            },
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
             {
               "result": "oa:g12_pump_poly",
               "count": 1,
@@ -1364,12 +2845,7 @@
                   "count": 1
                 }
               ]
-            }
-          ]
-        },
-        {
-          "key": "recipes",
-          "recipes": [
+            },
             {
               "result": "oa:g12_pump_wood",
               "count": 1,
@@ -1383,7 +2859,12 @@
                   "count": 2
                 }
               ]
-            },
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
             {
               "result": "oa:g12_pump_rail",
               "count": 1,
@@ -1393,12 +2874,7 @@
                   "count": 3
                 }
               ]
-            }
-          ]
-        },
-        {
-          "key": "recipes",
-          "recipes": [
+            },
             {
               "result": "oa:g12_stock_poly",
               "count": 1,
@@ -1412,7 +2888,12 @@
                   "count": 3
                 }
               ]
-            },
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
             {
               "result": "oa:g12_stock_wood",
               "count": 1,
@@ -1426,12 +2907,7 @@
                   "count": 4
                 }
               ]
-            }
-          ]
-        },
-        {
-          "key": "recipes",
-          "recipes": [
+            },
             {
               "result": "oa:g12_stock_adapter",
               "count": 1,
@@ -1441,7 +2917,12 @@
                   "count": 2
                 }
               ]
-            },
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
             {
               "result": "oa:g12_top_rail",
               "count": 1,
@@ -1451,12 +2932,7 @@
                   "count": 1
                 }
               ]
-            }
-          ]
-        },
-        {
-          "key": "recipes",
-          "recipes": [
+            },
             {
               "result": "oa:g12_shell_carrier",
               "count": 1,
@@ -1470,7 +2946,12 @@
                   "count": 1
                 }
               ]
-            },
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
             {
               "result": "oa:choke_breacher",
               "count": 1,
@@ -1480,12 +2961,7 @@
                   "count": 2
                 }
               ]
-            }
-          ]
-        },
-        {
-          "key": "recipes",
-          "recipes": [
+            },
             {
               "result": "oa:suppressor_shotgun",
               "count": 1,
@@ -1499,7 +2975,12 @@
                   "count": 2
                 }
               ]
-            },
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
             {
               "result": "oa:m9k_receiver",
               "count": 1,
@@ -1513,12 +2994,7 @@
                   "count": 1
                 }
               ]
-            }
-          ]
-        },
-        {
-          "key": "recipes",
-          "recipes": [
+            },
             {
               "result": "oa:m9k_barrel_short",
               "count": 1,
@@ -1528,7 +3004,12 @@
                   "count": 3
                 }
               ]
-            },
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
             {
               "result": "oa:m9k_barrel_long",
               "count": 1,
@@ -1538,12 +3019,7 @@
                   "count": 4
                 }
               ]
-            }
-          ]
-        },
-        {
-          "key": "recipes",
-          "recipes": [
+            },
             {
               "result": "oa:m9k_barrel_silent",
               "count": 1,
@@ -1557,7 +3033,12 @@
                   "count": 1
                 }
               ]
-            },
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
             {
               "result": "oa:m9k_handguard_poly",
               "count": 1,
@@ -1571,12 +3052,7 @@
                   "count": 2
                 }
               ]
-            }
-          ]
-        },
-        {
-          "key": "recipes",
-          "recipes": [
+            },
             {
               "result": "oa:m9k_handguard_slotted",
               "count": 1,
@@ -1586,9 +3062,24 @@
                   "count": 2
                 }
               ]
-            },
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
             {
               "result": "oa:m9k_handguard_quad",
+              "count": 1,
+              "cells": [
+                {
+                  "item": "minecraft:iron_ingot",
+                  "count": 3
+                }
+              ]
+            },
+            {
+              "result": "oa:m9k_stock_folding",
               "count": 1,
               "cells": [
                 {
@@ -1602,16 +3093,6 @@
         {
           "key": "recipes",
           "recipes": [
-            {
-              "result": "oa:m9k_stock_folding",
-              "count": 1,
-              "cells": [
-                {
-                  "item": "minecraft:iron_ingot",
-                  "count": 3
-                }
-              ]
-            },
             {
               "result": "oa:m9k_stock_pdw",
               "count": 1,
@@ -1625,12 +3106,7 @@
                   "count": 1
                 }
               ]
-            }
-          ]
-        },
-        {
-          "key": "recipes",
-          "recipes": [
+            },
             {
               "result": "oa:m9k_stock_adapter",
               "count": 1,
@@ -1640,7 +3116,12 @@
                   "count": 1
                 }
               ]
-            },
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
             {
               "result": "oa:m9k_magazine",
               "count": 1,
@@ -1650,12 +3131,7 @@
                   "count": 2
                 }
               ]
-            }
-          ]
-        },
-        {
-          "key": "recipes",
-          "recipes": [
+            },
             {
               "result": "oa:m9k_magazine_short",
               "count": 1,
@@ -1665,7 +3141,12 @@
                   "count": 1
                 }
               ]
-            },
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
             {
               "result": "oa:ap30_action",
               "count": 1,
@@ -1679,12 +3160,7 @@
                   "count": 1
                 }
               ]
-            }
-          ]
-        },
-        {
-          "key": "recipes",
-          "recipes": [
+            },
             {
               "result": "oa:ap30_bolt",
               "count": 1,
@@ -1694,7 +3170,12 @@
                   "count": 3
                 }
               ]
-            },
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
             {
               "result": "oa:ap30_barrel_short",
               "count": 1,
@@ -1704,12 +3185,7 @@
                   "count": 7
                 }
               ]
-            }
-          ]
-        },
-        {
-          "key": "recipes",
-          "recipes": [
+            },
             {
               "result": "oa:ap30_barrel_long",
               "count": 1,
@@ -1719,7 +3195,12 @@
                   "count": 9
                 }
               ]
-            },
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
             {
               "result": "oa:ap30_chassis",
               "count": 1,
@@ -1733,12 +3214,7 @@
                   "count": 2
                 }
               ]
-            }
-          ]
-        },
-        {
-          "key": "recipes",
-          "recipes": [
+            },
             {
               "result": "oa:ap30_chassis_walnut",
               "count": 1,
@@ -1752,7 +3228,12 @@
                   "count": 6
                 }
               ]
-            },
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
             {
               "result": "oa:ap30_stock",
               "count": 1,
@@ -1766,12 +3247,7 @@
                   "count": 2
                 }
               ]
-            }
-          ]
-        },
-        {
-          "key": "recipes",
-          "recipes": [
+            },
             {
               "result": "oa:ap30_stock_adapter",
               "count": 1,
@@ -1781,7 +3257,12 @@
                   "count": 1
                 }
               ]
-            },
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
             {
               "result": "oa:ap30_magazine",
               "count": 1,
@@ -1791,12 +3272,7 @@
                   "count": 2
                 }
               ]
-            }
-          ]
-        },
-        {
-          "key": "recipes",
-          "recipes": [
+            },
             {
               "result": "oa:ap30_magazine_short",
               "count": 1,
@@ -1806,7 +3282,12 @@
                   "count": 1
                 }
               ]
-            },
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
             {
               "result": "oa:iw10_lower",
               "count": 1,
@@ -1820,12 +3301,7 @@
                   "count": 1
                 }
               ]
-            }
-          ]
-        },
-        {
-          "key": "recipes",
-          "recipes": [
+            },
             {
               "result": "oa:iw10_upper",
               "count": 1,
@@ -1835,7 +3311,12 @@
                   "count": 6
                 }
               ]
-            },
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
             {
               "result": "oa:iw10_barrel_short",
               "count": 1,
@@ -1845,12 +3326,7 @@
                   "count": 6
                 }
               ]
-            }
-          ]
-        },
-        {
-          "key": "recipes",
-          "recipes": [
+            },
             {
               "result": "oa:iw10_barrel_long",
               "count": 1,
@@ -1860,7 +3336,12 @@
                   "count": 8
                 }
               ]
-            },
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
             {
               "result": "oa:iw10_handguard_slotted",
               "count": 1,
@@ -1870,12 +3351,7 @@
                   "count": 4
                 }
               ]
-            }
-          ]
-        },
-        {
-          "key": "recipes",
-          "recipes": [
+            },
             {
               "result": "oa:iw10_handguard_quad",
               "count": 1,
@@ -1885,7 +3361,12 @@
                   "count": 5
                 }
               ]
-            },
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
             {
               "result": "oa:iw10_magazine",
               "count": 1,
@@ -1899,12 +3380,7 @@
                   "count": 1
                 }
               ]
-            }
-          ]
-        },
-        {
-          "key": "recipes",
-          "recipes": [
+            },
             {
               "result": "oa:iw10_magazine_short",
               "count": 1,
@@ -1918,7 +3394,12 @@
                   "count": 1
                 }
               ]
-            },
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
             {
               "result": "oa:iw60_receiver",
               "count": 1,
@@ -1932,12 +3413,7 @@
                   "count": 2
                 }
               ]
-            }
-          ]
-        },
-        {
-          "key": "recipes",
-          "recipes": [
+            },
             {
               "result": "oa:iw60_cover",
               "count": 1,
@@ -1947,7 +3423,12 @@
                   "count": 3
                 }
               ]
-            },
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
             {
               "result": "oa:iw60_cover_rail",
               "count": 1,
@@ -1957,12 +3438,7 @@
                   "count": 4
                 }
               ]
-            }
-          ]
-        },
-        {
-          "key": "recipes",
-          "recipes": [
+            },
             {
               "result": "oa:iw60_barrel_short",
               "count": 1,
@@ -1972,7 +3448,12 @@
                   "count": 8
                 }
               ]
-            },
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
             {
               "result": "oa:iw60_barrel_long",
               "count": 1,
@@ -1982,12 +3463,7 @@
                   "count": 10
                 }
               ]
-            }
-          ]
-        },
-        {
-          "key": "recipes",
-          "recipes": [
+            },
             {
               "result": "oa:iw60_handguard_poly",
               "count": 1,
@@ -2001,7 +3477,12 @@
                   "count": 2
                 }
               ]
-            },
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
             {
               "result": "oa:iw60_handguard_rail",
               "count": 1,
@@ -2011,12 +3492,7 @@
                   "count": 4
                 }
               ]
-            }
-          ]
-        },
-        {
-          "key": "recipes",
-          "recipes": [
+            },
             {
               "result": "oa:iw60_box",
               "count": 1,
@@ -2030,7 +3506,12 @@
                   "count": 1
                 }
               ]
-            },
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
             {
               "result": "oa:iw60_box_large",
               "count": 1,
@@ -2044,12 +3525,7 @@
                   "count": 2
                 }
               ]
-            }
-          ]
-        },
-        {
-          "key": "recipes",
-          "recipes": [
+            },
             {
               "result": "oa:r6_frame",
               "count": 1,
@@ -2063,7 +3539,12 @@
                   "count": 1
                 }
               ]
-            },
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
             {
               "result": "oa:r6_cylinder",
               "count": 1,
@@ -2073,12 +3554,7 @@
                   "count": 3
                 }
               ]
-            }
-          ]
-        },
-        {
-          "key": "recipes",
-          "recipes": [
+            },
             {
               "result": "oa:r6_cylinder_heavy",
               "count": 1,
@@ -2088,7 +3564,12 @@
                   "count": 4
                 }
               ]
-            },
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
             {
               "result": "oa:r6_barrel_short",
               "count": 1,
@@ -2098,12 +3579,7 @@
                   "count": 1
                 }
               ]
-            }
-          ]
-        },
-        {
-          "key": "recipes",
-          "recipes": [
+            },
             {
               "result": "oa:r6_barrel_medium",
               "count": 1,
@@ -2113,7 +3589,12 @@
                   "count": 2
                 }
               ]
-            },
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
             {
               "result": "oa:r6_barrel_long",
               "count": 1,
@@ -2123,12 +3604,7 @@
                   "count": 3
                 }
               ]
-            }
-          ]
-        },
-        {
-          "key": "recipes",
-          "recipes": [
+            },
             {
               "result": "oa:r6_grip_wood",
               "count": 1,
@@ -2142,7 +3618,12 @@
                   "count": 1
                 }
               ]
-            },
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
             {
               "result": "oa:r6_grip_rubber",
               "count": 1,
@@ -2156,12 +3637,7 @@
                   "count": 1
                 }
               ]
-            }
-          ]
-        },
-        {
-          "key": "recipes",
-          "recipes": [
+            },
             {
               "result": "oa:flash_hider",
               "count": 1,
@@ -2171,7 +3647,12 @@
                   "count": 1
                 }
               ]
-            },
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
             {
               "result": "oa:compensator",
               "count": 1,
@@ -2181,12 +3662,7 @@
                   "count": 2
                 }
               ]
-            }
-          ]
-        },
-        {
-          "key": "recipes",
-          "recipes": [
+            },
             {
               "result": "oa:suppressor_compact",
               "count": 1,
@@ -2200,7 +3676,12 @@
                   "count": 1
                 }
               ]
-            },
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
             {
               "result": "oa:bipod",
               "count": 1,
@@ -2210,12 +3691,7 @@
                   "count": 3
                 }
               ]
-            }
-          ]
-        },
-        {
-          "key": "recipes",
-          "recipes": [
+            },
             {
               "result": "oa:angled_grip",
               "count": 1,
@@ -2229,7 +3705,12 @@
                   "count": 1
                 }
               ]
-            },
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
             {
               "result": "oa:stubby_grip",
               "count": 1,
@@ -2243,12 +3724,7 @@
                   "count": 1
                 }
               ]
-            }
-          ]
-        },
-        {
-          "key": "recipes",
-          "recipes": [
+            },
             {
               "result": "oa:tube_dot",
               "count": 1,
@@ -2266,7 +3742,12 @@
                   "count": 1
                 }
               ]
-            },
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
             {
               "result": "oa:prism_scope",
               "count": 1,
@@ -2284,12 +3765,7 @@
                   "count": 1
                 }
               ]
-            }
-          ]
-        },
-        {
-          "key": "recipes",
-          "recipes": [
+            },
             {
               "result": "oa:long_scope",
               "count": 1,
@@ -2307,7 +3783,12 @@
                   "count": 3
                 }
               ]
-            },
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
             {
               "result": "oa:magnifier",
               "count": 1,
@@ -2325,12 +3806,7 @@
                   "count": 1
                 }
               ]
-            }
-          ]
-        },
-        {
-          "key": "recipes",
-          "recipes": [
+            },
             {
               "result": "oa:pistol_laser",
               "count": 1,
@@ -2352,7 +3828,12 @@
                   "count": 1
                 }
               ]
-            },
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
             {
               "result": "oa:pistol_laser_yellow",
               "count": 1,
@@ -2374,12 +3855,7 @@
                   "count": 1
                 }
               ]
-            }
-          ]
-        },
-        {
-          "key": "recipes",
-          "recipes": [
+            },
             {
               "result": "oa:pistol_laser_green",
               "count": 1,
@@ -2401,7 +3877,12 @@
                   "count": 1
                 }
               ]
-            },
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
             {
               "result": "oa:pistol_laser_cyan",
               "count": 1,
@@ -2423,12 +3904,7 @@
                   "count": 1
                 }
               ]
-            }
-          ]
-        },
-        {
-          "key": "recipes",
-          "recipes": [
+            },
             {
               "result": "oa:pistol_laser_blue",
               "count": 1,
@@ -2450,7 +3926,12 @@
                   "count": 1
                 }
               ]
-            },
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
             {
               "result": "oa:pistol_laser_purple",
               "count": 1,
@@ -2472,12 +3953,7 @@
                   "count": 1
                 }
               ]
-            }
-          ]
-        },
-        {
-          "key": "recipes",
-          "recipes": [
+            },
             {
               "result": "oa:pistol_combo",
               "count": 1,
@@ -2499,7 +3975,12 @@
                   "count": 1
                 }
               ]
-            },
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
             {
               "result": "oa:iw4_magazine_short",
               "count": 1,
@@ -2513,12 +3994,7 @@
                   "count": 1
                 }
               ]
-            }
-          ]
-        },
-        {
-          "key": "recipes",
-          "recipes": [
+            },
             {
               "result": "oa:iw4_drum",
               "count": 1,
@@ -2532,7 +4008,12 @@
                   "count": 1
                 }
               ]
-            },
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
             {
               "result": "oa:zk47_drum",
               "count": 1,
@@ -2542,12 +4023,7 @@
                   "count": 5
                 }
               ]
-            }
-          ]
-        },
-        {
-          "key": "recipes",
-          "recipes": [
+            },
             {
               "result": "oa:m9c_magazine_long",
               "count": 1,
@@ -2557,7 +4033,12 @@
                   "count": 2
                 }
               ]
-            },
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
             {
               "result": "oa:iw4_barrel_rifle",
               "count": 1,
@@ -2567,12 +4048,7 @@
                   "count": 8
                 }
               ]
-            }
-          ]
-        },
-        {
-          "key": "recipes",
-          "recipes": [
+            },
             {
               "result": "oa:iw4_handguard_long",
               "count": 1,
@@ -2582,7 +4058,12 @@
                   "count": 4
                 }
               ]
-            },
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
             {
               "result": "oa:iw4_stock_skeleton",
               "count": 1,
@@ -2596,12 +4077,7 @@
                   "count": 1
                 }
               ]
-            }
-          ]
-        },
-        {
-          "key": "recipes",
-          "recipes": [
+            },
             {
               "result": "oa:iw4_stock_precision",
               "count": 1,

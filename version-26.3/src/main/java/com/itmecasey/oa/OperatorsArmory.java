@@ -148,6 +148,7 @@ public final class OperatorsArmory {
         List<String> names = new ArrayList<>(List.of("gunsmith_workbench", "guide_book"));
         GunParts.builtIn().keySet().forEach(id -> names.add(id.substring(id.indexOf(':') + 1)));
         Round.builtIn().keySet().forEach(id -> names.add(id.substring(id.indexOf(':') + 1)));
+        Round.builtIn().keySet().forEach(id -> names.add(Round.box(id)));
         names.add("ammo_box");
         names.add("cleaning_kit");
         return names;

@@ -181,6 +181,9 @@ public final class Tour {
         if (only.equals("book") || only.equals("1")) {
             bookPlan();
         }
+        if (only.equals("rounds")) {
+            roundsPlan();
+        }
         if (only.equals("viewers")) {
             viewerPlan();
         }
@@ -602,6 +605,65 @@ public final class Tour {
             command("kill @e[type=item]");
             command("difficulty peaceful");
         });
+    }
+
+    /** Every round and box in a slot, its tooltip, in hand from both views and on the ground. */
+    private static void roundsPlan() {
+        List<ItemStack> rounds = new ArrayList<>();
+        com.itmecasey.oa.gun.Round.builtIn().keySet().forEach(id -> rounds.add(Rounds.stack(id, 64)));
+        List<ItemStack> boxes = com.itmecasey.oa.gun.Round.builtIn().keySet().stream().map(id -> new ItemStack(ModContent.items().get(com.itmecasey.oa.gun.Round.box(id)))).toList();
+        List<ItemStack> all = new ArrayList<>(rounds);
+        all.addAll(boxes);
+        then(200, () -> scale(4));
+        for (int page = 0; page * 36 < all.size(); page++) {
+            List<ItemStack> shown = all.subList(page * 36, Math.min(all.size(), page * 36 + 36));
+            then(5, () -> onServer(player -> {
+                player.getInventory().clearContent();
+                for (int i = 0; i < shown.size(); i++) {
+                    player.getInventory().setItem(i, shown.get(i).copy());
+                }
+            }));
+            then(5, () -> Minecraft.getInstance().setScreenAndShow(new InventoryScreen(Minecraft.getInstance().player)));
+            shot(10, "rounds_page_" + page);
+        }
+        String[] tips = {"round_556_ap", "round_556_match", "round_9_hot", "box_762_jhp"};
+        then(5, () -> onServer(player -> {
+            player.getInventory().clearContent();
+            for (int i = 0; i < tips.length; i++) {
+                player.getInventory().setItem(9 + i, new ItemStack(ModContent.items().get(tips[i])));
+            }
+        }));
+        for (int i = 0; i < tips.length; i++) {
+            int slot = i;
+            then(5, () -> {
+                InventoryScreen open = (InventoryScreen) Minecraft.getInstance().gui.screen();
+                hover((open.width - 176) / 2 + 16 + slot * 18, (open.height - 166) / 2 + 92);
+            });
+            shot(10, "rounds_tip_" + tips[i]);
+        }
+        then(5, () -> Minecraft.getInstance().setScreenAndShow(null));
+        for (String name : new String[] {"round_556_fmj", "box_9_jhp"}) {
+            then(5, () -> {
+                Minecraft.getInstance().options.setCameraType(CameraType.FIRST_PERSON);
+                hold(new ItemStack(ModContent.items().get(name)));
+            });
+            shot(30, "rounds_first_" + name);
+            then(5, () -> Minecraft.getInstance().options.setCameraType(CameraType.THIRD_PERSON_FRONT));
+            shot(20, "rounds_third_" + name);
+        }
+        then(5, () -> {
+            Minecraft.getInstance().options.setCameraType(CameraType.FIRST_PERSON);
+            command("tp @s 1 " + g + " 2 0 40");
+            onServer(player -> {
+                player.getInventory().clearContent();
+                for (int i = 0; i < 6; i++) {
+                    var dropped = new net.minecraft.world.entity.item.ItemEntity(player.level(), i % 3 - .2, g + .2, 3.6 + i / 3, (i < 3 ? rounds : boxes).get(i * 3).copyWithCount(1), 0, 0, 0);
+                    dropped.setNeverPickUp();
+                    player.level().addFreshEntity(dropped);
+                }
+            });
+        });
+        shot(30, "rounds_ground");
     }
 
     /** With recipe viewers and look-at mods installed: their pages for this mod, and what they say about a bench with a gun on it. */

@@ -1,7 +1,7 @@
 {
   "caliber": ".357 Magnum",
-  "damage": 14,
-  "speed": 420,
-  "penetration": 0.12,
+  "damage": 17,
+  "speed": 440,
+  "penetration": 0.1,
   "drag": 0.0017
 }

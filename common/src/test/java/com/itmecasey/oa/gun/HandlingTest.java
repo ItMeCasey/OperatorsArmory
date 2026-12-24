@@ -88,4 +88,22 @@ class HandlingTest {
         assertFalse(Round.change(Map.of("oa:round_556_fmj", round)).isEmpty());
         assertEquals(Round.builtIn(), Round.all());
     }
+
+    @Test
+    void everyCaliberHasRoundsToChooseFrom() {
+        Map<String, List<Round>> kinds = Round.builtIn().values().stream().collect(java.util.stream.Collectors.groupingBy(Round::caliber));
+        for (GunPart gun : GunParts.builtIn().values()) {
+            if (gun.isRoot()) {
+                List<Round> rounds = kinds.get(gun.caliber());
+                assertTrue(rounds.size() >= 5, gun.caliber());
+                assertTrue(rounds.stream().map(r -> r.damage() + " " + r.penetration() + " " + r.velocity() + " " + r.noise() + " " + r.tracer() + " " + r.accuracy()).distinct().count() == rounds.size(), gun.caliber());
+            }
+        }
+        Round plain = Round.of("oa:round_556_fmj");
+        Round piercing = Round.of("oa:round_556_ap");
+        Round hollow = Round.of("oa:round_556_jhp");
+        assertTrue(piercing.penetration() > plain.penetration() && piercing.damage() < plain.damage());
+        assertTrue(hollow.penetration() < plain.penetration() && hollow.damage() > plain.damage());
+        assertTrue(Handling.spread(rifle, AIMED, false, 0, 0, Round.of("oa:round_556_match").accuracy()) < Handling.spread(rifle, AIMED, false, 0, 0, plain.accuracy()));
+    }
 }

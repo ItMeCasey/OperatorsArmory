@@ -91,7 +91,7 @@ class FeedTest {
     @Test
     void pelletsScatterWithTheChokeAndTheBarrel() {
         Round shot = Round.of("oa:round_12_buck");
-        assertEquals(8, shot.pellets());
+        assertEquals(9, shot.pellets());
         assertEquals(1, Round.of("oa:round_12_slug").pellets());
         double plain = Handling.scatter(GunStats.of(build("g12")), shot);
         assertTrue(plain > .5 && plain < 1.5, "" + plain);

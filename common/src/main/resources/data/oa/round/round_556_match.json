@@ -1,0 +1,9 @@
+{
+  "caliber": "5.56x45",
+  "damage": 8.5,
+  "speed": 880,
+  "penetration": 0.38,
+  "drag": 0.0008,
+  "velocity": 1.03,
+  "accuracy": 0.6
+}

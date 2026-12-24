@@ -111,12 +111,13 @@ public final class Play {
 
         List<ItemStack> guns = new ArrayList<>();
         List<ItemStack> parts = new ArrayList<>();
+        List<ItemStack> magazines = new ArrayList<>();
         List<ItemStack> ammo = new ArrayList<>();
         GunParts.builds().values().forEach(build -> guns.add(GunItem.loaded(build)));
         GunParts.all().values().forEach(part -> {
             if (part.capacity() > 0) {
                 for (int i = 0; i < 3; i++) {
-                    ammo.add(Rounds.full(part.id(), Rounds.plain(part.caliber())));
+                    magazines.add(Rounds.full(part.id(), Rounds.plain(part.caliber())));
                 }
             } else {
                 parts.add(Rounds.stack(part.id(), 1));
@@ -125,18 +126,20 @@ public final class Play {
         com.itmecasey.oa.gun.Round.all().keySet().forEach(id -> {
             ammo.add(Rounds.stack(id, 64));
         });
-        ammo.add(new ItemStack(ModContent.items().get("ammo_box")));
+        List<ItemStack> boxes = new ArrayList<>();
+        com.itmecasey.oa.gun.Round.builtIn().keySet().forEach(id -> boxes.add(new ItemStack(ModContent.items().get(com.itmecasey.oa.gun.Round.box(id)))));
+        boxes.add(new ItemStack(ModContent.items().get("ammo_box")));
         ammo.add(new ItemStack(ModContent.items().get("cleaning_kit"), 8));
         List<ItemStack> materials = new ArrayList<>();
         for (String item : new String[] {"iron_ingot", "copper_ingot", "gold_ingot", "gunpowder", "redstone", "glass_pane", "amethyst_shard", "glowstone_dust", "flint", "iron_nugget", "oak_planks", "white_wool",
                 "dried_kelp", "black_dye", "cooked_beef", "husk_spawn_egg"}) {
             materials.add(Rounds.stack("minecraft:" + item, 64));
         }
-        chest(level, new BlockPos(-6, g, -5), guns);
-        chest(level, new BlockPos(-4, g, -5), parts);
-        chest(level, new BlockPos(-2, g, -5), parts.subList(Math.min(27, parts.size()), parts.size()));
-        chest(level, new BlockPos(0, g, -5), ammo);
-        chest(level, new BlockPos(8, g, -5), materials);
+        int front = chests(level, new BlockPos(-8, g, -5), guns);
+        front = chests(level, new BlockPos(front, g, -5), ammo);
+        chests(level, new BlockPos(front, g, -5), boxes);
+        chests(level, new BlockPos(8, g, -5), materials);
+        chests(level, new BlockPos(chests(level, new BlockPos(-8, g, -7), parts), g, -7), magazines);
         GunPart magazine = GunParts.all().get("oa:iw4_magazine");
         player.getInventory().setItem(0, GunItem.loaded(GunParts.builds().get("iw4")));
         for (int i = 9; i < 13; i++) {
@@ -146,6 +149,15 @@ public final class Play {
         run(player, "spawnpoint @a 0 " + g + " 2");
         run(player, "tp @a 0.5 " + g + " 2.5 0 0");
         System.out.println("OA-PLAY ready");
+    }
+
+    /** A row of chests with room for all of it. Returns the x of the next one. */
+    private static int chests(ServerLevel level, BlockPos pos, List<ItemStack> items) {
+        int x = pos.getX();
+        for (int from = 0; from < items.size(); from += 27, x += 2) {
+            chest(level, new BlockPos(x, pos.getY(), pos.getZ()), items.subList(from, items.size()));
+        }
+        return x;
     }
 
     private static void chest(ServerLevel level, BlockPos pos, List<ItemStack> items) {

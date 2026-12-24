@@ -5,6 +5,7 @@
   "penetration": 0.8,
   "drag": 0.001,
   "velocity": 1.05,
+  "recoil": 1.08,
   "heat": 1.35,
   "wear": 1.35
 }

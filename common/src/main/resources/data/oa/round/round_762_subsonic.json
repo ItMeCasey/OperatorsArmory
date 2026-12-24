@@ -1,0 +1,10 @@
+{
+  "caliber": "7.62x39",
+  "damage": 12.5,
+  "speed": 715,
+  "penetration": 0.32,
+  "drag": 0.001,
+  "velocity": 0.7,
+  "recoil": 0.8,
+  "noise": 0.38
+}

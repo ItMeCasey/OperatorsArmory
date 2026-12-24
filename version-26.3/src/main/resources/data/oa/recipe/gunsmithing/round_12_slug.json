@@ -2,24 +2,28 @@
   "type": "oa:gunsmithing",
   "ingredients": [
     {
-      "item": "minecraft:paper",
-      "count": 2
-    },
-    {
       "item": "minecraft:copper_ingot",
       "count": 1
     },
     {
       "item": "minecraft:gunpowder",
+      "count": 3
+    },
+    {
+      "item": "minecraft:paper",
       "count": 2
     },
     {
-      "item": "minecraft:iron_ingot",
+      "item": "minecraft:iron_nugget",
+      "count": 6
+    },
+    {
+      "item": "minecraft:flint",
       "count": 1
     }
   ],
   "result": {
     "id": "oa:round_12_slug",
-    "count": 8
+    "count": 16
   }
 }

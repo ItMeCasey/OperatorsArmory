@@ -1,0 +1,12 @@
+{
+  "caliber": ".357 Magnum",
+  "damage": 13,
+  "speed": 440,
+  "penetration": 0.45,
+  "drag": 0.0015,
+  "velocity": 1.15,
+  "recoil": 1.4,
+  "noise": 1.15,
+  "heat": 1.4,
+  "wear": 1.6
+}

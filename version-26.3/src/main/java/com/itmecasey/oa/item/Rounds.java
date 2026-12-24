@@ -20,6 +20,8 @@ import net.minecraft.world.item.ItemStack;
 /** Rounds in magazines and boxes. The last one in the list is on top. */
 public final class Rounds {
     public static final int BOX = 512;
+    /** What a box made for one kind of round holds. */
+    public static final int SMALL_BOX = 128;
 
     /** Several of the same round in a row, which is how they are saved and sent. */
     public record Run(String round, int count) {
@@ -78,8 +80,8 @@ public final class Rounds {
 
     /** How many rounds the item holds when full, or 0 when it holds none. */
     public static int capacity(ItemStack stack) {
-        if (stack.getItem() instanceof AmmoBoxItem) {
-            return BOX;
+        if (stack.getItem() instanceof AmmoBoxItem box) {
+            return box.capacity;
         }
         GunPart part = stack.isEmpty() ? null : GunParts.all().get(id(stack));
         return part == null ? 0 : part.capacity();
@@ -92,7 +94,7 @@ public final class Rounds {
             return false;
         }
         List<String> held = in(holder);
-        return holder.getItem() instanceof AmmoBoxItem ? held.isEmpty() || held.getLast().equals(round) : GunParts.all().get(id(holder)).caliber().equals(kind.caliber());
+        return holder.getItem() instanceof AmmoBoxItem box ? (box.only.isEmpty() || box.only.equals(round)) && (held.isEmpty() || held.getLast().equals(round)) : GunParts.all().get(id(holder)).caliber().equals(kind.caliber());
     }
 
     /** Moves up to {@code most} rounds from a stack of rounds, a box or a magazine into a magazine or box. Returns how many went. */

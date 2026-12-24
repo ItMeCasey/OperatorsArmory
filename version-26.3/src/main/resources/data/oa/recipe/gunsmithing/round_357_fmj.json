@@ -7,15 +7,15 @@
     },
     {
       "item": "minecraft:gunpowder",
-      "count": 2
+      "count": 3
     },
     {
       "item": "minecraft:iron_nugget",
-      "count": 3
+      "count": 4
     }
   ],
   "result": {
     "id": "oa:round_357_fmj",
-    "count": 12
+    "count": 16
   }
 }

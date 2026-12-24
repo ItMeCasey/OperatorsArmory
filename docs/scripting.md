@@ -46,7 +46,9 @@ What decides how a gun works:
 | `tags` | a magazine | `loose`: it stays on the gun and `stats.reload` is the time for one round. `cylinder`: rounds are fired right from it, without a chamber |
 | `tags` | any part | `suppressor`, `laser`, `light`, `bipod` (steadies someone who crouches and stands still), `magnifier` (its `sight.zoom` works behind a sight that does not magnify) |
 | `stats.pattern`, `stats.heat` | any part | percent wider that pellets spread, percent more that a shot heats the gun |
-| `pellets`, `spread` | a round | how many bullets one shot has, and how far they stray from each other in minutes of angle. `damage` is for each |
+
+Optional numbers of a round, all 1 when left out: `velocity`, `recoil`, `accuracy` (lower strays less), `heat`, `wear` and `noise` multiply the gun's own.
+`pellets` is how many projectiles it holds, each doing `damage`, and `spread` the angle they fly apart in minutes of angle. `tracer` is a color.
 
 An added magazine is loaded by clicking rounds or an Ammo Box on it in the inventory. An added part changes the gun's numbers, mounts and rails right away. To be drawn on the gun it also needs a resource pack that lists its
 model in `assets/oa/items/<receiver>.json`.

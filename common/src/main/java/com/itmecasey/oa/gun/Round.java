@@ -71,4 +71,9 @@ public record Round(String id, String caliber, float damage, float speed, float 
         }
         return value;
     }
+
+    /** The name of the item that is a box of one of the mod's own rounds. */
+    public static String box(String round) {
+        return round.substring(round.indexOf(':') + 1).replaceFirst("round_", "box_");
+    }
 }
