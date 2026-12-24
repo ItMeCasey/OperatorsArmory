@@ -2,13 +2,88 @@ package com.itmecasey.oa.gun;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import org.jspecify.annotations.Nullable;
 
 /**
  * What a part is: the slots it fits, and where other parts mount on it. Positions are in units of 15 mm from the part's own seam:
- * -Z is the muzzle, +Y up, +X the right side. {@code gun} is set only on the part a gun is built on.
+ * -Z is the muzzle, +Y up, +X the right side. {@code gun} is set only on the part a gun is built on, {@code length} only on barrels and
+ * handguards, {@code clamp} only on parts that go on rails. {@code encloses} are the slots whose parts may sit inside this one.
  */
-public record GunPart(String id, String gun, List<String> slots, Map<String, Socket> sockets) {
-    public record Socket(float x, float y, float z, String accepts) {
+public record GunPart(String id, String gun, List<String> slots, Map<String, Socket> sockets, Map<String, Rail> rails, float length, @Nullable Clamp clamp,
+        Set<String> encloses, List<Bounds> solid, Bounds bounds, Map<String, Float> stats) {
+    /** What separates a rail's name from the position on it, as in {@code top@3}. */
+    public static final char POSITION = '@';
+
+    /** Which way a rail or a clamp faces, as the turn around the barrel axis from facing up. */
+    public enum Face {
+        UP, LEFT, DOWN, RIGHT;
+
+        public int turn() {
+            return ordinal() * 90;
+        }
+    }
+
+    /** {@code required}: the gun does not work without it. {@code fieldStrip}: it comes off without a workbench. {@code faces} is null off a rail. */
+    public record Socket(float x, float y, float z, String accepts, boolean required, boolean fieldStrip, @Nullable Face faces) {
+    }
+
+    /** Positions in a row, numbered from the front. {@code first} is number 0. */
+    public record Rail(Socket first, int count, float pitch) {
+    }
+
+    /** The side of the part that grips the rail, and how far the grip reaches in front of the seam and behind it. */
+    public record Clamp(Face faces, float from, float to) {
+    }
+
+    /** The space something takes up, from the part's seam. */
+    public record Bounds(float x0, float y0, float z0, float x1, float y1, float z1) {
+        /** The same space with the part turned around the barrel axis by a multiple of 90 degrees. */
+        public Bounds turned(int roll) {
+            return switch (Math.floorMod(roll, 360)) {
+                case 90 -> new Bounds(-y1, x0, z0, -y0, x1, z1);
+                case 180 -> new Bounds(-x1, -y1, z0, -x0, -y0, z1);
+                case 270 -> new Bounds(y0, -x1, z0, y1, -x0, z1);
+                default -> this;
+            };
+        }
+
+        public Bounds moved(float x, float y, float z) {
+            return new Bounds(x0 + x, y0 + y, z0 + z, x1 + x, y1 + y, z1 + z);
+        }
+
+        /** Whether the two share more than {@code touch} in every direction. */
+        public boolean overlaps(Bounds o, float touch) {
+            return Math.min(x1, o.x1) - Math.max(x0, o.x0) > touch && Math.min(y1, o.y1) - Math.max(y0, o.y0) > touch && Math.min(z1, o.z1) - Math.max(z0, o.z0) > touch;
+        }
+    }
+
+    /** The socket with this name, or the rail position such as {@code top@3}. */
+    public @Nullable Socket socket(String name) {
+        Socket plain = sockets.get(name);
+        Rail rail = plain != null ? null : rails.get(rail(name));
+        int at = position(name);
+        if (rail == null || at < 0 || at >= rail.count()) {
+            return plain;
+        }
+        Socket f = rail.first();
+        return new Socket(f.x(), f.y(), f.z() + at * rail.pitch(), f.accepts(), f.required(), f.fieldStrip(), f.faces());
+    }
+
+    /** The rail's name in a position's name; a plain socket's name is returned as it is. */
+    public static String rail(String socket) {
+        int at = socket.indexOf(POSITION);
+        return at < 0 ? socket : socket.substring(0, at);
+    }
+
+    /** The number of a rail position, or -1. Only the plain way to write a number counts, so a position has one name. */
+    public static int position(String socket) {
+        String number = socket.substring(socket.indexOf(POSITION) + 1);
+        return socket.indexOf(POSITION) >= 0 && number.matches("0|[1-9][0-9]{0,3}") ? Integer.parseInt(number) : -1;
+    }
+
+    public float stat(String name) {
+        return stats.getOrDefault(name, 0F);
     }
 
     public boolean isRoot() {

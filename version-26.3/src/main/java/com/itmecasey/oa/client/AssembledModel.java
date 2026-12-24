@@ -117,8 +117,8 @@ public final class AssembledModel implements ItemModel {
         for (GunParts.Placed p : GunParts.place(new PartTree(root, mounted))) {
             Part part = parts.get(p.part());
             if (part != null) {
-                out.add(new Layer(part.mesh(), new Matrix4f().translation((p.x() + 8 - part.seam().get(0)) / 16, (p.y() + 8 - part.seam().get(1)) / 16,
-                        (p.z() + 8 - part.seam().get(2)) / 16)));
+                out.add(new Layer(part.mesh(), new Matrix4f().translation((p.x() + 8) / 16, (p.y() + 8) / 16, (p.z() + 8) / 16)
+                        .rotateZ((float) Math.toRadians(p.roll())).translate(-part.seam().get(0) / 16, -part.seam().get(1) / 16, -part.seam().get(2) / 16)));
             }
         }
         return List.copyOf(out);
@@ -126,22 +126,28 @@ public final class AssembledModel implements ItemModel {
 
     private List<Layer> icon(Icon icon, Map<String, PartTree> mounted) {
         List<Layer> out = new ArrayList<>();
-        icon(icon, new PartTree(root, mounted), icon.sheet().at().get(0), icon.sheet().at().get(1), out);
+        icon(icon, new PartTree(root, mounted), 0, icon.sheet().at().get(0), icon.sheet().at().get(1), out);
         return List.copyOf(out);
     }
 
-    private static void icon(Icon icon, PartTree tree, int x, int y, List<Layer> out) {
+    private static void icon(Icon icon, PartTree tree, int roll, int x, int y, List<Layer> out) {
+        String name = turned(tree.part(), roll);
         float px = icon.sheet().px();
-        for (Mesh mesh : icon.sprites().getOrDefault(tree.part(), List.of())) {
+        for (Mesh mesh : icon.sprites().getOrDefault(name, List.of())) {
             out.add(new Layer(mesh, new Matrix4f().translation(x / px - .5F, .5F - y / px, 0)));
         }
         tree.parts().forEach((socket, child) -> {
-            List<Integer> step = icon.sheet().sockets().getOrDefault(tree.part(), Map.of()).get(socket);
-            if (step != null && GunParts.fits(child.part(), tree.part(), socket)) {
-                List<Integer> nudge = icon.sheet().nudges().getOrDefault(tree.part() + "/" + socket + "/" + child.part(), List.of(0, 0));
-                icon(icon, child, x + step.get(0) + nudge.get(0), y + step.get(1) + nudge.get(1), out);
+            List<Integer> step = icon.sheet().sockets().getOrDefault(name, Map.of()).get(socket);
+            if (step != null && GunParts.fits(child.part(), tree.part(), socket, roll)) {
+                List<Integer> nudge = icon.sheet().nudges().getOrDefault(name + "/" + socket + "/" + child.part(), List.of(0, 0));
+                icon(icon, child, GunParts.roll(tree.part(), roll, socket, child.part()), x + step.get(0) + nudge.get(0), y + step.get(1) + nudge.get(1), out);
             }
         });
+    }
+
+    /** A part's name on the icon sheets: every way it can be turned has its own sprite. */
+    private static String turned(String part, int roll) {
+        return roll == 0 ? part : part + "/" + roll;
     }
 
     /** One part's model, and where in it the part's seam is. */

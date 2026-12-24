@@ -1,6 +1,7 @@
 """Runs the dev screenshot tour on a real client, hidden and muted, and leaves the frames in <module>/run/screenshots.
 
 The client runs through the studio's isolated launcher (its own hidden Windows desktop) and quits by itself when the tour ends.
+With the word bench it shows only the workbench and its screen.
 """
 import os
 import subprocess
@@ -28,7 +29,7 @@ def launcher(*args):
                    stdout=subprocess.DEVNULL, check=False)
 
 
-command = f'cd /d "{FOLDER}" && set "OA_TOUR=1"&& {GRADLE} runClient -PdevTools --no-daemon'
+command = f'cd /d "{FOLDER}" && set "OA_TOUR={"bench" if "bench" in sys.argv else "1"}"&& {GRADLE} runClient -PdevTools --no-daemon'
 if LOG.exists():
     LOG.unlink()
 launcher("-Run", "-RunDir", str(FOLDER / "run"), "-Command", command)
@@ -42,7 +43,7 @@ try:
             result = 0
             time.sleep(10)
             break
-        if "BUILD FAILED" in text or "BUILD SUCCESSFUL" in text:
+        if any(end in text for end in ("BUILD FAILED", "BUILD SUCCESSFUL", "Loading errors encountered", "Mod loading has failed", "Preparing crash report", "---- Minecraft Crash Report")):
             break
 finally:
     launcher("-Kill")

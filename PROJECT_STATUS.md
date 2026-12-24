@@ -9,10 +9,11 @@ Spend: none
 
 ## First iteration
 - [x] Prototype outside the game: parts, sockets, assembled guns and icons, with checks (w:3)
-- [x] Final part models and textures for the 40 parts, with icon sprites for every GUI scale (w:5)
+- [x] Final part models and textures for the 42 parts, with icon sprites for every GUI scale (w:5)
 - [x] Assembled gun model and icon seen working in the client (w:4)
 - [~] Part data, sockets, clearance and stats from datapack JSON (w:4)
-- [ ] Gunsmith Workbench, its screen and field strip (w:5)
+- [x] Gunsmith Workbench, its screen and field strip (w:5)
+- [x] Rails with mount positions, bolt-on rail sections, and moving parts along them (w:4)
 - [ ] Magazines, ammo, reloading and controls (w:4)
 - [ ] Ballistics, recoil, damage, headshots and noise (w:5)
 - [ ] Aiming: sights and scopes (w:4)

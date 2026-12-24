@@ -29,7 +29,8 @@ Mod id `oa`, repository `OperatorsArmory`, public, MIT.
 ## How it plays
 - **Part data.** Stats, sockets, tags and compatibility are datapack JSON. Built-in parts are registered items; new part items come from ModJS, KubeJS or an addon mod.
 - **Sockets.** 1 model unit = 15 mm, -Z forward, part origin at its mounting seam. Sockets belong to the part that carries them: the muzzle socket is on the barrel and its position comes from the barrel's length, not a fixed value per gun. The spec's fixed muzzle coordinates are reference only (they give the IW-4 a 12.1" barrel).
-- **Clearance.** A handguard longer than the barrel minus 20 mm locks the muzzle slot unless the device is `recessed_fit`. Long optics block the rail zones they cover.
+- **Clearance.** A handguard longer than the barrel minus 20 mm locks the muzzle slot unless the device is `recessed_fit`.
+- **Rails.** A rail is a row of numbered positions, 1.1 units apart, named `top@3` in the part tree. A part clamps to any position where its whole clamp is on the rail and none of its boxes run into another part. Top rails take optics, sights, lights and lasers; side rails take lights and lasers; bottom rails also take foregrips. The slotted handguard has mount points on the left, right and bottom for short and long rail sections, which carry their own rail. A mounted part can be moved without taking it off. Position changes looks and fit, not stats.
 - **A gun fires** only with all its required parts. An incomplete gun is still an item that keeps its parts.
 - **Controls** (key binds can be changed): left click fires, right click held aims, R reloads, Shift+R racks, V changes fire mode, a key opens field strip. While a gun is held, left click never breaks blocks or punches.
 - **Field strip anywhere:** magazine, muzzle device, optic, light, laser, foregrip. Everything else needs the workbench.
@@ -40,7 +41,7 @@ Mod id `oa`, repository `OperatorsArmory`, public, MIT.
 - **Heat, wear and jams.** Misfire, failure to eject and double feed, when durability is under 90% or heat over 80%. At zero durability the gun does not fire; it is never destroyed. The cleaning kit repairs it at the workbench.
 - **Baseline stats** are the spec's section 4 table; ammo multipliers are its section 5.
 - **Getting things.** Parts and ammo are crafted at the workbench from vanilla materials (datapack recipe type) and appear in chest loot. Crafting and loot can each be turned off.
-- **Workbench screen.** Rotating 3D gun, clickable sockets, stat bars that preview a swap, parts pulled from the inventory. The gun shows on the bench in the world. Breaking the bench drops the gun.
+- **Workbench screen.** Rotating 3D gun, clickable sockets, stat bars that preview a swap, parts pulled from the inventory. Picking a rail part lights its free positions; pointing at one previews the gun, clicking mounts or moves it. The gun shows on the bench in the world. Breaking the bench drops the gun.
 - **Config** through BarelyCoreConfigs: drop and drag, heat, wear, jams, weight, noise, headshot multiplier, damage multiplier, crafting, loot, aim hold or toggle (client).
 
 ## How parts slot together (models and icons)

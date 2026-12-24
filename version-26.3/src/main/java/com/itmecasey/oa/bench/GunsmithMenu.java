@@ -1,0 +1,198 @@
+package com.itmecasey.oa.bench;
+
+import com.itmecasey.barelycore.api.menu.BarelyCoreMenu;
+import com.itmecasey.oa.GunItem;
+import com.itmecasey.oa.ModContent;
+import com.itmecasey.oa.gun.GunBuild;
+import com.itmecasey.oa.gun.PartTree;
+import java.util.List;
+import java.util.Optional;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Prediction;
+import net.minecraft.world.Container;
+import net.minecraft.world.SimpleContainer;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.ItemStack;
+
+/** Working on a gun, at the bench or in the hand. Every change arrives as a button number and is checked against the gun as it is then. */
+public class GunsmithMenu extends AbstractContainerMenu {
+    public static BarelyCoreMenu<GunsmithMenu, GunsmithRef> TYPE;
+    public static final int INVENTORY_X = 8;
+    public static final int INVENTORY_Y = 150;
+    public static final int GUN_X = 182;
+    public static final int GUN_Y = 150;
+    private static final int MOUNT = 1;
+    private static final int UNMOUNT = 2;
+    private static final int MOVE = 3;
+    /** A button number is what to do, the spot, and an inventory slot or a second spot. */
+    private static final int BITS = 13;
+    private static final int MASK = (1 << BITS) - 1;
+
+    private final GunsmithRef ref;
+    private final Inventory inventory;
+    private final Container bench;
+
+    public GunsmithMenu(int id, Inventory inventory, GunsmithRef ref) {
+        super(TYPE.type(), id);
+        this.ref = ref;
+        this.inventory = inventory;
+        this.bench = !inventory.player.level().isClientSide() && entity() != null ? entity().container() : new SimpleContainer(1);
+        if (atBench()) {
+            addSlot(new Slot(bench, 0, GUN_X, GUN_Y) {
+                @Override
+                public boolean mayPlace(ItemStack stack) {
+                    return stack.getItem() instanceof GunItem;
+                }
+
+                @Override
+                public int getMaxStackSize() {
+                    return 1;
+                }
+            });
+        }
+        for (int i = 0; i < 36; i++) {
+            int slot = (i + 9) % 36;
+            boolean locked = !atBench() && slot == ref.slot();
+            addSlot(new Slot(inventory, slot, INVENTORY_X + i % 9 * 18, INVENTORY_Y + i / 9 * 18 + (i < 27 ? 0 : 4)) {
+                @Override
+                public boolean mayPickup(Player player) {
+                    return !locked;
+                }
+
+                @Override
+                public boolean mayPlace(ItemStack stack) {
+                    return !locked;
+                }
+            });
+        }
+    }
+
+    public static void openBench(ServerPlayer player, GunsmithWorkbenchBlockEntity bench) {
+        open(player, Component.translatable("block.oa.gunsmith_workbench"), new GunsmithRef(Optional.of(bench.getBlockPos()), -1));
+    }
+
+    /** Opens the gun in the main hand, if there is one. */
+    public static void openFieldStrip(ServerPlayer player) {
+        if (player.isAlive() && !player.isSpectator() && player.containerMenu == player.inventoryMenu && player.getMainHandItem().getItem() instanceof GunItem) {
+            open(player, Component.translatable("container.oa.field_strip"), new GunsmithRef(Optional.empty(), player.getInventory().getSelectedSlot()));
+        }
+    }
+
+    private static void open(ServerPlayer player, Component title, GunsmithRef ref) {
+        TYPE.open(player, title, ref, (id, inventory, who) -> new GunsmithMenu(id, inventory, ref));
+    }
+
+    public boolean atBench() {
+        return ref.bench().isPresent();
+    }
+
+    private GunsmithWorkbenchBlockEntity entity() {
+        BlockPos pos = ref.bench().orElse(null);
+        return pos != null && inventory.player.level().getBlockEntity(pos) instanceof GunsmithWorkbenchBlockEntity found ? found : null;
+    }
+
+    public ItemStack gun() {
+        ItemStack stack = atBench() ? bench.getItem(0) : inventory.getItem(ref.slot());
+        return stack.getItem() instanceof GunItem ? stack : ItemStack.EMPTY;
+    }
+
+    /** Whether the part on this socket can be changed here. */
+    public boolean canWork(GunBuild.Spot spot) {
+        return atBench() || spot.socket().fieldStrip();
+    }
+
+    public static int mountButton(int spot, int inventorySlot) {
+        return MOUNT << 2 * BITS | spot << BITS | inventorySlot;
+    }
+
+    public static int unmountButton(int spot) {
+        return UNMOUNT << 2 * BITS | spot << BITS;
+    }
+
+    public static int moveButton(int from, int to) {
+        return MOVE << 2 * BITS | from << BITS | to;
+    }
+
+    @Override
+    public boolean clickMenuButton(Player player, int id) {
+        ItemStack gun = gun();
+        if (gun.isEmpty() || id < 0) {
+            return false;
+        }
+        PartTree tree = GunItem.tree(gun);
+        List<GunBuild.Spot> spots = GunBuild.spots(tree);
+        int index = id >> BITS & MASK;
+        int action = id >> 2 * BITS;
+        int other = id & MASK;
+        if (index >= spots.size() || !canWork(spots.get(index))) {
+            return false;
+        }
+        GunBuild.Change change;
+        ItemStack used = ItemStack.EMPTY;
+        if (action == MOUNT) {
+            if (other >= 36 || !atBench() && other == ref.slot()) {
+                return false;
+            }
+            used = inventory.getItem(other);
+            change = used.isEmpty() ? null : GunBuild.mount(tree, spots.get(index), BuiltInRegistries.ITEM.getKey(used.getItem()).toString());
+        } else if (action == UNMOUNT) {
+            change = GunBuild.unmount(tree, spots.get(index).path());
+        } else if (action == MOVE) {
+            PartTree moved = other >= spots.size() || !canWork(spots.get(other)) ? null : GunBuild.move(tree, spots.get(index).path(), spots.get(other));
+            change = moved == null ? null : new GunBuild.Change(moved, List.of());
+        } else {
+            return false;
+        }
+        if (change == null) {
+            return false;
+        }
+        used.shrink(1);
+        ItemStack changed = gun.copy();
+        if (change.gun().parts().isEmpty()) {
+            changed.remove(ModContent.PARTS);
+        } else {
+            changed.set(ModContent.PARTS, change.gun().parts());
+        }
+        if (atBench()) {
+            bench.setItem(0, changed);
+        } else {
+            inventory.setItem(ref.slot(), changed);
+        }
+        for (String part : change.removed()) {
+            inventory.placeItemBackInInventory(GunItem.stack(new PartTree(part)), Prediction.SERVER_ONLY);
+        }
+        broadcastChanges();
+        return true;
+    }
+
+    @Override
+    public ItemStack quickMoveStack(Player player, int index) {
+        Slot slot = slots.get(index);
+        if (!atBench() || !slot.hasItem()) {
+            return ItemStack.EMPTY;
+        }
+        ItemStack stack = slot.getItem();
+        ItemStack before = stack.copy();
+        if (!(index == 0 ? moveItemStackTo(stack, 1, slots.size(), true) : moveItemStackTo(stack, 0, 1, false))) {
+            return ItemStack.EMPTY;
+        }
+        if (stack.isEmpty()) {
+            slot.setByPlayer(ItemStack.EMPTY);
+        } else {
+            slot.setChanged();
+        }
+        return before;
+    }
+
+    @Override
+    public boolean stillValid(Player player) {
+        BlockPos pos = ref.bench().orElse(null);
+        return pos == null ? !gun().isEmpty() : entity() != null && player.distanceToSqr(pos.getX() + .5, pos.getY() + .5, pos.getZ() + .5) <= 64;
+    }
+}

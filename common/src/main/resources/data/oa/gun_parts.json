@@ -39,6 +39,9 @@
     "oa:laser",
     "oa:foregrip",
     "oa:weapon_light",
-    "oa:pistol_light"
-  ]
+    "oa:pistol_light",
+    "oa:rail_section_short",
+    "oa:rail_section_long"
+  ],
+  "touch": 0.16
 }

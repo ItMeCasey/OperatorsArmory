@@ -3,6 +3,7 @@ package com.itmecasey.oa.neoforge;
 import com.itmecasey.oa.GunItem;
 import com.itmecasey.oa.ModContent;
 import com.itmecasey.oa.client.AssembledModel;
+import com.itmecasey.oa.client.OaClient;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
@@ -19,6 +20,7 @@ final class NeoForgeClient {
     }
 
     static void init(IEventBus bus) {
+        OaClient.init();
         // core-bypass: Core has no hook for item model types
         bus.addListener(RegisterItemModelsEvent.class, event -> event.register(ModContent.id("assembled"), AssembledModel.Unbaked.CODEC));
         // core-bypass: Core has no hook for how an item is held

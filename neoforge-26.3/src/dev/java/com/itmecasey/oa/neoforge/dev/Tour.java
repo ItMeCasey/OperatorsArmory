@@ -3,7 +3,14 @@ package com.itmecasey.oa.neoforge.dev;
 import com.itmecasey.barelycore.api.client.BarelyCoreClient;
 import com.itmecasey.oa.GunItem;
 import com.itmecasey.oa.ModContent;
+import com.itmecasey.barelycore.api.network.BarelyCorePayloads;
+import com.itmecasey.oa.bench.FieldStripPayload;
+import com.itmecasey.oa.bench.GunsmithMenu;
+import com.itmecasey.oa.bench.GunsmithWorkbenchBlock;
+import com.itmecasey.oa.bench.GunsmithWorkbenchBlockEntity;
+import com.itmecasey.oa.client.GunsmithScreen;
 import com.itmecasey.oa.gun.GunParts;
+import com.mojang.blaze3d.platform.InputConstants;
 import com.itmecasey.oa.gun.PartTree;
 import java.io.IOException;
 import java.util.ArrayDeque;
@@ -16,6 +23,10 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.input.MouseButtonInfo;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.server.MinecraftServer;
@@ -154,9 +165,14 @@ public final class Tour {
             command("fill -12 " + (g - 1) + " -4 12 " + (g - 1) + " 14 minecraft:smooth_stone");
             command("fill -12 " + g + " 9 12 " + (g + 9) + " 9 minecraft:light_gray_concrete");
         });
+        benchPlan();
+        if (System.getenv("OA_TOUR").equals("bench")) {
+            finish();
+            return;
+        }
         List<ItemStack> all = new ArrayList<>();
         GunParts.builds().values().forEach(build -> all.add(GunItem.stack(build)));
-        ModContent.items().values().forEach(item -> all.add(new ItemStack(item)));
+        ModContent.items().values().stream().filter(item -> item != ModContent.BENCH.asItem()).forEach(item -> all.add(new ItemStack(item)));
         then(200, () -> Minecraft.getInstance().setScreenAndShow(new InventoryScreen(Minecraft.getInstance().player)));
         for (int page = 0; page * 36 < all.size(); page++) {
             List<ItemStack> shown = all.subList(page * 36, Math.min(all.size(), page * 36 + 36));
@@ -222,9 +238,151 @@ public final class Tour {
             });
             shot(25, "close_" + name);
         }
+        finish();
+    }
+
+    private static void finish() {
         then(10, () -> {
             System.out.println("OA-TOUR done");
             Minecraft.getInstance().stop();
+        });
+    }
+
+    private static GunsmithScreen screen() {
+        return (GunsmithScreen) Minecraft.getInstance().gui.screen();
+    }
+
+    /** Clicks and moves inside the game only; the desktop's cursor is never touched. */
+    private static void click(double x, double y) {
+        MouseButtonEvent event = new MouseButtonEvent(x, y, new MouseButtonInfo(InputConstants.MOUSE_BUTTON_LEFT, 0));
+        screen().mouseClicked(event, false);
+        screen().mouseReleased(event);
+    }
+
+    private static void hover(double x, double y) {
+        Minecraft minecraft = Minecraft.getInstance();
+        double scale = minecraft.getWindow().getGuiScale();
+        for (int i = 0; i < 2; i++) { // the first move after a grab is ignored
+            minecraft.mouseHandler.onMove(minecraft.getWindow().handle(), x * scale, y * scale, 0, 0);
+        }
+    }
+
+    private static void marker(String... path) {
+        int[] at = screen().view().markerAt(List.of(path));
+        System.out.println("OA-TOUR marker " + String.join(".", path) + " " + (at == null ? "MISSING" : at[0] + "," + at[1]));
+        if (at != null) {
+            click(at[0] + .5, at[1] + .5);
+        }
+    }
+
+    private static void row(int row) {
+        click(screen().panelLeft() + 240, screen().panelTop() + 174 + row * 18);
+    }
+
+    private static void place(String... path) {
+        int[] at = screen().view().markerAt(List.of(path));
+        System.out.println("OA-TOUR place " + String.join(".", path) + " " + (at == null ? "MISSING" : at[0] + "," + at[1]));
+        if (at != null) {
+            hover(at[0] + .5, at[1] + .5);
+        }
+    }
+
+    private static void benchPlan() {
+        BlockPos pos = new BlockPos(1, g, 5);
+        then(200, () -> command("fill 0 " + g + " 3 1 " + g + " 3 minecraft:smooth_stone"));
+        for (Direction facing : new Direction[] {Direction.NORTH, Direction.SOUTH}) {
+            then(5, () -> onServer(player -> {
+                var state = ModContent.BENCH.defaultBlockState().setValue(GunsmithWorkbenchBlock.FACING, facing);
+                player.level().setBlockAndUpdate(pos, state);
+                ModContent.BENCH.setPlacedBy(player.level(), pos, state, player, ItemStack.EMPTY);
+            }));
+            String gun = facing == Direction.NORTH ? "iw4" : "zk47";
+            then(5, () -> {
+                onServer(player -> ((GunsmithWorkbenchBlockEntity) player.level().getBlockEntity(pos)).container().setItem(0, GunItem.stack(GunParts.builds().get(gun))));
+                command(facing == Direction.NORTH ? "tp @s 1 " + (g + 1) + " 3.2 0 35" : "tp @s 2 " + g + " 7.6 180 32");
+                hold(ItemStack.EMPTY);
+            });
+            shot(40, "bench_" + facing);
+            then(5, () -> command(facing == Direction.NORTH ? "tp @s 3.6 " + g + " 3 45 25" : "tp @s 1.4 " + (g + 1) + " 3.4 0 25"));
+            shot(20, "bench_" + facing + (facing == Direction.NORTH ? "_side" : "_back"));
+            if (facing == Direction.NORTH) {
+                then(5, () -> command("tp @s 0.9 " + (g + 1) + " 3.9 0 50"));
+                shot(20, "bench_above");
+            }
+            then(5, () -> command("setblock 1 " + g + " 5 minecraft:air"));
+        }
+        then(5, () -> onServer(player -> {
+            var state = ModContent.BENCH.defaultBlockState();
+            player.level().setBlockAndUpdate(pos, state);
+            ModContent.BENCH.setPlacedBy(player.level(), pos, state, player, ItemStack.EMPTY);
+            GunsmithWorkbenchBlockEntity bench = (GunsmithWorkbenchBlockEntity) player.level().getBlockEntity(pos);
+            bench.container().setItem(0, GunItem.stack(GunParts.builds().get("iw4")));
+            player.getInventory().clearContent();
+            String[] parts = {"gunsmith_workbench", "iw4_barrel_long", "scope", "micro_dot", "rear_sight", "iw4_handguard_quad", "rail_section_short", "foregrip", "zk47_magazine", "iw4_stock_fixed", "weapon_light", "rail_section_long"};
+            for (int i = 0; i < parts.length; i++) {
+                player.getInventory().setItem(i, new ItemStack(ModContent.items().get(parts[i])));
+            }
+            player.getInventory().setItem(20, new ItemStack(ModContent.items().get("laser")));
+            player.teleportTo(1, g, 3);
+            GunsmithMenu.openBench(player, bench);
+        }));
+        for (int s : new int[] {8, 4}) {
+            then(10, () -> scale(s));
+            shot(20, "gunsmith_" + s);
+        }
+        then(5, () -> scale(8));
+        then(5, () -> hover(screen().panelLeft() + 34, screen().panelTop() + 216));
+        shot(10, "gunsmith_slot");
+        then(5, () -> marker("upper", "barrel"));
+        then(5, () -> hover(screen().panelLeft() + 240, screen().panelTop() + 174));
+        shot(10, "gunsmith_preview");
+        then(5, () -> click(screen().panelLeft() + 240, screen().panelTop() + 174));
+        shot(15, "gunsmith_swapped");
+        // the sight: its other positions light up, then it moves
+        then(5, () -> marker("upper", "top@4"));
+        shot(10, "rails_move");
+        then(5, () -> marker("upper", "top@8"));
+        shot(15, "rails_moved");
+        // a rail section on the right side, then a light on it
+        then(5, () -> screen().select(null));
+        then(5, () -> marker("upper", "handguard", "mount_right"));
+        then(30, () -> row(0));
+        shot(10, "rails_place");
+        then(5, () -> place("upper", "handguard", "mount_right@2"));
+        shot(10, "rails_preview");
+        then(5, () -> marker("upper", "handguard", "mount_right@2"));
+        then(15, () -> screen().select(null));
+        then(5, () -> marker("upper", "handguard", "mount_right@2", "rail"));
+        then(10, () -> row(0));
+        then(10, () -> marker("upper", "handguard", "mount_right@2", "rail@2"));
+        then(15, () -> screen().select(null));
+        then(5, () -> hover(0, 0));
+        shot(10, "rails_light");
+        // nothing chosen: every place on the gun for a light
+        then(5, () -> screen().select(null));
+        then(10, () -> screen().choose("oa:laser"));
+        shot(10, "rails_everywhere");
+        then(5, () -> screen().select(null));
+        then(5, () -> marker("upper"));
+        then(5, () -> hover(screen().panelLeft() + 438, screen().panelTop() + 155));
+        shot(10, "gunsmith_remove");
+        then(5, () -> click(screen().panelLeft() + 438, screen().panelTop() + 155));
+        then(5, () -> hover(0, 0));
+        shot(15, "gunsmith_stripped");
+        then(5, () -> {
+            Minecraft.getInstance().player.closeContainer();
+            hold(GunItem.stack(GunParts.builds().get("zk47")));
+        });
+        then(15, () -> BarelyCorePayloads.sendToServer(FieldStripPayload.INSTANCE));
+        then(15, () -> marker("mag"));
+        shot(10, "field_strip");
+        then(5, () -> {
+            Minecraft.getInstance().player.closeContainer();
+            command("setblock 1 " + g + " 5 minecraft:air");
+            command("fill 0 " + g + " 3 1 " + g + " 3 minecraft:air");
+            command("kill @e[type=item]");
+            hold(ItemStack.EMPTY);
+            command("tp @s 0.5 " + g + " 0.5 0 0");
         });
     }
 }

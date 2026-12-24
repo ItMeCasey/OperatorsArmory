@@ -5,7 +5,7 @@ import zlib
 
 import numpy as np
 
-from parts import PARTS, assemble
+from parts import PARTS, assemble, turned
 
 PPU = 4  # texture pixels per unit
 # color, grain, edge strength, pattern
@@ -13,7 +13,9 @@ MATERIALS = {
     "gun": ((104, 110, 124), 5, 1.25, ""), "gun2": ((60, 64, 75), 4, 1.1, ""), "dark": ((52, 54, 64), 3, .8, ""), "black": ((21, 22, 27), 2, .3, ""),
     "steel": ((154, 161, 173), 6, 1.0, ""), "poly": ((62, 63, 68), 3, 1.1, "stipple"), "poly2": ((92, 93, 99), 3, 1.0, ""), "tan": ((172, 150, 111), 5, 1.0, ""), "tan2": ((132, 112, 80), 4, .8, ""),
     "wood": ((158, 88, 42), 5, .8, "wood"), "wood2": ((120, 62, 30), 5, .5, "wood"), "brass": ((214, 172, 84), 7, 1.0, ""), "copper": ((198, 116, 78), 7, 1.0, ""),
-    "glass": ((132, 186, 208), 0, 0, "glass"), "red": ((255, 58, 40), 0, 0, ""), "lamp": ((255, 250, 228), 0, 0, "")}
+    "glass": ((132, 186, 208), 0, 0, "glass"), "red": ((255, 58, 40), 0, 0, ""), "lamp": ((255, 250, 228), 0, 0, ""),
+    "oak": ((172, 134, 82), 6, .8, "wood"), "oak2": ((134, 98, 56), 5, .7, "wood"), "frame": ((92, 96, 104), 7, 1.1, ""), "frame2": ((58, 61, 68), 5, 1.0, ""), "mat": ((46, 122, 92), 3, .5, "grid"),
+    "peg": ((186, 152, 108), 4, .8, "holes"), "olive": ((98, 108, 62), 5, 1.0, ""), "olive2": ((70, 78, 44), 4, .8, ""), "handle": ((190, 52, 40), 4, .8, "")}
 GLOWS = {"red", "lamp"}
 _painted = {}
 
@@ -31,6 +33,10 @@ def paint(m, w, h):
         lum += rows if w >= h else rows.T
     if pattern == "stipple":
         lum += ((np.add.outer(np.arange(h), np.arange(w)) % 2) * 4) - 2
+    if pattern == "grid":
+        lum[2::8, :] += 22; lum[:, 2::8] += 22
+    if pattern == "holes" and w > 12 and h > 12:
+        lum[4:-3:6, 4:-3:6] -= 95; lum[5:-3:6, 4:-3:6] -= 60
     if edge and w > 3 and h > 3:
         lum[0, :] += 34 * edge; lum[1:-1, 0] += 14 * edge; lum[-1, :] -= 26 * edge; lum[1:-1, -1] -= 14 * edge
     elif edge and h > 2:
@@ -49,10 +55,10 @@ FACES = {"south": ((0, 0, 1), (1, 0, 0), (0, 1, 0)), "north": ((0, 0, -1), (-1, 
          "up": ((0, 1, 0), (1, 0, 0), (0, 0, -1)), "down": ((0, -1, 0), (1, 0, 0), (0, 0, 1))}
 
 
-def grown(name):
-    """The part's boxes with every later box a hair larger than the one before, so no two faces share a plane."""
+def grown(part):
+    """The boxes of a part (its name, or the boxes themselves) with every later box a hair larger than the one before, so no two faces share a plane."""
     out = []
-    for i, x in enumerate(PARTS[name]["boxes"]):
+    for i, x in enumerate(PARTS[part]["boxes"] if isinstance(part, str) else part):
         e = .0035 * (i % 24)
         out.append(dict(x, a=tuple(v - e for v in x["a"]), b=tuple(v + e for v in x["b"])))
     return out
@@ -99,12 +105,13 @@ LIGHT = np.array([-.25, .75, .6]) / np.linalg.norm([-.25, .75, .6])
 
 
 def render(items, V, scale, wh, center):
-    """items: (part name, world offset). Returns an RGBA array; `center` is the world point in the middle of the image."""
+    """items: (part name, world offset, turn around the barrel axis). Returns an RGBA array; `center` is the world point in the middle of the image."""
     W, H = wh
     img = np.zeros((H, W, 4), np.uint8); zb = np.full((H, W), -1e9); mid = np.array(center, float)
-    for name, off in items:
+    for name, off, roll in items:
+        R = np.array([turned(e, roll) for e in np.eye(3)]).T
         for x in grown(name):
-            for o, U, Vv, n, f in quads(x):
+            for o, U, Vv, n, f in ((R @ o, R @ U, R @ Vv, R @ n, f) for o, U, Vv, n, f in quads(x)):
                 nn = V @ n
                 if nn[2] <= 1e-6 or x["m"] == "glass" and abs(nn[2]) < .2:
                     continue
@@ -139,8 +146,12 @@ def corners(name):
 CORNERS = {n: corners(n) for n in PARTS}
 
 
+def corners_at(name, roll):
+    return CORNERS[name] @ np.array([turned(e, roll) for e in np.eye(3)])
+
+
 def bounds(t):
-    p = np.concatenate([CORNERS[r[0]] + np.array(r[2]) for r in assemble(t)])
+    p = np.concatenate([corners_at(r[0], r[5]) + np.array(r[2]) for r in assemble(t)])
     return p.min(0), p.max(0)
 
 
@@ -155,7 +166,7 @@ if __name__ == "__main__":  # python draw.py out.png : every sample gun from the
     for t in SAMPLES.values():
         lo, hi = bounds(t); k = 780 / max(hi[2] - lo[2], 30)
         for V, q in ((view(0, 0), k), (view(-32, 20), k * 1.05)):
-            jobs.append(([(r[0], r[2]) for r in assemble(t)], V, q, (800, 400), (lo + hi) / 2))
+            jobs.append(([(r[0], r[2], r[5]) for r in assemble(t)], V, q, (800, 400), (lo + hi) / 2))
     with ProcessPoolExecutor(6) as ex:
         ims = list(ex.map(render, *zip(*jobs)))
     sheet = Image.new("RGBA", (1600, 400 * len(SAMPLES)), (120, 126, 136, 255))

@@ -11,17 +11,33 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashMap;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
-import java.util.function.Consumer;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+import org.jspecify.annotations.Nullable;
 
 /** The parts and sample builds that ship with the mod, and how a tree of parts is laid out. The models, icons and this data come from one script. */
 public final class GunParts {
     private static final Map<String, GunPart> PARTS = new LinkedHashMap<>();
     private static final Map<String, PartTree> BUILDS = new LinkedHashMap<>();
+    /** A bolt-on rail takes what its own side of the gun allows. */
+    private static final String SECTION = "rail";
+    private static final Map<Integer, String> ON_SECTION = Map.of(90, "rail_side", 180, "rail_under", 270, "rail_side");
+    /** How far parts may reach into each other before they count as clashing. */
+    private static final float TOUCH;
+    private static final Map<Turned, List<GunPart.Bounds>> SOLID = new ConcurrentHashMap<>();
+
+    private record Turned(String part, int roll) {
+    }
+
 
     static {
-        for (JsonElement id : read("gun_parts").getAsJsonArray("parts")) {
+        JsonObject index = read("gun_parts");
+        TOUCH = index.get("touch").getAsFloat();
+        for (JsonElement id : index.getAsJsonArray("parts")) {
             String part = id.getAsString();
             PARTS.put(part, part(part, read("gun_part/" + part.substring(part.indexOf(':') + 1))));
         }
@@ -31,8 +47,12 @@ public final class GunParts {
     private GunParts() {
     }
 
-    /** A part and where its seam is on the gun. {@code parent} is null for the root. */
-    public record Placed(String part, float x, float y, float z, String parent, String socket) {
+    /** A part, where its seam is on the gun, and how far it is turned around the barrel axis. {@code path} is empty and {@code parent} null for the root. */
+    public record Placed(String part, float x, float y, float z, int roll, List<String> path, @Nullable String parent, @Nullable String accepts) {
+        /** The space the whole part takes up on the gun. */
+        public GunPart.Bounds bounds() {
+            return PARTS.get(part).bounds().turned(roll).moved(x, y, z);
+        }
     }
 
     public static Map<String, GunPart> all() {
@@ -43,39 +63,141 @@ public final class GunParts {
         return Collections.unmodifiableMap(BUILDS);
     }
 
-    public static boolean fits(String part, String parent, String socket) {
+    /** Whether the part goes on that socket or rail position of a parent turned by {@code roll}. On a rail all of its clamp has to be on the rail. */
+    public static boolean fits(String part, String parent, String socket, int roll) {
         GunPart child = PARTS.get(part);
         GunPart on = PARTS.get(parent);
-        return child != null && on != null && on.sockets().containsKey(socket) && child.slots().contains(on.sockets().get(socket).accepts());
+        GunPart.Socket at = child == null || on == null ? null : on.socket(socket);
+        if (at == null) {
+            return false;
+        }
+        String accepts = at.accepts().equals(SECTION) ? ON_SECTION.get(Math.floorMod(roll, 360)) : at.accepts();
+        if (accepts == null || !child.slots().contains(accepts)) {
+            return false;
+        }
+        if (at.faces() == null) {
+            return true;
+        }
+        if (child.clamp() == null) {
+            return false;
+        }
+        GunPart.Rail rail = on.rails().get(GunPart.rail(socket));
+        float z = GunPart.position(socket) * rail.pitch();
+        float room = rail.pitch() / 2 + .35F + 1E-4F;
+        return z + child.clamp().from() >= -room && z + child.clamp().to() <= (rail.count() - 1) * rail.pitch() + room;
+    }
+
+    /** How far the part is turned on that socket, against its parent. */
+    static int spin(String part, GunPart.Socket on) {
+        GunPart child = PARTS.get(part);
+        return on.faces() == null || child.clamp() == null ? 0 : Math.floorMod(on.faces().turn() - child.clamp().faces().turn(), 360);
+    }
+
+    /** How far a part is turned around the barrel axis on that socket of a parent turned by {@code roll}. */
+    public static int roll(String parent, int roll, String socket, String part) {
+        return (roll + spin(part, PARTS.get(parent).socket(socket))) % 360;
     }
 
     /** Every part of the gun, the root first. A part that does not fit where the tree has it is left out, with what is mounted on it. */
     public static List<Placed> place(PartTree tree) {
         List<Placed> out = new ArrayList<>();
-        place(tree, new Placed(tree.part(), 0, 0, 0, null, null), out::add);
+        if (PARTS.containsKey(tree.part())) {
+            place(tree, new Placed(tree.part(), 0, 0, 0, 0, List.of(), null, null), out);
+        }
         return out;
     }
 
-    private static void place(PartTree tree, Placed at, Consumer<Placed> out) {
-        out.accept(at);
+    private static void place(PartTree tree, Placed at, List<Placed> out) {
+        out.add(at);
         tree.parts().forEach((socket, child) -> {
-            if (fits(child.part(), tree.part(), socket)) {
-                GunPart.Socket s = PARTS.get(tree.part()).sockets().get(socket);
-                place(child, new Placed(child.part(), at.x() + s.x(), at.y() + s.y(), at.z() + s.z(), tree.part(), socket), out);
+            if (fits(child.part(), tree.part(), socket, at.roll())) {
+                place(child, on(at, socket, child.part()), out);
             }
         });
+    }
+
+    /** Where a part goes on a socket of a placed parent. */
+    static Placed on(Placed parent, String socket, String part) {
+        GunPart.Socket s = PARTS.get(parent.part()).socket(socket);
+        GunPart.Bounds point = new GunPart.Bounds(s.x(), s.y(), s.z(), s.x(), s.y(), s.z()).turned(parent.roll()).moved(parent.x(), parent.y(), parent.z());
+        List<String> path = new ArrayList<>(parent.path());
+        path.add(socket);
+        return new Placed(part, point.x0(), point.y0(), point.z0(), PARTS.containsKey(part) ? (parent.roll() + spin(part, s)) % 360 : parent.roll(), List.copyOf(path),
+                parent.part(), s.accepts());
+    }
+
+    /** Whether two placed parts run into each other. A part never clashes with the one it is mounted on, or with one made to go around it. */
+    static boolean clash(Placed a, Placed b) {
+        if (mountedOn(a, b) || mountedOn(b, a) || inside(a, b) || inside(b, a) || !a.bounds().overlaps(b.bounds(), TOUCH)) {
+            return false;
+        }
+        List<GunPart.Bounds> others = solid(b);
+        for (GunPart.Bounds box : solid(a)) {
+            GunPart.Bounds moved = box.moved(a.x() - b.x(), a.y() - b.y(), a.z() - b.z());
+            for (GunPart.Bounds other : others) {
+                if (moved.overlaps(other, TOUCH)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    private static boolean mountedOn(Placed child, Placed parent) {
+        return child.path().size() == parent.path().size() + 1 && child.path().subList(0, parent.path().size()).equals(parent.path());
+    }
+
+    private static boolean inside(Placed inner, Placed outer) {
+        return inner.accepts() != null && PARTS.get(outer.part()).encloses().contains(inner.accepts());
+    }
+
+    private static List<GunPart.Bounds> solid(Placed at) {
+        return SOLID.computeIfAbsent(new Turned(at.part(), at.roll()), k -> PARTS.get(k.part()).solid().stream().map(b -> b.turned(k.roll())).toList());
     }
 
     private static GunPart part(String id, JsonObject json) {
         List<String> slots = new ArrayList<>();
         json.getAsJsonArray("slots").forEach(s -> slots.add(s.getAsString()));
         Map<String, GunPart.Socket> sockets = new LinkedHashMap<>();
-        json.getAsJsonObject("sockets").entrySet().forEach(e -> {
-            JsonObject socket = e.getValue().getAsJsonObject();
-            var at = socket.getAsJsonArray("at");
-            sockets.put(e.getKey(), new GunPart.Socket(at.get(0).getAsFloat(), at.get(1).getAsFloat(), at.get(2).getAsFloat(), socket.get("accepts").getAsString()));
+        json.getAsJsonObject("sockets").entrySet().forEach(e -> sockets.put(e.getKey(), socket(e.getValue().getAsJsonObject())));
+        Map<String, GunPart.Rail> rails = new LinkedHashMap<>();
+        if (json.has("rails")) {
+            json.getAsJsonObject("rails").entrySet().forEach(e -> {
+                JsonObject rail = e.getValue().getAsJsonObject();
+                rails.put(e.getKey(), new GunPart.Rail(socket(rail), rail.get("count").getAsInt(), rail.get("pitch").getAsFloat()));
+            });
+        }
+        GunPart.Clamp clamp = null;
+        if (json.has("clamp")) {
+            JsonObject c = json.getAsJsonObject("clamp");
+            clamp = new GunPart.Clamp(face(c), c.get("from").getAsFloat(), c.get("to").getAsFloat());
+        }
+        Set<String> encloses = new HashSet<>();
+        if (json.has("encloses")) {
+            json.getAsJsonArray("encloses").forEach(e -> encloses.add(e.getAsString()));
+        }
+        List<GunPart.Bounds> solid = new ArrayList<>();
+        json.getAsJsonArray("solid").forEach(e -> {
+            var b = e.getAsJsonArray();
+            solid.add(new GunPart.Bounds(b.get(0).getAsFloat(), b.get(1).getAsFloat(), b.get(2).getAsFloat(), b.get(3).getAsFloat(), b.get(4).getAsFloat(), b.get(5).getAsFloat()));
         });
-        return new GunPart(id, json.has("gun") ? json.get("gun").getAsString() : "", List.copyOf(slots), Collections.unmodifiableMap(sockets));
+        GunPart.Bounds bounds = solid.stream().reduce((a, b) -> new GunPart.Bounds(Math.min(a.x0(), b.x0()), Math.min(a.y0(), b.y0()), Math.min(a.z0(), b.z0()),
+                Math.max(a.x1(), b.x1()), Math.max(a.y1(), b.y1()), Math.max(a.z1(), b.z1()))).orElseThrow();
+        Map<String, Float> stats = new LinkedHashMap<>();
+        json.getAsJsonObject("stats").entrySet().forEach(e -> stats.put(e.getKey(), e.getValue().getAsFloat()));
+        return new GunPart(id, json.has("gun") ? json.get("gun").getAsString() : "", List.copyOf(slots), Collections.unmodifiableMap(sockets),
+                Collections.unmodifiableMap(rails), json.has("length") ? json.get("length").getAsFloat() : 0, clamp, Set.copyOf(encloses), List.copyOf(solid), bounds,
+                Collections.unmodifiableMap(stats));
+    }
+
+    private static GunPart.Socket socket(JsonObject json) {
+        var at = json.getAsJsonArray("at");
+        return new GunPart.Socket(at.get(0).getAsFloat(), at.get(1).getAsFloat(), at.get(2).getAsFloat(), json.get("accepts").getAsString(), json.has("required"),
+                json.has("field_strip"), json.has("faces") ? face(json) : null);
+    }
+
+    private static GunPart.Face face(JsonObject json) {
+        return GunPart.Face.valueOf(json.get("faces").getAsString().toUpperCase(Locale.ROOT));
     }
 
     private static PartTree tree(JsonObject json) {

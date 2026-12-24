@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "IGI",
+    "PPP",
+    "IDI"
+  ],
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "G": "minecraft:green_carpet",
+    "P": "#minecraft:planks",
+    "D": "minecraft:barrel"
+  },
+  "result": {
+    "id": "oa:gunsmith_workbench"
+  }
+}

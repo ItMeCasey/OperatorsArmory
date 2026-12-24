@@ -13,9 +13,12 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
+import bench
 import icons
+from check import CLIP, LOCAL, legal
 from draw import CORNERS, FACES, GLOWS, bounds, grown, paint, size
-from parts import PARTS, SAMPLES, tree
+from parts import FACE, PARTS, SAMPLES, fits, places, spin, tree
+from stats import FIELD, REQUIRED, STATS
 
 ROOT = Path(__file__).resolve().parents[2]
 ASSETS = ROOT / "version-26.3/src/main/resources/assets/oa"
@@ -90,6 +93,59 @@ def display(name):
     return {("firstperson_righthand" if k == "firstperson" else "thirdperson_righthand" if k == "thirdperson" else k): v for k, v in views.items()}
 
 
+def element(x, seam, spots, unit, texture):
+    q = {"from": n3(np.array(x["a"]) + seam), "to": n3(np.array(x["b"]) + seam)}
+    assert min(q["from"]) >= -16 and max(q["to"]) <= 32, "outside the model limit"
+    if x["rot"]:
+        axis, deg, at = x["rot"]
+        q["rotation"] = {"origin": n3(np.array(at, float) + seam), "axis": axis, "angle": deg}
+    if x["m"] in GLOWS:
+        q["light_emission"] = 15
+    q["faces"] = {}
+    for f in FACES:
+        if f != x.get("cut"):
+            w, h = size(x, f); u, v = spots[x["m"], w, h]
+            q["faces"][f] = {"uv": [round(k * unit, 5) for k in (u, v, u + w, v + h)], "texture": texture}
+    return q
+
+
+def workbench():
+    """The bench: a model for each of its two blocks, one for the item, and its block files."""
+    name, texture = "gunsmith_workbench", "oa:block/gunsmith_workbench"
+    left, right = bench.halves(); whole = grown(bench.boxes())
+    side, spots = pack({(x["m"], *size(x, f)): size(x, f) for x in (*left, *right, *whole) for f in FACES})
+    sheet = np.zeros((side, side, 4), np.uint8)
+    for (m, w, h), (x, y) in spots.items():
+        sheet[y:y + h, x:x + w] = paint(m, w, h)
+    picture(ASSETS / f"textures/block/{name}.png", sheet)
+    for half, e in (("left", left), ("right", right)):
+        put(ASSETS / f"models/block/{name}_{half}.json", {"parent": "minecraft:block/block", "textures": {"bench": texture, "particle": texture},
+                                                            "elements": [element(x, np.zeros(3), spots, 16 / side, "#bench") for x in e]})
+    def at(rot, scale, y=0):
+        return {"rotation": rot, "translation": [0, y, 0], "scale": [scale] * 3}
+    put(ASSETS / f"models/item/{name}.json", {"parent": "minecraft:block/block", "textures": {"bench": texture, "particle": texture},
+        "display": {"gui": at([25, 205, 0], .46, -1.2), "ground": at([0, 0, 0], .22, 2), "fixed": at([0, 180, 0], .45, -1), "thirdperson_righthand": at([75, 45, 0], .28, 2.5),
+                    "firstperson_righthand": at([0, 215, 0], .3, 1), "firstperson_lefthand": at([0, 145, 0], .3, 1)},
+        "elements": [element(x, np.array([8, 0, 0]), spots, 16 / side, "#bench") for x in whole]})
+    put(ASSETS / f"items/{name}.json", {"model": {"type": "minecraft:model", "model": f"oa:item/{name}"}})
+    turns = {"north": 0, "east": 90, "south": 180, "west": 270}
+    put(ASSETS / f"blockstates/{name}.json", {"variants": {f"facing={d},half={h}": {"model": f"oa:block/{name}_{h}", **({"y": y} if y else {})} for d, y in turns.items() for h in ("left", "right")}})
+    data = ROOT / "version-26.3/src/main/resources/data"
+    put(data / f"oa/loot_table/blocks/{name}.json", {"type": "minecraft:block", "pools": [{"rolls": 1, "condition": {"type": "minecraft:survives_explosion"}, "entries": [
+        {"type": "minecraft:item", "name": oa(name), "condition": {"type": "minecraft:match_block", "blocks": oa(name), "state": {"half": "left"}}}]}], "random_sequence": f"oa:blocks/{name}"})
+    put(data / f"oa/recipe/{name}.json", {"type": "minecraft:crafting_shaped", "category": "misc", "pattern": ["IGI", "PPP", "IDI"],
+        "key": {"I": "minecraft:iron_ingot", "G": "minecraft:green_carpet", "P": "#minecraft:planks", "D": "minecraft:barrel"}, "result": {"id": oa(name)}})
+    put(data / "minecraft/tags/block/mineable/axe.json", {"values": [oa(name)]})
+
+
+LANG = {
+    "block.oa.gunsmith_workbench": "Gunsmith Workbench", "container.oa.field_strip": "Field Strip", "key.oa.field_strip": "Field Strip", "key.category.oa.main": "Operator's Armory",
+    **{f"socket.oa.{k}": v for k, v in dict(upper="Upper Receiver", mag="Magazine", grip="Grip", tube="Buffer Tube", barrel="Barrel", handguard="Handguard", handle="Charging Handle", optic="Optic",
+                                             muzzle="Muzzle", gas="Gas Block", top="Top Rail", bottom="Bottom Rail", left="Left Rail", right="Right Rail", rail="Rail", mount_left="Left Mount", mount_right="Right Mount", mount_bottom="Bottom Mount", under="Underbarrel", stock="Stock", gas_tube="Gas Tube", cover="Dust Cover", slide="Slide").items()},
+    **{f"stat.oa.{k}": v for k, v in dict(ergonomics="Ergonomics", vertical_recoil="Vertical Recoil", horizontal_recoil="Horizontal Recoil", velocity="Velocity", accuracy="Accuracy", weight="Weight", noise="Noise").items()},
+    "gui.oa.velocity": "%s m/s", "gui.oa.accuracy": "%s MOA", "gui.oa.weight": "%s kg", "gui.oa.noise": "%s blocks", "gui.oa.missing": "Missing", "gui.oa.remove": "Remove", "gui.oa.empty": "Empty"}
+
+
 def models():
     """One model per part, all painted into one texture. Returns where each part's seam is inside its model."""
     boxes = {n: grown(n) for n in PARTS}
@@ -105,31 +161,24 @@ def models():
         seam = np.round(8 - (lo + hi) / 2, 2)  # a model may only reach from -16 to 32
         seams[name] = n3(seam); out = []
         for x in e:
-            q = {"from": n3(np.array(x["a"]) + seam), "to": n3(np.array(x["b"]) + seam)}
-            assert min(q["from"]) >= -16 and max(q["to"]) <= 32, name
-            if x["rot"]:
-                axis, deg, at = x["rot"]
-                q["rotation"] = {"origin": n3(np.array(at, float) + seam), "axis": axis, "angle": deg}
-            if x["m"] in GLOWS:
-                q["light_emission"] = 15
-            q["faces"] = {}
-            for f in FACES:
-                w, h = size(x, f); u, v = spots[x["m"], w, h]
-                q["faces"][f] = {"uv": [round(k * unit, 5) for k in (u, v, u + w, v + h)], "texture": "#parts"}
-            out.append(q)
+            out.append(element(x, seam, spots, unit, "#parts"))
         put(ASSETS / f"models/item/part/{name}.json", {"textures": {"parts": "oa:item/part/parts", "particle": "oa:item/part/parts"}, "display": display(name), "elements": out})
     return seams
 
 
 def reachable(root):
-    """Every part that can end up on a gun."""
-    found, todo = [], [root]
+    """Every part that can end up on a gun, with every way it can be turned."""
+    found, todo = [], [(root, 0)]
     while todo:
-        n = todo.pop(0)
-        if n not in found:
-            found.append(n)
-            todo += [c for _, kind in PARTS[n]["sockets"].values() for c in PARTS if kind in PARTS[c]["fits"]]
+        n, roll = todo.pop(0)
+        if (n, roll) not in found:
+            found.append((n, roll))
+            todo += dict.fromkeys((c, (roll + spin(n, k, c)) % 360) for k in places(n) for c in PARTS if fits(n, k, c, roll))
     return found
+
+
+def turned_name(n, roll):
+    return f"{oa(n)}/{roll}" if roll else oa(n)
 
 
 def sheet(job):
@@ -137,13 +186,13 @@ def sheet(job):
     behind it, so a whole gun gets one outline; a loose part is one picture. Each picture is one flat face of the sheet's model."""
     gun, px, trees = job
     if gun == "loose":
-        fits = {n: icons.fit([tree(n)], px) for n in PARTS}
+        zoom = {(n, 0): icons.fit([tree(n)], px) for n in PARTS}
     else:
         sc, root = icons.fit(trees, px)
-        fits = {n: (sc, root) for n in reachable(trees[0][0])}
+        zoom = {n: (sc, root) for n in reachable(trees[0][0])}
     made = {}
-    for n, (sc, _) in fits.items():
-        s, o = icons.sprite(n, sc)
+    for n, (sc, _) in zoom.items():
+        s, o = icons.sprite(n[0], sc, n[1])
         fill = np.pad(s, ((1, 1), (1, 1), (0, 0))); line = np.zeros_like(fill); line[icons.dilate(fill[..., 3] > 0)] = icons.OUTLINE
         if gun == "loose":
             made[n, 0] = np.where(fill[..., 3:] > 0, fill, line), o
@@ -152,34 +201,32 @@ def sheet(job):
     side, spots = pack({k: (v[0].shape[1], v[0].shape[0]) for k, v in made.items()})
     image, unit, elements = np.zeros((side, side, 4), np.uint8), 16 / side, []
     faces = {}
-    for n in fits:
+    for n in zoom:
         for layer in (0, 1):
             if (n, layer) not in made:
                 continue
-            faces.setdefault(oa(n), []).append(len(elements))
+            faces.setdefault(turned_name(*n), []).append(len(elements))
             a, o = made[n, layer]; h, w = a.shape[:2]; x, y = spots[n, layer]
             image[y:y + h, x:x + w] = a
             left, top, k = 8 - (o[0] + 1) * 16 / px, 8 + (o[1] + 1) * 16 / px, 16 / px
-            z = 8 + (.05 * (1 + icons.order(n)) if layer == 0 else 0)
+            z = 8 + (.05 * (1 + icons.order(*n)) if layer == 0 else 0)
             elements.append({"from": [left, top - h * k, z], "to": [left + w * k, top, z], "faces": {"south": {"uv": [x * unit, y * unit, (x + w) * unit, (y + h) * unit], "texture": "#sprites"}}})
     info = {"px": px, "sheet": f"oa:item/icon/{gun}_{px}", "sprites": faces}
     if gun != "loose":
-        sockets = {n: {k: icons.step(n, k, sc) for k in PARTS[n]["sockets"]} for n in fits if PARTS[n]["sockets"]}
-        nudges = {}
-        for n in sockets:
-            for k, (_, kind) in PARTS[n]["sockets"].items():
-                for c in fits:
-                    if kind in PARTS[c]["fits"]:
-                        m = icons.nudge(n, k, c, sc)
-                        if m != (0, 0):
-                            nudges[f"{oa(n)}/{k}/{oa(c)}"] = m
-        info |= {"at": root, "sockets": {oa(n): v for n, v in sockets.items()}, "nudges": nudges}
-    return gun, px, image, elements, info, {n: r for n, (_, r) in fits.items()}
+        sockets, nudges = {}, {}
+        for n, roll in zoom:
+            for k in places(n):
+                sockets.setdefault(turned_name(n, roll), {})[k] = icons.step(n, k, sc, roll)
+                for c in PARTS:
+                    if fits(n, k, c, roll) and (m := icons.nudge(n, k, c, sc, roll)) != (0, 0):
+                        nudges[f"{turned_name(n, roll)}/{k}/{oa(c)}"] = m
+        info |= {"at": root, "sockets": sockets, "nudges": nudges}
+    return gun, px, image, elements, info, {n: r for (n, _), (_, r) in zoom.items()}
 
 
 def main():
     guns = icons.by_gun(); roots = {trees[0][0]: g for g, trees in guns.items()}
-    seams = models()
+    seams = models(); workbench()
     def model(n):
         return {"model": f"oa:item/part/{n}", "seam": seams[n]}
     jobs = [(g, px, t) for px in icons.SIZES for g, t in (*guns.items(), ("loose", []))]
@@ -189,22 +236,31 @@ def main():
         picture(ASSETS / f"textures/item/icon/{gun}_{px}.png", image)
         put(ASSETS / f"models/item/icon/{gun}_{px}.json", {"gui_light": "front", "textures": {"sprites": f"oa:item/icon/{gun}_{px}", "particle": f"oa:item/icon/{gun}_{px}"}, "elements": elements})
     for n, p in PARTS.items():
-        show = reachable(n) if n in roots else [n]
+        show = list(dict.fromkeys(q for q, _ in reachable(n))) if n in roots else [n]
         pictures = {"alone": [d[4] | {"at": d[5][n], "sprites": {oa(n): d[4]["sprites"][oa(n)]}} for d in done if d[0] == "loose"]}
         if n in roots:
             pictures["icons"] = [d[4] for d in done if d[0] == roots[n]]
         put(ASSETS / f"items/{n}.json", {"model": {"type": "oa:assembled", "root": oa(n), "parts": {oa(q): model(q) for q in show}, **pictures}})
-        data = {"slots": list(p["fits"]), "sockets": {k: {"at": n3(at), "accepts": kind} for k, (at, kind) in p["sockets"].items()}}
+        data = {"slots": list(p["fits"]), "sockets": {k: {"at": n3(at), "accepts": kind, **({"required": True} if k in REQUIRED.get(n, ()) else {}), **({"field_strip": True} if kind in FIELD else {})} for k, (at, kind) in p["sockets"].items()}}
+        if p["rails"]:
+            data["rails"] = {k: {"at": n3(r["at"]), "accepts": r["kind"], "faces": r["face"], "count": r["count"], "pitch": r["pitch"], **({"field_strip": True} if r["kind"] in FIELD else {})} for k, r in p["rails"].items()}
+        if "mount" in p:
+            data["clamp"] = {"faces": p["mount"], "from": p["grip"][0], "to": p["grip"][1]}
+        if "encloses" in p:
+            data["encloses"] = list(p["encloses"])
         for k in ("gun", "length"):
             if k in p:
                 data[k] = round(p[k], 3) if k == "length" else p[k]
+        data["solid"] = [n3((*lo, *hi)) for lo, hi in LOCAL[n]]
+        data["stats"] = STATS[n]
         put(DATA / f"{n}.json", data)
-    put(DATA.parent / "gun_parts.json", {"parts": [oa(n) for n in PARTS]})
+    put(DATA.parent / "gun_parts.json", {"parts": [oa(n) for n in PARTS], "touch": CLIP})
     def saved(t):
         return {"part": oa(t[0]), **({"parts": {k: saved(c) for k, c in t[1].items()}} if t[1] else {})}
     put(DATA.parent / "gun_builds.json", {"builds": {k: saved(t) for k, t in SAMPLES.items()}})
-    put(ASSETS / "lang/en_us.json", {"itemGroup.oa": "Operator's Armory", **{f"item.oa.{n}": p["title"] for n, p in PARTS.items()}, **{f"gun.oa.{p['gun']}": p["gun_title"] for p in PARTS.values() if "gun" in p}})
-    stale = [f for d in (ASSETS / "models/item", ASSETS / "textures/item", ASSETS / "items", DATA) for f in d.rglob("*") if f.is_file() and f not in OUT]
+    put(ASSETS / "lang/en_us.json", {"itemGroup.oa": "Operator's Armory", **LANG, **{f"item.oa.{n}": p["title"] for n, p in PARTS.items()}, **{f"gun.oa.{p['gun']}": p["gun_title"] for p in PARTS.values() if "gun" in p}})
+    put(ROOT / "common/src/test/resources/rail_positions.json", {k: legal(t) for k, t in SAMPLES.items()})
+    stale = [f for d in (ASSETS / "models", ASSETS / "textures", ASSETS / "items", ASSETS / "blockstates", DATA) for f in d.rglob("*") if f.is_file() and f not in OUT]
     if "--check" in sys.argv:
         wrong = [f for f, v in OUT.items() if not f.is_file() or f.read_bytes().replace(b"\r\n", b"\n") != v.replace(b"\r\n", b"\n")] + stale
         print(f"{len(OUT)} files, {len(wrong)} out of date", *wrong[:10], sep="\n"); sys.exit(bool(wrong))

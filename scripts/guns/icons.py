@@ -8,20 +8,25 @@ import sys
 
 import numpy as np
 
-from draw import CORNERS, render, view
-from parts import PARTS, SAMPLES, assemble
+from draw import corners_at, render, view
+from parts import FACE, PARTS, SAMPLES, assemble, socket, spin, turned
 
 SIZES = (32, 48, 64, 80, 96, 128)
 VIEW = view(0, 0, 45)
 OUTLINE = (17, 17, 22, 255)
 # back to front
-ORDER = ["iw4_barrel", "zk47_barrel", "m9c_barrel", "iw4_mag", "zk47_mag", "m9c_mag", "iw4_gas", "iw4_tube", "iw4_handle", "muzzle", "zk47_gas_tube", "root", "iw4_grip", "zk47_grip", "iw4_upper", "m9c_slide", "zk47_cover",
-         "iw4_stock", "zk47_stock", "iw4_handguard", "zk47_handguard", "under", "pistol_rail", "optic", "pistol_optic", "rear_sight", "front_sight", "front_top"]
+ORDER = ["far laser", "far weapon_light", "far section", "iw4_barrel", "zk47_barrel", "m9c_barrel", "iw4_mag", "zk47_mag", "m9c_mag", "iw4_gas", "iw4_tube", "iw4_handle", "muzzle", "zk47_gas_tube", "root", "iw4_grip", "zk47_grip", "iw4_upper", "m9c_slide", "zk47_cover",
+         "iw4_stock", "zk47_stock", "iw4_handguard", "zk47_handguard", "section", "foregrip", "weapon_light", "pistol_light", "scope", "holo_sight", "micro_dot", "rear_sight", "front_sight", "laser",
+         "near section", "near weapon_light", "near laser"]
 _sprites, _nudge = {}, {}
 
 
-def order(name):
-    return ORDER.index(PARTS[name]["slot"])
+def order(name, roll=0):
+    """Where the part is in the stack. What is on the gun's left side is behind it, what is on the right is in front."""
+    if "mount" not in PARTS[name]:
+        return ORDER.index(PARTS[name]["slot"])
+    side = {90: "far ", 270: "near "}.get((FACE[PARTS[name]["mount"]] + roll) % 360, "")
+    return ORDER.index(side + ("section" if PARTS[name]["slot"] == "mlok" else name))
 
 
 def dilate(m):
@@ -30,13 +35,13 @@ def dilate(m):
     return q
 
 
-def sprite(name, sc):
+def sprite(name, sc, roll=0):
     """The part drawn alone at sc pixels per unit: pixels and the pixel its origin is on. Thin parts are kept at least one pixel wide."""
-    key = (name, round(sc, 5))
+    key = (name, round(sc, 5), roll)
     if key not in _sprites:
         k = max(3, min(8, round(12 / sc)))
-        n = 2 * int(np.ceil(np.abs((CORNERS[name] @ VIEW.T)[:, :2]).max() * sc) + 3)
-        a = render([(name, (0, 0, 0))], VIEW, sc * k, (n * k, n * k), (0, 0, 0)).astype(float).reshape(n, k, n, k, 4)
+        n = 2 * int(np.ceil(np.abs((corners_at(name, roll) @ VIEW.T)[:, :2]).max() * sc) + 3)
+        a = render([(name, (0, 0, 0), roll)], VIEW, sc * k, (n * k, n * k), (0, 0, 0)).astype(float).reshape(n, k, n, k, 4)
         on = a[..., 3] > 0
         cov, cnt = on.mean((1, 3)), np.maximum(on.sum((1, 3)), 1)
         col = (a[..., :3] * on[..., None]).sum((1, 3)) / cnt[..., None]
@@ -52,17 +57,17 @@ def sprite(name, sc):
     return _sprites[key]
 
 
-def step(parent, socket, sc):
+def step(parent, key, sc, roll=0):
     """Whole pixels from the parent's origin to the socket."""
-    p = VIEW @ np.array(PARTS[parent]["sockets"][socket][0], float)
+    p = VIEW @ np.array(turned(socket(parent, key)[0], roll), float)
     return int(np.floor(p[0] * sc + .5)), int(np.floor(-p[1] * sc + .5))
 
 
-def nudge(parent, socket, child, sc):
+def nudge(parent, socket, child, sc, roll=0):
     """Sprites round to pixels on their own, so parts that touch in 3D can land a pixel apart. The smallest move that makes them touch."""
-    key = (parent, socket, child, round(sc, 5))
+    key = (parent, socket, child, round(sc, 5), roll)
     if key not in _nudge:
-        (ps, po), (cs, co), d = sprite(parent, sc), sprite(child, sc), step(parent, socket, sc)
+        (ps, po), (cs, co), d = sprite(parent, sc, roll), sprite(child, sc, (roll + spin(parent, socket, child)) % 360), step(parent, socket, sc, roll)
         near = dilate(np.pad(ps[..., 3] > 0, 1))
         c = np.argwhere(cs[..., 3] > 0) + [d[1] - co[1] + po[1] + 1, d[0] - co[0] + po[0] + 1]
         for m in sorted(((x, y) for x in range(-3, 4) for y in range(-3, 4)), key=lambda m: (m[0] ** 2 + m[1] ** 2, m)):
@@ -76,26 +81,26 @@ def nudge(parent, socket, child, sc):
     return _nudge[key]
 
 
-def place(t, sc, at=(0, 0)):
-    """(part, pixel of its origin), from the root out. A nudge moves the part and what is mounted on it, never the rest of the gun."""
-    out = [(t[0], at)]
+def place(t, sc, at=(0, 0), roll=0):
+    """(part, pixel of its origin, how far it is turned), from the root out. A nudge moves the part and what is mounted on it, never the rest of the gun."""
+    out = [(t[0], at, roll)]
     for k, sub in t[1].items():
-        d, m = step(t[0], k, sc), nudge(t[0], k, sub[0], sc)
-        out += place(sub, sc, (at[0] + d[0] + m[0], at[1] + d[1] + m[1]))
+        d, m = step(t[0], k, sc, roll), nudge(t[0], k, sub[0], sc, roll)
+        out += place(sub, sc, (at[0] + d[0] + m[0], at[1] + d[1] + m[1]), (roll + spin(t[0], k, sub[0])) % 360)
     return out
 
 
 def extent(t, sc, at=(0, 0)):
     lo, hi = np.full(2, 1 << 20), np.full(2, -(1 << 20))
-    for n, (x, y) in place(t, sc, at):
-        s, o = sprite(n, sc)
+    for n, (x, y), roll in place(t, sc, at):
+        s, o = sprite(n, sc, roll)
         lo = np.minimum(lo, (x - o[0], y - o[1])); hi = np.maximum(hi, (x - o[0] + s.shape[1], y - o[1] + s.shape[0]))
     return lo, hi
 
 
 def fit(trees, px):
     """One zoom and one root pixel for a gun, so that every build of it fits the slot with its outline and a swap never moves the rest."""
-    p = np.concatenate([(CORNERS[r[0]] + np.array(r[2])) @ VIEW.T for t in trees for r in assemble(t)])[:, :2]
+    p = np.concatenate([(corners_at(r[0], r[5]) + np.array(r[2])) @ VIEW.T for t in trees for r in assemble(t)])[:, :2]
     sc = (px - 2) / (p.max(0) - p.min(0)).max()
     longest = sorted(trees, key=lambda t: -len(assemble(t)))
     while True:
@@ -108,8 +113,8 @@ def fit(trees, px):
 
 def icon(t, sc, root, px):
     m, img = np.zeros((px, px), bool), np.zeros((px, px, 4), np.uint8)
-    for n, (x, y) in sorted(place(t, sc, root), key=lambda r: order(r[0])):
-        s, o = sprite(n, sc)
+    for n, (x, y), roll in sorted(place(t, sc, root), key=lambda r: order(r[0], r[2])):
+        s, o = sprite(n, sc, roll)
         k = s[..., 3] > 0
         y0, x0 = y - o[1], x - o[0]
         img[y0:y0 + s.shape[0], x0:x0 + s.shape[1]][k] = s[k]; m[y0:y0 + s.shape[0], x0:x0 + s.shape[1]] |= k

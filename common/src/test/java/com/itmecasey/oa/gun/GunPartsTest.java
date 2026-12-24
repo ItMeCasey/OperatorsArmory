@@ -25,6 +25,8 @@ class GunPartsTest {
     void everySocketHasAPartThatFits() {
         GunParts.all().values().forEach(p -> p.sockets().forEach((name, s) ->
                 assertTrue(GunParts.all().values().stream().anyMatch(c -> c.slots().contains(s.accepts())), p.id() + "." + name)));
+        GunParts.all().values().forEach(p -> p.rails().forEach((name, rail) ->
+                assertTrue(GunParts.all().keySet().stream().anyMatch(c -> GunParts.fits(c, p.id(), name + "@" + rail.count() / 2, 180)), p.id() + "." + name)));
     }
 
     @Test
