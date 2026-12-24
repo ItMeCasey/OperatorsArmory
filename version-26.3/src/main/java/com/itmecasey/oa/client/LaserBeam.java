@@ -106,7 +106,8 @@ public final class LaserBeam implements SpecialModelRenderer<LaserBeam.Lasers> {
         }
         barrel.normalize();
         float partialTick = minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false);
-        boolean scoped = lasers.firstPerson() && GunHands.scoped(partialTick);
+        // only the gun whose scope is looked through is moved out of the picture, not one in the other hand
+        boolean scoped = lasers.firstPerson() && gun.transformPosition(new Vector3f()).dot(barrel) < -GunHands.BEHIND / 2;
         CameraRenderState camera = minecraft.gameRenderer.gameRenderState().levelRenderState.cameraRenderState;
         Matrix4f toWorld = lasers.firstPerson() ? handToWorld(minecraft, camera) : new Matrix4f();
         Vec3 way = vec(toWorld.transformDirection(new Vector3f(barrel)));

@@ -529,7 +529,15 @@ public final class Tour {
         then(20, () -> act(InputPayload.Act.LAMP));
         then(2, () -> use(true));
         shot(25, "fire_lasers_scope");
+        // a lit gun in the other hand stays where it is
+        then(2, () -> onServer(player -> {
+            ItemStack other = GunItem.loaded(lasers("laser_purple"));
+            GunItem.setState(other, GunItem.state(other).withLamp(true));
+            player.setItemInHand(net.minecraft.world.InteractionHand.OFF_HAND, other);
+        }));
+        shot(25, "fire_lasers_scope_both");
         then(2, () -> use(false));
+        shot(25, "fire_lasers_both");
         if (LASER) {
             return;
         }
