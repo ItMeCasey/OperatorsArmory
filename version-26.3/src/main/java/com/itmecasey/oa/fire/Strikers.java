@@ -11,6 +11,7 @@ import com.itmecasey.oa.OaConfig;
 import com.itmecasey.oa.script.ScriptEvents;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.WeakHashMap;
 import net.minecraft.core.BlockPos;
@@ -18,6 +19,8 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
@@ -37,6 +40,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -52,6 +56,8 @@ import org.jspecify.annotations.Nullable;
 public final class Strikers {
     /** Ticks after a stun before the same one can be stunned again. */
     private static final int STEADY = 60;
+    /** Slashes heard closer together than this are not from clicking. */
+    private static final int BETWEEN = 3;
     private static final double PRY_NOISE = 12;
     private static final double BREAK_NOISE = 32;
 
@@ -63,6 +69,9 @@ public final class Strikers {
 
     private static final Map<UUID, Striker> ALL = new HashMap<>();
     private static final Map<UUID, Long> NEXT = new HashMap<>();
+    private static final Map<UUID, Long> SLASHED = new HashMap<>();
+    /** The game's own sounds of a quick hit that did something. */
+    private static final Set<SoundEvent> QUICK = Set.of(SoundEvents.PLAYER_ATTACK_WEAK, SoundEvents.PLAYER_ATTACK_STRONG, SoundEvents.PLAYER_ATTACK_CRIT, SoundEvents.PLAYER_ATTACK_SWEEP);
     /** Until when each cannot be stunned again. */
     private static final Map<LivingEntity, Long> STUNNED = new WeakHashMap<>();
 
@@ -72,12 +81,14 @@ public final class Strikers {
     public static void clear() {
         ALL.clear();
         NEXT.clear();
+        SLASHED.clear();
         STUNNED.clear();
     }
 
     public static void leave(ServerPlayer player) {
         lower(player);
         NEXT.remove(player.getUUID());
+        SLASHED.remove(player.getUUID());
     }
 
     public static boolean raised(ServerPlayer player) {
@@ -105,7 +116,35 @@ public final class Strikers {
                 }
             }
             case LOWER -> lower(player);
+            case SLASH -> {
+                long now = player.level().getGameTime();
+                Melee melee = held(player);
+                if (striker == null && usable(player) && melee != null && melee.knife() && now >= SLASHED.getOrDefault(player.getUUID(), 0L)) {
+                    SLASHED.put(player.getUUID(), now + BETWEEN);
+                    // the player heard it already
+                    player.level().playSound(player, player.getX(), player.getY(), player.getZ(), ModContent.sound("slash"), SoundSource.PLAYERS, .7F, .95F + player.getRandom().nextFloat() * .1F);
+                }
+            }
         }
+    }
+
+    /** What is heard in place of one of the game's own sounds: a quick hit with a knife cuts. Null for nothing at all. */
+    public static @Nullable SoundEvent heard(Level level, Vec3 at, SoundEvent sound) {
+        boolean push = sound == SoundEvents.PLAYER_ATTACK_KNOCKBACK;
+        if (!push && !QUICK.contains(sound)) {
+            return sound;
+        }
+        // the game plays them exactly where the one who hits stands
+        for (Player player : level.players()) {
+            if (player.position().equals(at)) {
+                Melee melee = Melee.of(Rounds.id(player.getMainHandItem()));
+                if (melee != null && melee.knife()) {
+                    // this one comes on top of the others
+                    return push ? null : ModContent.sound("cut");
+                }
+            }
+        }
+        return sound;
     }
 
     private static @Nullable Melee held(ServerPlayer player) {
@@ -153,11 +192,11 @@ public final class Strikers {
         player.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, false);
         // a quick hit right after it would be a free one
         player.resetAttackStrengthTicker();
-        sound(player, player.position(), "swing", .8F);
+        sound(player, player.position(), heavy.windup() > 10 ? "swing_heavy" : "swing", .8F);
         BlockHitResult block = block(player, heavy.reach());
         Entity target = target(player, heavy.reach(), block);
         if (target != null) {
-            if (land(player, target, heavy, heavy.damage(behind(player, target)), heavy.blow() == Melee.Blow.STAB || melee.tool() != Melee.Tool.NONE ? "stab" : "blunt", "", melee.id())) {
+            if (land(player, target, heavy, heavy.damage(behind(player, target)), heavy.blow() == Melee.Blow.STAB ? "stab" : melee.tool() != Melee.Tool.NONE ? "chop" : "blunt", "", melee.id())) {
                 weapon.hurtAndBreak(2, player, InteractionHand.MAIN_HAND);
             }
         } else if (block.getType() == HitResult.Type.BLOCK && breach(player, heavy.doors(), block.getBlockPos())) {
@@ -170,7 +209,7 @@ public final class Strikers {
         player.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, false);
         Entity target = target(player, Melee.BUTT.reach(), block(player, Melee.BUTT.reach()));
         if (target != null) {
-            land(player, target, Melee.BUTT, Melee.butt(stats.weight()), "blunt", gun.part(), "");
+            land(player, target, Melee.BUTT, Melee.butt(stats.weight()), "butt", gun.part(), "");
         }
     }
 

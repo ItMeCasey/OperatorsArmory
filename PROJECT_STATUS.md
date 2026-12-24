@@ -56,8 +56,9 @@ Spend: PixelLab subscription (item pictures), ElevenLabs credits (sound takes)
 ## Melee
 - [x] Nine weapons: models, icons, numbers, recipes and chest loot (w:3)
 - [x] Quick and heavy hits, hits from behind, stuns, doors and the gun butt strike, server self test passed (w:4)
-- [ ] Seen in the client: slots, in the hand, wound up and hitting (w:2)
-- [~] Melee sounds: stand-ins from the game until Casey picks (w:1)
+- [x] Seen in the client: slots, in the hand, wound up, slashing and hitting (w:2)
+- [x] Knives slash with the attack button, with an animation and sounds of their own (w:2)
+- [x] Melee sounds picked by Casey, ten in all; the gun butt keeps the game's own (w:1)
 - [ ] Casey has used them and approved them (w:1)
 
 ## Armor

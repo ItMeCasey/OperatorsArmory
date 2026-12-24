@@ -294,6 +294,11 @@ public final class Tour {
         Minecraft.getInstance().options.keyAttack.setDown(down);
     }
 
+    /** What a click of the attack button tells the hands. */
+    private static void slash() {
+        com.itmecasey.oa.client.MeleeHands.onAttack();
+    }
+
     private static void act(InputPayload.Act act) {
         BarelyCorePayloads.sendToServer(new InputPayload(0, act.ordinal()));
     }
@@ -846,6 +851,18 @@ public final class Tour {
             shot(2, "melee_hit_1_" + name);
             shot(2, "melee_hit_2_" + name);
             shot(3, "melee_hit_3_" + name);
+        }
+        for (String name : new String[] {"knife_combat", "knife_karambit", "knife_push"}) {
+            then(25, () -> hold(new ItemStack(ModContent.items().get(name))));
+            then(25, () -> slash());
+            for (int i = 1; i <= 4; i++) {
+                shot(1, "melee_slash_" + i + "_" + name);
+            }
+            // before the first one is over, so that this one goes back
+            then(1, () -> slash());
+            for (int i = 1; i <= 4; i++) {
+                shot(1, "melee_slash_back_" + i + "_" + name);
+            }
         }
         then(30, () -> hold(GunItem.loaded(GunParts.builds().get("iw4"))));
         then(25, () -> act(InputPayload.Act.STRIKE));

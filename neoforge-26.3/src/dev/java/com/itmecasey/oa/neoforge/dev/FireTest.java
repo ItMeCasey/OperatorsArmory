@@ -699,6 +699,27 @@ final class FireTest {
         level.setBlock(door, Blocks.AIR.defaultBlockState(), 2);
         level.setBlock(door.above(), Blocks.AIR.defaultBlockState(), 2);
 
+        mob = target(EntityTypes.ZOMBIE, 2);
+        List<String> heard = new java.util.ArrayList<>();
+        java.util.function.Consumer<net.neoforged.neoforge.event.PlayLevelSoundEvent.AtPosition> listener = event -> heard.add(event.isCanceled() ? "none" : event.getSound().value().location().toString());
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.LOWEST, true, net.neoforged.neoforge.event.PlayLevelSoundEvent.AtPosition.class, listener);
+        player.getInventory().setItem(0, item("knife_combat", 1));
+        player.attack(mob);
+        check.accept("a quick hit with a knife sounds like a cut: " + heard, heard.contains("oa:cut") && heard.stream().noneMatch(s -> s.startsWith("minecraft:entity.player.attack")));
+        heard.clear();
+        swing(SwingPayload.Act.SLASH);
+        swing(SwingPayload.Act.SLASH);
+        check.accept("a slash is heard once a click: " + heard, heard.equals(List.of("oa:slash")));
+        mob.discard();
+        heard.clear();
+        mob = target(EntityTypes.ZOMBIE, 2);
+        player.getInventory().setItem(0, item("machete", 1));
+        player.attack(mob);
+        swing(SwingPayload.Act.SLASH);
+        check.accept("other weapons keep the game's own: " + heard, heard.stream().noneMatch(s -> s.startsWith("oa:")) && heard.stream().anyMatch(s -> s.startsWith("minecraft:entity.player.attack")));
+        mob.discard();
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.unregister(listener);
+
         GunData.script("test", "melee", "oa:baton", "{\"damage\": 6, \"speed\": 2, \"reach\": 4, \"heavy\": {}}");
         ItemStack baton = item("baton", 1);
         ItemStack mine = item("machete", 1);

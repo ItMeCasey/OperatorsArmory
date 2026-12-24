@@ -475,10 +475,31 @@
     "subtitle": "subtitles.oa.swing",
     "sounds": [
       {
-        "name": "minecraft:entity.player.attack.sweep",
-        "type": "event",
-        "volume": 0.6,
-        "pitch": 1.1
+        "name": "oa:swing"
+      }
+    ]
+  },
+  "swing_heavy": {
+    "subtitle": "subtitles.oa.swing_heavy",
+    "sounds": [
+      {
+        "name": "oa:swing_heavy"
+      }
+    ]
+  },
+  "slash": {
+    "subtitle": "subtitles.oa.slash",
+    "sounds": [
+      {
+        "name": "oa:slash"
+      }
+    ]
+  },
+  "cut": {
+    "subtitle": "subtitles.oa.cut",
+    "sounds": [
+      {
+        "name": "oa:cut"
       }
     ]
   },
@@ -486,10 +507,15 @@
     "subtitle": "subtitles.oa.stab",
     "sounds": [
       {
-        "name": "minecraft:entity.player.attack.crit",
-        "type": "event",
-        "volume": 0.9,
-        "pitch": 0.9
+        "name": "oa:stab"
+      }
+    ]
+  },
+  "chop": {
+    "subtitle": "subtitles.oa.chop",
+    "sounds": [
+      {
+        "name": "oa:chop"
       }
     ]
   },
@@ -497,10 +523,18 @@
     "subtitle": "subtitles.oa.blunt",
     "sounds": [
       {
-        "name": "minecraft:entity.player.attack.knockback",
+        "name": "oa:blunt"
+      }
+    ]
+  },
+  "butt": {
+    "subtitle": "subtitles.oa.butt",
+    "sounds": [
+      {
+        "name": "minecraft:entity.player.attack.strong",
         "type": "event",
-        "volume": 1,
-        "pitch": 0.8
+        "volume": 0.9,
+        "pitch": 1.1
       }
     ]
   },
@@ -508,10 +542,7 @@
     "subtitle": "subtitles.oa.pry",
     "sounds": [
       {
-        "name": "minecraft:block.iron_trapdoor.open",
-        "type": "event",
-        "volume": 1,
-        "pitch": 0.7
+        "name": "oa:pry"
       }
     ]
   },
@@ -519,10 +550,7 @@
     "subtitle": "subtitles.oa.breach",
     "sounds": [
       {
-        "name": "minecraft:entity.zombie.break_wooden_door",
-        "type": "event",
-        "volume": 0.6,
-        "pitch": 1.1
+        "name": "oa:breach"
       }
     ]
   },

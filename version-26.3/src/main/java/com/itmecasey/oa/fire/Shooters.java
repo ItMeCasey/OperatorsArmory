@@ -238,7 +238,7 @@ public final class Shooters {
             empties(player, player.getMainHandItem(), doing == Doing.LOAD ? 4 : ticks / 3);
         }
         if (doing == Doing.STRIKE) {
-            sound(player, "swing", .7F, .85F);
+            sound(player, "swing_heavy", .5F, 1.15F);
         } else if (doing != Doing.LOAD) {
             gunSound(player, shooter.gun, doing == Doing.RACK || doing == Doing.CYCLE ? "rack" : "magazine_out");
         }

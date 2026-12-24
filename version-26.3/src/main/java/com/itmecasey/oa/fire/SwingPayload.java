@@ -10,7 +10,9 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload; // core
 // core-bypass: the payload type BarelyCorePayloads takes
 public record SwingPayload(int act) implements CustomPacketPayload {
     public enum Act {
-        RAISE, STRIKE, LOWER
+        RAISE, STRIKE, LOWER,
+        /** A quick hit with a knife, for the ones who hear it. */
+        SLASH
     }
 
     public static final Type<SwingPayload> TYPE = new Type<>(Ids.id("swing"));

@@ -359,9 +359,9 @@ public final class GunHands {
     private static void butt(PoseStack pose, int hand, float p) {
         float turned = smooth(p / .22F) * smooth((1 - p) / .5F);
         float push = bump(p, .3F, .2F);
-        pose.translate(-hand * .12 * turned, .1 * turned, .06 * turned - .34 * push);
-        pose.rotateDegrees(Axis.YP, hand * 62 * turned);
-        pose.rotateDegrees(Axis.XP, 24 * turned);
+        pose.translate(-hand * .3 * turned, .12 * turned, -.1 * turned - .3 * push);
+        pose.rotateDegrees(Axis.YP, hand * 125 * turned);
+        pose.rotateDegrees(Axis.XP, 12 * turned);
     }
 
     /** A reload tips the gun over and brings it back; the bolt is pulled near the end of it. */

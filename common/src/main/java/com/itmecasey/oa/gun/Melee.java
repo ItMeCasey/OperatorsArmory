@@ -90,6 +90,11 @@ public record Melee(String id, float damage, float speed, float reach, int durab
         return json.has(name) ? Enum.valueOf(kind, json.get(name).getAsString().toUpperCase(Locale.ROOT)) : without;
     }
 
+    /** One that stabs is a knife, and slashes with its quick hit. */
+    public boolean knife() {
+        return heavy.blow() == Blow.STAB;
+    }
+
     /** Ticks from a heavy hit until the next one can be wound up. */
     public int recovery() {
         return Math.max(4, Math.round(20 / speed));

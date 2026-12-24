@@ -113,7 +113,7 @@ Walls stop a blast. Frags break only blocks in the tag `oa:fragile`, and a confi
 ## Melee
 
 Nine finished weapons, chosen by Casey (2026-12-24). The attack button is the game's own attack, with each weapon's damage, speed and reach, so
-enchantments and tool use work as usual. Holding the use button winds up, and letting go is the heavy hit. Numbers are in `data/oa/melee/`.
+enchantments and tool use work as usual. Knives have a slash of their own for it, seen and heard. Holding the use button winds up, and letting go is the heavy hit. Numbers are in `data/oa/melee/`.
 
 | Weapon | Quick | Heavy | Notes |
 |---|---|---|---|
