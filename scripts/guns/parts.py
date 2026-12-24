@@ -85,11 +85,11 @@ part("iw4_handle", "Ironworks IW-4 Charging Handle", "iw4_handle", [
     b(.24, -.26, .34, -.35, .7, "steel", x=-1.15), b(.24, -.26, .34, .05, .7, "gun2", x=1.15)])
 
 
-def iw_barrel(name, title, inches, gas):
+def iw_barrel(name, title, inches, gas, slot="iw4_barrel", thick=0):
     n = inches * 25.4 * MM * SHORT
-    part(name, title, "iw4_barrel", [
-        *tube(.72, -1.3, 0, "steel"), *tube(.82, -1.0, -.6, "steel"), *tube(.55, -gas + .6, -1.2, "gun"), *tube(.5, -gas - .9, -gas + .7, "gun2"),
-        *tube(.41, -n + .9, -gas - .8, "gun"), *tube(.32, -n, -n + 1.0, "steel"), *tube(.36, -n + .2, -n + .3, "gun2"), *tube(.36, -n + .5, -n + .6, "gun2")],
+    part(name, title, slot, [
+        *tube(.72 + thick, -1.3, 0, "steel"), *tube(.82 + thick, -1.0, -.6, "steel"), *tube(.55 + thick, -gas + .6, -1.2, "gun"), *tube(.5 + thick, -gas - .9, -gas + .7, "gun2"),
+        *tube(.41 + thick, -n + .9, -gas - .8, "gun"), *tube(.32, -n, -n + 1.0, "steel"), *tube(.36, -n + .2, -n + .3, "gun2"), *tube(.36, -n + .5, -n + .6, "gun2")],
         dict(muzzle=((0, 0, -n + .9), "muzzle"), gas=((0, 0, -gas), "iw4_gas")), length=n)
 
 
@@ -450,6 +450,37 @@ ap30_mag("ap30_magazine", "Apex AP-30 10-Round Magazine", 4.0)
 ap30_mag("ap30_magazine_short", "Apex AP-30 5-Round Magazine", 1.7)
 
 
+# ================================================================= Ironworks IW-10
+part("iw10_lower", "Ironworks IW-10 Lower Receiver", "root", [
+    b(.72, -3.0, -1.2, -1.6, 5.9, "gun"), b(.9, -4.7, -1.2, -7.1, -1.4, "gun"), b(.94, -4.95, -4.5, -7.3, -1.3, "gun2"), b(.82, -4.0, -1.25, -7.35, -7.0, "gun"), b(.8, -1.5, -1.2, -7.2, 6.4, "gun2"),
+    *[q for z in (-6.7, -5.5, -4.3, -3.1) for q in s(.9, .1, -4.2, -2.6, z, z + .45, "gun2")], *s(.9, .08, -2.35, -1.75, -6.6, -2.2, "gun2"),
+    b(.24, -4.4, -4.15, -1.4, 2.5, "gun2"), b(.24, -4.3, -2.8, 2.2, 2.5, "gun2"), b(.13, -3.3, -2.7, .75, 1.1, "steel"), b(.13, -3.85, -3.2, .6, .92, "steel"),
+    b(.74, -3.7, -2.5, 2.4, 4.7, "gun"), b(.66, -2.8, -1.2, 4.6, 6.1, "gun"), b(.84, -2.7, .55, 5.9, 7.0, "gun"), b(.9, -.5, .5, 6.3, 6.95, "gun2"),
+    *s(.72, .16, -2.35, -1.95, -.95, -.35, "steel", "r"), *s(.72, .1, -2.6, -1.75, -1.15, -.15, "gun2", "r"), *s(.72, .22, -1.9, -1.55, 2.5, 3.6, "gun2"), *s(.72, .28, -1.98, -1.5, 2.4, 2.85, "steel"),
+    *s(.72, .08, -2.4, -2.1, .9, 1.2, "steel"), *s(.72, .08, -1.95, -1.65, 1.6, 1.9, "steel"), *s(.72, .2, -2.3, -1.4, -.9, -.45, "gun2", "l"), *s(.9, .06, -1.55, -1.25, -6.8, -6.5, "steel")],
+    dict(upper=((0, -1.2, 0), "iw10_upper"), mag=((0, -4.8, -4.25), "iw10_mag"), grip=((0, -3.6, 3.6), "iw4_grip"), tube=((0, 0, 7), "iw4_tube")), gun="iw10", gun_title="Ironworks IW-10")
+part("iw10_upper", "Ironworks IW-10 Upper Receiver", "iw10_upper", [
+    b(.82, 0, 2.35, -7.4, 6.8, "gun"), b(.64, 2.25, 2.55, -7.7, 6.7, "gun"), *tube(1.06, -7.8, -6.7, "gun2", 1.2), b(.76, .1, .45, -7.3, 6.7, "gun2"),
+    *s(.82, .06, .7, 1.8, -5.7, -.4, "black", "r"), *s(.82, .1, .95, 1.55, -5.4, -1.5, "steel", "r"), *s(.82, .12, 1.1, 1.35, -1.4, -.7, "gun2", "r"), *s(.82, .2, .28, .68, -5.7, -.4, "gun2", "r"), *s(.82, .12, 1.8, 2.0, -5.8, -.3, "gun2", "r"),
+    *s(.82, .5, .8, 1.95, .1, .9, "gun", "r"), *s(.82, .3, .7, 1.95, .8, 1.5, "gun", "r"), *tube(.36, 2.5, 4.6, "gun2", 1.35, 1.0), *tube(.42, 4.4, 5.0, "steel", 1.35, 1.0),
+    *s(.82, .1, .5, 1.95, -6.5, -6.0, "gun2"), *s(.82, .06, .75, 1.75, -5.4, 4.8, "gun2", "l"), b(.4, -.35, .1, -6.9, -6.2, "gun2"), b(.4, -.35, .1, 5.0, 5.6, "gun2"), *rail(-7.7, 6.6, 3.05)],
+    dict(barrel=((0, 1.2, -7.8), "iw10_barrel"), handguard=((0, 1.2, -7.8), "iw10_handguard"), handle=((0, 2.15, 6.8), "iw4_handle")), rails=dict(top=mounts("up", 2.9, -7.7, 6.6, "rail_top")))
+iw_barrel("iw10_barrel_short", 'Ironworks IW-10 16" Barrel', 16, 9.2, "iw10_barrel", .06)
+iw_barrel("iw10_barrel_long", 'Ironworks IW-10 20" Barrel', 20, 9.2, "iw10_barrel", .06)
+handguard("iw10_handguard_slotted", "MagCore IW-10 Slotted Handguard", 285, False, "iw10_handguard", ("iw10_barrel", "iw4_gas"))
+handguard("iw10_handguard_quad", "Ironworks IW-10 Quad Rail", 210, True, "iw10_handguard", ("iw10_barrel", "iw4_gas"))
+
+
+def iw10_mag(name, title, n):
+    part(name, title, "iw10_mag", [
+        b(.64, -2.0, 1.7, -2.35, 2.35, "poly"), b(.63, -n, -1.8, -2.35, 2.35, "poly", (-5, -1.9, 2.35)), *[q for z in (-1.7, -.2, 1.3) for q in s(.63, .08, -n + .3, -.4, z, z + .4, "poly2", tilt=(-4, -1.9, 2.35))],
+        *[b(.68, y, y + .28, -2.28, 2.28, "poly2", (-5, -1.9, 2.35)) for y in (-n + .9, -n + 1.8)], b(.76, -n - .55, -n + .1, -2.6, 2.5, "poly2", (-5, -1.9, 2.35)), b(.34, 1.6, 1.98, -2.0, 1.6, "brass"), b(.22, 1.65, 2.0, -2.3, -1.9, "copper")])
+
+
+iw10_mag("iw10_magazine", "MagCore IW-10 20-Round Magazine", 6.6)
+iw10_mag("iw10_magazine_short", "MagCore IW-10 10-Round Magazine", 3.4)
+
+
 # ================================================================= bulk
 # Real proportions look like sticks next to a player whose arm is 4 units wide, so everything is thicker than life.
 WIDE, ROUND, DEEP = 1.7, 1.35, 1.35  # DEEP: handguards hang lower under the barrel
@@ -612,3 +643,13 @@ def ap30(barrel="long", chassis="tactical", stock="adjustable", muzzle=None, opt
 
 SAMPLES |= {"ap30": ap30(), "ap30_hunter": ap30("short", "walnut", mag="ap30_magazine_short"), "ap30_quiet": ap30("short", stock="adapter", muzzle="suppressor", under="foregrip", buttstock="fixed")}
 CHOICES["ap30"] = ap30, dict(barrel=("long", "short"), chassis=("tactical", "walnut"), stock=("adjustable", "adapter"), muzzle=(None, *MUZZLES), optic=(None, *OPTICS), under=(None, *UNDER), mag=("ap30_magazine", "ap30_magazine_short"), buttstock=("adjustable", "fixed"))
+
+
+def iw10(barrel="long", hg="slotted", stock="fixed", muzzle="iw4_brake", optic="scope", under=None, mag="iw10_magazine"):
+    h = tree(f"iw10_handguard_{hg}", **({} if not under else {"bottom@4": tree(under)} if hg == "quad" else {"mount_bottom@2": tree("rail_section_short", **{"rail@2": tree(under)})}))
+    up = dict(barrel=tree(f"iw10_barrel_{barrel}", gas=tree("iw4_gas_block"), **(dict(muzzle=tree(muzzle)) if muzzle else {})), handguard=h, handle=tree("iw4_handle"))
+    return tree("iw10_lower", upper=tree("iw10_upper", **up, **({"top@5": tree(optic)} if optic else {})), mag=tree(mag), grip=tree("iw4_grip"), tube=tree("iw4_tube", stock=tree(f"iw4_stock_{stock}")))
+
+
+SAMPLES |= {"iw10": iw10(), "iw10_short": iw10("short", "quad", "adjustable", "iw4_brake", "holo_sight", "foregrip"), "iw10_quiet": iw10("short", "slotted", "adjustable", "suppressor", "scope", "weapon_light", "iw10_magazine_short")}
+CHOICES["iw10"] = iw10, dict(barrel=("long", "short"), hg=("slotted", "quad"), stock=("fixed", "adjustable"), muzzle=(None, *MUZZLES), optic=(None, *OPTICS), under=(None, *UNDER), mag=("iw10_magazine", "iw10_magazine_short"))
