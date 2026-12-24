@@ -1,0 +1,12 @@
+{
+  "type": "oa:gunsmithing",
+  "ingredients": [
+    {
+      "item": "minecraft:iron_ingot",
+      "count": 10
+    }
+  ],
+  "result": {
+    "id": "oa:iw60_barrel_long"
+  }
+}

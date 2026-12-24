@@ -1,0 +1,16 @@
+{
+  "type": "oa:gunsmithing",
+  "ingredients": [
+    {
+      "item": "minecraft:iron_ingot",
+      "count": 3
+    },
+    {
+      "item": "#minecraft:wool",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "oa:suppressor_compact"
+  }
+}

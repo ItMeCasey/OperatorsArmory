@@ -6,6 +6,7 @@ import com.itmecasey.barelycore.api.client.Canvas;
 import com.itmecasey.oa.GunItem;
 import com.itmecasey.oa.ModInfo;
 import com.itmecasey.oa.OaConfig;
+import com.itmecasey.oa.gun.Feed;
 import com.itmecasey.oa.gun.GunBuild;
 import com.itmecasey.oa.gun.GunPart;
 import com.itmecasey.oa.gun.GunState;
@@ -78,7 +79,7 @@ final class GunHud {
         }
         // the round in the chamber is counted on its own, as "30+1"
         Component count = Component.literal(state.rounds().size() + (state.chamber().isEmpty() ? "" : "+1") + " / " + (magazine == null ? 0 : magazine.capacity()));
-        line(canvas, count, right, bottom - 31, state.chamber().isEmpty() ? RED : WHITE);
+        line(canvas, count, right, bottom - 31, Feed.next(state, magazine).isEmpty() ? RED : WHITE);
         int y = bottom - 42;
         if (state.jam() != GunState.Jam.NONE) {
             line(canvas, Component.translatable("jam.oa." + state.jam().name().toLowerCase(Locale.ROOT)), right, y, RED);

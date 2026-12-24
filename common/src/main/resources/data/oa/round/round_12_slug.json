@@ -1,0 +1,8 @@
+{
+  "caliber": "12 gauge",
+  "damage": 20,
+  "speed": 440,
+  "penetration": 0.3,
+  "drag": 0.0028,
+  "velocity": 1.1
+}

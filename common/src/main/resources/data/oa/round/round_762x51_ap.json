@@ -1,0 +1,10 @@
+{
+  "caliber": "7.62x51",
+  "damage": 12.5,
+  "speed": 830,
+  "penetration": 0.9,
+  "drag": 0.0008,
+  "velocity": 1.03,
+  "heat": 1.35,
+  "wear": 1.35
+}

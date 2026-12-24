@@ -144,6 +144,8 @@ public final class OaApi {
         out.put("accuracy", stats.accuracy());
         out.put("weight", stats.weight());
         out.put("noise", stats.noise());
+        out.put("pattern", stats.pattern());
+        out.put("heating", stats.heating());
         return out;
     }
 

@@ -11,7 +11,13 @@ CHAPTERS = {
     "guns": ("Guns", "iw4_lower", [
         ("guns.iw4", "Ironworks IW-4", "iw4", "Fires 5.56x45mm, automatic or one shot at a time. Fast, flat and easy to control, with room for the most attachments."),
         ("guns.zk47", "Zarya ZK-47", "zk47", "Fires 7.62x39mm, automatic or one shot at a time. Hits harder, kicks harder and takes neglect better than the others."),
-        ("guns.m9c", "Marek M9C", "m9c", "Fires 9x19mm, one shot at a time. Light and quick to aim. A small sight goes on the slide and a light under the frame.")]),
+        ("guns.m9c", "Marek M9C", "m9c", "Fires 9x19mm, one shot at a time. Light and quick to aim. A small sight goes on the slide and a light under the frame."),
+        ("guns.g12", "Garrison G-12", None, "Fires 12 gauge shells, one for each stroke of the pump. Buckshot is deadly up close and scatters with distance. Shells go into the tube one at a time."),
+        ("guns.m9k", "Marek M9K", None, "Fires 9x19mm, automatic, in bursts of three or one shot at a time. Little recoil and quick to aim. It takes 20 and 30-round magazines and can have a silenced barrel."),
+        ("guns.ap30", "Apex AP-30", None, "Fires 7.62x51mm. The bolt is worked after every shot, and nothing shoots straighter. Its chassis holds the magazine, the grip and the stock."),
+        ("guns.iw10", "Ironworks IW-10", None, "Fires 7.62x51mm, one shot at a time. Hits like the AP-30 without a bolt to work. It shares its grip, stocks and charging handle with the IW-4."),
+        ("guns.iw60", "Ironworks IW-60", None, "Fires 5.56x45mm, automatic, from a belt box of 100 or 200 rounds. Heavy, slow to reload and slow to heat."),
+        ("guns.r6", "Marek R6", None, "Fires .357 Magnum from a cylinder of six. It never catches a case. Rounds go in one at a time.")]),
     "building": ("Building", "iw4_upper", [
         ("building.1", "Sockets", "socket", "Click a socket or a mounted part in the view to choose it. The list shows what you carry that fits. Point at a part to see how the numbers change."),
         ("building.2", "Rails", "rails", "A rail has numbered positions. Choose a part from the list and click where it goes. Click it again to choose it, and another position to slide it there."),
@@ -20,12 +26,13 @@ CHAPTERS = {
     "ammo": ("Ammunition", "round_556_fmj", [
         ("ammo.1", "Magazines", "magazine", "Click a magazine with rounds to load them, or hold the magazine and hold the use button. Right click it with an empty hand to take rounds out."),
         ("ammo.2", "Mixed Loads", None, "A magazine takes any rounds of its caliber, in any order. The last one in is the first one out, so a few tracers at the bottom tell you when it is nearly empty.\n\nAn Ammo Box holds 512 rounds of one kind and fills magazines the same way."),
-        ("ammo.3", "Kinds of Rounds", None, "FMJ: the plain round.\n\nAP: goes through armor, but heats and wears the gun more.\n\nSubsonic: slow and quiet. With a suppressor hardly anything hears it.\n\nTracer: leaves a bright line.\n\nJHP: very hard on bare skin, very little against armor.")]),
+        ("ammo.3", "Kinds of Rounds", None, "FMJ: the plain round.\n\nAP: goes through armor, but heats and wears the gun more.\n\nSubsonic: slow and quiet. With a suppressor hardly anything hears it.\n\nTracer: leaves a bright line.\n\nJHP: very hard on bare skin, very little against armor.\n\nBuckshot: eight pellets in one shell.\n\nSlug: one heavy bullet from a shotgun.")]),
     "shooting": ("Shooting", "holo_sight", [
         ("shooting.1", "Firing and Aiming", "aim", "The attack button fires, the use button aims. Crouch and stand still to shoot straighter. A hit to the head does {headshot} times the damage."),
         ("shooting.2", "Scopes", "scope", "Turn the mouse wheel while aiming to change how far a scope magnifies. Bullets take time to arrive and fall on the way."),
-        ("shooting.3", "Reloading", None, "Reload puts in the fullest magazine you carry and gives the old one back. A round stays in the chamber, so reload before the gun is empty.\n\nCrouch or hold Shift with the Reload key to work the action by hand.\n\nFire Mode changes between automatic and single shots."),
+        ("shooting.3", "Reloading", None, "Reload puts in the fullest magazine you carry and gives the old one back. A round stays in the chamber, so reload before the gun is empty.\n\nTubes and cylinders are filled round by round. Fire to stop early.\n\nCrouch or hold Shift with the Reload key to work the action by hand.\n\nFire Mode changes between automatic, bursts and single shots, where the gun has them."),
         ("shooting.4", "Lights and Lasers", "laser", "The Light and Laser key turns on what is mounted. A laser makes fire from the hip tighter. Lasers come in six colors, and a gun takes as many as fit on it."),
+        ("shooting.6", "Bipods and Magnifiers", None, "A bipod steadies the gun while you crouch and stand still.\n\nA magnifier behind a sight that does not magnify makes it three times as strong."),
         ("shooting.5", "Noise", None, "Monsters that hear a shot come to see what it was. A suppressor makes a gun much quieter, and subsonic rounds more so.")]),
     "care": ("Care", "cleaning_kit", [
         ("care.1", "Heat", None, "Firing heats the gun. A hot gun strays more and can jam. It cools by itself when you stop."),

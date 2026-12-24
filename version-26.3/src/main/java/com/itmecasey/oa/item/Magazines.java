@@ -13,7 +13,6 @@ import java.util.Map;
 import java.util.TreeMap;
 import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.world.item.ItemStack;
-import org.jspecify.annotations.Nullable;
 
 /** Changing a gun's parts so that the rounds go where the magazine goes. */
 public final class Magazines {
@@ -90,15 +89,5 @@ public final class Magazines {
             GunItem.setState(changed, state);
         }
         return new Changed(changed, removed);
-    }
-
-    /** The socket magazines go in, on the gun itself. */
-    public static GunBuild.@Nullable Spot spot(PartTree gun) {
-        for (GunBuild.Spot spot : GunBuild.spots(gun)) {
-            if (spot.path().size() == 1 && !spot.onRail() && GunParts.all().values().stream().anyMatch(p -> p.capacity() > 0 && p.slots().contains(spot.socket().accepts()))) {
-                return spot;
-            }
-        }
-        return null;
     }
 }

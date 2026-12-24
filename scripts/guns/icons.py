@@ -5,6 +5,7 @@ A slot is exactly 16 x GUI scale pixels wide, so there is a set of sprites for e
   python scripts/guns/icons.py 64 [out.png]    # checks every build at that size, and draws the sample guns
 """
 import sys
+from functools import cache
 
 import numpy as np
 
@@ -89,6 +90,7 @@ def sprite(name, sc, roll=0, alone=False):
     return _sprites[key]
 
 
+@cache
 def step(parent, key, sc, roll=0):
     """Whole pixels from the parent's origin to the socket."""
     p = VIEW @ np.array(turned(socket(parent, key)[0], roll), float)
@@ -122,22 +124,23 @@ def place(t, sc, at=(0, 0), roll=0):
     return out
 
 
-def extent(t, sc, at=(0, 0)):
-    lo, hi = np.full(2, 1 << 20), np.full(2, -(1 << 20))
-    for n, (x, y), roll in place(t, sc, at):
+def extent(trees, sc):
+    """The pixels all of them together reach. Most share most of their parts, so every part in one place is looked at once."""
+    boxes = []
+    for n, (x, y), roll in {r for t in trees for r in place(t, sc)}:
         s, o = sprite(n, sc, roll)
-        lo = np.minimum(lo, (x - o[0], y - o[1])); hi = np.maximum(hi, (x - o[0] + s.shape[1], y - o[1] + s.shape[0]))
-    return lo, hi
+        boxes.append((x - o[0], y - o[1], x - o[0] + s.shape[1], y - o[1] + s.shape[0]))
+    boxes = np.array(boxes)
+    return boxes[:, :2].min(0), boxes[:, 2:].max(0)
 
 
 def fit(trees, px):
     """One zoom and one root pixel for a gun, so that every build of it fits the slot with its outline and a swap never moves the rest."""
-    p = np.concatenate([(corners_at(r[0], r[5]) + np.array(r[2])) @ VIEW.T for t in trees for r in assemble(t)])[:, :2]
+    spots = {(r[0], tuple(r[2]), r[5]) for t in trees for r in assemble(t)}
+    p = np.concatenate([(corners_at(n, roll) + np.array(at)) @ VIEW.T for n, at, roll in spots])[:, :2]
     sc = (px - 2) / (p.max(0) - p.min(0)).max()
-    longest = sorted(trees, key=lambda t: -len(assemble(t)))
     while True:
-        e = [extent(t, sc) for t in trees]
-        lo, hi = np.min([q[0] for q in e], 0), np.max([q[1] for q in e], 0)
+        lo, hi = extent(trees, sc)
         if (hi - lo).max() <= px - 2:
             return sc, tuple(int(v) for v in np.floor((px - (hi - lo)) / 2) - lo)
         sc *= (px - 2) / ((hi - lo).max() + .5)
@@ -166,9 +169,10 @@ def icon(t, sc, root, px):
     return img, m
 
 
-def by_gun():
+def by_gun(ex=None):
+    """Every build of every gun, worked out side by side in a pool of processes when there is one."""
     from check import builds, guns
-    return {gun: builds(gun) for gun in guns()}
+    return dict(zip(guns(), (ex.map if ex else map)(builds, guns())))
 
 
 def fitted(job):

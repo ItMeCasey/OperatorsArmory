@@ -54,17 +54,37 @@ public final class Bullets {
     private static final double WATER = 40;
     private static final List<Bullet> FLYING = new ArrayList<>();
 
+    /** Bullets from one shot, so that several pellets on one target sound like one hit. */
+    static final class Volley {
+        private long marked = Long.MIN_VALUE;
+        private long landed = Long.MIN_VALUE;
+
+        private boolean mark(long now) {
+            boolean first = marked != now;
+            marked = now;
+            return first;
+        }
+
+        private boolean land(long now) {
+            boolean first = landed != now;
+            landed = now;
+            return first;
+        }
+    }
+
     private static final class Bullet {
         final ServerLevel level;
         final ServerPlayer owner;
         final String gun;
         final Round round;
+        final Volley volley;
         Vec3 at;
         Vec3 going;
         double flown;
         int age;
 
-        Bullet(ServerLevel level, ServerPlayer owner, String gun, Round round, Vec3 at, Vec3 going) {
+        Bullet(ServerLevel level, ServerPlayer owner, String gun, Round round, Vec3 at, Vec3 going, Volley volley) {
+            this.volley = volley;
             this.level = level;
             this.owner = owner;
             this.gun = gun;
@@ -86,7 +106,11 @@ public final class Bullets {
 
     /** The first stretch is flown at once, so a shot at something near lands in the tick it was fired. */
     public static void fire(ServerLevel level, ServerPlayer owner, String gun, Round round, Vec3 from, Vec3 going) {
-        Bullet bullet = new Bullet(level, owner, gun, round, from, going);
+        fire(level, owner, gun, round, from, going, new Volley());
+    }
+
+    static void fire(ServerLevel level, ServerPlayer owner, String gun, Round round, Vec3 from, Vec3 going, Volley volley) {
+        Bullet bullet = new Bullet(level, owner, gun, round, from, going, volley);
         if (fly(bullet)) {
             FLYING.add(bullet);
         }
@@ -180,13 +204,22 @@ public final class Bullets {
                 ItemStack worn = body.getItemBySlot(slot);
                 var equippable = worn.get(DataComponents.EQUIPPABLE);
                 if (equippable != null && equippable.damageOnHurt() && worn.isDamageableItem()) {
-                    worn.hurtAndBreak(Math.max(1, (int) (damage / 4)), body, slot);
+                    int wear = (int) (damage / 4);
+                    // a pellet is too small to wear armor every time
+                    if (wear > 0 || b.round.pellets() == 1 || b.level.getRandom().nextFloat() < damage / 4) {
+                        worn.hurtAndBreak(Math.max(1, wear), body, slot);
+                    }
                 }
             }
         }
-        b.level.playSound(null, at.x, at.y, at.z, ModContent.sound("hit"), SoundSource.PLAYERS, .8F, .95F + b.level.getRandom().nextFloat() * .1F);
         boolean killed = alive && body != null && !body.isAlive();
-        ScreenEffects.hitMarker(b.owner, killed ? 0xD0463C : head ? 0xFFC040 : 0xFFFFFF, surface);
+        boolean first = b.volley.mark(b.level.getGameTime());
+        if (first) {
+            b.level.playSound(null, at.x, at.y, at.z, ModContent.sound("hit"), SoundSource.PLAYERS, .8F, .95F + b.level.getRandom().nextFloat() * .1F);
+        }
+        if (first || killed) {
+            ScreenEffects.hitMarker(b.owner, killed ? 0xD0463C : head ? 0xFFC040 : 0xFFFFFF, surface);
+        }
         double took = body == null ? dealt : Math.max(0, before - Math.max(0, body.getHealth() + body.getAbsorptionAmount()));
         script(b, "hit", target, at, took, head);
         if (killed) {
@@ -257,8 +290,10 @@ public final class Bullets {
             // stone and metal
             Effects.play(b.level, "bullet_sparks", at.add(out.scale(.08)));
         }
-        SoundType sound = state.getSoundType(b.level, hit.getBlockPos(), b.owner);
-        b.level.playSound(null, at.x, at.y, at.z, sound.getHitSound(), SoundSource.BLOCKS, 1, sound.getPitch() * 1.3F);
-        b.level.gameEvent(b.owner, GameEvent.PROJECTILE_LAND, at);
+        if (b.volley.land(b.level.getGameTime())) {
+            SoundType sound = state.getSoundType(b.level, hit.getBlockPos(), b.owner);
+            b.level.playSound(null, at.x, at.y, at.z, sound.getHitSound(), SoundSource.BLOCKS, 1, sound.getPitch() * 1.3F);
+            b.level.gameEvent(b.owner, GameEvent.PROJECTILE_LAND, at);
+        }
     }
 }

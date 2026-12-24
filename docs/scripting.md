@@ -38,6 +38,16 @@ OperatorsArmory.addRound('mypack:round_556_match', { caliber: '5.56x45', damage:
 OperatorsArmory.addPart('mypack:short_suppressor', { ...everything a part's file has })
 ```
 
+What decides how a gun works:
+
+| Field | On | Meaning |
+|---|---|---|
+| `modes` | the lower or frame | any of `auto`, `burst` (three shots), `semi`, `pump`, `bolt` and `double`. `pump` and `bolt` are worked after every shot, for `stats.cycle` ticks |
+| `tags` | a magazine | `loose`: it stays on the gun and `stats.reload` is the time for one round. `cylinder`: rounds are fired right from it, without a chamber |
+| `tags` | any part | `suppressor`, `laser`, `light`, `bipod` (steadies someone who crouches and stands still), `magnifier` (its `sight.zoom` works behind a sight that does not magnify) |
+| `stats.pattern`, `stats.heat` | any part | percent wider that pellets spread, percent more that a shot heats the gun |
+| `pellets`, `spread` | a round | how many bullets one shot has, and how far they stray from each other in minutes of angle. `damage` is for each |
+
 An added magazine is loaded by clicking rounds or an Ammo Box on it in the inventory. An added part changes the gun's numbers, mounts and rails right away. To be drawn on the gun it also needs a resource pack that lists its
 model in `assets/oa/items/<receiver>.json`.
 
@@ -54,7 +64,7 @@ call `clearListeners()` first.
 | `shot` | a gun fires | | |
 | `hit` | a bullet hits a mob or player | its entity type | the damage |
 | `kill` | a bullet kills one | its entity type | the damage |
-| `reload` | a magazine goes in | | rounds in the magazine |
+| `reload` | a magazine goes in, or the last loose round | | rounds in the magazine |
 | `jam` | a gun jams | `misfire`, `stovepipe` or `double_feed` | |
 
 Every event has `name()`, `player()`, `dimension()`, `x()`, `y()`, `z()`, `gun()` (its lower or frame) and `round()`. `hit` and `kill` also
@@ -70,7 +80,7 @@ have `distance()` and `headshot()`, and their place is the target's.
 | `statsFor({part: 'oa:zk47_receiver', parts: {barrel: 'oa:zk47_barrel'}})` | the numbers of any gun, by socket |
 | `heldGun(playerName)` | the held gun, or null without one |
 
-Numbers of a gun: `ergonomics`, `verticalRecoil`, `horizontalRecoil`, `velocity`, `accuracy`, `weight`, `noise`.
+Numbers of a gun: `ergonomics`, `verticalRecoil`, `horizontalRecoil`, `velocity`, `accuracy`, `weight`, `noise`, `pattern` and `heating` (both 1 for no change).
 
 `heldGun` gives `gun`, `part` and `parts` (nested, as `statsFor` takes them), `rounds`, `capacity`, `loaded` (the rounds, the next one
-last), `chamber`, `mode`, `jam`, `heat` (0 to 1), `condition` (0 to 1), `lamp` and `stats`.
+last), `chamber` (always empty on a gun with a cylinder), `mode`, `jam`, `heat` (0 to 1), `condition` (0 to 1), `lamp` and `stats`.

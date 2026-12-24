@@ -151,6 +151,16 @@ public final class GunBuild {
         return new Change(with(gun, path, null), List.copyOf(removed), List.copyOf(from));
     }
 
+    /** The socket magazines go in, on the gun itself or on one of its parts. */
+    public static @Nullable Spot magazine(PartTree gun) {
+        for (Spot spot : spots(gun)) {
+            if (!spot.onRail() && GunParts.all().values().stream().anyMatch(p -> p.capacity() > 0 && p.slots().contains(spot.socket().accepts()))) {
+                return spot;
+            }
+        }
+        return null;
+    }
+
     /** The required sockets that are empty. A gun works only when there are none. */
     public static List<Spot> missing(PartTree gun) {
         return spots(gun).stream().filter(s -> s.socket().required() && s.part() == null).toList();

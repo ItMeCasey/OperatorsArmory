@@ -292,7 +292,7 @@ part("g12_receiver", "Garrison G-12 Receiver", "root", [
     b(.5, -2.52, -2.3, -5.4, .6, "black"), b(.42, -2.58, -2.3, -4.9, .2, "steel"),
     b(.5, -2.9, -2.3, .9, 5.7, "gun2"), b(.24, -4.35, -4.05, 1.7, 5.0, "gun2"), b(.24, -4.2, -2.6, 1.4, 1.75, "gun2"), b(.24, -4.2, -2.6, 4.9, 5.25, "gun2"), b(.13, -3.5, -2.6, 3.35, 3.7, "steel"), b(.13, -4.0, -3.3, 3.15, 3.5, "steel"),
     b(.8, -2.72, -2.5, 4.55, 4.85, "steel"), b(.2, 1.4, 1.62, 4.0, 4.7, "gun2")],
-    dict(barrel=((0, 0, -6.5), "g12_barrel"), tube=((0, -1.65, -6.5), "g12_tube"), stock=((0, -.7, 6.0), "g12_stock"), top=((0, 1.45, 0), "g12_top"), side=((-1.33, -.3, -.4), "g12_side")), gun="g12", gun_title="Garrison G-12")
+    dict(barrel=((0, 0, -6.5), "g12_barrel"), shell_tube=((0, -1.65, -6.5), "g12_tube"), stock=((0, -.7, 6.0), "g12_stock"), top=((0, 1.45, 0), "g12_top"), side=((-1.33, -.3, -.4), "g12_side")), gun="g12", gun_title="Garrison G-12")
 
 
 def g12_barrel(name, title, inches, rib):
@@ -633,7 +633,7 @@ part("long_scope", "ClearLine 4-16x Scope", "rail_top", [
     b(.78, 1.2, 3.6, -11.63, -11.6, "lens"), b(.6, 1.45, 3.35, 8.9, 8.93, "lens"), *s(.68, .22, .04, .3, -2.4, -1.6, "steel", "l"), *s(.68, .22, .04, .3, 1.6, 2.4, "steel", "l")], aim=(0, 2.4, 8.9), zoom=16, mount="up", grip=(-3.0, 3.0), like="scope")
 part("magnifier", "ClearLine Flip Magnifier", "rail_top", [
     b(.68, 0, .4, -1.2, 1.2, "gun2"), b(.4, .3, 1.3, -.7, .7, "gun"), *s(.5, .3, .2, 1.5, -.8, .8, "gun2", "r"), *s(.5, .38, .5, .9, -1.0, 1.0, "steel", "r"), *tube(.84, -1.9, 1.7, "gun", 2.26), *tube(.94, -2.3, -1.6, "gun2", 2.26), *tube(.94, 1.4, 2.1, "gun2", 2.26), *tube(.9, -.4, .4, "gun2", 2.26),
-    b(.5, 1.4, 3.1, -2.33, -2.3, "lens"), b(.5, 1.4, 3.1, 2.1, 2.13, "lens")], aim=(0, 2.26, 2.1), mount="up", grip=(-1.2, 1.2), like="scope")
+    b(.5, 1.4, 3.1, -2.33, -2.3, "lens"), b(.5, 1.4, 3.1, 2.1, 2.13, "lens")], aim=(0, 2.26, 2.1), zoom=3, mount="up", grip=(-1.2, 1.2), like="scope")
 for _color, (_name, _light) in LASERS.items():
     part(f"pistol_{_name}", f"Beacon Compact {_color.title()} Laser", "pistol_rail", [
         b(.5, -.3, .05, -1.2, 1.2, "gun2"), b(.64, -1.4, -.25, -1.6, 1.1, "tan"), b(.5, -1.6, -1.3, -1.4, .9, "tan2"), b(.36, -1.25, -.45, -1.8, -1.5, "tan2"), b(.2, -1.05, -.65, -1.84, -1.75, f"beam_{_color}"), *s(.64, .06, -1.05, -.6, -1.1, .2, f"mark_{_color}"), b(.46, -1.15, -.5, 1.0, 1.35, "black"), *s(.64, .08, -.5, -.3, .4, .8, "steel")],
@@ -812,7 +812,7 @@ IW4_STOCKS = ("adjustable", "fixed", "skeleton", "precision")
 def g12(barrel="short", tube="standard", pump="poly", stock="poly", muzzle=None, optic=None, under=None, saddle=False, buttstock="adjustable"):
     p = tree(f"g12_pump_{pump}", **({"bottom@3": tree(under)} if under and pump == "rail" else {}))
     end = tree("g12_stock_adapter", grip=tree("iw4_grip"), tube=tree("iw4_tube", stock=tree(f"iw4_stock_{buttstock}"))) if stock == "adapter" else tree(f"g12_stock_{stock}")
-    return tree("g12_receiver", barrel=tree(f"g12_barrel_{barrel}", **(dict(muzzle=tree(muzzle)) if muzzle else {})), tube=tree(f"g12_tube_{tube}", pump=p), stock=end,
+    return tree("g12_receiver", barrel=tree(f"g12_barrel_{barrel}", **(dict(muzzle=tree(muzzle)) if muzzle else {})), shell_tube=tree(f"g12_tube_{tube}", pump=p), stock=end,
                 **(dict(top=tree("g12_top_rail", **{"top@4": tree(optic)})) if optic else {}), **(dict(side=tree("g12_shell_carrier")) if saddle else {}))
 
 

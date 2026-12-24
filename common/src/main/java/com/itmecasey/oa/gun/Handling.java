@@ -9,16 +9,25 @@ public final class Handling {
     private Handling() {
     }
 
-    /** What the shooter is doing. {@code moving} is 0 standing still to 1 at a run. */
-    public record Stance(boolean aiming, boolean crouching, boolean airborne, float moving) {
+    /** What the shooter is doing. {@code moving} is 0 standing still to 1 at a run, {@code bipod} whether the gun has one. */
+    public record Stance(boolean aiming, boolean crouching, boolean airborne, float moving, boolean bipod) {
+        /** A bipod holds the gun up only for someone low and still. */
+        public boolean braced() {
+            return bipod && crouching && !airborne && moving < .05F;
+        }
     }
 
-    /** How far a shot can stray from where the gun points. */
-    public static double spread(GunStats stats, Stance stance, boolean laser, float heat, float wear) {
-        double group = stats.accuracy() / 120 * (1 + Math.max(0, heat - .3) * 2) * (1 + wear * 1.5);
+    /** How far a shot can stray from where the gun points. {@code round} is the round's own factor. */
+    public static double spread(GunStats stats, Stance stance, boolean laser, float heat, float wear, float round) {
+        double group = stats.accuracy() * round / 120 * (1 + Math.max(0, heat - .3) * 2) * (1 + wear * 1.5);
         double hip = stance.aiming() ? 0 : 2.6 * (1.3 - stats.ergonomics() / 160) * (laser ? .5 : 1);
         double shaken = (stance.aiming() ? .35 : 1.4) * Math.clamp(stance.moving(), 0, 1) + (stance.airborne() ? 2.5 : 0);
-        return group + (hip + shaken) * (stance.crouching() ? .7 : 1);
+        return group + (hip + shaken) * (stance.braced() ? .35 : stance.crouching() ? .7 : 1);
+    }
+
+    /** How far one pellet strays from the shot it is part of. */
+    public static double scatter(GunStats stats, Round round) {
+        return round.spread() / 120 * stats.pattern();
     }
 
     /** How far one shot lifts the view. */
@@ -32,7 +41,7 @@ public final class Handling {
     }
 
     private static float steady(Stance stance) {
-        return (stance.aiming() ? .75F : 1) * (stance.crouching() ? .8F : 1);
+        return (stance.aiming() ? .75F : 1) * (stance.braced() ? .4F : stance.crouching() ? .8F : 1);
     }
 
     /** Ticks to bring the gun up to the eye. */

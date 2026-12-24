@@ -65,7 +65,7 @@ NeoForge 26.3: all three guns with every part, round and item listed under Conte
 Also before the first release: BEI, JEI, REI and EMI where they exist (including the workbench recipe category), SMWTI or Jade for the bench, a ModJS global first and then a KubeJS bridge.
 
 ## More platforms and attachments
-Chosen by Casey on 2026-12-24: all six platforms and all four attachment groups, new roles first. The models, sockets and sample builds are in `scripts/guns/parts.py`. A part without numbers in `stats.py` stays out of the generated files, so none of this is in the mod yet.
+Chosen by Casey on 2026-12-24: all six platforms and all four attachment groups, new roles first. The models, sockets and sample builds are in `scripts/guns/parts.py`. A part without numbers in `stats.py` stays out of the generated files. All of these have their numbers, recipes and loot.
 
 | Order | Platform | Caliber, modes | Parts on the root | Shared parts it takes | New code |
 |---|---|---|---|---|---|
@@ -75,6 +75,13 @@ Chosen by Casey on 2026-12-24: all six platforms and all four attachment groups,
 | 4 | Ironworks IW-10 marksman rifle | 7.62x51, semi | upper, barrel (16", 20"), handguard (slotted, quad), magazine (10, 20) | IW-4 grip, tube, stocks, charging handle and gas block, all rail parts, all muzzle devices | none |
 | 5 | Ironworks IW-60 machine gun | 5.56x45, auto | feed cover (sighted, railed), barrel (14", 18"), handguard (poly, railed), belt box (100, 200) | IW-4 grip, tube and stocks, all rail parts, all muzzle devices | belt box, a longer reload |
 | 6 | Marek R6 revolver | .357 Magnum, double action | barrel (2.5", 4", 6" railed), cylinder (6 shots, two kinds), grip (wood, rubber) | micro red dot, everything for the pistol rail | cylinder, loading loose rounds, no ejection |
+
+**How they work** (rules in `Feed.java`)
+- The fire mode decides: after a shot in `pump` or `bolt` the chamber stays empty until the action is worked, which starts by itself. `burst` fires three for one pull.
+- A magazine tagged `loose` stays on the gun and takes one round at a time, from loose rounds first and boxes second. A pull of the trigger stops loading. The first shell of an empty shotgun goes into the chamber.
+- A magazine tagged `cylinder` has no chamber behind it. A round that does not go off is turned past.
+- Buckshot is several bullets from one shot. A part's `pattern` widens or tightens them.
+- A bipod helps only while crouching and still. A magnifier works only behind a rail sight that does not magnify.
 
 **Attachments**
 - Muzzle: flash hider, compensator, compact suppressor. Shotgun only: breacher choke, shotgun suppressor.

@@ -331,6 +331,800 @@
           "part": "oa:pistol_light"
         }
       }
+    },
+    "g12": {
+      "part": "oa:g12_receiver",
+      "parts": {
+        "barrel": {
+          "part": "oa:g12_barrel_short"
+        },
+        "shell_tube": {
+          "part": "oa:g12_tube_standard",
+          "parts": {
+            "pump": {
+              "part": "oa:g12_pump_poly"
+            }
+          }
+        },
+        "stock": {
+          "part": "oa:g12_stock_poly"
+        }
+      }
+    },
+    "g12_field": {
+      "part": "oa:g12_receiver",
+      "parts": {
+        "barrel": {
+          "part": "oa:g12_barrel_long"
+        },
+        "shell_tube": {
+          "part": "oa:g12_tube_standard",
+          "parts": {
+            "pump": {
+              "part": "oa:g12_pump_wood"
+            }
+          }
+        },
+        "stock": {
+          "part": "oa:g12_stock_wood"
+        }
+      }
+    },
+    "g12_tactical": {
+      "part": "oa:g12_receiver",
+      "parts": {
+        "barrel": {
+          "part": "oa:g12_barrel_short",
+          "parts": {
+            "muzzle": {
+              "part": "oa:choke_breacher"
+            }
+          }
+        },
+        "shell_tube": {
+          "part": "oa:g12_tube_extended",
+          "parts": {
+            "pump": {
+              "part": "oa:g12_pump_rail",
+              "parts": {
+                "bottom@3": {
+                  "part": "oa:foregrip"
+                }
+              }
+            }
+          }
+        },
+        "stock": {
+          "part": "oa:g12_stock_adapter",
+          "parts": {
+            "grip": {
+              "part": "oa:iw4_grip"
+            },
+            "tube": {
+              "part": "oa:iw4_tube",
+              "parts": {
+                "stock": {
+                  "part": "oa:iw4_stock_adjustable"
+                }
+              }
+            }
+          }
+        },
+        "top": {
+          "part": "oa:g12_top_rail",
+          "parts": {
+            "top@4": {
+              "part": "oa:holo_sight"
+            }
+          }
+        },
+        "side": {
+          "part": "oa:g12_shell_carrier"
+        }
+      }
+    },
+    "m9k": {
+      "part": "oa:m9k_receiver",
+      "parts": {
+        "barrel": {
+          "part": "oa:m9k_barrel_short"
+        },
+        "handguard": {
+          "part": "oa:m9k_handguard_poly"
+        },
+        "handle": {
+          "part": "oa:iw4_handle"
+        },
+        "mag": {
+          "part": "oa:m9k_magazine"
+        },
+        "grip": {
+          "part": "oa:iw4_grip"
+        },
+        "stock": {
+          "part": "oa:m9k_stock_folding"
+        },
+        "top@4": {
+          "part": "oa:micro_dot"
+        }
+      }
+    },
+    "m9k_silent": {
+      "part": "oa:m9k_receiver",
+      "parts": {
+        "barrel": {
+          "part": "oa:m9k_barrel_silent"
+        },
+        "handguard": {
+          "part": "oa:m9k_handguard_poly"
+        },
+        "handle": {
+          "part": "oa:iw4_handle"
+        },
+        "mag": {
+          "part": "oa:m9k_magazine"
+        },
+        "grip": {
+          "part": "oa:iw4_grip"
+        },
+        "stock": {
+          "part": "oa:m9k_stock_pdw"
+        },
+        "top@4": {
+          "part": "oa:holo_sight"
+        }
+      }
+    },
+    "m9k_modern": {
+      "part": "oa:m9k_receiver",
+      "parts": {
+        "barrel": {
+          "part": "oa:m9k_barrel_long",
+          "parts": {
+            "muzzle": {
+              "part": "oa:iw4_brake"
+            }
+          }
+        },
+        "handguard": {
+          "part": "oa:m9k_handguard_quad",
+          "parts": {
+            "bottom@2": {
+              "part": "oa:foregrip"
+            }
+          }
+        },
+        "handle": {
+          "part": "oa:iw4_handle"
+        },
+        "mag": {
+          "part": "oa:m9k_magazine"
+        },
+        "grip": {
+          "part": "oa:iw4_grip"
+        },
+        "stock": {
+          "part": "oa:m9k_stock_adapter",
+          "parts": {
+            "tube": {
+              "part": "oa:iw4_tube",
+              "parts": {
+                "stock": {
+                  "part": "oa:iw4_stock_adjustable"
+                }
+              }
+            }
+          }
+        },
+        "top@4": {
+          "part": "oa:holo_sight"
+        }
+      }
+    },
+    "ap30": {
+      "part": "oa:ap30_action",
+      "parts": {
+        "barrel": {
+          "part": "oa:ap30_barrel_long"
+        },
+        "bolt": {
+          "part": "oa:ap30_bolt"
+        },
+        "chassis": {
+          "part": "oa:ap30_chassis",
+          "parts": {
+            "mag": {
+              "part": "oa:ap30_magazine"
+            },
+            "grip": {
+              "part": "oa:iw4_grip"
+            },
+            "stock": {
+              "part": "oa:ap30_stock"
+            },
+            "bottom@3": {
+              "part": "oa:bipod"
+            }
+          }
+        },
+        "top@4": {
+          "part": "oa:long_scope"
+        }
+      }
+    },
+    "ap30_hunter": {
+      "part": "oa:ap30_action",
+      "parts": {
+        "barrel": {
+          "part": "oa:ap30_barrel_short"
+        },
+        "bolt": {
+          "part": "oa:ap30_bolt"
+        },
+        "chassis": {
+          "part": "oa:ap30_chassis_walnut",
+          "parts": {
+            "mag": {
+              "part": "oa:ap30_magazine_short"
+            }
+          }
+        },
+        "top@4": {
+          "part": "oa:scope"
+        }
+      }
+    },
+    "ap30_quiet": {
+      "part": "oa:ap30_action",
+      "parts": {
+        "barrel": {
+          "part": "oa:ap30_barrel_short",
+          "parts": {
+            "muzzle": {
+              "part": "oa:suppressor"
+            }
+          }
+        },
+        "bolt": {
+          "part": "oa:ap30_bolt"
+        },
+        "chassis": {
+          "part": "oa:ap30_chassis",
+          "parts": {
+            "mag": {
+              "part": "oa:ap30_magazine"
+            },
+            "grip": {
+              "part": "oa:iw4_grip"
+            },
+            "stock": {
+              "part": "oa:ap30_stock_adapter",
+              "parts": {
+                "tube": {
+                  "part": "oa:iw4_tube",
+                  "parts": {
+                    "stock": {
+                      "part": "oa:iw4_stock_fixed"
+                    }
+                  }
+                }
+              }
+            },
+            "bottom@3": {
+              "part": "oa:foregrip"
+            }
+          }
+        },
+        "top@4": {
+          "part": "oa:scope"
+        }
+      }
+    },
+    "iw10": {
+      "part": "oa:iw10_lower",
+      "parts": {
+        "upper": {
+          "part": "oa:iw10_upper",
+          "parts": {
+            "barrel": {
+              "part": "oa:iw10_barrel_long",
+              "parts": {
+                "gas": {
+                  "part": "oa:iw4_gas_block"
+                },
+                "muzzle": {
+                  "part": "oa:iw4_brake"
+                }
+              }
+            },
+            "handguard": {
+              "part": "oa:iw10_handguard_slotted"
+            },
+            "handle": {
+              "part": "oa:iw4_handle"
+            },
+            "top@5": {
+              "part": "oa:scope"
+            }
+          }
+        },
+        "mag": {
+          "part": "oa:iw10_magazine"
+        },
+        "grip": {
+          "part": "oa:iw4_grip"
+        },
+        "tube": {
+          "part": "oa:iw4_tube",
+          "parts": {
+            "stock": {
+              "part": "oa:iw4_stock_fixed"
+            }
+          }
+        }
+      }
+    },
+    "iw10_short": {
+      "part": "oa:iw10_lower",
+      "parts": {
+        "upper": {
+          "part": "oa:iw10_upper",
+          "parts": {
+            "barrel": {
+              "part": "oa:iw10_barrel_short",
+              "parts": {
+                "gas": {
+                  "part": "oa:iw4_gas_block"
+                },
+                "muzzle": {
+                  "part": "oa:iw4_brake"
+                }
+              }
+            },
+            "handguard": {
+              "part": "oa:iw10_handguard_quad",
+              "parts": {
+                "bottom@4": {
+                  "part": "oa:foregrip"
+                }
+              }
+            },
+            "handle": {
+              "part": "oa:iw4_handle"
+            },
+            "top@5": {
+              "part": "oa:holo_sight"
+            }
+          }
+        },
+        "mag": {
+          "part": "oa:iw10_magazine"
+        },
+        "grip": {
+          "part": "oa:iw4_grip"
+        },
+        "tube": {
+          "part": "oa:iw4_tube",
+          "parts": {
+            "stock": {
+              "part": "oa:iw4_stock_adjustable"
+            }
+          }
+        }
+      }
+    },
+    "iw10_quiet": {
+      "part": "oa:iw10_lower",
+      "parts": {
+        "upper": {
+          "part": "oa:iw10_upper",
+          "parts": {
+            "barrel": {
+              "part": "oa:iw10_barrel_short",
+              "parts": {
+                "gas": {
+                  "part": "oa:iw4_gas_block"
+                },
+                "muzzle": {
+                  "part": "oa:suppressor"
+                }
+              }
+            },
+            "handguard": {
+              "part": "oa:iw10_handguard_slotted",
+              "parts": {
+                "mount_bottom@2": {
+                  "part": "oa:rail_section_short",
+                  "parts": {
+                    "rail@2": {
+                      "part": "oa:weapon_light"
+                    }
+                  }
+                }
+              }
+            },
+            "handle": {
+              "part": "oa:iw4_handle"
+            },
+            "top@5": {
+              "part": "oa:scope"
+            }
+          }
+        },
+        "mag": {
+          "part": "oa:iw10_magazine_short"
+        },
+        "grip": {
+          "part": "oa:iw4_grip"
+        },
+        "tube": {
+          "part": "oa:iw4_tube",
+          "parts": {
+            "stock": {
+              "part": "oa:iw4_stock_adjustable"
+            }
+          }
+        }
+      }
+    },
+    "iw60": {
+      "part": "oa:iw60_receiver",
+      "parts": {
+        "cover": {
+          "part": "oa:iw60_cover"
+        },
+        "barrel": {
+          "part": "oa:iw60_barrel_long",
+          "parts": {
+            "muzzle": {
+              "part": "oa:iw4_brake"
+            }
+          }
+        },
+        "handguard": {
+          "part": "oa:iw60_handguard_poly",
+          "parts": {
+            "bottom@3": {
+              "part": "oa:bipod"
+            }
+          }
+        },
+        "mag": {
+          "part": "oa:iw60_box"
+        },
+        "grip": {
+          "part": "oa:iw4_grip"
+        },
+        "tube": {
+          "part": "oa:iw4_tube",
+          "parts": {
+            "stock": {
+              "part": "oa:iw4_stock_fixed"
+            }
+          }
+        }
+      }
+    },
+    "iw60_modern": {
+      "part": "oa:iw60_receiver",
+      "parts": {
+        "cover": {
+          "part": "oa:iw60_cover_rail",
+          "parts": {
+            "top@5": {
+              "part": "oa:holo_sight"
+            }
+          }
+        },
+        "barrel": {
+          "part": "oa:iw60_barrel_short",
+          "parts": {
+            "muzzle": {
+              "part": "oa:iw4_brake"
+            }
+          }
+        },
+        "handguard": {
+          "part": "oa:iw60_handguard_rail",
+          "parts": {
+            "bottom@3": {
+              "part": "oa:foregrip"
+            }
+          }
+        },
+        "mag": {
+          "part": "oa:iw60_box"
+        },
+        "grip": {
+          "part": "oa:iw4_grip"
+        },
+        "tube": {
+          "part": "oa:iw4_tube",
+          "parts": {
+            "stock": {
+              "part": "oa:iw4_stock_adjustable"
+            }
+          }
+        }
+      }
+    },
+    "iw60_heavy": {
+      "part": "oa:iw60_receiver",
+      "parts": {
+        "cover": {
+          "part": "oa:iw60_cover_rail",
+          "parts": {
+            "top@5": {
+              "part": "oa:scope"
+            }
+          }
+        },
+        "barrel": {
+          "part": "oa:iw60_barrel_long",
+          "parts": {
+            "muzzle": {
+              "part": "oa:suppressor"
+            }
+          }
+        },
+        "handguard": {
+          "part": "oa:iw60_handguard_rail"
+        },
+        "mag": {
+          "part": "oa:iw60_box_large"
+        },
+        "grip": {
+          "part": "oa:iw4_grip"
+        },
+        "tube": {
+          "part": "oa:iw4_tube",
+          "parts": {
+            "stock": {
+              "part": "oa:iw4_stock_fixed"
+            }
+          }
+        }
+      }
+    },
+    "r6": {
+      "part": "oa:r6_frame",
+      "parts": {
+        "barrel": {
+          "part": "oa:r6_barrel_medium"
+        },
+        "cylinder": {
+          "part": "oa:r6_cylinder"
+        },
+        "grip": {
+          "part": "oa:r6_grip_wood"
+        }
+      }
+    },
+    "r6_snub": {
+      "part": "oa:r6_frame",
+      "parts": {
+        "barrel": {
+          "part": "oa:r6_barrel_short"
+        },
+        "cylinder": {
+          "part": "oa:r6_cylinder"
+        },
+        "grip": {
+          "part": "oa:r6_grip_rubber"
+        }
+      }
+    },
+    "r6_full": {
+      "part": "oa:r6_frame",
+      "parts": {
+        "barrel": {
+          "part": "oa:r6_barrel_long",
+          "parts": {
+            "under@2": {
+              "part": "oa:pistol_light"
+            }
+          }
+        },
+        "cylinder": {
+          "part": "oa:r6_cylinder_heavy"
+        },
+        "grip": {
+          "part": "oa:r6_grip_rubber"
+        },
+        "optic": {
+          "part": "oa:micro_dot"
+        }
+      }
+    },
+    "iw4_marksman": {
+      "part": "oa:iw4_lower",
+      "parts": {
+        "upper": {
+          "part": "oa:iw4_upper",
+          "parts": {
+            "barrel": {
+              "part": "oa:iw4_barrel_rifle",
+              "parts": {
+                "gas": {
+                  "part": "oa:iw4_gas_block"
+                },
+                "muzzle": {
+                  "part": "oa:compensator"
+                }
+              }
+            },
+            "handguard": {
+              "part": "oa:iw4_handguard_long",
+              "parts": {
+                "mount_bottom@1": {
+                  "part": "oa:rail_section_short",
+                  "parts": {
+                    "rail@2": {
+                      "part": "oa:bipod"
+                    }
+                  }
+                }
+              }
+            },
+            "handle": {
+              "part": "oa:iw4_handle"
+            },
+            "top@4": {
+              "part": "oa:long_scope"
+            }
+          }
+        },
+        "mag": {
+          "part": "oa:iw4_magazine_short"
+        },
+        "grip": {
+          "part": "oa:iw4_grip"
+        },
+        "tube": {
+          "part": "oa:iw4_tube",
+          "parts": {
+            "stock": {
+              "part": "oa:iw4_stock_precision"
+            }
+          }
+        }
+      }
+    },
+    "iw4_breacher": {
+      "part": "oa:iw4_lower",
+      "parts": {
+        "upper": {
+          "part": "oa:iw4_upper",
+          "parts": {
+            "barrel": {
+              "part": "oa:iw4_barrel_short",
+              "parts": {
+                "gas": {
+                  "part": "oa:iw4_gas_block"
+                },
+                "muzzle": {
+                  "part": "oa:suppressor_compact"
+                }
+              }
+            },
+            "handguard": {
+              "part": "oa:iw4_handguard_quad",
+              "parts": {
+                "bottom@3": {
+                  "part": "oa:angled_grip"
+                }
+              }
+            },
+            "handle": {
+              "part": "oa:iw4_handle"
+            },
+            "top@4": {
+              "part": "oa:tube_dot"
+            }
+          }
+        },
+        "mag": {
+          "part": "oa:iw4_drum"
+        },
+        "grip": {
+          "part": "oa:iw4_grip"
+        },
+        "tube": {
+          "part": "oa:iw4_tube",
+          "parts": {
+            "stock": {
+              "part": "oa:iw4_stock_skeleton"
+            }
+          }
+        }
+      }
+    },
+    "zk47_drum": {
+      "part": "oa:zk47_receiver",
+      "parts": {
+        "barrel": {
+          "part": "oa:zk47_barrel",
+          "parts": {
+            "muzzle": {
+              "part": "oa:flash_hider"
+            }
+          }
+        },
+        "gas_tube": {
+          "part": "oa:zk47_gas_tube"
+        },
+        "handguard": {
+          "part": "oa:zk47_handguard_rail",
+          "parts": {
+            "bottom@2": {
+              "part": "oa:stubby_grip"
+            }
+          }
+        },
+        "cover": {
+          "part": "oa:zk47_cover_rail",
+          "parts": {
+            "top@5": {
+              "part": "oa:prism_scope"
+            }
+          }
+        },
+        "stock": {
+          "part": "oa:zk47_stock_folding"
+        },
+        "grip": {
+          "part": "oa:zk47_grip"
+        },
+        "mag": {
+          "part": "oa:zk47_drum"
+        }
+      }
+    },
+    "m9c_laser": {
+      "part": "oa:m9c_frame",
+      "parts": {
+        "slide": {
+          "part": "oa:m9c_slide",
+          "parts": {
+            "barrel": {
+              "part": "oa:m9c_barrel"
+            }
+          }
+        },
+        "mag": {
+          "part": "oa:m9c_magazine_long"
+        },
+        "under@1": {
+          "part": "oa:pistol_laser_green"
+        }
+      }
+    },
+    "m9c_combo": {
+      "part": "oa:m9c_frame",
+      "parts": {
+        "slide": {
+          "part": "oa:m9c_slide",
+          "parts": {
+            "barrel": {
+              "part": "oa:m9c_barrel",
+              "parts": {
+                "muzzle": {
+                  "part": "oa:suppressor_compact"
+                }
+              }
+            },
+            "optic": {
+              "part": "oa:micro_dot"
+            }
+          }
+        },
+        "mag": {
+          "part": "oa:m9c_magazine"
+        },
+        "under@1": {
+          "part": "oa:pistol_combo"
+        }
+      }
     }
   }
 }
