@@ -386,6 +386,12 @@ final class FireTest {
         check.accept("a pack or script can change a round", Round.of(FMJ).damage() == 20);
         GunData.script("TEST", "round", FMJ, null);
         check.accept("and it goes back", Round.of(FMJ).damage() == 8);
+        GunData.script("TEST", "round", "minecraft:stick", GunParts.shipped("round", FMJ).toString());
+        ItemStack sticks = new ItemStack(Items.STICK, 40);
+        ItemStack magazine = item("iw4_magazine", 1);
+        check.accept("any item can be made a round", Rounds.move(sticks, magazine, 99) == 30 && Rounds.takeTop(magazine).is(Items.STICK));
+        GunData.script("TEST", "round", "minecraft:stick", null);
+        check.accept("and a plain item again", Rounds.move(sticks, item("iw4_magazine", 1), 9) == 0);
         GunData.script("TEST", "gun_part", "oa:suppressor", "{\"slots\": 3}");
         check.accept("a broken part file changes nothing", GunParts.all().get("oa:suppressor").has("suppressor"));
         GunData.script("TEST", "gun_part", "oa:suppressor", null);

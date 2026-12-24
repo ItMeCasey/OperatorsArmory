@@ -21,6 +21,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.damagesource.CombatRules;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
@@ -103,7 +104,7 @@ public final class Bullets {
             double speed = b.going.length();
             double step = Math.min(Math.min(STEP, left), speed);
             Vec3 to = b.at.add(b.going.scale(step / speed));
-            if (!b.level.hasChunkAt(BlockPos.containing(to)) || !b.level.hasChunkAt(BlockPos.containing(b.at)) || to.y < b.level.getMinY() - 64) {
+            if (!loaded(b.level, to) || !loaded(b.level, b.at) || to.y < b.level.getMinY() - 64) {
                 flying = false;
                 break;
             }
@@ -190,12 +191,16 @@ public final class Bullets {
         }
     }
 
+    private static boolean loaded(ServerLevel level, Vec3 at) {
+        return level.hasChunk(Mth.floor(at.x) >> 4, Mth.floor(at.z) >> 4);
+    }
+
     private static void land(Bullet b, BlockHitResult hit) {
         BlockState state = b.level.getBlockState(hit.getBlockPos());
         Vec3 at = hit.getLocation();
         Vec3 out = Vec3.atLowerCornerOf(hit.getDirection().getUnitVec3i());
         b.level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, state), true, false, at.x + out.x * .05, at.y + out.y * .05, at.z + out.z * .05, 7, .03, .03, .03, .06);
-        SoundType sound = state.getSoundType();
+        SoundType sound = state.getSoundType(b.level, hit.getBlockPos(), b.owner);
         b.level.playSound(null, at.x, at.y, at.z, sound.getHitSound(), SoundSource.BLOCKS, 1, sound.getPitch() * 1.3F);
         b.level.gameEvent(b.owner, GameEvent.PROJECTILE_LAND, at);
     }

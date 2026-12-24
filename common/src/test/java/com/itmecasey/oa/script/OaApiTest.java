@@ -90,6 +90,8 @@ class OaApiTest {
         before.forEach((name, value) -> assertTrue(name.equals("weight") || value.equals(after.get(name)), String.valueOf(name)));
         assertThrows(IllegalArgumentException.class, () -> api.changePart("oa:cannon", Map.of()));
         assertNull(api.part("oa:cannon"));
+        api.addRound("mypack:slug", Map.of("caliber", "9x19", "damage", 5.0));
+        assertEquals("9x19", api.round("mypack:slug").get("caliber"));
         OaApi.forget("SERVER");
         assertEquals(List.of("SERVER"), cleared);
     }

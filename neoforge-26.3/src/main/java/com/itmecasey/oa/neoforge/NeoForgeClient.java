@@ -21,6 +21,7 @@ import net.neoforged.neoforge.client.event.RegisterItemModelsEvent; // core-bypa
 import net.neoforged.neoforge.client.event.CalculatePlayerTurnEvent; // core-bypass: Core has no hook for it
 import net.neoforged.neoforge.client.event.ComputeFovModifierEvent; // core-bypass: Core has no hook for it
 import net.neoforged.neoforge.client.event.InputEvent; // core-bypass: Core has no hook for it
+import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent; // core-bypass: Core registers keys but not their category
 import net.neoforged.neoforge.client.event.RenderGuiLayerEvent; // core-bypass: Core has no hook for it
 import net.neoforged.neoforge.client.event.ViewportEvent; // core-bypass: Core has no hook for it
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers; // core-bypass: Core has no hook for it
@@ -33,6 +34,8 @@ final class NeoForgeClient {
 
     static void init(IEventBus bus) {
         OaClient.init();
+        // core-bypass: Core registers keys but not their category
+        bus.addListener(RegisterKeyMappingsEvent.class, event -> event.registerCategory(OaClient.KEYS));
         // core-bypass: Core has no hook for item model types
         bus.addListener(RegisterItemModelsEvent.class, event -> event.register(ModContent.id("assembled"), AssembledModel.Unbaked.CODEC));
         // core-bypass: Core has no hook for how an item is held

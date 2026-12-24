@@ -15,12 +15,11 @@ import com.mojang.blaze3d.platform.InputConstants;
 import java.util.function.Consumer;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
-import net.minecraft.resources.Identifier;
 
 /** The client half of {@link com.itmecasey.oa.OperatorsArmory}. */
 public final class OaClient {
-    // core-bypass: the category of the keys that BarelyCoreClient.keyMapping takes
-    private static final KeyMapping.Category KEYS = KeyMapping.Category.register(Identifier.fromNamespaceAndPath(ModInfo.ID, "main"));
+    // core-bypass: the category of the keys that BarelyCoreClient.keyMapping takes; each loader registers it
+    public static final KeyMapping.Category KEYS = new KeyMapping.Category(Ids.id("main"));
 
     private OaClient() {
     }

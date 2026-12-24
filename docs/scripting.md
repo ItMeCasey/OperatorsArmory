@@ -22,14 +22,24 @@ ServerEvents.recipes(event => {
 ## Parts and rounds
 
 The numbers are in `data/oa/gun_part/<part>.json` and `data/oa/round/<round>.json`. A datapack replaces a whole file; a script changes
-single fields. Changes apply at once, reach every player, and are dropped when the script reloads. Only the mod's own parts and rounds
-can be changed: a new one would need its own item and model.
+single fields. Changes apply at once, reach every player, and are dropped when the script reloads.
 
 ```js
 OperatorsArmory.changeRound('oa:round_556_fmj', { damage: 10 })
 OperatorsArmory.changePart('oa:suppressor', { stats: { noise: -80 } })
 OperatorsArmory.resetRound('oa:round_556_fmj')
 ```
+
+An item from a script or another mod becomes a part or a round with a file of its own, in a datapack
+(`data/<namespace>/round/<item>.json`) or from a script:
+
+```js
+OperatorsArmory.addRound('mypack:round_556_match', { caliber: '5.56x45', damage: 9, speed: 930, penetration: 0.3, drag: 0.0009 })
+OperatorsArmory.addPart('mypack:short_suppressor', { ...everything a part's file has })
+```
+
+An added part changes the gun's numbers, mounts and rails right away. To be drawn on the gun it also needs a resource pack that lists its
+model in `assets/oa/items/<receiver>.json`.
 
 Fields inside `stats` are changed one by one. Every other field, lists included, is replaced. A wrong value is logged and the mod's own
 number is used.

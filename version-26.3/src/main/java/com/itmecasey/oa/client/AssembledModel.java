@@ -69,6 +69,7 @@ public final class AssembledModel implements ItemModel {
     private final List<Icon> alone;
     private final List<Icon> icons;
     private final Map<Key, List<Layer>> layouts = new ConcurrentHashMap<>();
+    private volatile @Nullable Object laidOutWith;
 
     private AssembledModel(String root, Map<String, Part> parts, List<Icon> alone, List<Icon> icons) {
         this.root = root;
@@ -86,7 +87,9 @@ public final class AssembledModel implements ItemModel {
         Key key = new Key(icon, mounted);
         output.appendModelIdentityElement(this);
         output.appendModelIdentityElement(key);
-        if (layouts.size() > REMEMBERED) {
+        if (layouts.size() > REMEMBERED || laidOutWith != GunParts.all()) {
+            // a datapack or script can move sockets
+            laidOutWith = GunParts.all();
             layouts.clear();
         }
         List<Layer> layers = layouts.computeIfAbsent(key, k -> icon < 0 ? model(k.parts()) : icon(icons.get(icon), k.parts()));

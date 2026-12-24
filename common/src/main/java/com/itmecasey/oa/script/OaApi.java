@@ -102,6 +102,17 @@ public final class OaApi {
         change(ROUND, id, fields);
     }
 
+    /** Makes an item that exists a part, from everything a part's file has. */
+    public void addPart(String item, Map<?, ?> file) {
+        needed().change(owner, PART, item, json(file).toString());
+    }
+
+    /** Makes an item that exists a round. */
+    public void addRound(String item, Map<?, ?> file) {
+        needed().change(owner, ROUND, item, json(file).toString());
+    }
+
+    /** Takes a change back; a part these scripts added is a plain item again. */
     public void resetPart(String id) {
         needed().change(owner, PART, id, null);
     }
