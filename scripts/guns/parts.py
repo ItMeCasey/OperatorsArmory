@@ -481,6 +481,67 @@ iw10_mag("iw10_magazine", "MagCore IW-10 20-Round Magazine", 6.6)
 iw10_mag("iw10_magazine_short", "MagCore IW-10 10-Round Magazine", 3.4)
 
 
+# ================================================================= Ironworks IW-60
+part("iw60_receiver", "Ironworks IW-60 Receiver", "root", [
+    b(.94, -2.3, 1.0, -8.5, 9.0, "gun"), b(.98, -2.4, -1.95, -8.4, 8.9, "gun2"), b(.98, .7, 1.05, -8.4, 5.0, "gun2"), b(1.0, -2.35, 1.0, -8.6, -7.7, "gun2"), b(.9, .9, 1.5, 4.6, 8.9, "gun"), b(1.0, -2.3, 1.3, 8.2, 9.6, "gun2"), b(.6, -.6, .6, 9.5, 9.72, "gun"),
+    *s(.94, .06, -.55, .35, -6.8, 3.6, "gun2", "r"), *s(.94, .14, -.3, .05, -6.4, 3.0, "black", "r"), *s(.94, .55, -.32, .1, -.6, .1, "steel", "r"), *s(1.2, .45, -.42, .2, -.75, .25, "gun2", "r"), *s(.94, .06, -1.75, -.9, -6.0, -2.6, "black", "r"), *s(.94, .1, -1.6, -1.05, -5.7, -3.2, "steel", "r"),
+    *s(.94, .06, -1.6, -.2, -5.4, 4.0, "gun2", "l"), *s(.94, .2, .35, 1.02, -5.0, -1.0, "gun2", "l"), *s(.94, .24, .5, .95, -4.6, -1.4, "black", "l"),
+    *[r for y, z in ((-.2, -7.5), (-1.6, -7.5), (.2, 4.6), (-1.6, 4.6), (.2, 7.3), (-1.6, 7.3), (-1.6, .6), (-1.6, 2.6)) for r in s(.94, .1, y, y + .34, z, z + .34, "steel")],
+    b(.8, -2.75, -2.2, 1.6, 8.2, "gun2"), b(.24, -4.4, -4.12, .6, 4.6, "gun2"), b(.24, -4.3, -2.3, .4, .75, "gun2"), b(.24, -4.3, -2.5, 4.4, 4.75, "gun2"), b(.13, -3.4, -2.5, 3.0, 3.35, "steel"), b(.13, -3.95, -3.3, 2.82, 3.16, "steel"),
+    b(1.02, -2.7, -2.3, -6.8, -.2, "gun2")],
+    dict(cover=((0, 1.0, 5.0), "iw60_cover"), barrel=((0, 0, -8.5), "iw60_barrel"), handguard=((0, 0, -8.5), "iw60_handguard"), mag=((0, -2.65, -3.4), "iw60_box"), grip=((0, -2.65, 6.0), "iw4_grip"), tube=((0, 0, 9.7), "iw4_tube")), gun="iw60", gun_title="Ironworks IW-60")
+part("iw60_cover", "Ironworks IW-60 Feed Cover", "iw60_cover", [
+    b(.9, 0, .8, -12.9, 0, "gun"), b(.72, .7, 1.12, -12.7, -.2, "gun"), b(.94, 0, .25, -12.8, -.1, "gun2"), *[b(z_[0], z_[1], z_[2], z, z + .35, "gun2") for z in (-11.4, -8.0, -4.6) for z_ in ((.93, 0, .84), (.75, .7, 1.16))], *s(.9, .1, .3, .6, -10.6, -8.6, "steel"),
+    b(.6, 1.05, 1.4, -3.4, -1.2, "gun2"), b(.1, 1.3, 2.3, -1.7, -1.35, "gun2", x=.3), b(.1, 1.3, 2.3, -1.7, -1.35, "gun2", x=-.3), b(.4, 1.3, 1.65, -1.75, -1.3, "gun2"), *tube(.3, -.4, .3, "steel", .3, .78), *tube(.3, -.4, .3, "steel", .3, -.78)])
+part("iw60_cover_rail", "Ironworks IW-60 Railed Feed Cover", "iw60_cover", [
+    b(.9, 0, .8, -12.9, 0, "gun"), b(.72, .7, 1.05, -12.8, -.1, "gun"), b(.94, 0, .25, -12.8, -.1, "gun2"), *[r for z in (-11.6, -8.2, -4.8, -1.4) for r in s(.9, .08, .2, .7, z, z + .6, "gun2")], *tube(.3, -.4, .3, "steel", .3, .78), *tube(.3, -.4, .3, "steel", .3, -.78), *rail(-12.8, -.3, 1.6)],
+    rails=dict(top=mounts("up", 1.45, -12.8, -.3, "rail_top")))
+
+
+def iw60_barrel(name, title, inches):
+    n = inches * 25.4 * MM * SHORT
+    part(name, title, "iw60_barrel", [
+        *tube(.8, -2.2, 0, "gun2"), *tube(.66, -n * .62, -2.0, "gun"), *tube(.54, -n + 1.0, -n * .62 + .1, "gun"), *tube(.4, -n, -n + 1.1, "steel"), *tube(.44, -n + .2, -n + .3, "gun2"), *tube(.44, -n + .5, -n + .6, "gun2"), *[q for z in (-4.2, -5.4, -6.6, -7.8) for q in tube(.7, z, z + .4, "gun2")],
+        *tube(.76, -13.6, -12.2, "gun2"), b(.36, -1.7, -.5, -13.4, -12.3, "gun2"), *tube(.42, -13.8, 0, "gun2", -1.35), *tube(.5, -14.2, -13.2, "steel", -1.35),
+        b(.3, .6, 1.3, -13.3, -12.5, "gun2"), b(.07, 1.2, 2.5, -13.0, -12.75, "steel"), b(.08, 1.2, 2.7, -13.25, -12.55, "gun2", x=.3), b(.08, 1.2, 2.7, -13.25, -12.55, "gun2", x=-.3),
+        b(.22, .6, 1.8, -2.0, -1.4, "gun2"), b(.22, .6, 1.8, -7.0, -6.4, "gun2"), b(.32, 1.7, 2.35, -7.4, -1.0, "poly"), *[b(.35, 1.66, 2.38, z, z + .25, "poly2") for z in (-6.3, -5.3, -4.3, -3.3, -2.3)]],
+        dict(muzzle=((0, 0, -n + .9), "muzzle")), length=n)
+
+
+iw60_barrel("iw60_barrel_short", 'Ironworks IW-60 14" Barrel', 14)
+iw60_barrel("iw60_barrel_long", 'Ironworks IW-60 18" Barrel', 18)
+
+
+def iw60_handguard(name, title, m, m2, railed):
+    n = 11.4
+    e = [b(1.0, -1.85, -1.5, -n, 0, m), b(.8, -2.0, -1.8, -n + .2, -.2, m), b(.95, -1.5, -.5, -n - .02, -n + .4, "gun2")]
+    for side in (1, -1):
+        e += [b(.12, -1.6, .55, -n, 0, m, x=side * .92), b(.16, .4, .75, -n + .2, -.1, m2, x=side * .92), b(.14, -1.7, .7, -n - .1, -n + .7, m2, x=side * .94), b(.14, -1.7, .7, -.7, 0, m2, x=side * .94)]
+        if railed:
+            e += [b(.08, -.62, .3, -n + .3, -.9, "gun2", x=side * 1.05), *[b(.13, -.78, .46, z, z + .6, "gun2", x=side * 1.16) for z in (-n + .8 + PITCH * i for i in range(9))]]
+        else:
+            e += [b(.06, -.75, .1, -n + 1.1 + 2.0 * i, -n + 2.5 + 2.0 * i, "black", x=side * 1.02) for i in range(5)] + [b(.08, -1.35, -1.05, -n + .9, -.9, m2, x=side * 1.02)]
+    r = dict(bottom=mounts("down", -2.17, -n + .1, -.4, "rail_under"))
+    if railed:
+        r |= dict(left=mounts("left", -.16, -n + .7, -.7, "rail_side", -1.2), right=mounts("right", -.16, -n + .7, -.7, "rail_side", 1.2))
+    part(name, title, "iw60_handguard", e + rail(-n + .1, -.4, -2.32, down=True), rails=r, length=n, encloses=("iw60_barrel",), hollow=True)
+
+
+iw60_handguard("iw60_handguard_poly", "Ironworks IW-60 Handguard", "poly", "poly2", False)
+iw60_handguard("iw60_handguard_rail", "Ironworks IW-60 Railed Handguard", "gun", "gun2", True)
+
+
+def iw60_box(name, title, n, z0, z1):
+    belt = [q for i in range(8) for q in (b(.13, -.5 + .42 * i, -.18 + .42 * i, -1.6, .9, "brass", x=-1.2), b(.09, -.46 + .42 * i, -.22 + .42 * i, -2.3, -1.55, "copper", x=-1.2), b(.15, -.52 + .42 * i, -.16 + .42 * i, -.9, -.6, "gun2", x=-1.2))]
+    part(name, title, "iw60_box", [
+        b(1.1, -n, -.4, z0, z1, "olive"), b(1.16, -1.1, -.3, z0 - .1, z1 + .1, "olive2"), b(1.16, -n - .15, -n + .5, z0 - .1, z1 + .1, "olive2"), b(.8, -.5, .1, -2.6, 2.4, "gun2"), *[r for z in (z0 + .5, (z0 + z1) / 2 - .2, z1 - .9) for r in s(1.1, .08, -n + .4, -1.0, z, z + .4, "olive2")],
+        *s(1.1, .06, -n + 1.4, -n + 2.3, z0 + 1.1, z1 - 1.1, "tan", "r"), *s(1.1, .16, -1.6, -.7, z1 - .5, z1 - .1, "steel"), b(.34, -1.2, -.2, -1.8, 1.1, "gun2", x=-1.1), *belt])
+
+
+iw60_box("iw60_box", "Ironworks IW-60 100-Round Belt Box", 5.4, -2.9, 2.7)
+iw60_box("iw60_box_large", "Ironworks IW-60 200-Round Belt Box", 7.4, -3.3, 3.1)
+
+
 # ================================================================= bulk
 # Real proportions look like sticks next to a player whose arm is 4 units wide, so everything is thicker than life.
 WIDE, ROUND, DEEP = 1.7, 1.35, 1.35  # DEEP: handguards hang lower under the barrel
@@ -653,3 +714,12 @@ def iw10(barrel="long", hg="slotted", stock="fixed", muzzle="iw4_brake", optic="
 
 SAMPLES |= {"iw10": iw10(), "iw10_short": iw10("short", "quad", "adjustable", "iw4_brake", "holo_sight", "foregrip"), "iw10_quiet": iw10("short", "slotted", "adjustable", "suppressor", "scope", "weapon_light", "iw10_magazine_short")}
 CHOICES["iw10"] = iw10, dict(barrel=("long", "short"), hg=("slotted", "quad"), stock=("fixed", "adjustable"), muzzle=(None, *MUZZLES), optic=(None, *OPTICS), under=(None, *UNDER), mag=("iw10_magazine", "iw10_magazine_short"))
+
+
+def iw60(barrel="long", hg="poly", cover="iw60_cover", stock="fixed", muzzle="iw4_brake", optic=None, under=None, mag="iw60_box"):
+    return tree("iw60_receiver", cover=tree(cover, **({"top@5": tree(optic)} if optic and cover == "iw60_cover_rail" else {})), barrel=tree(f"iw60_barrel_{barrel}", **(dict(muzzle=tree(muzzle)) if muzzle else {})),
+                handguard=tree(f"iw60_handguard_{hg}", **({"bottom@3": tree(under)} if under else {})), mag=tree(mag), grip=tree("iw4_grip"), tube=tree("iw4_tube", stock=tree(f"iw4_stock_{stock}")))
+
+
+SAMPLES |= {"iw60": iw60(), "iw60_modern": iw60("short", "rail", "iw60_cover_rail", "adjustable", "iw4_brake", "holo_sight", "foregrip"), "iw60_heavy": iw60("long", "rail", "iw60_cover_rail", "fixed", "suppressor", "scope", None, "iw60_box_large")}
+CHOICES["iw60"] = iw60, dict(barrel=("long", "short"), hg=("poly", "rail"), cover=("iw60_cover_rail", "iw60_cover"), stock=("fixed", "adjustable"), muzzle=(None, *MUZZLES), optic=(None, *OPTICS), under=(None, *UNDER), mag=("iw60_box", "iw60_box_large"))
