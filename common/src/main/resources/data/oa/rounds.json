@@ -16,6 +16,24 @@
     "oa:round_9_ap",
     "oa:round_9_subsonic",
     "oa:round_9_hot",
-    "oa:round_9_tracer"
+    "oa:round_9_tracer",
+    "oa:round_762x51_fmj",
+    "oa:round_762x51_ap",
+    "oa:round_762x51_jhp",
+    "oa:round_762x51_subsonic",
+    "oa:round_762x51_tracer",
+    "oa:round_762x51_match",
+    "oa:round_357_fmj",
+    "oa:round_357_jhp",
+    "oa:round_357_ap",
+    "oa:round_357_hot",
+    "oa:round_357_light",
+    "oa:round_357_shot",
+    "oa:round_12_buck",
+    "oa:round_12_buck4",
+    "oa:round_12_bird",
+    "oa:round_12_slug",
+    "oa:round_12_apslug",
+    "oa:round_12_flechette"
   ]
 }

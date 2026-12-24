@@ -1,0 +1,16 @@
+{
+  "type": "oa:gunsmithing",
+  "ingredients": [
+    {
+      "item": "minecraft:iron_ingot",
+      "count": 1
+    },
+    {
+      "item": "#minecraft:planks",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "oa:g12_pump_wood"
+  }
+}

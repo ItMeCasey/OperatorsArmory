@@ -46,7 +46,7 @@ import org.jspecify.annotations.Nullable;
 
 /** The gun in the player's own hands: which buttons are down, how far it is raised to the eye, and how it moves when it fires. */
 public final class GunHands {
-    private static final float[] ZOOMS = {2, 3, 4, 6, 8, 10, 12};
+    private static final float[] ZOOMS = {2, 3, 4, 6, 8, 10, 12, 16};
     /** How much closer everything looks when aiming without a scope. */
     private static final float PLAIN_ZOOM = 1.2F;
     /** The share of a shot's climb that comes back down by itself. */
@@ -72,6 +72,11 @@ public final class GunHands {
     private static float doingTime;
     private static float doingLeft;
     private static int zoom = ZOOMS.length;
+    /** The magnifier is flipped out of the way. */
+    private static boolean aside;
+    /** How far the gun is tipped over to put loose rounds in. It stays there from one round to the next. */
+    private static float tipped;
+    private static float tippedBefore;
 
     private GunHands() {
     }
@@ -79,7 +84,7 @@ public final class GunHands {
     static void reset() {
         firing = clicked = using = interacting = aimed = false;
         sent = 0;
-        aim = aimBefore = kick = kickBefore = up = side = down = 0;
+        aim = aimBefore = kick = kickBefore = up = side = down = tipped = tippedBefore = 0;
         doing = Doing.NOTHING;
     }
 
@@ -154,7 +159,7 @@ public final class GunHands {
         } else {
             aimed = use && !interacting;
         }
-        step(minecraft, player, active, trigger, aimed && doing == Doing.NOTHING, clicked || trigger && !firing);
+        step(minecraft, player, active, trigger, aimed && (doing == Doing.NOTHING || doing == Doing.CYCLE) && tipped < .7F, clicked || trigger && !firing);
         firing = trigger;
         clicked = false;
         if (!use) {
@@ -166,6 +171,8 @@ public final class GunHands {
     private static void step(Minecraft minecraft, LocalPlayer player, boolean active, boolean trigger, boolean aiming, boolean pulled) {
         aimBefore = aim;
         kickBefore = kick;
+        tippedBefore = tipped;
+        tipped = Mth.clamp(tipped + (doing == Doing.LOAD ? .2F : -.2F), 0, 1);
         kick *= .55F;
         ItemStack gun = player.getMainHandItem();
         float time = active || aim > 0 && holding(player) ? Handling.aimTime(GunItem.stats(gun)) : 4;
@@ -236,31 +243,47 @@ public final class GunHands {
         return placed == null ? null : GunParts.known(placed.part()).sight();
     }
 
+    /** The most the sights of the held gun magnify, or 1. */
+    private static float power(@Nullable LocalPlayer player) {
+        return !holding(player) ? 1 : aside && magnifier(player) ? 1 : GunStats.zoom(GunItem.tree(player.getMainHandItem()));
+    }
+
+    /** Whether it is a magnifier behind the sight that magnifies. */
+    private static boolean magnifier(@Nullable LocalPlayer player) {
+        GunPart.Sight sight = sight(player);
+        return sight != null && sight.zoom() <= 1 && GunStats.zoom(GunItem.tree(player.getMainHandItem())) > 1;
+    }
+
     /** Whether the player is looking through a magnifying scope right now. */
     public static boolean scoped(float partialTick) {
-        GunPart.Sight sight = sight(Minecraft.getInstance().player);
-        return sight != null && sight.zoom() > 1 && aim(partialTick) > .85F && Minecraft.getInstance().options.getCameraType().isFirstPerson();
+        return aim(partialTick) > .85F && Minecraft.getInstance().options.getCameraType().isFirstPerson() && power(Minecraft.getInstance().player) > 1;
     }
 
     /** How many times larger things look when the gun is all the way up. */
     static float magnification() {
-        GunPart.Sight sight = sight(Minecraft.getInstance().player);
-        if (sight == null || sight.zoom() <= 1) {
+        float best = power(Minecraft.getInstance().player);
+        if (best <= 1) {
             return PLAIN_ZOOM;
         }
-        float best = sight.zoom();
         return zoom < ZOOMS.length ? Math.min(best, ZOOMS[zoom]) : best;
     }
 
-    /** Turning the wheel while aiming through a scope changes how far it magnifies. */
+    /** Turning the wheel while aiming through a scope changes how far it magnifies, and flips a magnifier in or out of the way. */
     public static boolean onScroll(double way) {
         LocalPlayer player = Minecraft.getInstance().player;
-        GunPart.Sight sight = sight(player);
-        if (sight == null || sight.zoom() <= 1 || aim < .5F || Minecraft.getInstance().gui.screen() != null || way == 0) {
+        if (aim < .5F || Minecraft.getInstance().gui.screen() != null || way == 0) {
+            return false;
+        }
+        if (magnifier(player)) {
+            aside = way < 0;
+            return true;
+        }
+        float best = power(player);
+        if (best <= 1) {
             return false;
         }
         int most = 0;
-        while (most < ZOOMS.length - 1 && ZOOMS[most] < sight.zoom()) {
+        while (most < ZOOMS.length - 1 && ZOOMS[most] < best) {
             most++;
         }
         zoom = Mth.clamp(Math.min(zoom, most) + (way > 0 ? 1 : -1), 0, most);
@@ -314,8 +337,19 @@ public final class GunHands {
         float push = mine ? Mth.lerp(partialTick, kickBefore, kick) : 0;
         pose.translate(hand * at.x, at.y + push * .012 * (1 - t), at.z + push * Mth.lerp(t, .07, .045));
         pose.rotateDegrees(Axis.XP, push * Mth.lerp(t, 2.2F, .25F));
-        if (mine && doing != Doing.NOTHING) {
-            motion(pose, hand, Mth.clamp(1 - (doingLeft - partialTick) / doingTime, 0, 1));
+        float tip = mine ? smooth(Mth.lerp(partialTick, tippedBefore, tipped)) : 0;
+        if (tip > 0) {
+            pose.translate(-hand * .08 * tip, .04 * tip, .06 * tip);
+            pose.rotateDegrees(Axis.XP, 12 * tip);
+            pose.rotateDegrees(Axis.ZP, hand * 38 * tip);
+        }
+        if (mine && doing == Doing.CYCLE) {
+            float pull = worked(progress(partialTick)) * Mth.lerp(t, 1, .35F);
+            pose.translate(0, -.015 * pull, .05 * pull);
+            pose.rotateDegrees(Axis.XP, 3 * pull);
+            pose.rotateDegrees(Axis.ZP, hand * -5 * pull);
+        } else if (mine && doing != Doing.NOTHING && doing != Doing.LOAD) {
+            motion(pose, hand, progress(partialTick));
         }
     }
 
@@ -336,8 +370,33 @@ public final class GunHands {
         if (doing != Doing.RELOAD && doing != Doing.MAGAZINE_OUT || player == null || player.getMainHandItem() != stack) {
             return 0;
         }
-        float p = Mth.clamp(1 - (doingLeft - partialTick) / doingTime, 0, 1);
+        float p = progress(partialTick);
         return doing == Doing.MAGAZINE_OUT ? smooth((p - .4F) / .4F) : smooth((p - .2F) / .2F) * smooth((.72F - p) / .2F);
+    }
+
+    private static float progress(float partialTick) {
+        return Mth.clamp(1 - (doingLeft - partialTick) / doingTime, 0, 1);
+    }
+
+    /** How far back a pump or a bolt is, from how far along the work is. */
+    private static float worked(float p) {
+        return smooth((p - .15F) / .3F) * smooth((.9F - p) / .3F);
+    }
+
+    /** How far a moving part of the gun in the player's hand is from its place, 0 to 1. */
+    static float moved(AssembledModel.Motion motion, ItemStack stack, float partialTick) {
+        LocalPlayer player = Minecraft.getInstance().player;
+        if (motion == AssembledModel.Motion.NONE || player == null || player.getMainHandItem() != stack) {
+            return 0;
+        }
+        return switch (motion) {
+            case MAGAZINE -> magazineOut(stack, partialTick);
+            case PUMP, BOLT -> doing == Doing.CYCLE || doing == Doing.RACK ? worked(progress(partialTick)) : 0;
+            case CYLINDER -> smooth(Mth.lerp(partialTick, tippedBefore, tipped));
+            case COVER -> doing == Doing.RELOAD || doing == Doing.MAGAZINE_OUT ? smooth(progress(partialTick) / .18F) * smooth((1 - progress(partialTick)) / .16F) : 0;
+            case MAGNIFIER -> aside ? 1 : 0;
+            default -> 0;
+        };
     }
 
     private static float smooth(float x) {

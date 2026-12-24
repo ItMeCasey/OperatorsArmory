@@ -12,8 +12,8 @@ import java.util.Map;
 import org.junit.jupiter.api.Test;
 
 class HandlingTest {
-    private static final Stance HIP = new Stance(false, false, false, 0);
-    private static final Stance AIMED = new Stance(true, false, false, 0);
+    private static final Stance HIP = new Stance(false, false, false, 0, false);
+    private static final Stance AIMED = new Stance(true, false, false, 0, false);
     private final GunStats rifle = GunStats.of(GunParts.builds().get("iw4"));
 
     @Test
@@ -22,7 +22,7 @@ class HandlingTest {
         assertTrue(aimed < .1);
         assertTrue(Handling.spread(rifle, HIP, false, 0, 0, 1) > aimed * 5);
         assertTrue(Handling.spread(rifle, HIP, true, 0, 0, 1) < Handling.spread(rifle, HIP, false, 0, 0, 1));
-        assertTrue(Handling.spread(rifle, new Stance(false, true, false, 0), false, 0, 0, 1) < Handling.spread(rifle, HIP, false, 0, 0, 1));
+        assertTrue(Handling.spread(rifle, new Stance(false, true, false, 0, false), false, 0, 0, 1) < Handling.spread(rifle, HIP, false, 0, 0, 1));
         assertTrue(Handling.spread(rifle, AIMED, false, 1, 0, 1) > aimed);
         assertTrue(Handling.spread(rifle, AIMED, false, 0, 1, 1) > aimed);
         assertTrue(Handling.climb(rifle, AIMED) < Handling.climb(rifle, HIP));
@@ -37,6 +37,14 @@ class HandlingTest {
         assertTrue(Handling.jamChance(.5F, 0, 2) < Handling.jamChance(.5F, 0, 1));
         assertEquals(GunState.Jam.MISFIRE, Handling.jam(0));
         assertEquals(GunState.Jam.DOUBLE_FEED, Handling.jam(.99F));
+    }
+
+    @Test
+    void aBipodHelpsOnlySomeoneLowAndStill() {
+        Stance low = new Stance(true, true, false, 0, false);
+        assertTrue(Handling.climb(rifle, new Stance(true, true, false, 0, true)) < Handling.climb(rifle, low) * .6);
+        assertEquals(Handling.climb(rifle, low), Handling.climb(rifle, new Stance(true, true, false, .5F, true)));
+        assertEquals(Handling.climb(rifle, AIMED), Handling.climb(rifle, new Stance(true, false, false, 0, true)));
     }
 
     @Test
@@ -63,7 +71,8 @@ class HandlingTest {
         GunParts.builds().forEach((name, gun) -> {
             assertNotNull(GunStats.sight(gun), name);
             assertTrue(GunStats.muzzle(gun)[2] < 0, name);
-            assertNotNull(GunStats.magazineSocket(gun), name);
+            assertNotNull(GunBuild.magazine(gun), name);
+            assertNotNull(Feed.magazine(gun), name);
         });
         assertEquals("oa:holo_sight", GunStats.sight(GunParts.builds().get("iw4")).part());
     }

@@ -1,6 +1,7 @@
 """What is neither a gun part nor a round: the ammo box, the cleaning kit and the guide book. Their models, every recipe and the chest loot."""
 import rounds
 from parts import LASERS, PARTS, b, part, s
+from stats import MAGAZINES, PISTOL_LASERS, STATS, TAGS
 
 part("ammo_box", "Ammo Box", "item", [
     b(2.6, 0, 3.6, -3.6, 3.6, "tan"), b(2.7, 3.2, 3.8, -3.7, 3.7, "tan"), b(.5, 3.7, 3.86, -3.7, 3.7, "tan2"), *s(2.6, .06, .5, .8, -2.6, -.6, "tan2"), *s(2.6, .06, 1.1, 1.4, -2.6, -1.2, "tan2"),
@@ -13,7 +14,7 @@ part("guide_book", "Operator's Armory Guide", "item", [
     *s(.55, .06, 2.4, 2.7, -1.3, .9, "brass"), *s(.55, .07, 0, .7, -2.4, -1.7, "steel"), *s(.55, .07, 5.7, 6.4, -2.4, -1.7, "steel")])
 
 IRON, NUGGET, COPPER, POWDER, PLANKS, STICK = "minecraft:iron_ingot", "minecraft:iron_nugget", "minecraft:copper_ingot", "minecraft:gunpowder", "#minecraft:planks", "minecraft:stick"
-POLY, GLASS, REDSTONE, LEAD = "minecraft:black_dye", "minecraft:glass_pane", "minecraft:redstone", "minecraft:flint"
+POLY, GLASS, REDSTONE = "minecraft:black_dye", "minecraft:glass_pane", "minecraft:redstone"
 # made at the workbench: how many, and what they cost
 RECIPES = {
     **rounds.RECIPES, "ammo_box": (1, {"minecraft:paper": 6, "minecraft:string": 1}), "cleaning_kit": (1, {"#minecraft:wool": 1, STICK: 2, IRON: 1, COPPER: 1}),
@@ -25,10 +26,29 @@ RECIPES = {
     "m9c_frame": (1, {IRON: 2, POLY: 2, REDSTONE: 1}), "m9c_slide": (1, {IRON: 4}), "m9c_barrel": (1, {IRON: 2}), "m9c_magazine": (1, {IRON: 1}),
     "suppressor": (1, {IRON: 5, "#minecraft:wool": 1}), "holo_sight": (1, {IRON: 2, GLASS: 1, REDSTONE: 2, "minecraft:gold_ingot": 1}), "scope": (1, {IRON: 4, GLASS: 3, "minecraft:amethyst_shard": 2}), "micro_dot": (1, {IRON: 1, GLASS: 1, REDSTONE: 1}),
     "rear_sight": (1, {IRON: 1}), "front_sight": (1, {IRON: 1}), **{name: (1, {IRON: 2, REDSTONE: 3, "minecraft:amethyst_shard": 1, f"minecraft:{color}_dye": 1}) for color, (name, _) in LASERS.items()}, "foregrip": (1, {IRON: 1, POLY: 1}), "weapon_light": (1, {IRON: 2, REDSTONE: 1, "minecraft:glowstone_dust": 2}),
-    "pistol_light": (1, {IRON: 1, REDSTONE: 1, "minecraft:glowstone_dust": 1}), "rail_section_short": (1, {IRON: 1}), "rail_section_long": (1, {IRON: 2})}
+    "pistol_light": (1, {IRON: 1, REDSTONE: 1, "minecraft:glowstone_dust": 1}), "rail_section_short": (1, {IRON: 1}), "rail_section_long": (1, {IRON: 2}),
+    "g12_receiver": (1, {IRON: 6, REDSTONE: 1}), "g12_barrel_short": (1, {IRON: 5}), "g12_barrel_long": (1, {IRON: 7}), "g12_tube_standard": (1, {IRON: 2}), "g12_tube_extended": (1, {IRON: 3}), "g12_pump_poly": (1, {IRON: 1, POLY: 1}),
+    "g12_pump_wood": (1, {IRON: 1, PLANKS: 2}), "g12_pump_rail": (1, {IRON: 3}), "g12_stock_poly": (1, {IRON: 1, POLY: 3}), "g12_stock_wood": (1, {IRON: 1, PLANKS: 4}), "g12_stock_adapter": (1, {IRON: 2}), "g12_top_rail": (1, {IRON: 1}),
+    "g12_shell_carrier": (1, {IRON: 1, "minecraft:leather": 1}), "choke_breacher": (1, {IRON: 2}), "suppressor_shotgun": (1, {IRON: 6, "#minecraft:wool": 2}),
+    "m9k_receiver": (1, {IRON: 6, REDSTONE: 1}), "m9k_barrel_short": (1, {IRON: 3}), "m9k_barrel_long": (1, {IRON: 4}), "m9k_barrel_silent": (1, {IRON: 7, "#minecraft:wool": 1}), "m9k_handguard_poly": (1, {IRON: 1, POLY: 2}),
+    "m9k_handguard_slotted": (1, {IRON: 2}), "m9k_handguard_quad": (1, {IRON: 3}), "m9k_stock_folding": (1, {IRON: 3}), "m9k_stock_pdw": (1, {IRON: 2, POLY: 1}), "m9k_stock_adapter": (1, {IRON: 1}), "m9k_magazine": (1, {IRON: 2}), "m9k_magazine_short": (1, {IRON: 1}),
+    "ap30_action": (1, {IRON: 7, REDSTONE: 1}), "ap30_bolt": (1, {IRON: 3}), "ap30_barrel_short": (1, {IRON: 7}), "ap30_barrel_long": (1, {IRON: 9}), "ap30_chassis": (1, {IRON: 6, POLY: 2}), "ap30_chassis_walnut": (1, {IRON: 2, PLANKS: 6}),
+    "ap30_stock": (1, {IRON: 3, POLY: 2}), "ap30_stock_adapter": (1, {IRON: 1}), "ap30_magazine": (1, {IRON: 2}), "ap30_magazine_short": (1, {IRON: 1}),
+    "iw10_lower": (1, {IRON: 7, REDSTONE: 1}), "iw10_upper": (1, {IRON: 6}), "iw10_barrel_short": (1, {IRON: 6}), "iw10_barrel_long": (1, {IRON: 8}), "iw10_handguard_slotted": (1, {IRON: 4}), "iw10_handguard_quad": (1, {IRON: 5}),
+    "iw10_magazine": (1, {IRON: 2, POLY: 1}), "iw10_magazine_short": (1, {IRON: 1, POLY: 1}),
+    "iw60_receiver": (1, {IRON: 12, REDSTONE: 2}), "iw60_cover": (1, {IRON: 3}), "iw60_cover_rail": (1, {IRON: 4}), "iw60_barrel_short": (1, {IRON: 8}), "iw60_barrel_long": (1, {IRON: 10}), "iw60_handguard_poly": (1, {IRON: 2, POLY: 2}),
+    "iw60_handguard_rail": (1, {IRON: 4}), "iw60_box": (1, {IRON: 3, "minecraft:leather": 1}), "iw60_box_large": (1, {IRON: 5, "minecraft:leather": 2}),
+    "r6_frame": (1, {IRON: 4, REDSTONE: 1}), "r6_cylinder": (1, {IRON: 3}), "r6_cylinder_heavy": (1, {IRON: 4}), "r6_barrel_short": (1, {IRON: 1}), "r6_barrel_medium": (1, {IRON: 2}), "r6_barrel_long": (1, {IRON: 3}),
+    "r6_grip_wood": (1, {IRON: 1, PLANKS: 1}), "r6_grip_rubber": (1, {IRON: 1, POLY: 1}),
+    "flash_hider": (1, {IRON: 1}), "compensator": (1, {IRON: 2}), "suppressor_compact": (1, {IRON: 3, "#minecraft:wool": 1}), "bipod": (1, {IRON: 3}), "angled_grip": (1, {IRON: 1, POLY: 1}), "stubby_grip": (1, {IRON: 1, POLY: 1}),
+    "tube_dot": (1, {IRON: 2, GLASS: 1, REDSTONE: 1}), "prism_scope": (1, {IRON: 3, GLASS: 2, "minecraft:amethyst_shard": 1}), "long_scope": (1, {IRON: 5, GLASS: 4, "minecraft:amethyst_shard": 3}), "magnifier": (1, {IRON: 2, GLASS: 2, "minecraft:amethyst_shard": 1}),
+    **{f"pistol_{name}": (1, {IRON: 1, REDSTONE: 2, "minecraft:amethyst_shard": 1, f"minecraft:{color}_dye": 1}) for color, (name, _) in LASERS.items()}, "pistol_combo": (1, {IRON: 1, REDSTONE: 2, "minecraft:glowstone_dust": 1, "minecraft:amethyst_shard": 1}),
+    "iw4_magazine_short": (1, {IRON: 1, POLY: 1}), "iw4_drum": (1, {IRON: 4, POLY: 1}), "zk47_drum": (1, {IRON: 5}), "m9c_magazine_long": (1, {IRON: 2}), "iw4_barrel_rifle": (1, {IRON: 8}), "iw4_handguard_long": (1, {IRON: 4}),
+    "iw4_stock_skeleton": (1, {IRON: 2, POLY: 1}), "iw4_stock_precision": (1, {IRON: 3, POLY: 3})}
 
 # (weight, least, most) in a chest that has something from this mod in it
-LOOT_AMMO = {**rounds.LOOT, "iw4_magazine": (8, 1, 2), "zk47_magazine": (8, 1, 2), "m9c_magazine": (8, 1, 2), "cleaning_kit": (6, 1, 1), "ammo_box": (4, 1, 1)}
+LOOT_AMMO = {**rounds.LOOT, "iw4_magazine": (8, 1, 2), "zk47_magazine": (8, 1, 2), "m9c_magazine": (8, 1, 2),
+             "m9k_magazine": (6, 1, 2), "ap30_magazine_short": (4, 1, 1), "iw10_magazine": (4, 1, 1), "iw60_box": (2, 1, 1), "iw4_drum": (1, 1, 1), "zk47_drum": (1, 1, 1), "m9c_magazine_long": (2, 1, 1), "cleaning_kit": (6, 1, 1), "ammo_box": (4, 1, 1)}
 LOOT_CHESTS = {"simple_dungeon": .3, "abandoned_mineshaft": .25, "pillager_outpost": .6, "village/village_weaponsmith": .5, "stronghold_corridor": .4, "desert_pyramid": .25, "jungle_temple": .25, "shipwreck_supply": .25,
                "underwater_ruin_big": .2, "woodland_mansion": .4, "bastion_other": .35, "bastion_treasure": .5, "nether_bridge": .3, "end_city_treasure": .5, "ancient_city": .35}
 
@@ -37,11 +57,13 @@ def loot(saved, samples):
     """The table for one chest that has something in it: ammunition, a loose part, and now and then a used gun."""
     def entry(name, weight, *more):
         return {"type": "minecraft:item", "name": f"oa:{name}", "weight": weight, **({"modifier": more[0]} if more else {})}
-    parts = [n for n in PARTS if PARTS[n]["slot"] != "item" and "magazine" not in n]
-    guns = [entry(t[0], 3 if k in ("iw4_irons", "zk47", "m9c") else 1, {"type": "minecraft:set_components", "components": {
-        "oa:parts": saved(t)["parts"], "oa:state": {"wear": .35 if k in ("iw4_irons", "zk47", "m9c") else .2}}}) for k, t in samples.items()]
+    parts = [n for n in STATS if n not in MAGAZINES or "loose" in TAGS.get(n, ())]
+    plain = ("iw4_irons", "zk47", "m9c", "g12_field", "m9k", "ap30_hunter", "r6")
+    rare = ("scope", "holo_sight", "suppressor", "long_scope", "prism_scope", "suppressor_compact", "suppressor_shotgun", "iw60_receiver")
+    guns = [entry(t[0], 3 if k in plain else 1, {"type": "minecraft:set_components", "components": {
+        "oa:parts": saved(t)["parts"], "oa:state": {"wear": .35 if k in plain else .2}}}) for k, t in samples.items()]
     count = lambda lo, hi: {"type": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": lo, "max": hi}}
     return {"type": "minecraft:chest", "pools": [
         {"rolls": {"type": "minecraft:uniform", "min": 1, "max": 2}, "entries": [entry(n, w, count(lo, hi)) if hi > 1 else entry(n, w) for n, (w, lo, hi) in LOOT_AMMO.items()]},
-        {"rolls": 1, "condition": {"type": "minecraft:random_chance", "chance": .5}, "entries": [entry(n, 1 if n.startswith("laser") else 2 if n in ("scope", "holo_sight", "suppressor") else 4) for n in parts]},
+        {"rolls": 1, "condition": {"type": "minecraft:random_chance", "chance": .5}, "entries": [entry(n, 1 if n.startswith("laser") or n in PISTOL_LASERS else 2 if n in rare else 4) for n in parts]},
         {"rolls": 1, "condition": {"type": "minecraft:random_chance", "chance": .07}, "entries": guns}], "random_sequence": "oa:chests/armory"}

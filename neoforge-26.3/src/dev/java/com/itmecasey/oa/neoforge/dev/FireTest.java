@@ -142,6 +142,7 @@ final class FireTest {
         shooting();
         reloading();
         check.accept("the script heard the reload", !SCRIPTS || Round.of("oa:round_9_jhp").damage() == 51);
+        actions();
         jams();
         bench();
         data();
@@ -327,6 +328,88 @@ final class FireTest {
         press(0, InputPayload.Act.RACK.ordinal());
         ticks(20);
         check.accept("racking gives the chambered round back", rounds() == before && GunItem.state(gun()).chamber().equals(FMJ) && GunItem.state(gun()).rounds().size() == 1);
+    }
+
+    private void pull(int then) {
+        press(InputPayload.AIM | InputPayload.PULLED, -1);
+        ticks(then);
+    }
+
+    /** The guns that do not feed themselves, and those that fire more than one bullet or shot for a pull. */
+    private void actions() {
+        hold("g12");
+        player.setXRot(0);
+        Mob near = target(EntityTypes.ZOMBIE, 5);
+        look(near.position().add(0, 1, 0));
+        near.setHealth(20);
+        pull(1);
+        GunState state = GunItem.state(gun());
+        check.accept("buckshot kills up close: " + near.getHealth(), near.getHealth() <= 0 && state.rounds().size() == 5 && state.chamber().isEmpty());
+        near.discard();
+        ticks(1);
+        check.accept("the pump is worked after a shot", Shooters.doing(player) == Shooters.Doing.CYCLE);
+        pull(3);
+        check.accept("nothing fires while it is", GunItem.state(gun()).chamber().isEmpty() && GunItem.state(gun()).rounds().size() == 5);
+        ticks(12);
+        check.accept("then the next shell is in", !GunItem.state(gun()).chamber().isEmpty() && GunItem.state(gun()).rounds().size() == 4);
+
+        String buck = "oa:round_12_buck";
+        GunItem.setState(gun(), GunState.EMPTY);
+        player.getInventory().setItem(9, item("round_12_buck", 3));
+        ItemStack box = item("ammo_box", 1);
+        Rounds.move(item("round_12_slug", 10), box, 10);
+        player.getInventory().setItem(10, box);
+        int before = rounds();
+        press(0, InputPayload.Act.RELOAD.ordinal());
+        check.accept("shells go in one at a time", Shooters.doing(player) == Shooters.Doing.LOAD);
+        ticks(20);
+        check.accept("the first into the chamber", GunItem.state(gun()).chamber().equals(buck) && GunItem.state(gun()).rounds().size() <= 1);
+        ticks(200);
+        check.accept("until the tube is full, loose ones before the box", GunItem.state(gun()).rounds().size() == 5 && GunItem.state(gun()).rounds().getLast().equals("oa:round_12_slug")
+                && rounds() == before && player.getInventory().getItem(9).isEmpty() && Shooters.doing(player) == Shooters.Doing.NOTHING);
+        GunItem.setState(gun(), GunState.EMPTY.withChamber(buck));
+        press(0, InputPayload.Act.RELOAD.ordinal());
+        ticks(20);
+        pull(1);
+        check.accept("a pull of the trigger stops loading and fires", Shooters.doing(player) != Shooters.Doing.LOAD && GunItem.state(gun()).chamber().isEmpty());
+
+        hold("ap30");
+        pull(2);
+        check.accept("the bolt is worked too", Shooters.doing(player) == Shooters.Doing.CYCLE && GunItem.state(gun()).rounds().size() == 10);
+        ticks(25);
+        check.accept("and feeds", !GunItem.state(gun()).chamber().isEmpty() && GunItem.state(gun()).rounds().size() == 9);
+        player.getInventory().setItem(9, Rounds.full("oa:ap30_magazine", "oa:round_762x51_ap"));
+        press(0, InputPayload.Act.RELOAD.ordinal());
+        ticks(90);
+        check.accept("a magazine on the chassis is swapped", GunItem.state(gun()).rounds().size() == 10 && GunItem.state(gun()).rounds().getLast().equals("oa:round_762x51_ap"));
+
+        hold("m9k");
+        player.setXRot(-60);
+        press(0, InputPayload.Act.MODE.ordinal());
+        press(InputPayload.TRIGGER | InputPayload.PULLED, -1);
+        ticks(20);
+        check.accept("a burst is three shots: " + GunItem.state(gun()).rounds().size(), GunItem.mode(GunItem.tree(gun()), GunItem.state(gun())).equals("burst") && GunItem.state(gun()).rounds().size() == 27);
+        press(0, -1);
+
+        hold("r6");
+        player.setXRot(-60);
+        check.accept("a revolver has no chamber", GunItem.state(gun()).chamber().isEmpty() && GunItem.state(gun()).rounds().size() == 6);
+        for (int i = 0; i < 7; i++) {
+            pull(10);
+        }
+        check.accept("and fires six", GunItem.state(gun()).rounds().isEmpty());
+        player.getInventory().setItem(9, item("round_357_fmj", 20));
+        press(0, InputPayload.Act.RELOAD.ordinal());
+        ticks(120);
+        check.accept("then takes six more", GunItem.state(gun()).rounds().size() == 6 && player.getInventory().getItem(9).getCount() == 14);
+
+        hold("iw60");
+        player.setXRot(-60);
+        press(InputPayload.TRIGGER, -1);
+        ticks(100);
+        press(0, -1);
+        check.accept("a belt box holds 100 and the gun stays cool enough: " + GunItem.state(gun()).heat(), GunItem.state(gun()).rounds().size() < 50 && GunItem.state(gun()).heat() < .8F);
+        player.setXRot(0);
     }
 
     private void jams() {

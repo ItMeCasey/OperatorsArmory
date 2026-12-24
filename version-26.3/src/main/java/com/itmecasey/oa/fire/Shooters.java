@@ -6,6 +6,7 @@ import com.itmecasey.barelycore.api.network.BarelyCorePayloads;
 import com.itmecasey.oa.GunItem;
 import com.itmecasey.oa.ModContent;
 import com.itmecasey.oa.OaConfig;
+import com.itmecasey.oa.gun.Feed;
 import com.itmecasey.oa.gun.Flight;
 import com.itmecasey.oa.gun.GunBuild;
 import com.itmecasey.oa.gun.GunPart;
@@ -53,9 +54,12 @@ public final class Shooters {
     private static final int PULL = 4;
     private static final Map<UUID, Shooter> ALL = new HashMap<>();
 
-    /** The timed things. RELOAD swaps magazines, RACK throws out what is in the chamber and feeds the next round, MAGAZINE_OUT takes the magazine off. */
+    /**
+     * The timed things. RELOAD swaps magazines, RACK throws out what is in the chamber and feeds the next round, MAGAZINE_OUT takes the magazine off,
+     * LOAD puts in one loose round after the other, CYCLE works a pump or a bolt after a shot.
+     */
     public enum Doing {
-        NOTHING, RELOAD, RACK, MAGAZINE_OUT
+        NOTHING, RELOAD, RACK, MAGAZINE_OUT, LOAD, CYCLE
     }
 
     private static final class Shooter {
@@ -63,6 +67,8 @@ public final class Shooters {
         boolean aiming;
         long pulled = Long.MIN_VALUE / 2;
         double next;
+        /** Shots still to come from the last pull. */
+        int burst;
         Doing doing = Doing.NOTHING;
         long until;
         int slot = -1;
@@ -109,7 +115,7 @@ public final class Shooters {
         switch (InputPayload.Act.values()[input.act()]) {
             case RELOAD -> reload(player, shooter, gun);
             case RACK -> {
-                if (shooter.doing == Doing.NOTHING && canRack(gun)) {
+                if (shooter.doing == Doing.NOTHING && canRack(gun) && !Feed.cylinder(GunItem.magazine(GunItem.tree(gun)))) {
                     start(player, shooter, Doing.RACK, RACK_TIME);
                 }
             }
@@ -137,7 +143,8 @@ public final class Shooters {
 
     /** Two rounds stuck in the gun stay there until the magazine is out. */
     private static boolean canRack(ItemStack gun) {
-        return GunItem.state(gun).jam() != GunState.Jam.DOUBLE_FEED || GunItem.magazine(GunItem.tree(gun)) == null;
+        GunPart magazine = GunItem.magazine(GunItem.tree(gun));
+        return GunItem.state(gun).jam() != GunState.Jam.DOUBLE_FEED || magazine == null || Feed.loose(magazine);
     }
 
     /** Does whatever gets the gun firing again: clears a jam, feeds the chamber, or puts in the fullest magazine. */
@@ -150,11 +157,28 @@ public final class Shooters {
         GunPart magazine = GunItem.magazine(tree);
         if (state.jam() != GunState.Jam.NONE) {
             start(player, shooter, canRack(gun) ? Doing.RACK : Doing.MAGAZINE_OUT, canRack(gun) ? RACK_TIME : MAGAZINE_OUT_TIME);
-        } else if (state.chamber().isEmpty() && !state.rounds().isEmpty()) {
+        } else if (Feed.hungry(state, magazine)) {
             start(player, shooter, Doing.RACK, RACK_TIME);
+        } else if (Feed.loose(magazine)) {
+            if (Feed.room(state, magazine) && (refills(player, magazine) || source(player, magazine) >= 0)) {
+                if (Feed.cylinder(magazine)) {
+                    sound(player, "cylinder_out", .7F, 1);
+                }
+                start(player, shooter, Doing.LOAD, loadTime(tree));
+            }
         } else if ((magazine == null || state.rounds().size() < magazine.capacity()) && (fullest(player.getInventory(), tree, state) >= 0 || refills(player, magazine))) {
             start(player, shooter, Doing.RELOAD, Handling.reloadTime(GunParts.known(tree.part()).stat("reload"), GunStats.of(tree), state.chamber().isEmpty()));
         }
+    }
+
+    /** Ticks to put in one loose round. */
+    private static int loadTime(PartTree tree) {
+        return Handling.reloadTime(GunParts.known(tree.part()).stat("reload"), GunStats.of(tree), false);
+    }
+
+    /** The slot the next loose round comes from, or -1. */
+    private static int source(ServerPlayer player, GunPart magazine) {
+        return Rounds.source(player.getInventory(), ItemStack.EMPTY, true, round -> Round.of(round) != null && Round.of(round).caliber().equals(magazine.caliber()));
     }
 
     private static boolean refills(ServerPlayer player, @Nullable GunPart magazine) {
@@ -163,13 +187,13 @@ public final class Shooters {
 
     /** The slot of the magazine with the most rounds that fits, if it has more than the one in the gun. */
     private static int fullest(Inventory inventory, PartTree tree, GunState state) {
-        GunBuild.Spot spot = Magazines.spot(tree);
+        GunBuild.Spot spot = GunBuild.magazine(tree);
         int best = -1;
         int most = GunItem.magazine(tree) == null ? 0 : state.rounds().size();
         if (spot != null) {
             for (int i = 0; i < Inventory.INVENTORY_SIZE; i++) {
                 ItemStack stack = inventory.getItem(i);
-                if (!stack.isEmpty() && Rounds.in(stack).size() > most && GunParts.fits(Rounds.id(stack), spot.parent(), spot.name(), spot.roll())) {
+                if (!stack.isEmpty() && Rounds.in(stack).size() > most && !Feed.loose(GunParts.all().get(Rounds.id(stack))) && GunParts.fits(Rounds.id(stack), spot.parent(), spot.name(), spot.roll())) {
                     best = i;
                     most = Rounds.in(stack).size();
                 }
@@ -184,11 +208,14 @@ public final class Shooters {
         shooter.slot = player.getInventory().getSelectedSlot();
         shooter.gun = GunItem.tree(player.getMainHandItem());
         BarelyCorePayloads.sendToPlayer(player, new ActionPayload(doing.ordinal(), ticks));
-        gunSound(player, shooter.gun, doing == Doing.RACK ? "rack" : "magazine_out");
+        if (doing != Doing.LOAD) {
+            gunSound(player, shooter.gun, doing == Doing.RACK || doing == Doing.CYCLE ? "rack" : "magazine_out");
+        }
     }
 
     private static void stop(ServerPlayer player, Shooter shooter) {
         shooter.doing = Doing.NOTHING;
+        shooter.burst = 0;
         BarelyCorePayloads.sendToPlayer(player, new ActionPayload(0, 0));
     }
 
@@ -220,21 +247,41 @@ public final class Shooters {
         if (shooter.doing != Doing.NOTHING) {
             if (shooter.slot != player.getInventory().getSelectedSlot() || !GunItem.tree(gun).equals(shooter.gun)) {
                 stop(player, shooter);
-            } else if (now >= shooter.until) {
-                Doing done = shooter.doing;
-                shooter.doing = Doing.NOTHING;
-                finish(player, gun, done);
+                return;
+            } else if (shooter.doing == Doing.LOAD && now - shooter.pulled < PULL && !Feed.next(GunItem.state(gun), GunItem.magazine(shooter.gun)).isEmpty()) {
+                // whoever has to shoot does not wait for the last round
+                stop(player, shooter);
+                loaded(player, gun, shooter.gun);
+            } else {
+                if (now >= shooter.until) {
+                    Doing done = shooter.doing;
+                    shooter.doing = Doing.NOTHING;
+                    finish(player, shooter, gun, done);
+                }
+                return;
             }
-            return;
         }
         PartTree tree = GunItem.tree(gun);
-        boolean auto = GunItem.mode(tree, GunItem.state(gun)).equals("auto");
+        String mode = GunItem.mode(tree, GunItem.state(gun));
+        if (Feed.manual(mode) && Feed.hungry(GunItem.state(gun), GunItem.magazine(tree))) {
+            start(player, shooter, Doing.CYCLE, Math.max(1, Math.round(GunParts.known(tree.part()).stat("cycle"))));
+            return;
+        }
+        boolean auto = mode.equals("auto");
+        if (!mode.equals("burst")) {
+            shooter.burst = 0;
+        }
         double interval = 1200.0 / Math.max(1, GunParts.known(tree.part()).stat("rpm"));
-        while ((auto && shooter.trigger || now - shooter.pulled < PULL) && shooter.next < now + 1) {
+        while ((auto && shooter.trigger || shooter.burst > 0 || now - shooter.pulled < PULL) && shooter.next < now + 1) {
+            shooter.burst = shooter.burst > 0 ? shooter.burst - 1 : mode.equals("burst") ? Feed.BURST - 1 : 0;
             shooter.pulled = Long.MIN_VALUE / 2;
             shooter.next = Math.max(shooter.next, now) + interval;
             if (!fire(player, gun, tree, stats, shooter.aiming, now)) {
                 shooter.trigger = false;
+                shooter.burst = 0;
+                break;
+            }
+            if (Feed.manual(mode)) {
                 break;
             }
         }
@@ -257,7 +304,8 @@ public final class Shooters {
     /** One pull of the trigger. False when nothing came of it. */
     private static boolean fire(ServerPlayer player, ItemStack gun, PartTree tree, GunStats stats, boolean aiming, long now) {
         GunState state = GunItem.state(gun);
-        Round round = Round.of(state.chamber());
+        GunPart magazine = GunItem.magazine(tree);
+        Round round = Round.of(Feed.next(state, magazine));
         float condition = OaConfig.wear.get() ? state.condition() : 1;
         float reliability = GunParts.known(tree.part()).stat("reliability");
         if (state.jam() != GunState.Jam.NONE || round == null || condition <= 0 || stats.velocity() <= 0 || !GunBuild.missing(tree).isEmpty()) {
@@ -267,35 +315,38 @@ public final class Shooters {
         ServerLevel level = player.level();
         RandomSource random = level.getRandom();
         float heat = OaConfig.heat.get() ? state.heatNow(now) : 0;
-        GunState.Jam jam = OaConfig.jams.get() && random.nextFloat() < Handling.jamChance(condition, heat, reliability) ? Handling.jam(random.nextFloat()) : GunState.Jam.NONE;
+        GunState.Jam jam = OaConfig.jams.get() && random.nextFloat() < Handling.jamChance(condition, heat, reliability) ? Feed.jam(magazine, random.nextFloat()) : GunState.Jam.NONE;
         if (jam != GunState.Jam.NONE) {
             script(player, "jam", tree, round.id(), jam.name().toLowerCase(Locale.ROOT), 0);
         }
         if (jam == GunState.Jam.MISFIRE) {
-            GunItem.setState(gun, state.withJam(jam));
+            GunItem.setState(gun, Feed.cylinder(magazine) ? Feed.turned(state) : state.withJam(jam));
             sound(player, "dry", .7F, .8F);
             return false;
         }
         double moving = player.getKnownMovement().horizontalDistance() / .28;
-        Handling.Stance stance = new Handling.Stance(aiming, player.isCrouching(), !player.onGround() && !player.isPassenger() && !player.isInWater(), (float) moving);
+        Handling.Stance stance = new Handling.Stance(aiming, player.isCrouching(), !player.onGround() && !player.isPassenger() && !player.isInWater(), (float) moving, GunStats.has(tree, "bipod"));
         boolean laser = state.lamp() && GunStats.has(tree, "laser");
         double stray = Math.toRadians(Handling.spread(stats, stance, laser, heat, OaConfig.wear.get() ? state.wear() : 0, round.accuracy())) / 2;
         Vec3 look = player.getLookAngle();
         Vec3 side = Math.abs(look.y) > .99 ? new Vec3(1, 0, 0) : look.cross(new Vec3(0, 1, 0)).normalize();
         Vec3 up = side.cross(look);
-        double off = Math.tan(Math.min(1.2, Math.abs(random.nextGaussian()) * stray));
-        double around = random.nextDouble() * Math.PI * 2;
-        Vec3 way = look.add(side.scale(Math.cos(around) * off)).add(up.scale(Math.sin(around) * off)).normalize();
-        Bullets.fire(level, player, tree.part(), round, player.getEyePosition(), way.scale(Flight.perTick(stats.velocity() * round.velocity())));
+        Vec3 way = strayed(look, side, up, stray, random);
+        double speed = Flight.perTick(stats.velocity() * round.velocity());
+        Bullets.Volley volley = new Bullets.Volley();
+        double scatter = Math.toRadians(Handling.scatter(stats, round)) / 2;
+        for (int i = 0; i < round.pellets(); i++) {
+            Bullets.fire(level, player, tree.part(), round, player.getEyePosition(), (scatter > 0 ? strayed(way, side, up, scatter, random) : way).scale(speed), volley);
+        }
 
         GunState after = state;
         if (OaConfig.heat.get()) {
-            after = after.withHeat(heat + HEAT * round.heat(), now);
+            after = after.withHeat(heat + HEAT * round.heat() * stats.heating(), now);
         }
         if (OaConfig.wear.get() && !player.hasInfiniteMaterials()) {
             after = after.withWear(after.wear() + round.wear() / Math.max(1, GunParts.known(tree.part()).stat("durability")));
         }
-        GunItem.setState(gun, jam == GunState.Jam.NONE ? after.feed() : after.withChamber("").withJam(jam));
+        GunItem.setState(gun, jam == GunState.Jam.NONE ? Feed.shot(after, magazine, GunItem.mode(tree, state)) : after.withChamber("").withJam(jam));
 
         float up1 = (float) (Handling.climb(stats, stance) * round.recoil() * (.85 + random.nextFloat() * .3) * OaConfig.recoil.get());
         float side1 = (float) (Handling.sway(stats, stance) * round.recoil() * (random.nextFloat() * 2 - 1) * OaConfig.recoil.get());
@@ -303,6 +354,13 @@ public final class Shooters {
         effects(player, tree, stats, round, aiming);
         script(player, "shot", tree, round.id(), "", 0);
         return true;
+    }
+
+    /** A direction turned by a random angle, most often a small one. */
+    private static Vec3 strayed(Vec3 way, Vec3 side, Vec3 up, double angle, RandomSource random) {
+        double off = Math.tan(Math.min(1.2, Math.abs(random.nextGaussian()) * angle));
+        double around = random.nextDouble() * Math.PI * 2;
+        return way.add(side.scale(Math.cos(around) * off)).add(up.scale(Math.sin(around) * off)).normalize();
     }
 
     /** What the shot looks and sounds like, and who hears it. */
@@ -326,7 +384,7 @@ public final class Shooters {
         }
     }
 
-    private static void finish(ServerPlayer player, ItemStack gun, Doing done) {
+    private static void finish(ServerPlayer player, Shooter shooter, ItemStack gun, Doing done) {
         GunState state = GunItem.state(gun);
         PartTree tree = GunItem.tree(gun);
         Inventory inventory = player.getInventory();
@@ -337,7 +395,17 @@ public final class Shooters {
             GunItem.setState(gun, state.withJam(GunState.Jam.NONE).feed());
             return;
         }
-        GunBuild.Spot spot = Magazines.spot(tree);
+        if (done == Doing.CYCLE) {
+            if (Feed.hungry(state, GunItem.magazine(tree))) {
+                GunItem.setState(gun, state.feed());
+            }
+            return;
+        }
+        if (done == Doing.LOAD) {
+            load(player, shooter, gun, tree, state);
+            return;
+        }
+        GunBuild.Spot spot = GunBuild.magazine(tree);
         if (spot == null) {
             return;
         }
@@ -373,6 +441,36 @@ public final class Shooters {
         GunItem.setState(gun, loaded);
         gunSound(player, tree, "magazine_in");
         script(player, "reload", tree, loaded.chamber(), "", loaded.rounds().size());
+    }
+
+    /** One loose round goes in, and the next one is started while there is room and another round. */
+    private static void load(ServerPlayer player, Shooter shooter, ItemStack gun, PartTree tree, GunState state) {
+        GunPart magazine = GunItem.magazine(tree);
+        int from = Feed.room(state, magazine) ? source(player, magazine) : -1;
+        boolean free = Feed.room(state, magazine) && refills(player, magazine);
+        if (from < 0 && !free) {
+            loaded(player, gun, tree);
+            return;
+        }
+        String last = state.rounds().isEmpty() ? state.chamber() : state.rounds().getLast();
+        String round = !free ? Rounds.takeOne(player.getInventory().getItem(from)) : Round.of(last) == null ? Rounds.plain(magazine.caliber()) : last;
+        GunState after = Feed.insert(state, magazine, round);
+        GunItem.setState(gun, after);
+        gunSound(player, tree, "load_round");
+        if (Feed.room(after, magazine) && (free || source(player, magazine) >= 0)) {
+            start(player, shooter, Doing.LOAD, loadTime(tree));
+        } else {
+            loaded(player, gun, tree);
+        }
+    }
+
+    /** The last loose round is in: a cylinder closes, and scripts hear about it once. */
+    private static void loaded(ServerPlayer player, ItemStack gun, PartTree tree) {
+        if (Feed.cylinder(GunItem.magazine(tree))) {
+            sound(player, "cylinder_in", .7F, 1);
+        }
+        GunState state = GunItem.state(gun);
+        script(player, "reload", tree, Feed.next(state, GunItem.magazine(tree)), "", state.rounds().size());
     }
 
     /** Mounting the same kind of magazine again is a swap too, which the bench has no use for. */

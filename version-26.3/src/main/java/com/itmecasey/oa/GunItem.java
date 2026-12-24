@@ -1,12 +1,12 @@
 package com.itmecasey.oa;
 
+import com.itmecasey.oa.gun.Feed;
 import com.itmecasey.oa.gun.GunPart;
 import com.itmecasey.oa.gun.GunParts;
 import com.itmecasey.oa.gun.GunState;
 import com.itmecasey.oa.gun.GunStats;
 import com.itmecasey.oa.gun.PartTree;
 import com.itmecasey.oa.item.Rounds;
-import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
@@ -51,7 +51,7 @@ public final class GunItem extends Item {
         GunPart magazine = magazine(tree);
         if (magazine != null) {
             String round = Rounds.plain(magazine.caliber());
-            setState(stack, GunState.EMPTY.withRounds(Collections.nCopies(magazine.capacity(), round)).withChamber(round));
+            setState(stack, Feed.full(magazine, round));
         }
         return stack;
     }
@@ -66,13 +66,7 @@ public final class GunItem extends Item {
 
     /** The mounted magazine, or null. */
     public static @Nullable GunPart magazine(PartTree tree) {
-        for (PartTree child : tree.parts().values()) {
-            GunPart part = GunParts.all().get(child.part());
-            if (part != null && part.capacity() > 0) {
-                return part;
-            }
-        }
-        return null;
+        return Feed.magazine(tree);
     }
 
     /** The fire mode it is set to, such as {@code semi}. */

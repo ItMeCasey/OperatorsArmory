@@ -86,20 +86,7 @@ public class HolderItem extends Item {
         if (holder.getCount() != 1 || Rounds.in(holder).size() >= Rounds.capacity(holder)) {
             return -1;
         }
-        int box = -1;
-        for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
-            ItemStack stack = player.getInventory().getItem(i);
-            if (stack == holder || stack.isEmpty()) {
-                continue;
-            }
-            if (Round.of(Rounds.id(stack)) != null && Rounds.takes(holder, Rounds.id(stack))) {
-                return i;
-            }
-            if (box < 0 && stack.getItem() instanceof AmmoBoxItem && !(holder.getItem() instanceof AmmoBoxItem) && !Rounds.in(stack).isEmpty() && Rounds.takes(holder, Rounds.in(stack).getLast())) {
-                box = i;
-            }
-        }
-        return box;
+        return Rounds.source(player.getInventory(), holder, !(holder.getItem() instanceof AmmoBoxItem), round -> Rounds.takes(holder, round));
     }
 
     @Override

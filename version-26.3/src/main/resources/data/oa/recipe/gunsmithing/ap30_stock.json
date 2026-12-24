@@ -1,0 +1,16 @@
+{
+  "type": "oa:gunsmithing",
+  "ingredients": [
+    {
+      "item": "minecraft:iron_ingot",
+      "count": 3
+    },
+    {
+      "item": "minecraft:black_dye",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "oa:ap30_stock"
+  }
+}

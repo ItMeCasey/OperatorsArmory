@@ -9,10 +9,12 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
+import java.util.function.Predicate;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.ChatFormatting;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 
 /** Rounds in magazines and boxes. The last one in the list is on top. */
@@ -143,6 +145,37 @@ public final class Rounds {
         }
         set(holder, held);
         return out;
+    }
+
+    /** The slot the next round that is wanted comes from: loose rounds first, then boxes. Or -1. {@code not} is passed over. */
+    public static int source(Inventory inventory, ItemStack not, boolean boxes, Predicate<String> wanted) {
+        int box = -1;
+        for (int i = 0; i < inventory.getContainerSize(); i++) {
+            ItemStack stack = inventory.getItem(i);
+            if (stack == not || stack.isEmpty()) {
+                continue;
+            }
+            if (Round.of(id(stack)) != null && wanted.test(id(stack))) {
+                return i;
+            }
+            if (box < 0 && boxes && stack.getItem() instanceof AmmoBoxItem && !in(stack).isEmpty() && wanted.test(in(stack).getLast())) {
+                box = i;
+            }
+        }
+        return box;
+    }
+
+    /** Takes one round from loose rounds or a box. */
+    public static String takeOne(ItemStack from) {
+        if (Round.of(id(from)) != null) {
+            String round = id(from);
+            from.shrink(1);
+            return round;
+        }
+        List<String> held = new ArrayList<>(in(from));
+        String round = held.removeLast();
+        set(from, held);
+        return round;
     }
 
     public static ItemStack full(String magazine, String round) {

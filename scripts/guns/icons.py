@@ -5,6 +5,7 @@ A slot is exactly 16 x GUI scale pixels wide, so there is a set of sprites for e
   python scripts/guns/icons.py 64 [out.png]    # checks every build at that size, and draws the sample guns
 """
 import sys
+from functools import cache
 
 import numpy as np
 
@@ -16,8 +17,8 @@ VIEW = view(0, 0, 45)  # guns: from the side, on the diagonal
 LOOSE = view(-45, 30)  # a part on its own: at the angle of a block item
 OUTLINE = (17, 17, 22, 255)
 # back to front
-ORDER = ["far laser", "far weapon_light", "far section", "iw4_barrel", "zk47_barrel", "m9c_barrel", "iw4_mag", "zk47_mag", "m9c_mag", "iw4_gas", "iw4_tube", "iw4_handle", "muzzle", "zk47_gas_tube", "root", "iw4_grip", "zk47_grip", "iw4_upper", "m9c_slide", "zk47_cover",
-         "iw4_stock", "zk47_stock", "iw4_handguard", "zk47_handguard", "section", "foregrip", "weapon_light", "pistol_light", "scope", "holo_sight", "micro_dot", "rear_sight", "front_sight", "laser",
+ORDER = ["g12_side", "far laser", "far weapon_light", "far section", "g12_barrel", "m9k_barrel", "iw10_barrel", "iw60_barrel", "ap30_barrel", "shotgun_muzzle", "g12_tube", "iw4_barrel", "zk47_barrel", "m9c_barrel", "r6_barrel", "iw4_mag", "m9k_mag", "iw10_mag", "iw60_box", "ap30_mag", "zk47_mag", "m9c_mag", "iw4_gas", "iw4_tube", "iw4_handle", "muzzle", "zk47_gas_tube", "root", "r6_cylinder", "r6_grip", "g12_top", "ap30_chassis", "ap30_bolt", "ap30_stock", "g12_stock", "m9k_stock", "iw4_grip", "zk47_grip", "iw4_upper", "iw10_upper", "iw60_cover", "m9c_slide", "zk47_cover",
+         "iw4_stock", "zk47_stock", "iw4_handguard", "zk47_handguard", "g12_pump", "m9k_handguard", "iw10_handguard", "iw60_handguard", "section", "foregrip", "weapon_light", "pistol_light", "scope", "holo_sight", "micro_dot", "rear_sight", "front_sight", "laser",
          "near section", "near weapon_light", "near laser", "item"]
 _sprites, _nudge = {}, {}
 
@@ -27,13 +28,44 @@ def order(name, roll=0):
     if "mount" not in PARTS[name]:
         return ORDER.index(PARTS[name]["slot"])
     side = {90: "far ", 270: "near "}.get((FACE[PARTS[name]["mount"]] + roll) % 360, "")
-    return ORDER.index(side + ("section" if PARTS[name]["slot"] == "mlok" else "laser" if name.startswith("laser") else name))
+    return ORDER.index(side + ("section" if PARTS[name]["slot"] == "mlok" else "laser" if name.startswith("laser") else PARTS[name].get("like", name)))
 
 
 def dilate(m):
     q = m.copy()
     q[1:] |= m[:-1]; q[:-1] |= m[1:]; q[:, 1:] |= m[:, :-1]; q[:, :-1] |= m[:, 1:]
     return q
+
+
+def piece(m):
+    """The pixels that hang together with the first one. Spreads a whole row or column of touching pixels at a time."""
+    m = np.pad(m, 1); down = m.T
+    rows, columns = np.cumsum(~m).reshape(m.shape), np.cumsum(~down).reshape(down.shape)  # the same number along a run of pixels
+    seen = np.zeros_like(m); seen[tuple(np.argwhere(m)[0])] = True
+    while True:
+        g = (np.bincount(rows[seen], minlength=rows[-1, -1] + 1) > 0)[rows] & m
+        h = ((np.bincount(columns[g.T], minlength=columns[-1, -1] + 1) > 0)[columns] & down).T
+        if (h == seen).all():
+            return seen[1:-1, 1:-1]
+        seen = h
+
+
+def loose(m):
+    """True when the gun is not one connected piece."""
+    return not (piece(m) == m).all()
+
+
+def joined(m, cov):
+    """Fills the pixels where a thin spot fell between two of them, so that a part is one piece. cov: how much of each pixel it covers."""
+    m = m.copy()
+    while True:
+        p = piece(m); rest = m & ~p; free = (cov > 0) & ~m
+        gap = free & dilate(p) & dilate(rest)
+        if not gap.any():
+            near = free & dilate(p); gap = near & dilate(free & dilate(rest))
+            if not gap.any():
+                return m
+        m[np.unravel_index(np.argmax(np.where(gap, cov, 0)), m.shape)] = True
 
 
 def sprite(name, sc, roll=0, alone=False):
@@ -51,13 +83,14 @@ def sprite(name, sc, roll=0, alone=False):
         c = p[1:-1, 1:-1]
         peak = (c >= np.where(dilate(fill), .2, .12)) & ~fill & ((c >= np.maximum(p[:-2, 1:-1], p[2:, 1:-1])) | (c >= np.maximum(p[1:-1, :-2], p[1:-1, 2:])))
         out = np.zeros((n, n, 4), np.uint8)
-        out[..., :3] = np.clip(col * 1.22 + 6, 0, 255); out[..., 3] = (fill | peak) * 255
+        out[..., :3] = np.clip(col * 1.22 + 6, 0, 255); out[..., 3] = joined(fill | peak, cov) * 255
         ys, xs = np.where(out[..., 3])
         y0, x0 = ys.min(), xs.min()
         _sprites[key] = out[y0:ys.max() + 1, x0:xs.max() + 1], (n // 2 - int(x0), n // 2 - int(y0))
     return _sprites[key]
 
 
+@cache
 def step(parent, key, sc, roll=0):
     """Whole pixels from the parent's origin to the socket."""
     p = VIEW @ np.array(turned(socket(parent, key)[0], roll), float)
@@ -91,22 +124,23 @@ def place(t, sc, at=(0, 0), roll=0):
     return out
 
 
-def extent(t, sc, at=(0, 0)):
-    lo, hi = np.full(2, 1 << 20), np.full(2, -(1 << 20))
-    for n, (x, y), roll in place(t, sc, at):
+def extent(trees, sc):
+    """The pixels all of them together reach. Most share most of their parts, so every part in one place is looked at once."""
+    boxes = []
+    for n, (x, y), roll in {r for t in trees for r in place(t, sc)}:
         s, o = sprite(n, sc, roll)
-        lo = np.minimum(lo, (x - o[0], y - o[1])); hi = np.maximum(hi, (x - o[0] + s.shape[1], y - o[1] + s.shape[0]))
-    return lo, hi
+        boxes.append((x - o[0], y - o[1], x - o[0] + s.shape[1], y - o[1] + s.shape[0]))
+    boxes = np.array(boxes)
+    return boxes[:, :2].min(0), boxes[:, 2:].max(0)
 
 
 def fit(trees, px):
     """One zoom and one root pixel for a gun, so that every build of it fits the slot with its outline and a swap never moves the rest."""
-    p = np.concatenate([(corners_at(r[0], r[5]) + np.array(r[2])) @ VIEW.T for t in trees for r in assemble(t)])[:, :2]
+    spots = {(r[0], tuple(r[2]), r[5]) for t in trees for r in assemble(t)}
+    p = np.concatenate([(corners_at(n, roll) + np.array(at)) @ VIEW.T for n, at, roll in spots])[:, :2]
     sc = (px - 2) / (p.max(0) - p.min(0)).max()
-    longest = sorted(trees, key=lambda t: -len(assemble(t)))
     while True:
-        e = [extent(t, sc) for t in trees]
-        lo, hi = np.min([q[0] for q in e], 0), np.max([q[1] for q in e], 0)
+        lo, hi = extent(trees, sc)
         if (hi - lo).max() <= px - 2:
             return sc, tuple(int(v) for v in np.floor((px - (hi - lo)) / 2) - lo)
         sc *= (px - 2) / ((hi - lo).max() + .5)
@@ -135,37 +169,48 @@ def icon(t, sc, root, px):
     return img, m
 
 
-def loose(m):
-    """True when the gun is not one connected piece."""
-    m = np.pad(m, 1); seen = np.zeros_like(m); seen[tuple(np.argwhere(m)[0])] = True
-    while True:
-        g = seen.copy(); g[1:] |= seen[:-1]; g[:-1] |= seen[1:]
-        h = g.copy(); h[:, 1:] |= g[:, :-1]; h[:, :-1] |= g[:, 1:]; h &= m
-        if (h == seen).all():
-            return not (h == m).all()
-        seen = h
+def by_gun(ex=None):
+    """Every build of every gun, worked out side by side in a pool of processes when there is one."""
+    from check import builds, guns
+    return dict(zip(guns(), (ex.map if ex else map)(builds, guns())))
 
 
-def by_gun():
+def fitted(job):
+    """The zoom of one gun, and how many builds there are to look at."""
+    gun, px = job
     from check import builds
-    out = {}
-    for t in builds():
-        out.setdefault(PARTS[t[0]]["gun"], []).append(t)
-    return out
+    trees = builds(gun)
+    return gun, len(trees), fit(trees, px)
 
 
-if __name__ == "__main__":
-    px, bad, fits = int(sys.argv[1]), 0, {}
-    for gun, trees in by_gun().items():
-        fits[gun] = sc, root = fit(trees, px)
-        n = sum(loose(icon(t, sc, root, px)[1]) for t in trees)
-        bad += n
-        print(f"{px} px {gun}: {len(trees)} icons at {sc:.2f} px per unit, {n} with a loose piece", flush=True)
+PIECES = 8
+
+
+def test(job):
+    """How many icons in every eighth build of a gun have a loose piece."""
+    gun, px, (sc, root), i = job
+    from check import builds
+    return gun, sum(loose(icon(t, sc, root, px)[1]) for t in builds(gun)[i::PIECES])
+
+
+if __name__ == "__main__":  # python icons.py px [out.png [gun ...]]
+    from concurrent.futures import ProcessPoolExecutor
+
+    from check import guns
+    px, only = int(sys.argv[1]), sys.argv[3:] or guns()
+    with ProcessPoolExecutor(8) as ex:
+        found = {gun: (count, zoom) for gun, count, zoom in ex.map(fitted, [(g, px) for g in only])}
+        fits, bad = {g: z for g, (_, z) in found.items()}, dict.fromkeys(only, 0)
+        for gun, n in ex.map(test, [(g, px, fits[g], i) for g in sorted(only, key=lambda g: -found[g][0]) for i in range(PIECES)]):
+            bad[gun] += n
+    for gun, (count, (sc, _)) in found.items():
+        print(f"{px} px {gun}: {count} icons at {sc:.2f} px per unit, {bad[gun]} with a loose piece", flush=True)
     if len(sys.argv) > 2:
         from PIL import Image
-        sheet = Image.new("RGBA", (len(SAMPLES) * 266, 266), (139, 139, 139, 255))
-        for i, t in enumerate(SAMPLES.values()):
+        shown = [t for t in SAMPLES.values() if PARTS[t[0]]["gun"] in only]
+        sheet = Image.new("RGBA", (min(6, len(shown)) * 266, -(-len(shown) // 6) * 266), (139, 139, 139, 255))
+        for i, t in enumerate(shown):
             im = Image.fromarray(icon(t, *fits[PARTS[t[0]]["gun"]], px)[0]).resize((256, 256), Image.NEAREST if px in (32, 64, 128) else Image.BOX)
-            sheet.alpha_composite(im, (i * 266 + 5, 5))
+            sheet.alpha_composite(im, (i % 6 * 266 + 5, i // 6 * 266 + 5))
         sheet.save(sys.argv[2])
-    sys.exit(bad > 0)
+    sys.exit(any(bad.values()))

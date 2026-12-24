@@ -1,0 +1,21 @@
+{
+  "type": "oa:gunsmithing",
+  "ingredients": [
+    {
+      "item": "minecraft:copper_ingot",
+      "count": 3
+    },
+    {
+      "item": "minecraft:gunpowder",
+      "count": 4
+    },
+    {
+      "item": "minecraft:iron_nugget",
+      "count": 5
+    }
+  ],
+  "result": {
+    "id": "oa:round_762x51_fmj",
+    "count": 16
+  }
+}

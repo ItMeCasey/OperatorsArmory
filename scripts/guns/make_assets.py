@@ -15,7 +15,7 @@ from PIL import Image
 
 import bench
 import icons
-from check import CLIP, LOCAL, legal
+from check import CLIP, LOCAL, exists, legal
 import goods
 import flat
 import guide
@@ -24,6 +24,14 @@ import sounds
 from draw import CORNERS, FACES, GLOWS, bounds, grown, paint, size
 from parts import FACE, PARTS, SAMPLES, fits, places, spin, tree
 from stats import FIELD, GUNS, MAGAZINES, REQUIRED, SIGHTS, STATS, TAGS
+
+# Parts that are laid out but have no stats yet stay out of the mod.
+for _name in [n for n, p in PARTS.items() if p["slot"] != "item" and n not in STATS]:
+    del PARTS[_name]
+for _name in [k for k, t in SAMPLES.items() if not exists(t)]:
+    del SAMPLES[_name]
+_known = {"section", "laser", "item", *PARTS, *(p["slot"] for p in PARTS.values())}
+icons.ORDER[:] = [k for k in icons.ORDER if k.split()[-1] in _known]
 
 ROOT = Path(__file__).resolve().parents[2]
 ASSETS = ROOT / "version-26.3/src/main/resources/assets/oa"
@@ -76,7 +84,10 @@ def rotation(rx, ry, rz):
 
 
 # where the hand holds each gun, in units from the root's seam
-HOLD = {"iw4": (0, -4.6, 4.6), "zk47": (0, -4.2, 6.6), "m9c": (0, -3.2, 2.6)}
+HOLD = {"iw4": (0, -4.6, 4.6), "zk47": (0, -4.2, 6.6), "m9c": (0, -3.2, 2.6), "g12": (0, -2.9, 7.6), "m9k": (0, -3.4, 4.7), "ap30": (0, -4.2, 6.4), "iw10": (0, -4.6, 4.6), "iw60": (0, -3.7, 7.0), "r6": (0, -4.4, 7.2)}
+# how large it is drawn for others and for the holder; a pistol is held out further
+SCALE = {"m9c": (.5, .62), "r6": (.5, .62), "m9k": (.44, .56)}
+PISTOLS = ("m9c", "r6")
 
 
 def display(name):
@@ -88,9 +99,9 @@ def display(name):
         return {"rotation": list(rot), "translation": n3(t), "scale": [scale] * 3}
     if gun:  # the third person turn undoes the inward turn of the arm in the two-handed hold
         lo, hi = bounds(SAMPLES[gun]); mid = (lo + hi) / 2; hold = HOLD[gun]; long = hi[2] - lo[2]
-        third, first = {"iw4": (.42, .54), "zk47": (.42, .54), "m9c": (.5, .62)}[gun]
-        views = {"thirdperson": at((6, -17, 0), third, hold, (0, -1.1, 1.2) if gun != "m9c" else (0, 0, -.4)), "firstperson": at((0, 0, 0), first, hold, (0, 1.2, -1.0)),
-                 "ground": at((0, 0, 90), .26 if gun != "m9c" else .4, mid, (0, 1, 0)), "fixed": at((0, -90, 0), min(.95, 21.0 / long), mid), "gui": at((25, -50, 0), 14.0 / long, mid)}
+        third, first = SCALE.get(gun, (.42, .54))
+        views = {"thirdperson": at((6, -17, 0), third, hold, (0, -1.1, 1.2) if gun not in PISTOLS else (0, 0, -.4)), "firstperson": at((0, 0, 0), first, hold, (0, 1.2, -1.0)),
+                 "ground": at((0, 0, 90), .26 if gun not in PISTOLS else .4, mid, (0, 1, 0)), "fixed": at((0, -90, 0), min(.95, 21.0 / long), mid), "gui": at((25, -50, 0), 14.0 / long, mid)}
     else:
         lo, hi = CORNERS[name].min(0), CORNERS[name].max(0); mid = (lo + hi) / 2; k = min(.8, 10 / (hi - lo).max())
         views = {"thirdperson": at((0, 0, 0), min(k, .4), mid, (0, 2, 0)), "firstperson": at((0, -20, 0), min(k, .6), mid, (0, 3, 0)), "ground": at((0, 0, 0), min(k, .4), mid, (0, 1, 0)),
@@ -146,9 +157,9 @@ def workbench():
 LANG = {
     "block.oa.gunsmith_workbench": "Gunsmith Workbench", "container.oa.field_strip": "Field Strip", "key.oa.field_strip": "Field Strip", "key.oa.reload": "Reload", "key.oa.fire_mode": "Fire Mode", "key.oa.lamp": "Light and Laser", "key.category.oa.main": "Operator's Armory",
     **{f"socket.oa.{k}": v for k, v in dict(upper="Upper Receiver", mag="Magazine", grip="Grip", tube="Buffer Tube", barrel="Barrel", handguard="Handguard", handle="Charging Handle", optic="Optic",
-                                             muzzle="Muzzle", gas="Gas Block", top="Top Rail", bottom="Bottom Rail", left="Left Rail", right="Right Rail", rail="Rail", mount_left="Left Mount", mount_right="Right Mount", mount_bottom="Bottom Mount", under="Underbarrel", stock="Stock", gas_tube="Gas Tube", cover="Dust Cover", slide="Slide").items()},
+                                             muzzle="Muzzle", gas="Gas Block", top="Top Rail", bottom="Bottom Rail", left="Left Rail", right="Right Rail", rail="Rail", mount_left="Left Mount", mount_right="Right Mount", mount_bottom="Bottom Mount", under="Underbarrel", stock="Stock", gas_tube="Gas Tube", cover="Dust Cover", slide="Slide", shell_tube="Tube Magazine", pump="Pump", side="Side Mount", bolt="Bolt", chassis="Chassis", cylinder="Cylinder").items()},
     **{f"stat.oa.{k}": v for k, v in dict(ergonomics="Ergonomics", vertical_recoil="Vertical Recoil", horizontal_recoil="Horizontal Recoil", velocity="Velocity", accuracy="Accuracy", weight="Weight", noise="Noise", condition="Condition", damage="Damage", penetration="Armor Penetration", recoil="Recoil", heat="Heat", wear="Wear").items()},
-    **{f"mode.oa.{k}": v for k, v in dict(auto="Auto", semi="Semi").items()}, **{f"jam.oa.{k}": v for k, v in dict(misfire="Misfire", stovepipe="Stovepipe", double_feed="Double Feed").items()},
+    **{f"mode.oa.{k}": v for k, v in dict(auto="Auto", burst="Burst", semi="Semi", pump="Pump", bolt="Bolt", double="Double Action").items()}, **{f"jam.oa.{k}": v for k, v in dict(misfire="Misfire", stovepipe="Stovepipe", double_feed="Double Feed").items()},
     **{f"subtitles.oa.{k}": v[3] for k, v in sounds.SOUNDS.items()}, "death.attack.oa.bullet": "%1$s was shot by %2$s", "death.attack.oa.bullet.item": "%1$s was shot by %2$s using %3$s",
     "gui.oa.condition": "%s%%", "gui.oa.build": "Build", "gui.oa.craft": "Craft", "gui.oa.make": "Make", "gui.oa.make_all": "Make All", "gui.oa.guide": "Operator's Armory Guide", "gui.oa.previous": "Previous", "gui.oa.next": "Next", "gui.oa.missing_part": "No %s",
     "gui.oa.velocity": "%s m/s", "gui.oa.accuracy": "%s MOA", "gui.oa.weight": "%s kg", "gui.oa.noise": "%s blocks", "gui.oa.missing": "Missing", "gui.oa.remove": "Remove", "gui.oa.empty": "Empty"}
@@ -265,13 +276,16 @@ PICTURES = ASSETS / "textures/gui/guide"
 
 
 def main():
-    guns = icons.by_gun(); roots = {trees[0][0]: g for g, trees in guns.items()}
-    seams = models(); workbench()
+    with ProcessPoolExecutor(8) as ex:
+        guns = icons.by_gun(ex); roots = {trees[0][0]: g for g, trees in guns.items()}
+        rails = [ex.submit(legal, t) for t in SAMPLES.values()]
+        slow = sorted(((g, px, t) for px in icons.SIZES for g, t in (*guns.items(), ("loose", []))), key=lambda j: -(len(j[2]) + 200 * j[1] * (j[0] == "loose")))  # the longest first
+        drawing = [ex.submit(sheet, j) for j in slow]
+        seams = models(); workbench()
+        done = sorted((f.result() for f in drawing), key=lambda d: (d[1], [*guns, "loose"].index(d[0])))
+        rails = dict(zip(SAMPLES, [f.result() for f in rails]))
     def model(n):
         return {"model": f"oa:item/part/{n}", "seam": seams[n]}
-    jobs = [(g, px, t) for px in icons.SIZES for g, t in (*guns.items(), ("loose", []))]
-    with ProcessPoolExecutor(8) as ex:
-        done = list(ex.map(sheet, jobs))
     for gun, px, image, elements, _, _ in done:
         picture(ASSETS / f"textures/item/icon/{gun}_{px}.png", image)
         put(ASSETS / f"models/item/icon/{gun}_{px}.json", {"gui_light": "front", "textures": {"sprites": f"oa:item/icon/{gun}_{px}", "particle": f"oa:item/icon/{gun}_{px}"}, "elements": elements})
@@ -297,7 +311,7 @@ def main():
         data["stats"] = dict(STATS[n])
         if n in GUNS:
             data["caliber"], data["modes"], *numbers = GUNS[n]
-            data["stats"] |= dict(zip(("reload", "durability", "reliability"), numbers))
+            data["stats"] |= dict(zip(("reload", "durability", "reliability", "cycle"), numbers))
             first = display(n)["firstperson_righthand"]
             third = display(n)["thirdperson_righthand"]
             data["view"] = {"at": first["translation"], "scale": first["scale"][0], "third": {"at": third["translation"], "scale": third["scale"][0]}}
@@ -344,8 +358,8 @@ def main():
     for tag in ("bypasses_armor", "bypasses_cooldown", "no_knockback"):
         put(data / f"minecraft/tags/damage_type/{tag}.json", {"values": ["oa:bullet"]})
     put(ASSETS / "lang/en_us.json", {"itemGroup.oa": "Operator's Armory", "recipe.oa.gunsmithing": "Gunsmithing", "config.jade.plugin_oa.gunsmith_workbench": "Gunsmith Workbench", "recipe.oa.assembly": "Gun Assembly", "recipe.oa.repair": "Gun Repair", "recipe.oa.loot": "Found in Chests", **LANG, **guide.words(), **{f"item.oa.{n}": p["title"] for n, p in PARTS.items()}, **{f"item.oa.{n}": title for n, title in rounds.TITLES.items()}, **{f"gun.oa.{p['gun']}": p["gun_title"] for p in PARTS.values() if "gun" in p}})
-    put(ROOT / "common/src/test/resources/rail_positions.json", {k: legal(t) for k, t in SAMPLES.items()})
-    stale = [f for d in (ASSETS / "models", ASSETS / "textures", ASSETS / "items", ASSETS / "blockstates", DATA) for f in d.rglob("*") if f.is_file() and f not in OUT and f.parent != PICTURES]
+    put(ROOT / "common/src/test/resources/rail_positions.json", rails)
+    stale = [f for d in (ASSETS / "models", ASSETS / "textures", ASSETS / "items", ASSETS / "blockstates", DATA, DATA.parent / "round", data / "oa/recipe") for f in d.rglob("*") if f.is_file() and f not in OUT and f.parent != PICTURES]
     # scripts/guide_pictures.py cuts these out of the client tour's frames
     lost = [PICTURES / f"{name}.png" for name in guide.pictures() if not (PICTURES / f"{name}.png").is_file()]
     if "--check" in sys.argv:
