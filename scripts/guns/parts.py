@@ -542,6 +542,50 @@ iw60_box("iw60_box", "Ironworks IW-60 100-Round Belt Box", 5.4, -2.9, 2.7)
 iw60_box("iw60_box_large", "Ironworks IW-60 200-Round Belt Box", 7.4, -3.3, 3.1)
 
 
+# ================================================================= Marek R6
+part("r6_frame", "Marek R6 Frame", "root", [
+    b(.52, -2.95, 1.35, -.9, .1, "gun"), b(.48, .84, 1.4, -.85, 6.0, "gun"), b(.36, 1.35, 1.52, -.8, 5.6, "gun2"), b(.5, -2.95, -2.38, -.85, 6.2, "gun"), b(.86, -2.5, .8, 4.0, 4.9, "gun"), b(.6, -2.7, 1.3, 4.6, 6.4, "gun"), b(.52, -2.6, .6, 6.0, 7.2, "gun", (-14, .6, 6.2)),
+    b(.4, -5.0, -2.2, 5.0, 7.0, "gun2", (18, -2.4, 6.0)), b(.28, -4.75, -4.35, 1.2, 4.1, "gun2"), b(.28, -4.55, -2.8, .75, 1.2, "gun2", (-8, -2.9, .9)), b(.28, -4.55, -2.8, 4.0, 4.4, "gun2"), b(.15, -3.7, -2.7, 2.7, 3.1, "steel"), b(.15, -4.2, -3.4, 2.45, 2.85, "steel"),
+    b(.26, .0, 1.75, 6.2, 7.0, "gun2", (-16, .4, 6.6)), b(.3, 1.3, 1.75, 6.8, 7.7, "steel", (-16, .4, 6.6)), b(.42, 1.45, 1.75, 4.9, 5.7, "black"), b(.13, 1.7, 2.05, 5.2, 5.6, "black", x=.28), b(.13, 1.7, 2.05, 5.2, 5.6, "black", x=-.28),
+    *s(.6, .16, -1.3, -.6, 5.0, 5.8, "steel", "l"), *s(.52, .06, -2.8, -2.5, .6, .9, "steel"), *s(.6, .07, -2.2, -1.9, 5.0, 5.3, "steel"), *s(.6, .07, .5, .8, 5.7, 6.0, "steel"), *s(.86, .05, -2.1, .5, 4.2, 4.5, "gun2")],
+    dict(barrel=((0, 0, -.9), "r6_barrel"), cylinder=((0, -.76, .12), "r6_cylinder"), grip=((0, -2.7, 6.0), "r6_grip"), optic=((0, 1.5, 2.0), "pistol_optic")), gun="r6", gun_title="Marek R6")
+
+
+def r6_cylinder(name, title, fluted, m):
+    holes = [(0, .78), (0, -.78), (.44, .4), (-.44, .4), (.44, -.4), (-.44, -.4)]
+    part(name, title, "r6_cylinder", [
+        *tube(1.24, .05, 3.7, m), *tube(1.27, 2.9, 3.4, "gun2"), *tube(.4, -.1, .1, "steel"), *([r for y in (-.95, .05) for r in s(.905, .05, y, y + .75, .02, 2.5, "gun2")] + [b(w, y, q, .02, 2.5, "gun2") for w in (.3,) for y, q in ((1.5, 1.57), (-1.57, -1.5))] if fluted else [*tube(1.27, .4, .7, "gun2"), *tube(1.27, 1.6, 1.9, "gun2")]),
+        *[b(.13, y - .22, y + .22, .0, .3, "black", x=x) for x, y in holes], *[b(.09, y - .15, y + .15, -.04, .3, "copper", x=x) for x, y in holes], *[b(.17, y - .28, y + .28, 3.65, 3.86, "brass", x=x) for x, y in holes], *tube(.34, 3.6, 3.88, "steel")])
+
+
+r6_cylinder("r6_cylinder", "Marek R6 6-Shot Cylinder", True, "steel")
+r6_cylinder("r6_cylinder_heavy", "Marek R6 Heavy Cylinder", False, "gun")
+
+
+def r6_barrel(name, title, inches, railed=False):
+    n = inches * 25.4 * MM
+    part(name, title, "r6_barrel", [
+        *tube(.58, -n, 0, "gun"), *tube(.62, -n - .02, -n + .35, "gun2"), *tube(.3, -n - .06, -n + .2, "black"), b(.46, -1.75, -.5, -n + (.5 if inches > 3 else .3), 0, "gun"), b(.48, -1.6, -1.05, -n + .8, -.02, "gun2"), b(.2, -1.45, -1.0, -min(n - .5, 4.4), .1, "steel"),
+        b(.34, .6, 1.25, -n + .3, 0, "gun"), b(.24, 1.2, 1.38, -n + .4, 0, "gun2"), *([r for i in range(int((n - 1.6) / 1.7)) for r in s(.34, .05, .78, 1.08, -n + 1.0 + 1.7 * i, -n + 2.1 + 1.7 * i, "black")]),
+        b(.12, 1.3, 1.95, -n + .5, -n + 1.1, "black"), b(.12, 1.3, 1.65, -n + 1.0, -n + 1.7, "black"), b(.08, 1.6, 1.88, -n + 1.08, -n + 1.16, "red2"), *(rail(-n + .7, -3.2, -2.15, "gun2", .5, True) if railed else [])],
+        rails=dict(under=mounts("down", -2.02, -n + .7, -3.2, "pistol_rail")) if railed else {}, length=n)
+
+
+r6_barrel("r6_barrel_short", 'Marek R6 2.5" Barrel', 2.5)
+r6_barrel("r6_barrel_medium", 'Marek R6 4" Barrel', 4)
+r6_barrel("r6_barrel_long", 'Marek R6 6" Railed Barrel', 6, True)
+
+
+def r6_grip(name, title, m, m2, lines):
+    part(name, title, "r6_grip", [
+        b(.62, -5.6, .3, -1.0, 1.3, m, (20, 0, 0)), b(.66, -5.9, -3.6, -1.35, 1.35, m, (20, 0, 0)), b(.56, -1.7, -.2, -1.5, -.8, m, (20, 0, 0)), b(.69, -4.9, -.9, -.6, .95, m2, (20, 0, 0)), *[b(.71, y, y + .16, -.5, .85, m, (20, 0, 0)) for y in lines],
+        b(.68, -6.1, -5.8, -1.45, 1.45, m2, (20, 0, 0)), b(.73, -1.55, -1.2, .0, .35, "brass" if m == "wood" else "steel", (20, 0, 0))])
+
+
+r6_grip("r6_grip_wood", "Marek R6 Wood Grip", "wood", "wood2", (-4.5, -3.9, -3.3, -2.7, -2.1))
+r6_grip("r6_grip_rubber", "MagCore R6 Rubber Grip", "poly", "poly2", (-4.6, -4.2, -3.8, -3.4, -3.0, -2.6, -2.2))
+
+
 # ================================================================= bulk
 # Real proportions look like sticks next to a player whose arm is 4 units wide, so everything is thicker than life.
 WIDE, ROUND, DEEP = 1.7, 1.35, 1.35  # DEEP: handguards hang lower under the barrel
@@ -723,3 +767,11 @@ def iw60(barrel="long", hg="poly", cover="iw60_cover", stock="fixed", muzzle="iw
 
 SAMPLES |= {"iw60": iw60(), "iw60_modern": iw60("short", "rail", "iw60_cover_rail", "adjustable", "iw4_brake", "holo_sight", "foregrip"), "iw60_heavy": iw60("long", "rail", "iw60_cover_rail", "fixed", "suppressor", "scope", None, "iw60_box_large")}
 CHOICES["iw60"] = iw60, dict(barrel=("long", "short"), hg=("poly", "rail"), cover=("iw60_cover_rail", "iw60_cover"), stock=("fixed", "adjustable"), muzzle=(None, *MUZZLES), optic=(None, *OPTICS), under=(None, *UNDER), mag=("iw60_box", "iw60_box_large"))
+
+
+def r6(barrel="medium", cylinder="r6_cylinder", grip="wood", optic=None, light=None):
+    return tree("r6_frame", barrel=tree(f"r6_barrel_{barrel}", **({"under@2": tree(light)} if light and barrel == "long" else {})), cylinder=tree(cylinder), grip=tree(f"r6_grip_{grip}"), **(dict(optic=tree(optic)) if optic else {}))
+
+
+SAMPLES |= {"r6": r6(), "r6_snub": r6("short", "r6_cylinder", "rubber"), "r6_full": r6("long", "r6_cylinder_heavy", "rubber", "micro_dot", "pistol_light")}
+CHOICES["r6"] = r6, dict(barrel=("medium", "short", "long"), cylinder=("r6_cylinder", "r6_cylinder_heavy"), grip=("wood", "rubber"), optic=(None, "micro_dot"), light=(None, "pistol_light"))
