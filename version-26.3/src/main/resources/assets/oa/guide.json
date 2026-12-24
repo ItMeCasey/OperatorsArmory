@@ -2303,6 +2303,133 @@
           "key": "recipes",
           "recipes": [
             {
+              "result": "oa:plate_carrier",
+              "count": 1,
+              "cells": [
+                {
+                  "item": "minecraft:leather",
+                  "count": 4
+                },
+                {
+                  "item": "#minecraft:wool",
+                  "count": 2
+                },
+                {
+                  "item": "minecraft:string",
+                  "count": 4
+                },
+                {
+                  "item": "minecraft:iron_ingot",
+                  "count": 1
+                }
+              ]
+            },
+            {
+              "result": "oa:ballistic_helmet",
+              "count": 1,
+              "cells": [
+                {
+                  "item": "minecraft:leather",
+                  "count": 2
+                },
+                {
+                  "item": "minecraft:iron_ingot",
+                  "count": 4
+                },
+                {
+                  "item": "minecraft:string",
+                  "count": 4
+                },
+                {
+                  "item": "minecraft:black_dye",
+                  "count": 1
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
+            {
+              "result": "oa:plate_steel",
+              "count": 1,
+              "cells": [
+                {
+                  "item": "minecraft:iron_ingot",
+                  "count": 9
+                }
+              ]
+            },
+            {
+              "result": "oa:plate_poly",
+              "count": 1,
+              "cells": [
+                {
+                  "item": "minecraft:slime_ball",
+                  "count": 3
+                },
+                {
+                  "item": "minecraft:string",
+                  "count": 8
+                },
+                {
+                  "item": "#minecraft:wool",
+                  "count": 1
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
+            {
+              "result": "oa:plate_ceramic",
+              "count": 1,
+              "cells": [
+                {
+                  "item": "minecraft:brick",
+                  "count": 8
+                },
+                {
+                  "item": "minecraft:iron_ingot",
+                  "count": 3
+                },
+                {
+                  "item": "#minecraft:wool",
+                  "count": 1
+                }
+              ]
+            },
+            {
+              "result": "oa:plate_ceramic_heavy",
+              "count": 1,
+              "cells": [
+                {
+                  "item": "minecraft:brick",
+                  "count": 12
+                },
+                {
+                  "item": "minecraft:diamond",
+                  "count": 1
+                },
+                {
+                  "item": "minecraft:iron_ingot",
+                  "count": 4
+                },
+                {
+                  "item": "#minecraft:wool",
+                  "count": 1
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
+            {
               "result": "oa:iw4_lower",
               "count": 1,
               "cells": [

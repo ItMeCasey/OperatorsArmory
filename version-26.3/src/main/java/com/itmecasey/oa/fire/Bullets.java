@@ -4,6 +4,7 @@ import com.itmecasey.arceffects.api.ArcEffects;
 import com.itmecasey.arceffects.api.ScreenEffects;
 import com.itmecasey.oa.ModContent;
 import com.itmecasey.oa.OaConfig;
+import com.itmecasey.oa.gun.Armor;
 import com.itmecasey.oa.gun.Flight;
 import com.itmecasey.oa.gun.Round;
 import com.itmecasey.oa.script.ScriptEvents;
@@ -175,10 +176,24 @@ public final class Bullets {
 
     /** Where the bullet passes the middle of the body decides, not where it touches the box around it. */
     static boolean isHead(LivingEntity body, Vec3 hit, Vec3 going) {
+        return middle(body, hit, going).y >= body.getEyeHeight() - .14 * body.getBbHeight() && body.getEyeHeight() > body.getBbHeight() * .5;
+    }
+
+    /** The point of the bullet's way that is nearest to the middle of the body, from its feet. */
+    private static Vec3 middle(LivingEntity body, Vec3 hit, Vec3 going) {
         double flat = going.x * going.x + going.z * going.z;
         double on = flat < 1e-9 ? 0 : Math.clamp(((body.getX() - hit.x) * going.x + (body.getZ() - hit.z) * going.z) / flat, 0, body.getBbWidth() / Math.sqrt(flat));
-        double y = hit.y + going.y * on - body.getY();
-        return y >= body.getEyeHeight() - .14 * body.getBbHeight() && body.getEyeHeight() > body.getBbHeight() * .5;
+        return hit.add(going.scale(on)).subtract(body.position());
+    }
+
+    /** The place on the body the bullet hits, from its height and the side it comes from. */
+    static Armor.Zone zone(LivingEntity body, Vec3 hit, Vec3 going) {
+        Vec3 at = middle(body, hit, going);
+        double turn = Math.toRadians(body.yBodyRot);
+        double x = -Math.sin(turn);
+        double z = Math.cos(turn);
+        double flat = Math.max(1e-9, going.horizontalDistance());
+        return Armor.zone(isHead(body, hit, going), at.y / body.getEyeHeight(), (going.x * x + going.z * z) / flat, (at.x * z - at.z * x) / (body.getBbWidth() / 2));
     }
 
     private static void hit(Bullet b, Entity target, Vec3 at, double metersPerSecond) {
@@ -187,21 +202,27 @@ public final class Bullets {
         double damage = Flight.damage(b.round, metersPerSecond) * OaConfig.damage.get() * (head ? OaConfig.headshot.get() : 1);
         DamageSource source = new DamageSource(b.level.registryAccess().lookupOrThrow(Registries.DAMAGE_TYPE).getOrThrow(ModContent.BULLET), b.owner);
         float dealt = (float) damage;
-        if (body != null && body.getArmorValue() > 0) {
+        Worn.Hit armor = body == null ? null : Worn.hit(body, zone(body, at, b.going), Flight.pierce(b.round, metersPerSecond), damage);
+        double normal = body == null ? 0 : body.getArmorValue() - Worn.points(body);
+        if (armor != null) {
+            dealt *= (float) armor.outcome().share();
+        } else if (normal > 0) {
             float open = 1 - b.round.penetration();
-            dealt = CombatRules.getDamageAfterAbsorb(body, dealt, source, body.getArmorValue() * open, (float) body.getAttributeValue(Attributes.ARMOR_TOUGHNESS) * open);
+            dealt = CombatRules.getDamageAfterAbsorb(body, dealt, source, (float) normal * open, (float) body.getAttributeValue(Attributes.ARMOR_TOUGHNESS) * open);
         }
         boolean alive = body == null || body.isAlive();
         float before = body == null ? 0 : body.getHealth() + body.getAbsorptionAmount();
         boolean blocking = body != null && body.isBlocking();
-        ScreenEffects.Surface surface = surface(body);
+        ScreenEffects.Surface surface = armor == null ? surface(body) : armor.cover() == null ? ScreenEffects.Surface.FLESH : ScreenEffects.Surface.METAL;
         if (!target.hurtServer(b.level, source, dealt)) {
             if (blocking) {
                 ScreenEffects.hitMarker(b.owner, 0xFFFFFF, ScreenEffects.Surface.SHIELD);
             }
             return;
         }
-        if (body != null) {
+        if (armor != null) {
+            armor.wear(b.level);
+        } else if (body != null) {
             for (EquipmentSlot slot : ARMOR) {
                 ItemStack worn = body.getItemBySlot(slot);
                 var equippable = worn.get(DataComponents.EQUIPPABLE);

@@ -133,7 +133,13 @@
     "oa:iw4_barrel_rifle",
     "oa:iw4_handguard_long",
     "oa:iw4_stock_skeleton",
-    "oa:iw4_stock_precision"
+    "oa:iw4_stock_precision",
+    "oa:plate_carrier",
+    "oa:plate_steel",
+    "oa:plate_poly",
+    "oa:plate_ceramic",
+    "oa:plate_ceramic_heavy",
+    "oa:ballistic_helmet"
   ],
   "touch": 0.16
 }

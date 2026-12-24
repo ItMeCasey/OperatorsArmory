@@ -3,5 +3,6 @@
   "damage": 6,
   "speed": 360,
   "penetration": 0.25,
+  "pierce": 2,
   "drag": 0.0016
 }

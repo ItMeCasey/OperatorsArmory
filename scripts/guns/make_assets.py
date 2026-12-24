@@ -13,6 +13,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
+import armor
 import bench
 import icons
 from check import CLIP, LOCAL, exists, legal
@@ -93,7 +94,7 @@ PISTOLS = ("m9c", "r6")
 
 def display(name):
     """How the item sits in each view. The root's own values are used for the whole gun."""
-    gun = PARTS[name].get("gun")
+    gun, front = PARTS[name].get("gun"), 180 if "worn" in PARTS[name] else -90
 
     def at(rot, scale, point, shift=(0, 0, 0)):
         t = -(rotation(*rot) @ (np.array(point, float) * scale)) + np.array(shift)
@@ -106,7 +107,7 @@ def display(name):
     else:
         lo, hi = CORNERS[name].min(0), CORNERS[name].max(0); mid = (lo + hi) / 2; k = min(.8, 10 / (hi - lo).max())
         views = {"thirdperson": at((0, 0, 0), min(k, .4), mid, (0, 2, 0)), "firstperson": at((0, -20, 0), min(k, .6), mid, (0, 3, 0)), "ground": at((0, 0, 0), min(k, .4), mid, (0, 1, 0)),
-                 "fixed": at((0, -90, 0), min(1.2, 16 / (hi - lo).max()), mid), "gui": at((25, -50, 0), k, mid)}
+                 "fixed": at((0, front, 0), min(1.2, 16 / (hi - lo).max()), mid), "gui": at((25, -50, 0), k, mid)}
     return {("firstperson_righthand" if k == "firstperson" else "thirdperson_righthand" if k == "thirdperson" else k): v for k, v in views.items()}
 
 
@@ -159,7 +160,7 @@ LANG = {
     "block.oa.gunsmith_workbench": "Gunsmith Workbench", "container.oa.field_strip": "Field Strip", "key.oa.field_strip": "Field Strip", "key.oa.reload": "Reload", "key.oa.fire_mode": "Fire Mode", "key.oa.lamp": "Light and Laser", "key.category.oa.main": "Operator's Armory",
     **{f"socket.oa.{k}": v for k, v in dict(upper="Upper Receiver", mag="Magazine", grip="Grip", tube="Buffer Tube", barrel="Barrel", handguard="Handguard", handle="Charging Handle", optic="Optic",
                                              muzzle="Muzzle", gas="Gas Block", top="Top Rail", bottom="Bottom Rail", left="Left Rail", right="Right Rail", rail="Rail", mount_left="Left Mount", mount_right="Right Mount", mount_bottom="Bottom Mount", under="Underbarrel", stock="Stock", gas_tube="Gas Tube", cover="Dust Cover", slide="Slide", shell_tube="Tube Magazine", pump="Pump", side="Side Mount", bolt="Bolt", chassis="Chassis", cylinder="Cylinder").items()},
-    **{f"stat.oa.{k}": v for k, v in dict(ergonomics="Ergonomics", vertical_recoil="Vertical Recoil", horizontal_recoil="Horizontal Recoil", velocity="Velocity", accuracy="Accuracy", weight="Weight", noise="Noise", condition="Condition", damage="Damage", penetration="Armor Penetration", recoil="Recoil", heat="Heat", wear="Wear", fuse="Fuse", radius="Radius", duration="Duration").items()},
+    **{f"stat.oa.{k}": v for k, v in dict(ergonomics="Ergonomics", vertical_recoil="Vertical Recoil", horizontal_recoil="Horizontal Recoil", velocity="Velocity", accuracy="Accuracy", weight="Weight", noise="Noise", armor_level="Armor Level", condition="Condition", damage="Damage", penetration="Armor Penetration", recoil="Recoil", heat="Heat", wear="Wear", fuse="Fuse", radius="Radius", duration="Duration").items()},
     **{f"mode.oa.{k}": v for k, v in dict(auto="Auto", burst="Burst", semi="Semi", pump="Pump", bolt="Bolt", double="Double Action").items()}, **{f"jam.oa.{k}": v for k, v in dict(misfire="Misfire", stovepipe="Stovepipe", double_feed="Double Feed").items()},
     **{f"subtitles.oa.{k}": v[3] for k, v in sounds.SOUNDS.items()}, "death.attack.oa.bullet": "%1$s was shot by %2$s", "death.attack.oa.bullet.item": "%1$s was shot by %2$s using %3$s", "death.attack.oa.grenade": "%1$s was blown up by %2$s", "death.attack.oa.grenade.item": "%1$s was blown up by %2$s using %3$s", "entity.oa.grenade": "Grenade",
     "gui.oa.condition": "%s%%", "gui.oa.build": "Build", "gui.oa.craft": "Craft", "gui.oa.make": "Make", "gui.oa.make_all": "Make All", "gui.oa.guide": "Operator's Armory Guide", "gui.oa.previous": "Previous", "gui.oa.next": "Next", "gui.oa.missing_part": "No %s",
@@ -236,6 +237,16 @@ def sheet(job):
         sc, root = icons.fit(trees, px)
         zoom = {n: (sc, root) for n in reachable(trees[0][0])}
     made = {}
+    worn = trees and "worn" in PARTS[trees[0][0]]
+    if worn:  # a part sits inside another, so each has a sprite for each place, of what is seen of it there
+        zoom = {n: v for n, v in zoom.items() if n[0] == trees[0][0]}
+        for n in [n for n, _ in reachable(trees[0][0])]:
+            for k in places(n):
+                for c in PARTS:
+                    if fits(n, k, c, 0) and (picture := icons.seen(n, k, c, sc)):
+                        fill = np.pad(picture[0], ((1, 1), (1, 1), (0, 0))); line = np.zeros_like(fill); line[icons.dilate(fill[..., 3] > 0)] = icons.OUTLINE
+                        name = (f"{n}/{k}/{oa(c)}", 0)
+                        zoom[name], made[name, 0], made[name, 1] = (sc, root), (fill, picture[1]), (line, picture[1])
     if gun == "loose":
         for n, picture in rounds.PICTURES.items():
             zoom[n, 0], made[(n, 0), 0] = (0, (0, 0)), (flat.scaled(picture, px), (-1, -1))
@@ -259,12 +270,13 @@ def sheet(job):
             a, o = made[n, layer]; h, w = a.shape[:2]; x, y = spots[n, layer]
             image[y:y + h, x:x + w] = a
             left, top, k = 8 - (o[0] + 1) * 16 / px, 8 + (o[1] + 1) * 16 / px, 16 / px
-            z = 8 + (.05 * (1 + icons.order(*n)) if layer == 0 and gun != "loose" else 0)
+            z = 8 + (.05 * (1 + (icons.order(*n) if n[0] in PARTS else n[0].count("/") * 20)) if layer == 0 and gun != "loose" else 0)
+            assert -16 <= min(left, top - h * k) and max(left + w * k, top) <= 32, f"{n} is too far from its origin for an icon"
             elements.append({"from": [left, top - h * k, z], "to": [left + w * k, top, z], "faces": {"south": {"uv": [x * unit, y * unit, (x + w) * unit, (y + h) * unit], "texture": "#sprites"}}})
     info = {"px": px, "sheet": f"oa:item/icon/{gun}_{px}", "sprites": faces}
     if gun != "loose":
         sockets, nudges = {}, {}
-        for n, roll in zoom:
+        for n, roll in reachable(trees[0][0]):
             for k in places(n):
                 sockets.setdefault(turned_name(n, roll), {})[k] = icons.step(n, k, sc, roll)
                 for c in PARTS:
@@ -302,7 +314,7 @@ def main():
         put(ASSETS / f"items/{n}.json", {"model": whole})
         if p["slot"] == "item":
             continue
-        data = {"slots": list(p["fits"]), "sockets": {k: {"at": n3(at), "accepts": kind, **({"required": True} if k in REQUIRED.get(n, ()) else {}), **({"field_strip": True} if kind in FIELD else {})} for k, (at, kind) in p["sockets"].items()}}
+        data = {"slots": list(p["fits"]), "sockets": {k: {"at": n3(at), "accepts": kind, **({"covers": list(p["covers"][k])} if k in p.get("covers", {}) else {}), **({"required": True} if k in REQUIRED.get(n, ()) else {}), **({"field_strip": True} if kind in FIELD else {})} for k, (at, kind) in p["sockets"].items()}}
         if p["rails"]:
             data["rails"] = {k: {"at": n3(r["at"]), "accepts": r["kind"], "faces": r["face"], "count": r["count"], "pitch": r["pitch"], **({"field_strip": True} if r["kind"] in FIELD else {})} for k, r in p["rails"].items()}
         if "mount" in p:
@@ -327,6 +339,10 @@ def main():
         if "beam" in p:
             lens = next(x for x in p["boxes"] if x["m"].startswith("beam_"))
             data["beam"] = {"at": n3([(lens["a"][0] + lens["b"][0]) / 2, (lens["a"][1] + lens["b"][1]) / 2, lens["a"][2]]), "color": p["beam"]}
+        if "worn" in p:
+            data["worn"] = p["worn"]
+        if n in armor.GUARDS:
+            data["guard"] = dict(zip(("level", "zones", "durability"), armor.GUARDS[n]))
         if n in TAGS:
             data["tags"] = list(TAGS[n])
         put(DATA / f"{n}.json", data)
@@ -339,7 +355,7 @@ def main():
     put(DATA.parent / "gun_parts.json", {"parts": [oa(n) for n in PARTS if PARTS[n]["slot"] != "item"], "touch": CLIP})
     def saved(t):
         return {"part": oa(t[0]), **({"parts": {k: saved(c) for k, c in t[1].items()}} if t[1] else {})}
-    put(DATA.parent / "gun_builds.json", {"builds": {k: saved(t) for k, t in SAMPLES.items()}})
+    put(DATA.parent / "gun_builds.json", {"builds": {k: saved(t) for k, t in SAMPLES.items()}, "armor": {k: saved(t) for k, t in armor.ARMORS.items()}})
     for n, (caliber, numbers) in rounds.ROUNDS.items():
         put(DATA.parent / f"round/{n}.json", {"caliber": caliber, **numbers})
     put(DATA.parent / "rounds.json", {"rounds": [oa(n) for n in rounds.ROUNDS]})
@@ -361,6 +377,7 @@ def main():
     put(ASSETS / "guide.json", guide.book(("gunsmith_workbench", 1, cells)))
     put(ASSETS / "sounds.json", sounds.index(ASSETS / "sounds"))
     picture(ASSETS / "textures/gui/scope.png", scope())
+    put(ASSETS / "equipment/worn.json", {"layers": {}})  # ArmorLayer.java draws it instead
     # Cases.java colors it
     picture(ASSETS / "textures/misc/white.png", np.full((4, 4, 4), 255, np.uint8))
     put(DATA.parent / "loot_chests.json", {"chests": list(goods.LOOT_CHESTS)})

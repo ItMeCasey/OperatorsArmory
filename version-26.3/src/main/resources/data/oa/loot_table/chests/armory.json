@@ -1336,6 +1336,36 @@
           "type": "minecraft:item",
           "name": "oa:iw4_stock_precision",
           "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "oa:plate_carrier",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "oa:plate_steel",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "oa:plate_poly",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "oa:plate_ceramic",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "oa:plate_ceramic_heavy",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "oa:ballistic_helmet",
+          "weight": 4
         }
       ]
     },

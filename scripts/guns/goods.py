@@ -2,6 +2,7 @@
 import grenades
 import rounds
 from parts import LASERS, PARTS, b, part, s
+from armor import GUARDS  # noqa: F401  its parts have to be there first
 from stats import MAGAZINES, PISTOL_LASERS, STATS, TAGS
 
 part("ammo_box", "Ammo Box", "item", [
@@ -16,9 +17,12 @@ part("guide_book", "Operator's Armory Guide", "item", [
 
 IRON, NUGGET, COPPER, POWDER, PLANKS, STICK = "minecraft:iron_ingot", "minecraft:iron_nugget", "minecraft:copper_ingot", "minecraft:gunpowder", "#minecraft:planks", "minecraft:stick"
 POLY, GLASS, REDSTONE = "minecraft:black_dye", "minecraft:glass_pane", "minecraft:redstone"
+LEATHER, WOOL, STRING = "minecraft:leather", "#minecraft:wool", "minecraft:string"
 # made at the workbench: how many, and what they cost
 RECIPES = {
     **rounds.RECIPES, **grenades.RECIPES, "ammo_box": (1, {"minecraft:paper": 6, "minecraft:string": 1}), "cleaning_kit": (1, {"#minecraft:wool": 1, STICK: 2, IRON: 1, COPPER: 1}),
+    "plate_carrier": (1, {LEATHER: 4, WOOL: 2, STRING: 4, IRON: 1}), "ballistic_helmet": (1, {LEATHER: 2, IRON: 4, STRING: 4, POLY: 1}), "plate_steel": (1, {IRON: 9}), "plate_poly": (1, {"minecraft:slime_ball": 3, STRING: 8, WOOL: 1}),
+    "plate_ceramic": (1, {"minecraft:brick": 8, IRON: 3, WOOL: 1}), "plate_ceramic_heavy": (1, {"minecraft:brick": 12, "minecraft:diamond": 1, IRON: 4, WOOL: 1}),
     "iw4_lower": (1, {IRON: 6, REDSTONE: 1}), "iw4_upper": (1, {IRON: 5}), "iw4_handle": (1, {IRON: 1}), "iw4_barrel_short": (1, {IRON: 5}), "iw4_barrel_long": (1, {IRON: 7}), "iw4_gas_block": (1, {IRON: 1}),
     "iw4_handguard_slotted": (1, {IRON: 3}), "iw4_handguard_quad": (1, {IRON: 4}), "iw4_tube": (1, {IRON: 2}), "iw4_stock_adjustable": (1, {IRON: 1, POLY: 2}), "iw4_stock_fixed": (1, {IRON: 2, POLY: 3}),
     "iw4_grip": (1, {IRON: 1, POLY: 1}), "iw4_magazine": (1, {IRON: 1, POLY: 1}), "iw4_brake": (1, {IRON: 2}),

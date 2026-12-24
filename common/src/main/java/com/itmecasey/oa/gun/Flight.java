@@ -22,4 +22,9 @@ public final class Flight {
         double share = metersPerSecond / round.speed();
         return (float) (round.damage() * Math.clamp(Math.pow(share, 1.4), .1, 1.25));
     }
+
+    /** The armor level that just stops the round at this speed. Half of the speed it is made for costs one level; more than that speed gains none. */
+    public static double pierce(Round round, double metersPerSecond) {
+        return Math.max(0, round.pierce() - 2 * (1 - Math.min(1, metersPerSecond / (round.speed() * round.velocity()))));
+    }
 }

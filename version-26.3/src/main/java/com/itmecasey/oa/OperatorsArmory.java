@@ -30,6 +30,7 @@ import com.itmecasey.oa.gun.Grenade;
 import com.itmecasey.oa.gun.GunPart;
 import com.itmecasey.oa.gun.GunParts;
 import com.itmecasey.oa.gun.Round;
+import com.itmecasey.oa.item.ArmorItem;
 import com.itmecasey.oa.item.Rounds;
 import com.itmecasey.oa.recipe.LootEnabled;
 import com.itmecasey.oa.recipe.Pages;
@@ -76,6 +77,7 @@ public final class OperatorsArmory {
         components.add(new Entry<>(ModInfo.ID, "marks", key -> ModContent.MARKS));
         components.add(new Entry<>(ModInfo.ID, "rounds", key -> ModContent.ROUNDS));
         components.add(new Entry<>(ModInfo.ID, "state", key -> ModContent.STATE));
+        components.add(new Entry<>(ModInfo.ID, "wear", key -> ModContent.WEAR));
         components.add(new Entry<>(ModInfo.ID, "pulled", key -> ModContent.PULLED));
         BarelyCoreRegistrations.registerAll(Registries.DATA_COMPONENT_TYPE, components);
         BarelyCoreRegistrations.registerAll(Registries.RECIPE_SERIALIZER, List.of(new Entry<RecipeSerializer<?>>(ModInfo.ID, "gunsmithing", key -> ModContent.GUNSMITHING_SERIALIZER)));
@@ -129,6 +131,7 @@ public final class OperatorsArmory {
             output.accept(ModContent.BENCH);
             output.accept(ModContent.items().get("guide_book"));
             GunParts.builds().values().forEach(build -> output.accept(GunItem.loaded(build)));
+            GunParts.armor().values().stream().filter(build -> !build.parts().isEmpty()).forEach(build -> output.accept(ArmorItem.stack(build)));
             ModContent.items().forEach((name, item) -> {
                 if (item == ModContent.BENCH.asItem() || name.equals("guide_book")) {
                     return;

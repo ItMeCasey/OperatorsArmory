@@ -2,6 +2,7 @@ package com.itmecasey.oa.neoforge;
 
 import com.itmecasey.oa.GunItem;
 import com.itmecasey.oa.ModContent;
+import com.itmecasey.oa.client.ArmorLayer;
 import com.itmecasey.oa.client.AssembledModel;
 import com.itmecasey.oa.client.Cases;
 import com.itmecasey.oa.client.GrenadeHands;
@@ -10,9 +11,11 @@ import com.itmecasey.oa.item.GrenadeItem;
 import com.itmecasey.oa.client.OaClient;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.model.HumanoidModel;
+import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.state.level.PlayerRenderState;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.Item;
@@ -23,6 +26,7 @@ import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsE
 import net.neoforged.neoforge.client.event.RegisterItemModelsEvent; // core-bypass: Core has no hook for item model types
 import net.neoforged.neoforge.client.event.CalculatePlayerTurnEvent; // core-bypass: Core has no hook for it
 import net.neoforged.neoforge.client.event.ComputeFovModifierEvent; // core-bypass: Core has no hook for it
+import net.neoforged.neoforge.client.event.EntityRenderersEvent; // core-bypass: Core has no hook for what is drawn on players
 import net.neoforged.neoforge.client.event.InputEvent; // core-bypass: Core has no hook for it
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent; // core-bypass: Core registers keys but not their category
 import net.neoforged.neoforge.client.event.RenderGuiLayerEvent; // core-bypass: Core has no hook for it
@@ -48,7 +52,21 @@ final class NeoForgeClient {
         // core-bypass: Core has no hook for how an item is held
         bus.addListener(RegisterClientExtensionsEvent.class, event -> event.registerItem(new GrenadeHold(),
                 ModContent.items().values().stream().filter(GrenadeItem.class::isInstance).toArray(Item[]::new)));
+        bus.addListener(EntityRenderersEvent.AddLayers.class, event -> { // core-bypass: Core has no hook for what is drawn on players
+            event.getSkins().forEach(skin -> {
+                armor(event.getPlayerRenderer(skin));
+                armor(event.getMannequinRenderer(skin));
+            });
+            armor(event.getRenderer(EntityTypes.ARMOR_STAND));
+        });
         hands();
+    }
+
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private static void armor(@Nullable Object renderer) {
+        if (renderer instanceof LivingEntityRenderer living) {
+            living.addLayer(new ArmorLayer(living));
+        }
     }
 
     /** Aiming and firing hang on the mouse, the view and the crosshair, which Core has no hooks for. */

@@ -78,7 +78,7 @@ final class Blasts {
         for (LivingEntity body : near(level, thrown, at, grenade.radius())) {
             Vec3 middle = body.getBoundingBox().getCenter();
             double distance = middle.distanceTo(at);
-            double damage = grenade.damageAt(distance) * ServerExplosion.getSeenPercent(at, body) * OaConfig.damage.get();
+            double damage = grenade.damageAt(distance) * ServerExplosion.getSeenPercent(at, body) * OaConfig.damage.get() * Worn.blast(body);
             ScreenEffects.Surface surface = Bullets.surface(body);
             float before = body.getHealth() + body.getAbsorptionAmount();
             if (damage < .5 || !body.hurtServer(level, source, (float) damage)) {

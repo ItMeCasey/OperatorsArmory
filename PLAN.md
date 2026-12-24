@@ -110,6 +110,9 @@ starts when the grenade leaves the hand. Choosing something else puts the pin ba
 
 Walls stop a blast. Frags break only blocks in the tag `oa:fragile`, and a config option turns that off.
 
+## Armor
+The plan is in `ARMOR.md`.
+
 ## Later
 - The rest of the parts library from the pack.
 - Worn surplus parts.

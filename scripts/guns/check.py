@@ -9,6 +9,7 @@ from concurrent.futures import ProcessPoolExecutor
 
 import numpy as np
 
+from armor import ARMORS
 from draw import quads, turn
 from parts import CHOICES, PARTS, SAMPLES, assemble, fits, iw4, m9c, places, socket, spin, turned, zk47
 
@@ -102,7 +103,7 @@ def exists(t):
 def bare(gun):
     """The guns that extra parts are tried on: every rail there is, with nothing on it."""
     make, choices = CHOICES[gun]
-    out = [strip(make(**{k: v[min(i, len(v) - 1)] for k, v in choices.items()})) for i in range(max(map(len, choices.values())))]
+    out = [strip(make(**{k: v[min(i, len(v) - 1)] for k, v in choices.items()})) for i in range(max(map(len, choices.values()), default=1))]
     return [t for i, t in enumerate(out) if t not in out[:i]]
 
 
@@ -170,12 +171,13 @@ def builds(gun, extra=True):
     elif gun == "m9c":
         out = [m9c(*c) for c in itertools.product((None, "micro_dot"), (None, *muzzles), (None, "pistol_light"))]
     out += combined(*CHOICES[gun])
-    out += [t for t in SAMPLES.values() if PARTS.get(t[0], {}).get("gun") == gun]
+    out += [t for t in SAMPLES.values() if PARTS.get(t[0], {}).get("gun") == gun] + [t for t in ARMORS.values() if t[0] == gun]
     return [t for t in out if exists(t)] + (moved(gun)[0] if extra else [])
 
 
 def guns():
-    return [p["gun"] for p in PARTS.values() if "gun" in p]
+    """Every gun, and every piece of armor by the name of its root."""
+    return [p.get("gun", n) for n, p in PARTS.items() if "gun" in p or "worn" in p]
 
 
 def test(gun):
