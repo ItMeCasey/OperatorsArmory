@@ -58,7 +58,7 @@ CHAPTERS = {
         ("armor.8", "Wear and Weight", None, "Plates wear with every hit, more when a round goes through. Below half condition a plate loses a level, below a quarter two.\n\nPut the armor on the workbench with an Armor Repair Kit in your inventory and choose the kit from the list. One kit restores half.\n\nWeight slows you down.")]),
     "clothing": ("Clothing", "field_cap", [
         ("clothing.1", "Clothing", None, "Clothing is for looks. It stops nothing and weighs nothing.\n\nUse a piece to put it on, or place it in its slot on the Worn Gear screen: hat, eyes, face, top and hands.\n\nIt is worn under armor. A hat does not show under a helmet."),
-        ("clothing.2", "Colors", None, "Put clothing or armor on the workbench and choose a color or camouflage from the row under it. It costs nothing, and the first one brings the own colors back.\n\nWhat is mounted on armor gets the same color.")]),
+        ("clothing.2", "Colors", None, "Put clothing or armor on the workbench and choose a color or camouflage from the row under it. It costs nothing, and the first one brings the original colors back.\n\nWhat is mounted on armor gets the same color.")]),
     "care": ("Care", "cleaning_kit", [
         ("care.1", "Heat", None, "Firing heats the gun. A hot gun strays more and can jam. It cools by itself when you stop."),
         ("care.2", "Wear", None, "Every shot wears the gun a little. Below 90% condition it can jam, and the lower it gets the more often.\n\nPut the gun on the workbench with a Cleaning Kit in your inventory and choose the kit from the list. One kit restores half."),
