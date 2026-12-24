@@ -5,7 +5,9 @@ import com.itmecasey.oa.gun.GunPart;
 import com.itmecasey.oa.gun.GunParts;
 import com.itmecasey.oa.gun.GunStats;
 import com.itmecasey.oa.gun.PartTree;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3d;
@@ -66,12 +68,17 @@ public record Muzzle(Vec3 first, Vec3 third) {
     }
 
     public Anchor anchor(Player player, double forward) {
-        return Anchor.hand(player, InteractionHand.MAIN_HAND, first.add(0, 0, forward), third.add(0, 0, forward));
+        double lean = side(player) * (player.getMainArm() == HumanoidArm.RIGHT ? 1 : -1);
+        return Anchor.hand(player, InteractionHand.MAIN_HAND, first.add(lean, 0, forward), third.add(lean, 0, forward));
     }
 
     /** Where that is in the world, as the holder sees it. */
     Vec3 world(Player player) {
-        return world(player, first);
+        return world(player, first.add(side(player), 0, 0));
+    }
+
+    private static double side(Player player) {
+        return player instanceof ServerPlayer shooter ? Shooters.shift(shooter) : 0;
     }
 
     /** Where a point that is right, up and forward of the player's eyes is in the world. */

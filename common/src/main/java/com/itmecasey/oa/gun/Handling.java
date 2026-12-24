@@ -9,11 +9,24 @@ public final class Handling {
     private Handling() {
     }
 
-    /** What the shooter is doing. {@code moving} is 0 standing still to 1 at a run, {@code bipod} whether the gun has one. */
-    public record Stance(boolean aiming, boolean crouching, boolean airborne, float moving, boolean bipod) {
-        /** A bipod holds the gun up only for someone low and still. */
+    /** What the shooter is doing. {@code moving} is 0 standing still to 1 at a run, {@code bipod} whether the gun has one, {@code rested} whether it lies on something. */
+    public record Stance(boolean aiming, boolean crouching, boolean airborne, float moving, boolean bipod, boolean rested) {
+        public Stance(boolean aiming, boolean crouching, boolean airborne, float moving, boolean bipod) {
+            this(aiming, crouching, airborne, moving, bipod, false);
+        }
+
+        private boolean still() {
+            return !airborne && moving < .05F;
+        }
+
+        /** A bipod holds the gun up only for someone still who is low or has something to put it on. */
         public boolean braced() {
-            return bipod && crouching && !airborne && moving < .05F;
+            return bipod && (crouching || rested) && still();
+        }
+
+        /** The gun lies on something without a bipod. */
+        public boolean propped() {
+            return rested && still();
         }
     }
 
@@ -22,7 +35,7 @@ public final class Handling {
         double group = stats.accuracy() * round / 120 * (1 + Math.max(0, heat - .3) * 2) * (1 + wear * 1.5);
         double hip = stance.aiming() ? 0 : 2.6 * (1.3 - stats.ergonomics() / 160) * (laser ? .5 : 1);
         double shaken = (stance.aiming() ? .35 : 1.4) * Math.clamp(stance.moving(), 0, 1) + (stance.airborne() ? 2.5 : 0);
-        return group + (hip + shaken) * (stance.braced() ? .35 : stance.crouching() ? .7 : 1);
+        return group + (hip + shaken) * (stance.braced() ? .35 : stance.propped() ? .5 : stance.crouching() ? .7 : 1);
     }
 
     /** How far one pellet strays from the shot it is part of. */
@@ -41,7 +54,7 @@ public final class Handling {
     }
 
     private static float steady(Stance stance) {
-        return (stance.aiming() ? .75F : 1) * (stance.braced() ? .4F : stance.crouching() ? .8F : 1);
+        return (stance.aiming() ? .75F : 1) * (stance.braced() ? .4F : stance.propped() ? .6F : stance.crouching() ? .8F : 1);
     }
 
     /** Ticks to bring the gun up to the eye. */

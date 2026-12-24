@@ -58,6 +58,9 @@ public final class Strikers {
     private static final int STEADY = 60;
     /** Slashes heard closer together than this are not from clicking. */
     private static final int BETWEEN = 3;
+    /** What a heavy hit takes out of the arms, for every tick it is wound up. */
+    private static final float TIRES = .014F;
+    private static final float BUTT_TIRES = .12F;
     private static final double PRY_NOISE = 12;
     private static final double BREAK_NOISE = 32;
 
@@ -192,11 +195,12 @@ public final class Strikers {
         player.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, false);
         // a quick hit right after it would be a free one
         player.resetAttackStrengthTicker();
+        float strength = Exertion.strike(player, heavy.windup() * TIRES);
         sound(player, player.position(), heavy.windup() > 10 ? "swing_heavy" : "swing", .8F);
         BlockHitResult block = block(player, heavy.reach());
         Entity target = target(player, heavy.reach(), block);
         if (target != null) {
-            if (land(player, target, heavy, heavy.damage(behind(player, target)), heavy.blow() == Melee.Blow.STAB ? "stab" : melee.tool() != Melee.Tool.NONE ? "chop" : "blunt", "", melee.id())) {
+            if (land(player, target, heavy, heavy.damage(behind(player, target)) * strength, heavy.blow() == Melee.Blow.STAB ? "stab" : melee.tool() != Melee.Tool.NONE ? "chop" : "blunt", "", melee.id())) {
                 weapon.hurtAndBreak(2, player, InteractionHand.MAIN_HAND);
             }
         } else if (block.getType() == HitResult.Type.BLOCK && breach(player, heavy.doors(), block.getBlockPos())) {
@@ -207,9 +211,10 @@ public final class Strikers {
     /** The gun in the player's hands is pushed into whatever is in front of them. */
     static void butt(ServerPlayer player, PartTree gun, GunStats stats) {
         player.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, false);
+        float strength = Exertion.strike(player, BUTT_TIRES);
         Entity target = target(player, Melee.BUTT.reach(), block(player, Melee.BUTT.reach()));
         if (target != null) {
-            land(player, target, Melee.BUTT, Melee.butt(stats.weight()), "butt", gun.part(), "");
+            land(player, target, Melee.BUTT, Melee.butt(stats.weight()) * strength, "butt", gun.part(), "");
         }
     }
 

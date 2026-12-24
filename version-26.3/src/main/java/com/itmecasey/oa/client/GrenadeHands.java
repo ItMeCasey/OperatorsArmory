@@ -92,6 +92,7 @@ public final class GrenadeHands {
                 again = Throwers.AGAIN;
                 gone = goneBefore = 1;
                 send(Act.THROW);
+                Quick.thrown();
             }
         } else if (active && !waiting && again == 0 && (attack || over.isDown() || use || under.isDown() && !interacting)) {
             pulled = true;

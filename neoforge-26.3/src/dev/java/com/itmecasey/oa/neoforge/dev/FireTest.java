@@ -8,11 +8,13 @@ import com.itmecasey.oa.bench.GunsmithRef;
 import com.itmecasey.oa.data.GunData;
 import com.itmecasey.oa.data.ScriptGame;
 import com.itmecasey.oa.fire.Bullets;
+import com.itmecasey.oa.fire.Exertion;
 import com.itmecasey.oa.fire.InputPayload;
 import com.itmecasey.oa.fire.Noise;
 import com.itmecasey.oa.fire.PinPayload;
 import com.itmecasey.oa.fire.Shooters;
 import com.itmecasey.oa.fire.Smokes;
+import com.itmecasey.oa.fire.Stances;
 import com.itmecasey.oa.fire.Strikers;
 import com.itmecasey.oa.fire.SwingPayload;
 import com.itmecasey.oa.fire.ThrownGrenade;
@@ -154,6 +156,7 @@ final class FireTest {
         loading();
         shooting();
         through();
+        handling();
         armor();
         reloading();
         check.accept("the script heard the reload", !SCRIPTS || Round.of("oa:round_9_jhp").damage() == 51);
@@ -325,6 +328,102 @@ final class FireTest {
         check.accept("it can be turned off", behind(ap, Blocks.OAK_PLANKS) == 0);
         com.itmecasey.oa.OaConfig.through = through;
         clear();
+    }
+
+    /** One aimed shot straight ahead, and what it took from this body. */
+    private float shot(LivingEntity body, int held) {
+        body.setHealth(body.getMaxHealth());
+        GunItem.setState(gun(), GunItem.state(gun()).withChamber(FMJ));
+        press(held, -1);
+        ticks(12);
+        press(held | InputPayload.AIM | InputPayload.PULLED, -1);
+        ticks(4);
+        press(held, -1);
+        return body.getMaxHealth() - body.getHealth();
+    }
+
+    private void handling() {
+        hold("iw4");
+        press(InputPayload.RIGHT, -1);
+        ticks(1);
+        check.accept("a lean is not done at once", Shooters.shift(player) > 0 && Shooters.shift(player) < Stances.LEAN / 2);
+        ticks(10);
+        check.accept("leaning moves the eyes", Math.abs(Shooters.shift(player) - Stances.LEAN) < 1e-3);
+        player.setYRot(0);
+        player.setXRot(0);
+        // looking south, right is west: past the edge of a wall that hides the target from the middle
+        BlockPos wall = player.blockPosition().offset(0, 1, 2);
+        player.setPos(8.1, 220, 8.5);
+        level.setBlock(wall, Blocks.STONE.defaultBlockState(), 2);
+        Mob mob = target(EntityTypes.IRON_GOLEM, 6);
+        float straight = shot(mob, 0);
+        float leaning = shot(mob, InputPayload.RIGHT);
+        check.accept("a leaning player shoots around a corner: " + straight + " " + leaning, straight == 0 && leaning > 0);
+        mob.discard();
+        level.setBlock(wall, Blocks.AIR.defaultBlockState(), 2);
+        BlockPos beside = player.blockPosition().offset(-1, 1, 0);
+        level.setBlock(beside, Blocks.STONE.defaultBlockState(), 2);
+        ticks(10);
+        press(InputPayload.RIGHT, -1);
+        ticks(10);
+        check.accept("nobody leans into a wall: " + Shooters.shift(player), Shooters.shift(player) < .01);
+        level.setBlock(beside, Blocks.AIR.defaultBlockState(), 2);
+        player.setPos(8.5, 220, 8.5);
+        player.getInventory().setSelectedSlot(4);
+        ticks(1);
+        check.accept("without a gun nobody leans", Shooters.shift(player) == 0);
+        player.getInventory().setSelectedSlot(0);
+
+        player.setOnGround(true);
+        press(InputPayload.AIM, -1);
+        ticks(2);
+        check.accept("a gun in the air is not rested", !Shooters.rested(player));
+        BlockPos ledge = player.blockPosition().offset(0, 0, 1);
+        level.setBlock(ledge, Blocks.STONE.defaultBlockState(), 2);
+        ticks(2);
+        check.accept("a ledge right under the gun holds it: " + Shooters.rested(player), Shooters.rested(player));
+        for (int i = 0; i < 100; i++) {
+            ticks(1);
+            Exertion.tick(player);
+        }
+        check.accept("a rested gun does not tire the arms", Exertion.of(player).arms() == 1);
+        level.setBlock(ledge, Blocks.AIR.defaultBlockState(), 2);
+        for (int i = 0; i < 100; i++) {
+            ticks(1);
+            Exertion.tick(player);
+        }
+        check.accept("holding it up does: " + Exertion.of(player).arms(), Exertion.of(player).arms() < .85F);
+        press(0, -1);
+        player.setSprinting(true);
+        int ran = 0;
+        while (player.isSprinting() && ran < 1000) {
+            Exertion.tick(player);
+            ran++;
+        }
+        check.accept("legs run out and stop a sprint: " + ran, ran > 100 && ran < 440 && Exertion.of(player).winded());
+        float legs = Exertion.of(player).legs();
+        for (int i = 0; i < 120; i++) {
+            Exertion.tick(player);
+        }
+        check.accept("a rest brings them back", Exertion.of(player).legs() > legs && !Exertion.of(player).winded());
+        float before = Exertion.of(player).legs();
+        Exertion.jumped(player);
+        check.accept("a jump costs legs", Exertion.of(player).legs() < before);
+        player.setGameMode(GameType.CREATIVE);
+        Exertion.tick(player);
+        check.accept("nobody tires in creative", Exertion.of(player).legs() == 1);
+        player.setGameMode(GameType.SURVIVAL);
+        Exertion.leave(player);
+
+        GunItem.setState(gun(), GunItem.state(gun()).withRounds(List.of(FMJ, FMJ)));
+        int rounds = rounds();
+        press(0, InputPayload.Act.CHECK.ordinal());
+        boolean looking = Shooters.doing(player) == Shooters.Doing.CHECK;
+        press(InputPayload.PULLED, -1);
+        ticks(Shooters.CHECK_TIME + 2);
+        check.accept("a look at the magazine takes time and changes nothing", looking && Shooters.doing(player) == Shooters.Doing.NOTHING && rounds() == rounds);
+        hold("m9c");
+        check.accept("every gun with a magazine can be looked at", GunItem.magazine(GunItem.tree(gun())) != null);
     }
 
     private void shooting() {

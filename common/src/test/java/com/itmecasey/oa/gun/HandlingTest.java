@@ -39,6 +39,15 @@ class HandlingTest {
     }
 
     @Test
+    void aGunThatLiesOnSomethingIsSteadier() {
+        Stance rested = new Stance(false, false, false, 0, false, true);
+        assertTrue(Handling.spread(rifle, rested, false, 0, 0, 1) < Handling.spread(rifle, new Stance(false, true, false, 0, false), false, 0, 0, 1));
+        assertTrue(Handling.climb(rifle, rested) < Handling.climb(rifle, HIP));
+        assertEquals(Handling.climb(rifle, HIP), Handling.climb(rifle, new Stance(false, false, false, .5F, false, true)));
+        assertTrue(Handling.climb(rifle, new Stance(false, false, false, 0, true, true)) < Handling.climb(rifle, rested));
+    }
+
+    @Test
     void onlyAWornOrHotGunJams() {
         assertEquals(0, Handling.jamChance(1, 0, 1));
         assertEquals(0, Handling.jamChance(.9F, .8F, 1));

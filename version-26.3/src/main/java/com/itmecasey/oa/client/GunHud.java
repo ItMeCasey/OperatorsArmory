@@ -74,13 +74,21 @@ final class GunHud {
         Component mode = Component.translatable("mode.oa." + GunItem.mode(tree, state));
         line(canvas, mode, right, bottom - 9, MUTED);
         String next = !state.chamber().isEmpty() ? state.chamber() : state.rounds().isEmpty() ? "" : state.rounds().getLast();
-        if (Round.of(next) != null) {
+        boolean counted = GunHands.counted();
+        if (Round.of(next) != null && counted) {
             line(canvas, Rounds.name(next), right, bottom - 20, MUTED);
         }
         // the round in the chamber is counted on its own, as "30+1"
         Component count = Component.literal(state.rounds().size() + (state.chamber().isEmpty() ? "" : "+1") + " / " + (magazine == null ? 0 : magazine.capacity()));
-        line(canvas, count, right, bottom - 31, Feed.next(state, magazine).isEmpty() ? RED : WHITE);
-        int y = bottom - 42;
+        int y = bottom - 20;
+        if (counted) {
+            line(canvas, count, right, bottom - 31, Feed.next(state, magazine).isEmpty() ? RED : WHITE);
+            y = bottom - 42;
+        }
+        if (Body.rested()) {
+            line(canvas, Component.translatable("gui.oa.rested"), right, y, MUTED);
+            y -= 11;
+        }
         if (state.jam() != GunState.Jam.NONE) {
             line(canvas, Component.translatable("jam.oa." + state.jam().name().toLowerCase(Locale.ROOT)), right, y, RED);
             y -= 11;

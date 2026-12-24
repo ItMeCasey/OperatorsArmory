@@ -21,6 +21,11 @@ public final class OaClient {
     // core-bypass: the category of the keys that BarelyCoreClient.keyMapping takes; each loader registers it
     public static final KeyMapping.Category KEYS = new KeyMapping.Category(Ids.id("main"));
 
+    // core-bypass: the keys that BarelyCoreClient.keyMapping takes
+    static final KeyMapping LEAN_LEFT = new KeyMapping("key.oa.lean_left", InputConstants.KEY_Z, KEYS);
+    // core-bypass: the keys that BarelyCoreClient.keyMapping takes
+    static final KeyMapping LEAN_RIGHT = new KeyMapping("key.oa.lean_right", InputConstants.KEY_C, KEYS);
+
     private OaClient() {
     }
 
@@ -35,7 +40,21 @@ public final class OaClient {
         key("lamp", InputConstants.KEY_H, minecraft -> GunHands.act(Act.LAMP));
         key("strike", InputConstants.KEY_G, minecraft -> GunHands.act(Act.STRIKE));
         key("field_strip", InputConstants.KEY_B, minecraft -> BarelyCorePayloads.sendToServer(FieldStripPayload.INSTANCE));
+        key("check", InputConstants.KEY_Y, minecraft -> GunHands.check());
+        key("grenade", InputConstants.KEY_N, minecraft -> Quick.press(minecraft, Quick::isGrenade));
+        key("melee", InputConstants.KEY_LALT, minecraft -> Quick.press(minecraft, Quick::isMelee));
+        BarelyCoreClient.keyMapping(LEAN_LEFT, minecraft -> {
+        });
+        BarelyCoreClient.keyMapping(LEAN_RIGHT, minecraft -> {
+        });
         BarelyCoreClient.tick(GunHands::tick);
+        BarelyCoreClient.tick(Body::tick);
+        BarelyCoreClient.tick(Quick::tick);
+        BarelyCoreClient.clientLeave(Body::reset);
+        BarelyCoreClient.clientLeave(Quick::reset);
+        BarelyCoreClient.hudLayer(Ids.id("stamina"), Body::draw);
+        OperatorsArmory.ON_LEAN = Body::lean;
+        OperatorsArmory.ON_STAMINA = Body::stamina;
         BarelyCoreClient.tick(GrenadeHands::tick);
         BarelyCoreClient.tick(MeleeHands::tick);
         BarelyCoreClient.tick(Dazzle::tick);

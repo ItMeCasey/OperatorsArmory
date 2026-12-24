@@ -58,19 +58,27 @@ public final class Shooters {
 
     /**
      * The timed things. RELOAD swaps magazines, RACK throws out what is in the chamber and feeds the next round, MAGAZINE_OUT takes the magazine off,
-     * LOAD puts in one loose round after the other, CYCLE works a pump or a bolt after a shot.
+     * LOAD puts in one loose round after the other, CYCLE works a pump or a bolt after a shot, CHECK looks at how full the magazine is.
      */
     public enum Doing {
-        NOTHING, RELOAD, RACK, MAGAZINE_OUT, LOAD, CYCLE, STRIKE
+        NOTHING, RELOAD, RACK, MAGAZINE_OUT, LOAD, CYCLE, STRIKE, CHECK
     }
 
     /** A hit with the gun butt, and when in it the butt lands. */
     public static final int STRIKE_TIME = 14;
     private static final int STRIKE_LANDS = 4;
+    public static final int CHECK_TIME = 26;
+    /** How often somebody who comes near hears that a player leans. */
+    private static final int LEAN_AGAIN = 40;
+    private static final double LEAN_SEEN = 96;
 
     private static final class Shooter {
         boolean trigger;
         boolean aiming;
+        int side;
+        int sideSent;
+        float lean;
+        boolean rested;
         long pulled = Long.MIN_VALUE / 2;
         double next;
         /** Shots still to come from the last pull. */
@@ -96,7 +104,41 @@ public final class Shooters {
         Shooter shooter = ALL.remove(player.getUUID());
         if (shooter != null) {
             lights(player, shooter, ItemStack.EMPTY);
+            if (shooter.sideSent != 0) {
+                lean(player, 0);
+            }
         }
+    }
+
+    /** How far to the right the eyes of somebody who leans are, in blocks. */
+    public static double shift(ServerPlayer player) {
+        Shooter shooter = ALL.get(player.getUUID());
+        return shooter == null ? 0 : Stances.shift(player, shooter.lean);
+    }
+
+    /** Whether the gun lies on something. */
+    public static boolean rested(ServerPlayer player) {
+        Shooter shooter = ALL.get(player.getUUID());
+        return shooter != null && shooter.rested;
+    }
+
+    private static void lean(ServerPlayer player, int side) {
+        LeanPayload payload = new LeanPayload(player.getId(), side);
+        for (ServerPlayer near : player.level().players()) {
+            if (near != player && near.distanceToSqr(player) < LEAN_SEEN * LEAN_SEEN) {
+                BarelyCorePayloads.sendToPlayer(near, payload);
+            }
+        }
+    }
+
+    private static void lean(ServerPlayer player, Shooter shooter, long now) {
+        int side = player.isSprinting() ? 0 : shooter.side;
+        shooter.lean = Stances.step(shooter.lean, side);
+        if (side != shooter.sideSent || side != 0 && (now + player.getId()) % LEAN_AGAIN == 0) {
+            shooter.sideSent = side;
+            lean(player, side);
+        }
+        shooter.rested = Stances.rested(player, Stances.shift(player, shooter.lean));
     }
 
     public static boolean aiming(ServerPlayer player) {
@@ -113,6 +155,7 @@ public final class Shooters {
         Shooter shooter = ALL.computeIfAbsent(player.getUUID(), id -> new Shooter());
         shooter.trigger = input.has(InputPayload.TRIGGER);
         shooter.aiming = input.has(InputPayload.AIM);
+        shooter.side = (input.has(InputPayload.RIGHT) ? 1 : 0) - (input.has(InputPayload.LEFT) ? 1 : 0);
         if (input.has(InputPayload.PULLED)) {
             shooter.pulled = player.level().getGameTime();
         }
@@ -136,6 +179,11 @@ public final class Shooters {
                 }
             }
             case STRIKE -> strike(player, shooter, gun);
+            case CHECK -> {
+                if (shooter.doing == Doing.NOTHING && GunItem.magazine(GunItem.tree(gun)) != null) {
+                    start(player, shooter, Doing.CHECK, CHECK_TIME);
+                }
+            }
             case LAMP -> {
                 PartTree tree = GunItem.tree(gun);
                 if (GunStats.has(tree, "laser") || GunStats.has(tree, "light")) {
@@ -239,6 +287,8 @@ public final class Shooters {
         }
         if (doing == Doing.STRIKE) {
             sound(player, "swing_heavy", .5F, 1.15F);
+        } else if (doing == Doing.CHECK) {
+            sound(player, "mode", .5F, .8F);
         } else if (doing != Doing.LOAD) {
             gunSound(player, shooter.gun, doing == Doing.RACK || doing == Doing.CYCLE ? "rack" : "magazine_out");
         }
@@ -272,9 +322,13 @@ public final class Shooters {
             if (shooter.doing != Doing.NOTHING) {
                 stop(player, shooter);
             }
+            if (shooter.sideSent != 0) {
+                lean(player, 0);
+            }
             ALL.remove(player.getUUID());
             return;
         }
+        lean(player, shooter, now);
         if (shooter.doing != Doing.NOTHING) {
             if (shooter.slot != player.getInventory().getSelectedSlot() || !GunItem.tree(gun).equals(shooter.gun)) {
                 stop(player, shooter);
@@ -360,18 +414,19 @@ public final class Shooters {
             return false;
         }
         double moving = player.getKnownMovement().horizontalDistance() / .28;
-        Handling.Stance stance = new Handling.Stance(aiming, player.isCrouching(), !player.onGround() && !player.isPassenger() && !player.isInWater(), (float) moving, GunStats.has(tree, "bipod"));
+        Handling.Stance stance = new Handling.Stance(aiming, player.isCrouching(), !player.onGround() && !player.isPassenger() && !player.isInWater(), (float) moving, GunStats.has(tree, "bipod"), rested(player));
         boolean laser = state.lamp() && GunStats.has(tree, "laser");
         double stray = Math.toRadians(Handling.spread(stats, stance, laser, heat, OaConfig.wear.get() ? state.wear() : 0, round.accuracy())) / 2;
         Vec3 look = player.getLookAngle();
         Vec3 side = Math.abs(look.y) > .99 ? new Vec3(1, 0, 0) : look.cross(new Vec3(0, 1, 0)).normalize();
         Vec3 up = side.cross(look);
         Vec3 way = strayed(look, side, up, stray, random);
+        Vec3 eye = player.getEyePosition().add(Stances.right(player).scale(shift(player)));
         double speed = Flight.perTick(stats.velocity() * round.velocity());
         Bullets.Volley volley = new Bullets.Volley();
         double scatter = Math.toRadians(Handling.scatter(stats, round)) / 2;
         for (int i = 0; i < round.pellets(); i++) {
-            Bullets.fire(level, player, tree.part(), round, player.getEyePosition(), (scatter > 0 ? strayed(way, side, up, scatter, random) : way).scale(speed), volley);
+            Bullets.fire(level, player, tree.part(), round, eye, (scatter > 0 ? strayed(way, side, up, scatter, random) : way).scale(speed), volley);
         }
 
         GunState after = state;
@@ -451,7 +506,7 @@ public final class Shooters {
     }
 
     private static void finish(ServerPlayer player, Shooter shooter, ItemStack gun, Doing done) {
-        if (done == Doing.STRIKE) {
+        if (done == Doing.STRIKE || done == Doing.CHECK) {
             return;
         }
         GunState state = GunItem.state(gun);

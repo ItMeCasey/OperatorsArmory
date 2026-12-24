@@ -15,6 +15,8 @@ public final class OaConfig {
     public static Supplier<Boolean> wear = () -> true;
     public static Supplier<Boolean> jams = () -> true;
     public static Supplier<Boolean> weight = () -> true;
+    public static Supplier<Boolean> stamina = () -> true;
+    public static Supplier<Boolean> showRounds = () -> false;
     public static Supplier<Double> noise = () -> 1.0;
     public static Supplier<Boolean> fragile = () -> true;
     public static Supplier<Boolean> smokeHides = () -> true;
@@ -41,6 +43,8 @@ public final class OaConfig {
         wear = b.comment("Guns wear out as they are fired, and armor as it is hit.").define("wear", true);
         jams = b.comment("Worn and hot guns can jam.").define("jams", true);
         weight = b.comment("Heavy guns slow whoever holds them.").define("weight", true);
+        stamina = b.comment("Sprinting and jumping tire the legs, aiming and heavy hits the arms.").define("stamina", true);
+        showRounds = b.comment("Always show the rounds left. Off: only for a moment after a look at the magazine or a reload.").define("alwaysShowRounds", false);
         noise = b.comment("How far monsters hear a shot or a grenade, as a factor. 0 turns it off.").define("noise", 1.0, 0.0, 10.0);
         fragile = b.comment("Frag grenades break glass, plants and other fragile blocks.").define("grenadesBreakFragileBlocks", true);
         smokeHides = b.comment("Monsters cannot see through smoke.").define("smokeHides", true);

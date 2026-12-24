@@ -2,10 +2,12 @@ package com.itmecasey.oa.neoforge;
 
 import com.itmecasey.oa.ModInfo;
 import com.itmecasey.oa.OperatorsArmory;
+import com.itmecasey.oa.fire.Exertion;
 import com.itmecasey.oa.fire.Smokes;
 import com.itmecasey.oa.fire.Strikers;
 import com.itmecasey.oa.item.HolderItem;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus; // core-bypass: the item model event is on the mod bus
@@ -30,6 +32,12 @@ public final class NeoForgeEntry {
         NeoForge.EVENT_BUS.addListener(LivingEvent.LivingVisibilityEvent.class, event -> {
             if (Smokes.hidden(event.getEntity(), event.getLookingEntity())) {
                 event.modifyVisibility(0);
+            }
+        });
+        // core-bypass: Core has no hook for jumps
+        NeoForge.EVENT_BUS.addListener(LivingEvent.LivingJumpEvent.class, event -> {
+            if (event.getEntity() instanceof ServerPlayer player) {
+                Exertion.jumped(player);
             }
         });
         // core-bypass: Core has no hook for the game's own sounds

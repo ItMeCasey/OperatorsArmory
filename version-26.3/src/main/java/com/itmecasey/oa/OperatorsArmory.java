@@ -20,11 +20,14 @@ import com.itmecasey.barelycore.api.compat.BarelyCoreMods;
 import com.itmecasey.oa.fire.ActionPayload;
 import com.itmecasey.oa.fire.CasePayload;
 import com.itmecasey.oa.fire.Bullets;
+import com.itmecasey.oa.fire.Exertion;
 import com.itmecasey.oa.fire.FlashPayload;
 import com.itmecasey.oa.fire.InputPayload;
+import com.itmecasey.oa.fire.LeanPayload;
 import com.itmecasey.oa.fire.PinPayload;
 import com.itmecasey.oa.fire.Shooters;
 import com.itmecasey.oa.fire.ShotPayload;
+import com.itmecasey.oa.fire.StaminaPayload;
 import com.itmecasey.oa.fire.Strikers;
 import com.itmecasey.oa.fire.SwingPayload;
 import com.itmecasey.oa.fire.Throwers;
@@ -103,6 +106,8 @@ public final class OperatorsArmory {
         BarelyCorePayloads.playToServer(PinPayload.TYPE, PinPayload.CODEC, Throwers::input);
         BarelyCorePayloads.playToServer(SwingPayload.TYPE, SwingPayload.CODEC, Strikers::input);
         BarelyCorePayloads.playToClient(FlashPayload.TYPE, FlashPayload.CODEC, (payload, player) -> ON_FLASH.accept(payload));
+        BarelyCorePayloads.playToClient(LeanPayload.TYPE, LeanPayload.CODEC, (payload, player) -> ON_LEAN.accept(payload));
+        BarelyCorePayloads.playToClient(StaminaPayload.TYPE, StaminaPayload.CODEC, (payload, player) -> ON_STAMINA.accept(payload));
         BarelyCorePayloads.playToClient(ShotPayload.TYPE, ShotPayload.CODEC, (payload, player) -> ON_SHOT.accept(payload));
         BarelyCorePayloads.playToClient(ActionPayload.TYPE, ActionPayload.CODEC, (payload, player) -> ON_ACTION.accept(payload));
         BarelyCorePayloads.playToClient(CasePayload.TYPE, CasePayload.CODEC, (payload, player) -> ON_CASE.accept(payload));
@@ -115,6 +120,7 @@ public final class OperatorsArmory {
         });
         BarelyCoreEvents.serverTick(server -> {
             Shooters.tick(server);
+            Exertion.tick(server);
             Throwers.tick(server);
             Strikers.tick(server);
             Bullets.tick();
@@ -123,12 +129,15 @@ public final class OperatorsArmory {
         BarelyCoreEvents.serverStarted(ScriptGame::server);
         BarelyCoreEvents.serverStopping(server -> {
             Shooters.clear();
+            Exertion.clear();
             Throwers.clear();
             Strikers.clear();
             Bullets.clear();
             ScriptGame.server(null);
         });
         BarelyCoreEvents.playerLeave(Shooters::leave);
+        BarelyCoreEvents.playerLeave(Exertion::leave);
+        BarelyCoreEvents.playerRespawn((player, alive) -> Exertion.respawn(player));
         BarelyCoreEvents.playerLeave(Throwers::leave);
         BarelyCoreEvents.playerLeave(Strikers::leave);
         BarelyCoreEvents.playerJoin(OperatorsArmory::firstBook);
@@ -166,6 +175,10 @@ public final class OperatorsArmory {
 
     /** Set by the client half. */
     public static Consumer<ShotPayload> ON_SHOT = shot -> {
+    };
+    public static Consumer<LeanPayload> ON_LEAN = lean -> {
+    };
+    public static Consumer<StaminaPayload> ON_STAMINA = stamina -> {
     };
     public static Consumer<FlashPayload> ON_FLASH = flash -> {
     };

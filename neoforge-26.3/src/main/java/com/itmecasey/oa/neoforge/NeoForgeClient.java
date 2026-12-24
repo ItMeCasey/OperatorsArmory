@@ -4,6 +4,7 @@ import com.itmecasey.oa.GunItem;
 import com.itmecasey.oa.ModContent;
 import com.itmecasey.oa.client.ArmorLayer;
 import com.itmecasey.oa.client.AssembledModel;
+import com.itmecasey.oa.client.Body;
 import com.itmecasey.oa.client.Cases;
 import com.itmecasey.oa.client.GrenadeHands;
 import com.itmecasey.oa.client.GunHands;
@@ -14,6 +15,7 @@ import com.itmecasey.oa.client.OaClient;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
+import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.client.renderer.state.level.PlayerRenderState;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
@@ -32,6 +34,7 @@ import net.neoforged.neoforge.client.event.EntityRenderersEvent; // core-bypass:
 import net.neoforged.neoforge.client.event.InputEvent; // core-bypass: Core has no hook for it
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent; // core-bypass: Core registers keys but not their category
 import net.neoforged.neoforge.client.event.RenderGuiLayerEvent; // core-bypass: Core has no hook for it
+import net.neoforged.neoforge.client.event.RenderPlayerEvent; // core-bypass: Core has no hook for how players are drawn
 import net.neoforged.neoforge.client.event.SubmitCustomGeometryEvent; // core-bypass: Core has no hook for drawing in the world
 import net.neoforged.neoforge.client.event.ViewportEvent; // core-bypass: Core has no hook for it
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers; // core-bypass: Core has no hook for it
@@ -95,6 +98,10 @@ final class NeoForgeClient {
             GunHands.frame();
             event.setMouseSensitivity(GunHands.sensitivity(event.getMouseSensitivity()));
         });
+        // core-bypass: Core has no hook for tilting the view
+        game.addListener(ViewportEvent.ComputeCameraAngles.class, event -> event.setRoll(event.getRoll() + Body.roll((float) event.getPartialTick())));
+        // core-bypass: Core has no hook for how players are drawn
+        game.addListener(RenderPlayerEvent.Pre.class, event -> Body.tip(event.getPoseStack(), ((AvatarRenderState) event.getRenderState()).id, event.getPartialTick()));
         // core-bypass: Core has no hooks for zoom
         game.addListener(ViewportEvent.ComputeFov.class, event -> event.setFOV(GunHands.fov(event.getFOV(), event.getPartialTick())));
         // core-bypass: Core has no hooks for zoom

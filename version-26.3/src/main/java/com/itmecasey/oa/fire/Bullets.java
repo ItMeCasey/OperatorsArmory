@@ -226,6 +226,11 @@ public final class Bullets {
 
     /** The point of the bullet's way that is nearest to the middle of the body, from its feet. */
     private static Vec3 middle(LivingEntity body, Vec3 hit, Vec3 going) {
+        double lean = lean(body);
+        if (lean != 0) {
+            // as if the body stood straight
+            hit = hit.subtract(Stances.right((Player) body).scale(lean * (hit.y - body.getY() > body.getBbHeight() / 2 ? .8 : .25)));
+        }
         double flat = going.x * going.x + going.z * going.z;
         double on = flat < 1e-9 ? 0 : Math.clamp(((body.getX() - hit.x) * going.x + (body.getZ() - hit.z) * going.z) / flat, 0, body.getBbWidth() / Math.sqrt(flat));
         return hit.add(going.scale(on)).subtract(body.position());
@@ -338,13 +343,33 @@ public final class Bullets {
         double nearest = Double.MAX_VALUE;
         for (Entity entity : b.level.getEntities(b.owner, new AABB(b.at, end).inflate(1), e -> canHit(b, e))) {
             AABB box = entity.getBoundingBox().inflate(entity.getPickRadius());
-            Vec3 at = box.contains(b.at) ? b.at : box.clip(b.at, end).orElse(null);
+            double lean = lean(entity);
+            Vec3 at;
+            if (lean == 0) {
+                at = inside(box, b.at, end);
+            } else {
+                // legs stay, and the rest goes to the side
+                Vec3 side = Stances.right((Player) entity).scale(lean);
+                double half = box.minY + box.getYsize() / 2;
+                Vec3 low = inside(new AABB(box.minX, box.minY, box.minZ, box.maxX, half, box.maxZ).move(side.scale(.25)), b.at, end);
+                Vec3 high = inside(new AABB(box.minX, half, box.minZ, box.maxX, box.maxY, box.maxZ).move(side.scale(.8)), b.at, end);
+                at = low == null || high != null && high.distanceToSqr(b.at) < low.distanceToSqr(b.at) ? high : low;
+            }
             if (at != null && at.distanceToSqr(b.at) < nearest) {
                 nearest = at.distanceToSqr(b.at);
                 found = new EntityHitResult(entity, at);
             }
         }
         return found;
+    }
+
+    private static @Nullable Vec3 inside(AABB box, Vec3 from, Vec3 to) {
+        return box.contains(from) ? from : box.clip(from, to).orElse(null);
+    }
+
+    /** How far to the right the head of somebody who leans is. */
+    private static double lean(Entity entity) {
+        return entity instanceof ServerPlayer player ? Shooters.shift(player) : 0;
     }
 
     private static void land(Bullet b, BlockHitResult hit) {

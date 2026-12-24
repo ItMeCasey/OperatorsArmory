@@ -51,6 +51,10 @@ public final class GunHands {
     private static final float PLAIN_ZOOM = 1.2F;
     /** The share of a shot's climb that comes back down by itself. */
     private static final float RETURNS = .45F;
+    /** How long the rounds left are shown after a look at them, in ticks. */
+    private static final int COUNTED = 70;
+    /** Degrees that arms with nothing left in them wander. */
+    private static final double WANDER = .9;
 
     private static boolean firing;
     private static boolean clicked;
@@ -77,13 +81,19 @@ public final class GunHands {
     /** How far the gun is tipped over to put loose rounds in. It stays there from one round to the next. */
     private static float tipped;
     private static float tippedBefore;
+    /** Ticks the rounds left are still shown. */
+    private static int counted;
+    private static int countedSlot;
+    private static double swayX;
+    private static double swayY;
 
     private GunHands() {
     }
 
     static void reset() {
         firing = clicked = using = interacting = aimed = false;
-        sent = 0;
+        sent = counted = 0;
+        swayX = swayY = 0;
         aim = aimBefore = kick = kickBefore = up = side = down = tipped = tippedBefore = 0;
         doing = Doing.NOTHING;
     }
@@ -132,6 +142,16 @@ public final class GunHands {
                 || state.getBlock() instanceof FenceGateBlock || state.getBlock() instanceof ButtonBlock || state.getBlock() instanceof LeverBlock || state.getBlock() instanceof BedBlock;
     }
 
+    static void check() {
+        act(Act.CHECK);
+    }
+
+    /** Whether the rounds left are known right now. */
+    static boolean counted() {
+        LocalPlayer player = Minecraft.getInstance().player;
+        return OaConfig.showRounds.get() || counted > 0 || player != null && player.hasInfiniteMaterials();
+    }
+
     static void act(Act act) {
         if (holding(Minecraft.getInstance().player)) {
             BarelyCorePayloads.sendToServer(new InputPayload(held(), act.ordinal()));
@@ -139,7 +159,7 @@ public final class GunHands {
     }
 
     private static int held() {
-        return sent & (InputPayload.TRIGGER | InputPayload.AIM);
+        return sent & ~InputPayload.PULLED;
     }
 
     static void tick(Minecraft minecraft) {
@@ -184,9 +204,16 @@ public final class GunHands {
             player.setSprinting(false);
         }
         if (doing != Doing.NOTHING && --doingLeft <= 0) {
+            if (doing == Doing.CHECK || doing == Doing.RELOAD || doing == Doing.LOAD) {
+                counted = COUNTED;
+                countedSlot = player.getInventory().getSelectedSlot();
+            }
             doing = Doing.NOTHING;
         }
-        int now = (active && trigger ? InputPayload.TRIGGER : 0) | (active && aiming ? InputPayload.AIM : 0);
+        counted = !holding(player) || player.getInventory().getSelectedSlot() != countedSlot ? 0 : Math.max(0, counted - 1);
+        int lean = !active || player.isSprinting() ? 0 : (OaClient.LEAN_RIGHT.isDown() ? 1 : 0) - (OaClient.LEAN_LEFT.isDown() ? 1 : 0);
+        Body.want(lean);
+        int now = (active && trigger ? InputPayload.TRIGGER : 0) | (active && aiming ? InputPayload.AIM : 0) | (lean < 0 ? InputPayload.LEFT : lean > 0 ? InputPayload.RIGHT : 0);
         if (now != sent || active && pulled) {
             sent = now;
             BarelyCorePayloads.sendToServer(new InputPayload(now | (active && pulled ? InputPayload.PULLED : 0), -1));
@@ -212,7 +239,11 @@ public final class GunHands {
         float seconds = Math.min(.1F, (now - frameAt) / 1e9F);
         frameAt = now;
         LocalPlayer player = Minecraft.getInstance().player;
-        if (player == null || up == 0 && side == 0 && down == 0) {
+        if (player == null) {
+            return;
+        }
+        wander(player, now / 1e9);
+        if (up == 0 && side == 0 && down == 0) {
             return;
         }
         float share = 1 - (float) Math.exp(-seconds * 28);
@@ -227,6 +258,19 @@ public final class GunHands {
             down = down < .002F ? 0 : down - back;
         }
         player.turn(x / .15, (back - y) / .15);
+    }
+
+    /** Tired arms do not hold the sight still. */
+    private static void wander(LocalPlayer player, double seconds) {
+        double far = holding(player) ? WANDER * Body.shake() * aim(1) : 0;
+        if (far == 0 && swayX == 0 && swayY == 0) {
+            return;
+        }
+        double x = far * (Math.sin(seconds * 1.7) + .35 * Math.sin(seconds * 4.3));
+        double y = far * (.7 * Math.sin(seconds * 2.3 + 1) + .3 * Math.sin(seconds * 5.1));
+        player.turn((x - swayX) / .15, (y - swayY) / .15);
+        swayX = x;
+        swayY = y;
     }
 
     public static float aim(float partialTick) {
@@ -371,17 +415,20 @@ public final class GunHands {
         pose.translate(-hand * .1 * in * reach, -.1 * in * reach, .1 * in * reach);
         pose.rotateDegrees(Axis.XP, 16 * in * reach);
         pose.rotateDegrees(Axis.ZP, hand * -26 * in * reach);
-        float pull = doing == Doing.RACK ? bump(p, .5F, .22F) : bump(p, .4F, .08F) + bump(p, .72F, .06F);
+        float pull = doing == Doing.CHECK ? 0 : doing == Doing.RACK ? bump(p, .5F, .22F) : bump(p, .4F, .08F) + bump(p, .72F, .06F);
         pose.translate(0, doing == Doing.RACK ? 0 : -.05 * pull, .07 * pull);
     }
 
     /** How far the magazine is out of the gun in the player's hand: 0 is in, 1 is gone. */
     static float magazineOut(ItemStack stack, float partialTick) {
         LocalPlayer player = Minecraft.getInstance().player;
-        if (doing != Doing.RELOAD && doing != Doing.MAGAZINE_OUT || player == null || player.getMainHandItem() != stack) {
+        if (doing != Doing.RELOAD && doing != Doing.MAGAZINE_OUT && doing != Doing.CHECK || player == null || player.getMainHandItem() != stack) {
             return 0;
         }
         float p = progress(partialTick);
+        if (doing == Doing.CHECK) {
+            return .45F * smooth((p - .22F) / .2F) * smooth((.85F - p) / .18F);
+        }
         return doing == Doing.MAGAZINE_OUT ? smooth((p - .4F) / .4F) : smooth((p - .2F) / .2F) * smooth((.72F - p) / .2F);
     }
 

@@ -13,9 +13,11 @@ public record InputPayload(int held, int act) implements CustomPacketPayload {
     public static final int AIM = 2;
     /** The trigger was pulled since the last message, even if it is up again. */
     public static final int PULLED = 4;
+    public static final int LEFT = 8;
+    public static final int RIGHT = 16;
 
     public enum Act {
-        RELOAD, RACK, MODE, LAMP, STRIKE
+        RELOAD, RACK, MODE, LAMP, STRIKE, CHECK
     }
 
     public static final Type<InputPayload> TYPE = new Type<>(Ids.id("input"));
