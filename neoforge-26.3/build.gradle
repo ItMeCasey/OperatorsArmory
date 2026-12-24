@@ -35,7 +35,7 @@ neoForge {
     version = neo_version
     runs {
         configureEach {
-            gameDirectory = layout.projectDirectory.dir('run')
+            gameDirectory = layout.projectDirectory.dir(System.getenv('OA_PLAY') ? 'run/play' : 'run')
         }
         client {
             client()

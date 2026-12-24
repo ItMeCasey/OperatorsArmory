@@ -1,0 +1,45 @@
+"""Opens a shooting range to play in, with BEI and Show Me What This Is. The world is built the first time and kept after that.
+
+Delete neoforge-26.3/run/play/saves to start over. With the word hidden it runs on the isolated desktop and stops once the world is ready.
+"""
+import os
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+FOLDER = ROOT / "neoforge-26.3"
+TOOLS = Path.home() / ".claude" / "tools"
+BASH = r"C:\Program Files\Git\usr\bin\bash.exe"
+
+
+def built(folder):
+    jars = [p for p in (ROOT.parent / folder / "build/libs").glob("*.jar") if not any(w in p.name for w in ("sources", "api", "dev"))]
+    return str(max(jars, key=lambda p: p.stat().st_mtime))
+
+
+jars = ";".join(built(folder) for folder in ("BEI/versions/mc26.3/neoforge", "SMWTI/versions/mc26.3/neoforge"))
+subprocess.run([sys.executable, str(TOOLS / "showcase-options.py"), str(FOLDER / "run/play")], check=True)
+gradle = [(TOOLS / "gradle-slot.sh").as_posix(), "./gradlew", "runClient", "-PdevTools", f"-PdevJars={jars}", "--no-daemon"]
+if "hidden" not in sys.argv:
+    game = subprocess.Popen([BASH, *gradle], cwd=FOLDER, env=os.environ | {"OA_PLAY": "1"})
+    subprocess.run(["powershell", "-NoProfile", "-File", str(TOOLS / "place-window.ps1"), "-Session", "Operators Armory", "-Wait", "300"], check=False)
+    sys.exit(game.wait())
+DESKTOP = "OperatorsArmoryTest"
+launcher = ["powershell", "-NoProfile", "-File", str(TOOLS / "launch-isolated.ps1"), "-Desktop", DESKTOP, "-WorkDir", str(ROOT)]
+log = Path(os.environ["LOCALAPPDATA"]) / "launch-isolated" / f"{DESKTOP}.log"
+log.unlink(missing_ok=True)
+line = " ".join(f'"{part}"' for part in [BASH, *gradle])
+subprocess.run([*launcher, "-Run", "-RunDir", str(FOLDER / "run/play"), "-Command", f'cd /d "{FOLDER}" && set "OA_PLAY=shot"&& {line}'], stdout=subprocess.DEVNULL, check=False)
+text = ""
+try:
+    end = time.time() + 400
+    while time.time() < end and "OA-PLAY ready" not in text and "BUILD FAILED" not in text:
+        time.sleep(3)
+        text = log.read_text(encoding="utf-8", errors="replace") if log.exists() else ""
+    time.sleep(15)
+finally:
+    subprocess.run([*launcher, "-Kill"], stdout=subprocess.DEVNULL, check=False)
+print("ready" if "OA-PLAY ready" in text else "NOT READY: " + str(log))
+sys.exit("OA-PLAY ready" not in text)
