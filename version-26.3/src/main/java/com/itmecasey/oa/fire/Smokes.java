@@ -48,8 +48,8 @@ public final class Smokes {
             if (ticks % PUFF == 0) {
                 Effects.play(level, "smoke_cloud", middle, Map.of("color", grenade.color(), "radius", (float) radius));
             }
-            if (ticks % 30 == 0) {
-                level.playSound(null, can.getX(), can.getY(), can.getZ(), ModContent.sound("smoke"), SoundSource.PLAYERS, ticks == 0 ? 1 : .45F, ticks == 0 ? 1 : 1.2F);
+            if (ticks % 36 == 0) {
+                level.playSound(null, can.getX(), can.getY(), can.getZ(), ModContent.sound(ticks == 0 ? "smoke" : "smoke_hiss"), SoundSource.PLAYERS, 1, 1);
             }
         }
         if (ticks == 0) {

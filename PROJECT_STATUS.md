@@ -50,7 +50,7 @@ Spend: PixelLab subscription (item pictures), ElevenLabs credits (sound takes)
 - [x] Four frags, a flashbang and smokes in seven colors: models, icons, numbers, recipes and chest loot (w:3)
 - [x] Pin, overhand and underhand throws, bounces, blast, flash and smoke, server self test passed (w:4)
 - [x] Seen in the client: slots, in the hand, both wind-ups, in the air, blast, flash and smoke (w:2)
-- [~] Grenade sounds: stand-ins from the game until Casey picks (w:1)
+- [x] Grenade sounds picked by Casey: throw and bounce keep the game's own (w:1)
 - [ ] Casey has thrown them and approved them (w:1)
 
 ## Armor
