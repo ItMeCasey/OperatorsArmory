@@ -14,7 +14,7 @@ MATERIALS = {
     "gun": ((104, 110, 124), 5, 1.25, ""), "gun2": ((60, 64, 75), 4, 1.1, ""), "dark": ((52, 54, 64), 3, .8, ""), "black": ((21, 22, 27), 2, .3, ""),
     "steel": ((154, 161, 173), 6, 1.0, ""), "poly": ((62, 63, 68), 3, 1.1, "stipple"), "poly2": ((92, 93, 99), 3, 1.0, ""), "tan": ((172, 150, 111), 5, 1.0, ""), "tan2": ((132, 112, 80), 4, .8, ""),
     "wood": ((158, 88, 42), 5, .8, "wood"), "wood2": ((120, 62, 30), 5, .5, "wood"), "brass": ((214, 172, 84), 7, 1.0, ""), "copper": ((198, 116, 78), 7, 1.0, ""),
-    "glass": ((132, 186, 208), 0, 0, "glass"), "red": ((255, 58, 40), 0, 0, ""), "lamp": ((255, 250, 228), 0, 0, ""),
+    "glass": ((132, 186, 208), 0, 0, "glass"), "lens": ((132, 186, 208), 0, 0, "lens"), "red": ((255, 58, 40), 0, 0, ""), "lamp": ((255, 250, 228), 0, 0, ""),
     "oak": ((172, 134, 82), 6, .8, "wood"), "oak2": ((134, 98, 56), 5, .7, "wood"), "frame": ((92, 96, 104), 7, 1.1, ""), "frame2": ((58, 61, 68), 5, 1.0, ""), "mat": ((46, 122, 92), 3, .5, "grid"),
     "peg": ((186, 152, 108), 4, .8, "holes"), "olive": ((98, 108, 62), 5, 1.0, ""), "olive2": ((70, 78, 44), 4, .8, ""), "handle": ((190, 52, 40), 4, .8, ""),
     "blue": ((58, 92, 186), 3, .6, ""), "red2": ((206, 62, 40), 3, .6, ""), "paper": ((222, 212, 186), 5, .4, "wood"), "lamp2": ((232, 232, 226), 3, .5, "")}
@@ -47,7 +47,7 @@ def paint(m, w, h):
         for _ in range(w * h // 170):
             lum[rng.integers(1, h - 1), rng.integers(1, w - 1)] += 20
     out = np.zeros((h, w, 4), np.uint8)
-    out[..., :3] = np.clip(np.array(base) + lum[..., None], 0, 255); out[..., 3] = 255
+    out[..., :3] = np.clip(np.array(base) + lum[..., None], 0, 255); out[..., 3] = 90 if pattern == "lens" else 255
     if pattern == "glass":  # clear, with a faint glint in two corners; the game drops anything fainter than 26
         across = np.add.outer((np.arange(h) + .5) / h, (np.arange(w) + .5) / w)
         out[..., 3] = np.where((across < .4) | (across > 1.6), 28, 0)
@@ -118,7 +118,7 @@ def render(items, V, scale, wh, center):
         for x in grown(name):
             for o, U, Vv, n, f in ((R @ o, R @ U, R @ Vv, R @ n, f) for o, U, Vv, n, f in quads(x)):
                 nn = V @ n
-                if nn[2] <= 1e-6 or x["m"] == "glass" and abs(nn[2]) < .2:
+                if nn[2] <= 1e-6 or x["m"] in ("glass", "lens") and abs(nn[2]) < .2:
                     continue
                 p, u, v = V @ (o + np.array(off) - mid), V @ U, V @ Vv
                 px, py = W / 2 + p[0] * scale, H / 2 - p[1] * scale
