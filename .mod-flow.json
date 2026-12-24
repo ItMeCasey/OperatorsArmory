@@ -7,6 +7,5 @@
   "approved": "Create it",
   "module": "neoforge-26.3",
   "core": true,
-  "tested_commit": "a203a5ac168865e590409d0ca5b4909be6a45d52",
-  "smoked_commit": "a203a5ac168865e590409d0ca5b4909be6a45d52"
+  "tested_commit": "f5931a7f56f174e79e44a8d9cd309834c1898798"
 }
