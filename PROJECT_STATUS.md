@@ -68,7 +68,7 @@ Spend: PixelLab subscription (item pictures), ElevenLabs credits (sound takes)
 - [x] Saved builds in the workbench, server self test passed (w:3)
 - [x] Paper and steel targets that show the hits, server self test passed (w:3)
 - [x] Seen in the client: leaning, bars, targets and the saved builds screen (w:2)
-- [ ] Steel target sound picked by Casey; it plays a stand-in from the game (w:1)
+- [x] Target sounds picked by Casey: two steel hits that alternate at random, fresh paper and fresh paint (w:1)
 - [ ] Casey has used them and approved them (w:1)
 
 ## Armor

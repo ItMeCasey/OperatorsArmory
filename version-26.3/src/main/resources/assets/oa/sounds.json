@@ -554,6 +554,33 @@
       }
     ]
   },
+  "target_steel": {
+    "subtitle": "subtitles.oa.target_steel",
+    "sounds": [
+      {
+        "name": "oa:target_steel"
+      },
+      {
+        "name": "oa:target_steel_2"
+      }
+    ]
+  },
+  "target_paper": {
+    "subtitle": "subtitles.oa.target_paper",
+    "sounds": [
+      {
+        "name": "oa:target_paper"
+      }
+    ]
+  },
+  "target_paint": {
+    "subtitle": "subtitles.oa.target_paint",
+    "sounds": [
+      {
+        "name": "oa:target_paint"
+      }
+    ]
+  },
   "bench_make": {
     "subtitle": "subtitles.oa.bench_make",
     "sounds": [

@@ -1,10 +1,10 @@
 package com.itmecasey.oa.range;
 
+import com.itmecasey.oa.ModContent;
 import com.itmecasey.oa.gun.Armor;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionResult;
@@ -128,7 +128,7 @@ public class TargetBlock extends Block implements EntityBlock {
         Armor.Zone zone = zone(across, up);
         boolean first = target.hit(new TargetBlockEntity.Mark((float) across, (float) up), zone, zone == null ? 0 : damage * (zone.slot() == Armor.Zone.HEAD.slot() ? head : 1), meters, level.getGameTime());
         if (steel && first) {
-            level.playSound(null, at.x, at.y, at.z, SoundEvents.BELL_BLOCK, SoundSource.BLOCKS, 2, 1.7F + level.getRandom().nextFloat() * .1F);
+            level.playSound(null, at.x, at.y, at.z, ModContent.sound("target_steel"), SoundSource.BLOCKS, 2, .97F + level.getRandom().nextFloat() * .06F);
         }
     }
 
@@ -177,7 +177,7 @@ public class TargetBlock extends Block implements EntityBlock {
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (!level.isClientSide() && level.getBlockEntity(lower(state, pos)) instanceof TargetBlockEntity target && target.clear()) {
-            level.playSound(null, pos, SoundEvents.BOOK_PAGE_TURN, SoundSource.BLOCKS, 1, 1);
+            level.playSound(null, pos, ModContent.sound(steel ? "target_paint" : "target_paper"), SoundSource.BLOCKS, 1, 1);
         }
         return InteractionResult.SUCCESS;
     }

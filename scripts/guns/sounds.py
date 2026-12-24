@@ -24,6 +24,7 @@ SOUNDS = {
     "swing": ("entity.player.attack.sweep", .6, 1.1, "Weapon swings"), "swing_heavy": ("entity.player.attack.sweep", .8, .7, "Weapon swings"), "slash": ("entity.player.attack.sweep", .5, 1.5, "Knife slashes"), "cut": ("entity.player.attack.strong", .9, 1.3, "Blade cuts"), "stab": ("entity.player.attack.crit", .9, .9, "Blade hits"),
     "chop": ("entity.player.attack.strong", 1, .8, "Blade hits"), "blunt": ("entity.player.attack.knockback", 1, .8, "Weapon strikes"), "butt": ("entity.player.attack.strong", .9, 1.1, "Gun butt strikes"),
     "pry": ("block.iron_trapdoor.open", 1, .7, "Door is pried open"), "breach": ("entity.zombie.break_wooden_door", .6, 1.1, "Door breaks"),
+    "target_steel": ("block.bell.use", 1, 1.7, "Steel target rings"), "target_paper": ("item.book.page_turn", 1, 1, "Paper target is changed"), "target_paint": ("item.book.page_turn", 1, .8, "Steel target is painted"),
     "bench_make": ("block.smithing_table.use", .8, 1.1, "Workbench used"), "clean": ("item.brush.brushing.generic", 1, 1, "Gun is cleaned")}
 # without a take of its own, a sound uses another one's
 SHARED = {"shot_iw10": "shot_ap30", "shot_m9k": "shot_m9c", "shot_iw60": "shot_iw4", "shot_suppressed": "suppressed_5_56x45", "rack": "rack_iw4",
@@ -31,10 +32,10 @@ SHARED = {"shot_iw10": "shot_ap30", "shot_m9k": "shot_m9c", "shot_iw60": "shot_i
 
 
 def index(chosen):
-    """sounds.json: the take in the mod's sounds folder where there is one, else the game's own sound."""
-    def entry(name, event, volume, pitch):
+    """sounds.json: the take in the mod's sounds folder where there is one, else the game's own sound. With name_2.ogg and so on beside it, each time one of them plays."""
+    def entries(name, event, volume, pitch):
         for take in (name, SHARED.get(name)):
             if take and (chosen / f"{take}.ogg").is_file():
-                return {"name": f"oa:{take}"}
-        return {"name": f"minecraft:{event}", "type": "event", "volume": volume, "pitch": pitch}
-    return {n: {"subtitle": f"subtitles.oa.{n}", "sounds": [entry(n, *v[:3])]} for n, v in SOUNDS.items()}
+                return [{"name": f"oa:{f}"} for f in (take, *(f"{take}_{i}" for i in range(2, 10))) if (chosen / f"{f}.ogg").is_file()]
+        return [{"name": f"minecraft:{event}", "type": "event", "volume": volume, "pitch": pitch}]
+    return {n: {"subtitle": f"subtitles.oa.{n}", "sounds": entries(n, *v[:3])} for n, v in SOUNDS.items()}
