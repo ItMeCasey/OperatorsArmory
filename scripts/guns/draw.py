@@ -5,6 +5,7 @@ import zlib
 
 import numpy as np
 
+import armor  # noqa: F401  adds its parts to PARTS
 import goods  # noqa: F401  adds its items to PARTS
 from draw_colors import SMOKES
 from parts import PARTS, assemble, turned
@@ -18,7 +19,8 @@ MATERIALS = {
     "glass": ((132, 186, 208), 0, 0, "glass"), "lens": ((132, 186, 208), 0, 0, "lens"), "red": ((255, 58, 40), 0, 0, ""), "lamp": ((255, 250, 228), 0, 0, ""),
     "oak": ((172, 134, 82), 6, .8, "wood"), "oak2": ((134, 98, 56), 5, .7, "wood"), "frame": ((92, 96, 104), 7, 1.1, ""), "frame2": ((58, 61, 68), 5, 1.0, ""), "edge": ((206, 213, 222), 4, .8, ""), "mat": ((46, 122, 92), 3, .5, "grid"),
     "peg": ((186, 152, 108), 4, .8, "holes"), "olive": ((98, 108, 62), 5, 1.0, ""), "olive2": ((70, 78, 44), 4, .8, ""), "handle": ((190, 52, 40), 4, .8, ""),
-    "blue": ((58, 92, 186), 3, .6, ""), "red2": ((206, 62, 40), 3, .6, ""), "paper": ((222, 212, 186), 5, .4, "wood"), "lamp2": ((232, 232, 226), 3, .5, "")}
+    "blue": ((58, 92, 186), 3, .6, ""), "canvas": ((142, 118, 82), 4, .9, "weave"), "canvas2": ((112, 92, 62), 4, .9, "weave"), "canvas3": ((72, 62, 46), 3, .6, "weave"), "shell": ((132, 114, 82), 5, 1.0, ""),
+    "bone": ((206, 200, 180), 4, .9, ""), "bone2": ((168, 160, 138), 4, .7, ""), "red2": ((206, 62, 40), 3, .6, ""), "paper": ((222, 212, 186), 5, .4, "wood"), "lamp2": ((232, 232, 226), 3, .5, "")}
 # the light of each laser: its lens, and the plain stripe that shows the color on the body
 LASERS = {"red": (255, 58, 40), "yellow": (255, 206, 40), "green": (58, 240, 78), "cyan": (52, 226, 255), "blue": (62, 96, 255), "purple": (186, 74, 255)}
 MATERIALS |= {f"beam_{k}": (v, 0, 0, "") for k, v in LASERS.items()} | {f"mark_{k}": (tuple(int(q * .82) for q in v), 3, .5, "") for k, v in LASERS.items()}
@@ -40,6 +42,8 @@ def paint(m, w, h):
         lum += rows if w >= h else rows.T
     if pattern == "stipple":
         lum += ((np.add.outer(np.arange(h), np.arange(w)) % 2) * 4) - 2
+    if pattern == "weave":  # over and under, two pixels each
+        lum += np.where((np.add.outer(np.arange(h) // 1, np.arange(w) // 2) % 2) == 0, 5, -5)
     if pattern == "grid":
         lum[2::8, :] += 22; lum[:, 2::8] += 22
     if pattern == "holes" and w > 12 and h > 12:
@@ -114,11 +118,12 @@ def view(yaw, pitch, roll=0):
 LIGHT = np.array([-.25, .75, .6]) / np.linalg.norm([-.25, .75, .6])
 
 
-def render(items, V, scale, wh, center):
-    """items: (part name, world offset, turn around the barrel axis). Returns an RGBA array; `center` is the world point in the middle of the image."""
+def render(items, V, scale, wh, center, only=None):
+    """items: (part name, world offset, turn around the barrel axis). Returns an RGBA array; `center` is the world point in the middle of the image.
+    only: the number of the one item to keep, without what the others hide of it."""
     W, H = wh
-    img = np.zeros((H, W, 4), np.uint8); zb = np.full((H, W), -1e9); mid = np.array(center, float)
-    for name, off, roll in items:
+    img = np.zeros((H, W, 4), np.uint8); zb = np.full((H, W), -1e9); whose = np.zeros((H, W), int); mid = np.array(center, float)
+    for i, (name, off, roll) in enumerate(items):
         R = np.array([turned(e, roll) for e in np.eye(3)]).T
         for x in grown(name):
             for o, U, Vv, n, f in ((R @ o, R @ U, R @ Vv, R @ n, f) for o, U, Vv, n, f in quads(x)):
@@ -145,7 +150,9 @@ def render(items, V, scale, wh, center):
                 c = tex[np.clip(((1 - t[k]) * h).astype(int), 0, h - 1), np.clip((s[k] * w).astype(int), 0, w - 1), :3].astype(float)
                 if x["m"] not in GLOWS:
                     c *= .66 + .48 * max(0, float(nn @ LIGHT))
-                img[y0:y1, x0:x1, :3][k] = np.clip(c, 0, 255); img[y0:y1, x0:x1, 3][k] = 255; zb[y0:y1, x0:x1][k] = z[k]
+                img[y0:y1, x0:x1, :3][k] = np.clip(c, 0, 255); img[y0:y1, x0:x1, 3][k] = 255; zb[y0:y1, x0:x1][k] = z[k]; whose[y0:y1, x0:x1][k] = i
+    if only is not None:
+        img[whose != only] = 0
     return img
 
 

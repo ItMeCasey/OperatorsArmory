@@ -16,6 +16,7 @@ import com.itmecasey.oa.fire.InputPayload;
 import com.itmecasey.oa.gun.GunBuild;
 import com.itmecasey.oa.gun.GunParts;
 import com.itmecasey.oa.gun.GunState;
+import com.itmecasey.oa.item.ArmorItem;
 import com.itmecasey.oa.item.Rounds;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.itmecasey.oa.gun.PartTree;
@@ -190,7 +191,9 @@ public final class Tour {
         }
         if (only.equals("melee")) {
             meleePlan();
-            return;
+        }
+        if (only.equals("armor")) {
+            armorPlan();
         }
         if (only.equals("grenades")) {
             grenadesPlan();
@@ -652,6 +655,88 @@ public final class Tour {
     }
 
     /** Grenades in slots, in the hand with the pin in and out, in the air, and what each does. */
+    /** Somebody in armor in front of the player, turned by {@code turn} from facing them. */
+    private static void model(double x, double z, float turn, boolean crouch, ItemStack hand, ItemStack... armor) {
+        onServer(player -> {
+            var body = net.minecraft.world.entity.EntityTypes.MANNEQUIN.create(player.level(), net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+            body.snapTo(x, g, z, 180 + turn, 0);
+            body.setYBodyRot(180 + turn);
+            body.setYHeadRot(180 + turn);
+            body.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, hand);
+            for (ItemStack piece : armor) {
+                body.setItemSlot(piece.get(net.minecraft.core.component.DataComponents.EQUIPPABLE).slot(), piece);
+            }
+            if (crouch) {
+                body.setPose(net.minecraft.world.entity.Pose.CROUCHING);
+            }
+            player.level().addFreshEntity(body);
+        });
+    }
+
+    private static ItemStack wearing(String name) {
+        return ArmorItem.stack(GunParts.armor().get(name));
+    }
+
+    private static void armorPlan() {
+        List<ItemStack> all = new ArrayList<>();
+        GunParts.armor().values().forEach(build -> all.add(ArmorItem.stack(build)));
+        ModContent.items().values().stream().filter(ArmorItem.class::isInstance).forEach(item -> all.add(new ItemStack(item)));
+        then(200, () -> onServer(player -> {
+            player.getInventory().clearContent();
+            for (int i = 0; i < all.size(); i++) {
+                player.getInventory().setItem(9 + i, all.get(i));
+            }
+            player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, wearing("ballistic_helmet"));
+            player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, wearing("plate_carrier"));
+        }));
+        then(10, () -> Minecraft.getInstance().setScreenAndShow(new InventoryScreen(Minecraft.getInstance().player)));
+        for (int s : new int[] {2, 4, 8}) {
+            then(5, () -> scale(s));
+            shot(25, "armor_slots_" + s);
+        }
+        then(1, () -> {
+            InventoryScreen open = (InventoryScreen) Minecraft.getInstance().gui.screen();
+            hover((open.width - 176) / 2 + 16, (open.height - 166) / 2 + 92);
+        });
+        shot(10, "armor_tip");
+        then(5, () -> {
+            Minecraft.getInstance().setScreenAndShow(null);
+            scale(4);
+            onServer(player -> player.getInventory().clearContent());
+            ItemStack rifle = GunItem.stack(GunParts.builds().get("iw4"));
+            float[] turns = {0, 40, 90, 140, 180};
+            for (int i = 0; i < turns.length; i++) {
+                model(3 - i * 1.25, 3.6, turns[i], false, ItemStack.EMPTY, wearing("ballistic_helmet"), wearing("plate_carrier"));
+            }
+            model(-7, 3.6, 25, false, rifle, wearing("ballistic_helmet"), wearing("plate_carrier"));
+            model(-8.5, 3.6, 25, true, rifle, wearing("ballistic_helmet"), wearing("plate_carrier"));
+            model(-10, 3.6, 205, true, rifle, wearing("ballistic_helmet"), wearing("plate_carrier"));
+            String[] plates = {"plate_steel", "plate_poly", "plate_ceramic", "plate_ceramic_heavy"};
+            for (int i = 0; i < 4; i++) {
+                PartTree build = new PartTree("oa:plate_carrier", java.util.Map.of("front", new PartTree("oa:" + plates[i])));
+                model(10.5 - i * 1.2, 3.6, 25, false, ItemStack.EMPTY, ArmorItem.stack(build));
+            }
+        });
+        String[][] looks = {{"worn", "0.5", "0.2"}, {"close", "2.4", "1.6"}, {"back", "-1.6", "1.6"}, {"gun", "-8.5", "0.8"}, {"plates", "8.7", "1.0"}};
+        for (String[] look : looks) {
+            then(15, () -> command("tp @s " + look[1] + " " + (g - .2) + " " + look[2] + " 0 3"));
+            shot(20, "armor_" + look[0]);
+        }
+        then(5, () -> {
+            command("tp @s 0.5 " + g + " -2.5 200 0");
+            Minecraft.getInstance().options.setCameraType(CameraType.THIRD_PERSON_FRONT);
+        });
+        then(1, () -> onServer(player -> {
+            player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, wearing("ballistic_helmet"));
+            player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, wearing("plate_carrier"));
+        }));
+        shot(20, "armor_player");
+        then(1, () -> onServer(player -> player.getInventory().setItem(player.getInventory().getSelectedSlot(), GunItem.stack(GunParts.builds().get("iw4")))));
+        shot(20, "armor_player_gun");
+        then(5, () -> Minecraft.getInstance().options.setCameraType(CameraType.FIRST_PERSON));
+        shot(20, "armor_first");
+    }
+
     private static void grenadesPlan() {
         List<String> names = com.itmecasey.oa.gun.Grenade.builtIn().keySet().stream().map(id -> id.substring(3)).toList();
         then(200, () -> {

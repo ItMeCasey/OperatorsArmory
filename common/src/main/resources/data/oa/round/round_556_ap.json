@@ -3,6 +3,7 @@
   "damage": 7,
   "speed": 880,
   "penetration": 0.8,
+  "pierce": 4,
   "drag": 0.001,
   "velocity": 1.05,
   "recoil": 1.08,

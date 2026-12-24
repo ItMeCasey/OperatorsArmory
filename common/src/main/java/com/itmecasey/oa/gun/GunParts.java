@@ -10,6 +10,7 @@ import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.EnumSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -23,8 +24,9 @@ public final class GunParts {
     /** The parts in the mod's own files; the items are made from these. */
     private static final Map<String, GunPart> BUILT_IN = new LinkedHashMap<>();
     private static volatile Map<String, GunPart> PARTS;
-    private static final GunPart.Socket NOWHERE = new GunPart.Socket(0, 0, 0, "", false, false, null);
+    private static final GunPart.Socket NOWHERE = new GunPart.Socket(0, 0, 0, "", false, false, null, Set.of());
     private static final Map<String, PartTree> BUILDS = new LinkedHashMap<>();
+    private static final Map<String, PartTree> ARMOR = new LinkedHashMap<>();
     /** A bolt-on rail takes what its own side of the gun allows. */
     private static final String SECTION = "rail";
     private static final Map<Integer, String> ON_SECTION = Map.of(90, "rail_side", 180, "rail_under", 270, "rail_side");
@@ -48,7 +50,9 @@ public final class GunParts {
         }
         KNOWN.putAll(BUILT_IN);
         PARTS = Collections.unmodifiableMap(BUILT_IN);
-        read("gun_builds").getAsJsonObject("builds").entrySet().forEach(e -> BUILDS.put(e.getKey(), tree(e.getValue().getAsJsonObject())));
+        JsonObject builds = read("gun_builds");
+        builds.getAsJsonObject("builds").entrySet().forEach(e -> BUILDS.put(e.getKey(), tree(e.getValue().getAsJsonObject())));
+        builds.getAsJsonObject("armor").entrySet().forEach(e -> ARMOR.put(e.getKey(), tree(e.getValue().getAsJsonObject())));
     }
 
     private GunParts() {
@@ -99,6 +103,11 @@ public final class GunParts {
 
     public static Map<String, PartTree> builds() {
         return Collections.unmodifiableMap(BUILDS);
+    }
+
+    /** Complete pieces of armor. */
+    public static Map<String, PartTree> armor() {
+        return Collections.unmodifiableMap(ARMOR);
     }
 
     /** The vanilla chests that can hold something from this mod. */
@@ -233,7 +242,23 @@ public final class GunParts {
                 Collections.unmodifiableMap(stats), json.has("caliber") ? json.get("caliber").getAsString() : "", json.has("capacity") ? capacity(json.get("capacity").getAsInt()) : 0,
                 List.copyOf(strings(json, "modes")), json.has("sight") ? sight(json.getAsJsonObject("sight")) : null, json.has("view") ? view(json.getAsJsonObject("view")) : null,
                 json.has("beam") ? beam(json.getAsJsonObject("beam")) : null,
+                json.has("worn") ? GunPart.Slot.valueOf(json.get("worn").getAsString().toUpperCase(Locale.ROOT)) : null, json.has("guard") ? guard(json.getAsJsonObject("guard")) : null,
                 Set.copyOf(strings(json, "tags")));
+    }
+
+    private static GunPart.Guard guard(JsonObject json) {
+        int level = json.get("level").getAsInt();
+        float durability = json.get("durability").getAsFloat();
+        if (level < 0 || level > 100 || !(durability > 0)) {
+            throw new IllegalArgumentException("guard needs a level from 0 to 100 and a durability above 0");
+        }
+        return new GunPart.Guard(level, zones(json, "zones"), durability);
+    }
+
+    private static Set<Armor.Zone> zones(JsonObject json, String name) {
+        Set<Armor.Zone> zones = EnumSet.noneOf(Armor.Zone.class);
+        strings(json, name).forEach(zone -> zones.add(Armor.Zone.valueOf(zone.toUpperCase(Locale.ROOT))));
+        return Collections.unmodifiableSet(zones);
     }
 
     private static int capacity(int rounds) {
@@ -281,7 +306,7 @@ public final class GunParts {
     private static GunPart.Socket socket(JsonObject json) {
         var at = json.getAsJsonArray("at");
         return new GunPart.Socket(at.get(0).getAsFloat(), at.get(1).getAsFloat(), at.get(2).getAsFloat(), json.get("accepts").getAsString(), flag(json, "required"),
-                flag(json, "field_strip"), json.has("faces") ? face(json) : null);
+                flag(json, "field_strip"), json.has("faces") ? face(json) : null, zones(json, "covers"));
     }
 
     private static GunPart.Face face(JsonObject json) {

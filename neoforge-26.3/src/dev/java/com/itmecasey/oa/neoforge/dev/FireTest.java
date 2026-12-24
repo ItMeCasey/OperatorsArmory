@@ -25,6 +25,7 @@ import com.itmecasey.oa.gun.Melee;
 import com.itmecasey.oa.gun.PartTree;
 import com.itmecasey.oa.gun.Round;
 import com.itmecasey.oa.OaConfig;
+import com.itmecasey.oa.item.ArmorItem;
 import com.itmecasey.oa.item.Magazines;
 import com.itmecasey.oa.item.Rounds;
 import com.itmecasey.oa.recipe.GunsmithingRecipe;
@@ -50,7 +51,9 @@ import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.decoration.Mannequin;
 import net.minecraft.world.inventory.ClickAction;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -150,6 +153,7 @@ final class FireTest {
                 && Round.of("oa:round_9_fmj").drag() < .1);
         loading();
         shooting();
+        armor();
         reloading();
         check.accept("the script heard the reload", !SCRIPTS || Round.of("oa:round_9_jhp").damage() == 51);
         actions();
@@ -211,6 +215,64 @@ final class FireTest {
         }
         check.accept("holding use loads from the inventory", Rounds.in(player.getMainHandItem()).size() == 13 && player.getInventory().getItem(5).isEmpty() && !player.isUsingItem());
         player.stopUsingItem();
+    }
+
+    /** Half hearts lost to one round of 5.56 at the place this high on the body, from 12 blocks in front of it or behind. */
+    private float took(LivingEntity body, String round, double height, boolean behind) {
+        body.setHealth(20);
+        body.setYBodyRot(behind ? 0 : 180);
+        look(body.position().add(0, height, 0));
+        GunItem.setState(gun(), GunItem.state(gun()).withChamber(round));
+        press(0, -1);
+        ticks(20);
+        press(InputPayload.AIM | InputPayload.PULLED, -1);
+        ticks(3);
+        return 20 - body.getHealth();
+    }
+
+    private void armor() {
+        hold("iw4");
+        Mannequin body = EntityTypes.MANNEQUIN.create(level, EntitySpawnReason.COMMAND);
+        body.setNoGravity(true);
+        body.setPos(player.getX(), player.getY(), player.getZ() + 12);
+        level.addFreshEntity(body);
+        String ap = "oa:round_556_ap";
+        float bare = took(body, FMJ, 1.1, false);
+        body.setItemSlot(EquipmentSlot.CHEST, ArmorItem.stack(GunParts.armor().get("plate_carrier")));
+        body.tick();
+        check.accept("a plate carrier gives armor points: " + body.getArmorValue(), body.getArmorValue() == 5);
+        float stopped = took(body, FMJ, 1.1, false);
+        check.accept("a plate stops FMJ: " + bare + " " + stopped, bare > 5 && stopped > 0 && Math.abs(stopped / bare - .15) < .03);
+        float back = took(body, FMJ, 1.1, true);
+        check.accept("the back plate does too: " + back, Math.abs(back - stopped) < .1);
+        ItemStack worn = body.getItemBySlot(EquipmentSlot.CHEST);
+        check.accept("each plate wears by itself: " + ArmorItem.wear(worn, List.of("front")) + " " + ArmorItem.wear(worn, List.of("back")),
+                ArmorItem.wear(worn, List.of("front")) > 0 && ArmorItem.wear(worn, List.of("back")) > 0 && ArmorItem.wear(worn, List.of()) == 0);
+        float legs = took(body, FMJ, .5, false);
+        check.accept("legs under a plate carrier are bare: " + legs, Math.abs(legs - bare) < .5);
+        ItemStack open = ArmorItem.stack(GunBuild.unmount(GunParts.armor().get("plate_carrier"), List.of("back")).gun());
+        body.setItemSlot(EquipmentSlot.CHEST, open);
+        float hole = took(body, FMJ, 1.1, true);
+        check.accept("without a back plate the back is bare: " + hole, Math.abs(hole - bare) < .5);
+        ItemStack old = ArmorItem.stack(GunParts.armor().get("plate_carrier"));
+        ArmorItem.wearDown(old, List.of("front"), .8);
+        body.setItemSlot(EquipmentSlot.CHEST, old);
+        float through = took(body, FMJ, 1.1, false);
+        check.accept("a worn out plate lets FMJ through: " + through, through > stopped * 3 && through < bare);
+        GunBuild.Change off = GunBuild.unmount(GunItem.tree(old), List.of("front"));
+        ItemStack plate = Magazines.apply(old, off, ItemStack.EMPTY, List.of("front")).removed().getFirst();
+        check.accept("a plate that comes out keeps its wear: " + ArmorItem.wear(plate, List.of()), Math.abs(ArmorItem.wear(plate, List.of()) - .8F) < .001F);
+        body.setItemSlot(EquipmentSlot.HEAD, ArmorItem.stack(GunParts.armor().get("ballistic_helmet")));
+        GunItem.setState(gun(), GunItem.state(gun()).withChamber(ap));
+        float helmet = took(body, FMJ, 1.6, true);
+        float face = took(body, "oa:round_556_subsonic", 1.6, false);
+        float nape = took(body, "oa:round_556_subsonic", 1.6, true);
+        check.accept("a helmet covers the head and not the face: " + helmet + " " + nape + " " + face, helmet < bare * 2 && nape < face * .3);
+        Mob zombie = target(EntityTypes.ZOMBIE, 4);
+        check.accept("monsters cannot wear it", !zombie.isEquippableInSlot(worn, EquipmentSlot.CHEST) && body.isEquippableInSlot(worn, EquipmentSlot.CHEST));
+        zombie.discard();
+        body.discard();
+        hold("iw4");
     }
 
     private void shooting() {

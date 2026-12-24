@@ -60,6 +60,17 @@ Spend: PixelLab subscription (item pictures), ElevenLabs credits (sound takes)
 - [~] Melee sounds: stand-ins from the game until Casey picks (w:1)
 - [ ] Casey has used them and approved them (w:1)
 
+## Armor
+- [x] Plan written with Casey in ARMOR.md (w:1)
+- [x] Armor levels, body zones, wear and a piercing number for every round, unit and server self tests passed (w:4)
+- [x] Plate carrier, four plates and ballistic helmet: models, icons, worn model, seen in the client (w:4)
+- [ ] Casey likes the look of the first pieces (w:1)
+- [~] Workbench, worn gear screen, recipes, loot and weight: recipes and loot made, the workbench does not take armor yet (w:4)
+- [ ] Soft vest, assault vest, bump and heavy helmets, trousers and boots (w:4)
+- [ ] Protection add-ons, pouches and helmet electronics (w:5)
+- [ ] Guide pages, recipe viewers, in-world info, ModJS and KubeJS events (w:3)
+- [ ] Armor sounds picked by Casey (w:1)
+
 ## Branding and listing
 - [ ] Icon picked, banners, description and listing (w:2)
 - [ ] CurseForge project created and id recorded (w:1)

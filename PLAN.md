@@ -130,6 +130,9 @@ enchantments and tool use work as usual. Holding the use button winds up, and le
 A stun makes monsters lose their target and slows players. The same one cannot be stunned again for three seconds after it. Blocks are in the tags
 `oa:pried_open` and `oa:breached`. The Gun Butt Strike key (G) hits with the held gun: little damage, pushes back, stuns briefly, and stops a reload.
 
+## Armor
+The plan is in `ARMOR.md`.
+
 ## Later
 - The rest of the parts library from the pack.
 - Worn surplus parts.

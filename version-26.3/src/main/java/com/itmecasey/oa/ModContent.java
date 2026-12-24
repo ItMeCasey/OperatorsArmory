@@ -12,6 +12,7 @@ import com.itmecasey.oa.gun.PartTree;
 import com.itmecasey.oa.gun.Round;
 import com.itmecasey.oa.guide.GuideBookItem;
 import com.itmecasey.oa.item.AmmoBoxItem;
+import com.itmecasey.oa.item.ArmorItem;
 import com.itmecasey.oa.item.GrenadeItem;
 import com.itmecasey.oa.item.HolderItem;
 import com.itmecasey.oa.item.MeleeItem;
@@ -93,6 +94,10 @@ public final class ModContent {
     public static final DataComponentType<GunState> STATE = DataComponentType.<GunState>builder()
             .persistent(STATE_CODEC).networkSynchronized(ByteBufCodecs.fromCodec(STATE_CODEC)).ignoreSwapAnimation().build();
 
+    /** How worn an armor part is, from 0 to 1. For a mounted part it is in {@link #MARKS}. */
+    public static final DataComponentType<Float> WEAR = DataComponentType.<Float>builder()
+            .persistent(Codec.floatRange(0, 1)).networkSynchronized(ByteBufCodecs.FLOAT).ignoreSwapAnimation().build();
+
     /** On a grenade whose pin is out. True when it is thrown from below. */
     public static final DataComponentType<Boolean> PULLED = DataComponentType.<Boolean>builder()
             .persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL).ignoreSwapAnimation().build();
@@ -136,7 +141,7 @@ public final class ModContent {
         ITEMS.put("guide_book", new GuideBookItem(properties("guide_book").stacksTo(1)));
         GunParts.builtIn().values().forEach(part -> {
             String name = part.id().substring(part.id().indexOf(':') + 1);
-            ITEMS.put(name, part.isRoot() ? new GunItem(properties(name).stacksTo(1)) : part.capacity() > 0 ? new HolderItem(properties(name).stacksTo(1)) : new Item(properties(name).stacksTo(16)));
+            ITEMS.put(name, part.isRoot() ? new GunItem(properties(name).stacksTo(1)) : ArmorItem.is(part) ? new ArmorItem(ArmorItem.properties(properties(name), part)) : part.capacity() > 0 ? new HolderItem(properties(name).stacksTo(1)) : new Item(properties(name).stacksTo(16)));
         });
         for (String round : Round.builtIn().keySet()) {
             String name = round.substring(round.indexOf(':') + 1);

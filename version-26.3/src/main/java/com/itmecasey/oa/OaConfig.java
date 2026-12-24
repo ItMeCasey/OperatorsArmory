@@ -34,7 +34,7 @@ public final class OaConfig {
         drag = b.comment("Bullets lose speed and damage as they fly.").define("bulletDrag", true);
         recoil = b.comment("How far shots move the view, as a factor.").define("recoil", 1.0, 0.0, 10.0);
         heat = b.comment("Guns get hot. A hot gun is less accurate and can jam.").define("heat", true);
-        wear = b.comment("Guns wear out as they are fired.").define("wear", true);
+        wear = b.comment("Guns wear out as they are fired, and armor as it is hit.").define("wear", true);
         jams = b.comment("Worn and hot guns can jam.").define("jams", true);
         weight = b.comment("Heavy guns slow whoever holds them.").define("weight", true);
         noise = b.comment("How far monsters hear a shot or a grenade, as a factor. 0 turns it off.").define("noise", 1.0, 0.0, 10.0);

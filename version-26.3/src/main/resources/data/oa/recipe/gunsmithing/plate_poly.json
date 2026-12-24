@@ -1,0 +1,20 @@
+{
+  "type": "oa:gunsmithing",
+  "ingredients": [
+    {
+      "item": "minecraft:slime_ball",
+      "count": 3
+    },
+    {
+      "item": "minecraft:string",
+      "count": 8
+    },
+    {
+      "item": "#minecraft:wool",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "oa:plate_poly"
+  }
+}

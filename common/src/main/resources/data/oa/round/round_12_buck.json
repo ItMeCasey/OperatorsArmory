@@ -3,6 +3,7 @@
   "damage": 3.4,
   "speed": 400,
   "penetration": 0.18,
+  "pierce": 2,
   "drag": 0.006,
   "pellets": 9,
   "spread": 130

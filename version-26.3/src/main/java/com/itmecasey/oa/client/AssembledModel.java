@@ -203,17 +203,23 @@ public final class AssembledModel implements ItemModel {
         return List.copyOf(out);
     }
 
-    private static void icon(Icon icon, PartTree tree, int roll, int x, int y, List<Layer> out) {
+    private void icon(Icon icon, PartTree tree, int roll, int x, int y, List<Layer> out) {
+        icon(icon, tree, turned(tree.part(), roll), roll, x, y, out);
+    }
+
+    /** {@code sprite} is the part's own name, or for armor its place on the part it sits in: only what is seen of it there is on the sheet. */
+    private void icon(Icon icon, PartTree tree, String sprite, int roll, int x, int y, List<Layer> out) {
         String name = turned(tree.part(), roll);
         float px = icon.sheet().px();
-        for (Mesh mesh : icon.sprites().getOrDefault(name, List.of())) {
+        for (Mesh mesh : icon.sprites().getOrDefault(sprite, List.of())) {
             out.add(new Layer(mesh, new Matrix4f().translation(x / px - .5F, .5F - y / px, 0), Motion.NONE, new Vector3f()));
         }
         tree.parts().forEach((socket, child) -> {
             List<Integer> step = icon.sheet().sockets().getOrDefault(name, Map.of()).get(socket);
             if (step != null && GunParts.fits(child.part(), tree.part(), socket, roll)) {
                 List<Integer> nudge = icon.sheet().nudges().getOrDefault(name + "/" + socket + "/" + child.part(), List.of(0, 0));
-                icon(icon, child, GunParts.roll(tree.part(), roll, socket, child.part()), x + step.get(0) + nudge.get(0), y + step.get(1) + nudge.get(1), out);
+                int turn = GunParts.roll(tree.part(), roll, socket, child.part());
+                icon(icon, child, GunParts.known(root).worn() != null ? name + "/" + socket + "/" + child.part() : turned(child.part(), turn), turn, x + step.get(0) + nudge.get(0), y + step.get(1) + nudge.get(1), out);
             }
         });
     }

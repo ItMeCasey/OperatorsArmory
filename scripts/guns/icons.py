@@ -14,13 +14,17 @@ from parts import FACE, PARTS, SAMPLES, assemble, socket, spin, turned
 
 SIZES = (32, 48, 64, 80, 96, 128)
 VIEW = view(0, 0, 45)  # guns: from the side, on the diagonal
-LOOSE = view(-45, 30)  # a part on its own: at the angle of a block item
+LOOSE = view(-45, 30)  # a part on its own and armor: at the angle of a block item
 OUTLINE = (17, 17, 22, 255)
 # back to front
 ORDER = ["g12_side", "far laser", "far weapon_light", "far section", "g12_barrel", "m9k_barrel", "iw10_barrel", "iw60_barrel", "ap30_barrel", "shotgun_muzzle", "g12_tube", "iw4_barrel", "zk47_barrel", "m9c_barrel", "r6_barrel", "iw4_mag", "m9k_mag", "iw10_mag", "iw60_box", "ap30_mag", "zk47_mag", "m9c_mag", "iw4_gas", "iw4_tube", "iw4_handle", "muzzle", "zk47_gas_tube", "root", "r6_cylinder", "r6_grip", "g12_top", "ap30_chassis", "ap30_bolt", "ap30_stock", "g12_stock", "m9k_stock", "iw4_grip", "zk47_grip", "iw4_upper", "iw10_upper", "iw60_cover", "m9c_slide", "zk47_cover",
          "iw4_stock", "zk47_stock", "iw4_handguard", "zk47_handguard", "g12_pump", "m9k_handguard", "iw10_handguard", "iw60_handguard", "section", "foregrip", "weapon_light", "pistol_light", "scope", "holo_sight", "micro_dot", "rear_sight", "front_sight", "laser",
-         "near section", "near weapon_light", "near laser", "item"]
+         "near section", "near weapon_light", "near laser", "plate", "item"]
 _sprites, _nudge = {}, {}
+
+
+def look(name):
+    return LOOSE if "armor" in PARTS[name] else VIEW
 
 
 def order(name, roll=0):
@@ -70,35 +74,55 @@ def joined(m, cov):
 
 def sprite(name, sc, roll=0, alone=False):
     """One part at sc pixels per unit: pixels and the pixel its origin is on. Thin parts are kept at least one pixel wide."""
-    key, V = (name, round(sc, 5), roll, alone), LOOSE if alone else VIEW
+    key, V = (name, round(sc, 5), roll, alone), LOOSE if alone else look(name)
     if key not in _sprites:
         k = max(3, min(8, round(12 / sc)))
         n = 2 * int(np.ceil(np.abs((corners_at(name, roll) @ V.T)[:, :2]).max() * sc) + 3)
-        a = render([(name, (0, 0, 0), roll)], V, sc * k, (n * k, n * k), (0, 0, 0)).astype(float).reshape(n, k, n, k, 4)
-        on = a[..., 3] > 0
-        cov, cnt = on.mean((1, 3)), np.maximum(on.sum((1, 3)), 1)
-        col = (a[..., :3] * on[..., None]).sum((1, 3)) / cnt[..., None]
-        fill = cov >= .34
-        p = np.pad(cov, 1)
-        c = p[1:-1, 1:-1]
-        peak = (c >= np.where(dilate(fill), .2, .12)) & ~fill & ((c >= np.maximum(p[:-2, 1:-1], p[2:, 1:-1])) | (c >= np.maximum(p[1:-1, :-2], p[1:-1, 2:])))
-        out = np.zeros((n, n, 4), np.uint8)
-        out[..., :3] = np.clip(col * 1.22 + 6, 0, 255); out[..., 3] = joined(fill | peak, cov) * 255
-        ys, xs = np.where(out[..., 3])
-        y0, x0 = ys.min(), xs.min()
-        _sprites[key] = out[y0:ys.max() + 1, x0:xs.max() + 1], (n // 2 - int(x0), n // 2 - int(y0))
+        _sprites[key] = pixels(render([(name, (0, 0, 0), roll)], V, sc * k, (n * k, n * k), (0, 0, 0)), n, k)
     return _sprites[key]
+
+
+def pixels(a, n, k, whole=True):
+    """An image of n x n pixels from one drawn k times as large, cut to what is in it, and the pixel its middle is on."""
+    a = a.astype(float).reshape(n, k, n, k, 4)
+    on = a[..., 3] > 0
+    cov, cnt = on.mean((1, 3)), np.maximum(on.sum((1, 3)), 1)
+    col = (a[..., :3] * on[..., None]).sum((1, 3)) / cnt[..., None]
+    fill = cov >= .34
+    p = np.pad(cov, 1)
+    c = p[1:-1, 1:-1]
+    peak = (c >= np.where(dilate(fill), .2, .12)) & ~fill & ((c >= np.maximum(p[:-2, 1:-1], p[2:, 1:-1])) | (c >= np.maximum(p[1:-1, :-2], p[1:-1, 2:])))
+    out = np.zeros((n, n, 4), np.uint8)
+    out[..., :3] = np.clip(col * 1.22 + 6, 0, 255); out[..., 3] = (joined(fill | peak, cov) if whole else fill) * 255
+    ys, xs = np.where(out[..., 3])
+    if not len(ys):
+        return None
+    y0, x0 = ys.min(), xs.min()
+    return out[y0:ys.max() + 1, x0:xs.max() + 1], (n // 2 - int(x0), n // 2 - int(y0))
+
+
+def seen(parent, key, child, sc):
+    """What the armor part it is mounted on leaves to see of a part, and the pixel its origin is on. None when it is hidden."""
+    at, k = socket(parent, key)[0], max(3, min(8, round(12 / sc)))
+    if (parent, key, child, sc) not in _sprites:
+        n = 2 * int(np.ceil(max(np.abs((corners_at(q, 0) @ LOOSE.T)[:, :2] + (LOOSE @ np.array(p, float))[:2]).max() for q, p in ((parent, (0, 0, 0)), (child, at))) * sc) + 3)
+        found = pixels(render([(parent, (0, 0, 0), 0), (child, at, 0)], LOOSE, sc * k, (n * k, n * k), (0, 0, 0), 1), n, k, False)
+        d = step(parent, key, sc)
+        _sprites[parent, key, child, sc] = found and (found[0], (found[1][0] + d[0], found[1][1] + d[1]))
+    return _sprites[parent, key, child, sc]
 
 
 @cache
 def step(parent, key, sc, roll=0):
     """Whole pixels from the parent's origin to the socket."""
-    p = VIEW @ np.array(turned(socket(parent, key)[0], roll), float)
+    p = look(parent) @ np.array(turned(socket(parent, key)[0], roll), float)
     return int(np.floor(p[0] * sc + .5)), int(np.floor(-p[1] * sc + .5))
 
 
 def nudge(parent, socket, child, sc, roll=0):
     """Sprites round to pixels on their own, so parts that touch in 3D can land a pixel apart. The smallest move that makes them touch."""
+    if "armor" in PARTS[parent]:
+        return 0, 0
     key = (parent, socket, child, round(sc, 5), roll)
     if key not in _nudge:
         (ps, po), (cs, co), d = sprite(parent, sc, roll), sprite(child, sc, (roll + spin(parent, socket, child)) % 360), step(parent, socket, sc, roll)
@@ -137,7 +161,7 @@ def extent(trees, sc):
 def fit(trees, px):
     """One zoom and one root pixel for a gun, so that every build of it fits the slot with its outline and a swap never moves the rest."""
     spots = {(r[0], tuple(r[2]), r[5]) for t in trees for r in assemble(t)}
-    p = np.concatenate([(corners_at(n, roll) + np.array(at)) @ VIEW.T for n, at, roll in spots])[:, :2]
+    p = np.concatenate([(corners_at(n, roll) + np.array(at)) @ look(n).T for n, at, roll in spots])[:, :2]
     sc = (px - 2) / (p.max(0) - p.min(0)).max()
     while True:
         lo, hi = extent(trees, sc)
@@ -158,10 +182,21 @@ def fit_alone(name, px):
         sc *= (px - 2) / (size.max() + .5)
 
 
+def inside(t, sc, at):
+    """What is seen of the parts mounted on a piece of armor: pixels, the pixel of the origin in them, and where that goes."""
+    out = []
+    for k, sub in t[1].items():
+        d = step(t[0], k, sc); there = (at[0] + d[0], at[1] + d[1])
+        out += ([(*s, there)] if (s := seen(t[0], k, sub[0], sc)) else []) + inside(sub, sc, there)
+    return out
+
+
 def icon(t, sc, root, px):
     m, img = np.zeros((px, px), bool), np.zeros((px, px, 4), np.uint8)
-    for n, (x, y), roll in sorted(place(t, sc, root), key=lambda r: order(r[0], r[2])):
-        s, o = sprite(n, sc, roll)
+    rows = [(*sprite(n, sc, roll), at) for n, at, roll in sorted(place(t, sc, root), key=lambda r: order(r[0], r[2]))]
+    if "armor" in PARTS[t[0]]:
+        rows = [(*sprite(t[0], sc), root)] + inside(t, sc, root)
+    for s, o, (x, y) in rows:
         k = s[..., 3] > 0
         y0, x0 = y - o[1], x - o[0]
         img[y0:y0 + s.shape[0], x0:x0 + s.shape[1]][k] = s[k]; m[y0:y0 + s.shape[0], x0:x0 + s.shape[1]] |= k
@@ -207,10 +242,11 @@ if __name__ == "__main__":  # python icons.py px [out.png [gun ...]]
         print(f"{px} px {gun}: {count} icons at {sc:.2f} px per unit, {bad[gun]} with a loose piece", flush=True)
     if len(sys.argv) > 2:
         from PIL import Image
-        shown = [t for t in SAMPLES.values() if PARTS[t[0]]["gun"] in only]
+        from armor import ARMORS
+        shown = [t for t in (*SAMPLES.values(), *ARMORS.values()) if PARTS[t[0]].get("gun", t[0]) in only]
         sheet = Image.new("RGBA", (min(6, len(shown)) * 266, -(-len(shown) // 6) * 266), (139, 139, 139, 255))
         for i, t in enumerate(shown):
-            im = Image.fromarray(icon(t, *fits[PARTS[t[0]]["gun"]], px)[0]).resize((256, 256), Image.NEAREST if px in (32, 64, 128) else Image.BOX)
+            im = Image.fromarray(icon(t, *fits[PARTS[t[0]].get("gun", t[0])], px)[0]).resize((256, 256), Image.NEAREST if px in (32, 64, 128) else Image.BOX)
             sheet.alpha_composite(im, (i % 6 * 266 + 5, i // 6 * 266 + 5))
         sheet.save(sys.argv[2])
     sys.exit(any(bad.values()))

@@ -9,11 +9,12 @@ import org.jspecify.annotations.Nullable;
  * What a part is: the slots it fits, and where other parts mount on it. Positions are in units of 15 mm from the part's own seam:
  * -Z is the muzzle, +Y up, +X the right side. {@code gun} is set only on the part a gun is built on, {@code length} only on barrels and
  * handguards, {@code clamp} only on parts that go on rails. {@code encloses} are the slots whose parts may sit inside this one.
+ * {@code worn} is set only on the part a piece of armor is built on, {@code guard} on parts that stop bullets.
  * {@code caliber} is what a gun fires and what a magazine takes; {@code capacity} is set only on magazines.
  */
 public record GunPart(String id, String gun, List<String> slots, Map<String, Socket> sockets, Map<String, Rail> rails, float length, @Nullable Clamp clamp,
         Set<String> encloses, List<Bounds> solid, Bounds bounds, Map<String, Float> stats, String caliber, int capacity, List<String> modes, @Nullable Sight sight,
-        @Nullable View view, @Nullable Beam beam, Set<String> tags) {
+        @Nullable View view, @Nullable Beam beam, @Nullable Slot worn, @Nullable Guard guard, Set<String> tags) {
     /** What separates a rail's name from the position on it, as in {@code top@3}. */
     public static final char POSITION = '@';
 
@@ -26,8 +27,8 @@ public record GunPart(String id, String gun, List<String> slots, Map<String, Soc
         }
     }
 
-    /** {@code required}: the gun does not work without it. {@code fieldStrip}: it comes off without a workbench. {@code faces} is null off a rail. */
-    public record Socket(float x, float y, float z, String accepts, boolean required, boolean fieldStrip, @Nullable Face faces) {
+    /** {@code covers}: the only places on the body a part there protects, or empty when that is up to the part. {@code required}: the gun does not work without it. {@code fieldStrip}: it comes off without a workbench. {@code faces} is null off a rail. */
+    public record Socket(float x, float y, float z, String accepts, boolean required, boolean fieldStrip, @Nullable Face faces, Set<Armor.Zone> covers) {
     }
 
     /** Positions in a row, numbered from the front. {@code first} is number 0. */
@@ -44,6 +45,15 @@ public record GunPart(String id, String gun, List<String> slots, Map<String, Soc
 
     /** The light of a laser: where it comes out of the part, and its color as 0xRRGGBB. */
     public record Beam(float x, float y, float z, int color) {
+    }
+
+    /** Where a piece of armor is worn. */
+    public enum Slot {
+        HEAD, CHEST, LEGS, FEET
+    }
+
+    /** The armor level of a part, which places on the body it covers, and how much damage it takes before nothing of the level is left. */
+    public record Guard(int level, Set<Armor.Zone> zones, float durability) {
     }
 
     /** How the holder sees the gun, and how others see it in the holder's hand. */
@@ -85,7 +95,7 @@ public record GunPart(String id, String gun, List<String> slots, Map<String, Soc
             return plain;
         }
         Socket f = rail.first();
-        return new Socket(f.x(), f.y(), f.z() + at * rail.pitch(), f.accepts(), f.required(), f.fieldStrip(), f.faces());
+        return new Socket(f.x(), f.y(), f.z() + at * rail.pitch(), f.accepts(), f.required(), f.fieldStrip(), f.faces(), f.covers());
     }
 
     /** The rail's name in a position's name; a plain socket's name is returned as it is. */
