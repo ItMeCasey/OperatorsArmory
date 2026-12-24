@@ -34,6 +34,8 @@ class FeedTest {
         assertTrue(Feed.hungry(shot, TUBE));
         assertEquals("shell", Feed.next(shot.feed(), TUBE));
         assertEquals(4, shot.feed().rounds().size());
+        assertEquals(1, shot.spent());
+        assertEquals(0, Feed.shot(state, BOX, "semi").spent());
         assertFalse(Feed.hungry(Feed.shot(state, BOX, "semi"), BOX));
     }
 
@@ -64,6 +66,7 @@ class FeedTest {
         for (int i = 0; i < 6; i++) {
             state = Feed.shot(state, CYLINDER, "double");
         }
+        assertEquals(6, state.spent());
         assertEquals("", Feed.next(state, CYLINDER));
         assertFalse(Feed.hungry(Feed.full(CYLINDER, "r").withJam(GunState.Jam.NONE), CYLINDER));
     }

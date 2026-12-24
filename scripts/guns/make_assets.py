@@ -361,6 +361,8 @@ def main():
     put(ASSETS / "guide.json", guide.book(("gunsmith_workbench", 1, cells)))
     put(ASSETS / "sounds.json", sounds.index(ASSETS / "sounds"))
     picture(ASSETS / "textures/gui/scope.png", scope())
+    # Cases.java colors it
+    picture(ASSETS / "textures/misc/white.png", np.full((4, 4, 4), 255, np.uint8))
     put(DATA.parent / "loot_chests.json", {"chests": list(goods.LOOT_CHESTS)})
     put(data / "oa/damage_type/bullet.json", {"exhaustion": .1, "message_id": "oa.bullet", "scaling": "when_caused_by_living_non_player"})
     put(data / "oa/damage_type/grenade.json", {"exhaustion": .1, "message_id": "oa.grenade", "scaling": "when_caused_by_living_non_player"})

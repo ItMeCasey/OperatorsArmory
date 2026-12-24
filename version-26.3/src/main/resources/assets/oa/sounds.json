@@ -51,7 +51,7 @@
     "subtitle": "subtitles.oa.shot_iw10",
     "sounds": [
       {
-        "name": "oa:shot_ap30"
+        "name": "oa:shot_iw10"
       }
     ]
   },
@@ -330,6 +330,30 @@
         "type": "event",
         "volume": 0.6,
         "pitch": 1.7
+      }
+    ]
+  },
+  "case_rifle": {
+    "subtitle": "subtitles.oa.case_rifle",
+    "sounds": [
+      {
+        "name": "oa:case_rifle"
+      }
+    ]
+  },
+  "case_pistol": {
+    "subtitle": "subtitles.oa.case_pistol",
+    "sounds": [
+      {
+        "name": "oa:case_pistol"
+      }
+    ]
+  },
+  "case_shell": {
+    "subtitle": "subtitles.oa.case_shell",
+    "sounds": [
+      {
+        "name": "oa:case_shell"
       }
     ]
   },

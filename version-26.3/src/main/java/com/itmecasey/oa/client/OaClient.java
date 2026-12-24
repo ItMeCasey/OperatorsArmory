@@ -40,11 +40,14 @@ public final class OaClient {
         BarelyCoreClient.clientLeave(GunHands::reset);
         BarelyCoreClient.clientLeave(GrenadeHands::reset);
         BarelyCoreClient.clientLeave(Dazzle::reset);
+        BarelyCoreClient.tick(Cases::tick);
+        BarelyCoreClient.clientLeave(Cases::clear);
         BarelyCoreClient.hudLayer(Ids.id("gun"), GunHud::draw);
         BarelyCoreClient.hudLayer(Ids.id("flash"), Dazzle::draw);
         OperatorsArmory.ON_SHOT = GunHands::shot;
         OperatorsArmory.ON_FLASH = Dazzle::hit;
         OperatorsArmory.ON_ACTION = GunHands::action;
+        OperatorsArmory.ON_CASE = Cases::add;
         GuideBookItem.opener = () -> Minecraft.getInstance().gui.setScreen(new GuideScreen());
     }
 

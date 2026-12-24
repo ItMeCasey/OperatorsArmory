@@ -48,6 +48,8 @@ import org.jspecify.annotations.Nullable;
 public final class Shooters {
     public static final int RACK_TIME = 12;
     public static final int MAGAZINE_OUT_TIME = 14;
+    /** How far away empty cases are seen, in blocks. */
+    private static final double CASES = 32;
     private static final float HEAT = .017F;
     private static final double LAMP_RANGE = 48;
     /** A pull of the trigger is forgotten after this many ticks. */
@@ -208,6 +210,10 @@ public final class Shooters {
         shooter.slot = player.getInventory().getSelectedSlot();
         shooter.gun = GunItem.tree(player.getMainHandItem());
         BarelyCorePayloads.sendToPlayer(player, new ActionPayload(doing.ordinal(), ticks));
+        if (doing == Doing.LOAD || doing == Doing.RACK || doing == Doing.CYCLE) {
+            // out while the action or the cylinder is open
+            empties(player, player.getMainHandItem(), doing == Doing.LOAD ? 4 : ticks / 3);
+        }
         if (doing != Doing.LOAD) {
             gunSound(player, shooter.gun, doing == Doing.RACK || doing == Doing.CYCLE ? "rack" : "magazine_out");
         }
@@ -346,7 +352,11 @@ public final class Shooters {
         if (OaConfig.wear.get() && !player.hasInfiniteMaterials()) {
             after = after.withWear(after.wear() + round.wear() / Math.max(1, GunParts.known(tree.part()).stat("durability")));
         }
-        GunItem.setState(gun, jam == GunState.Jam.NONE ? Feed.shot(after, magazine, GunItem.mode(tree, state)) : after.withChamber("").withJam(jam));
+        boolean keeps = Feed.cylinder(magazine) || Feed.manual(GunItem.mode(tree, state)) || jam == GunState.Jam.STOVEPIPE;
+        GunItem.setState(gun, jam == GunState.Jam.NONE ? Feed.shot(after, magazine, GunItem.mode(tree, state)) : after.withChamber("").withJam(jam).withSpent(keeps ? 1 : 0));
+        if (!keeps) {
+            eject(player, tree, round.caliber(), 1, 0);
+        }
 
         float up1 = (float) (Handling.climb(stats, stance) * round.recoil() * (.85 + random.nextFloat() * .3) * OaConfig.recoil.get());
         float side1 = (float) (Handling.sway(stats, stance) * round.recoil() * (random.nextFloat() * 2 - 1) * OaConfig.recoil.get());
@@ -354,6 +364,33 @@ public final class Shooters {
         effects(player, tree, stats, round, aiming);
         script(player, "shot", tree, round.id(), "", 0);
         return true;
+    }
+
+    /** The empty cases still in the gun come out. */
+    private static void empties(ServerPlayer player, ItemStack gun, int wait) {
+        GunState state = GunItem.state(gun);
+        if (state.spent() > 0) {
+            PartTree tree = GunItem.tree(gun);
+            GunItem.setState(gun, state.withSpent(0));
+            eject(player, tree, GunParts.known(tree.part()).caliber(), state.spent(), wait);
+        }
+    }
+
+    /** Everybody near sees and hears cases drop. They are only a picture. */
+    private static void eject(ServerPlayer player, PartTree tree, String caliber, int count, int wait) {
+        ServerLevel level = player.level();
+        if (level.getEntity(player.getId()) != player) {
+            return;
+        }
+        boolean cylinder = Feed.cylinder(GunItem.magazine(tree));
+        Shooter shooter = ALL.get(player.getUUID());
+        Muzzle port = Muzzle.port(tree, cylinder, shooter != null && shooter.aiming, player);
+        CasePayload payload = new CasePayload(player.getId(), caliber, count, wait, cylinder, port.first(), port.third());
+        for (ServerPlayer near : level.players()) {
+            if (near.distanceToSqr(player) < CASES * CASES) {
+                BarelyCorePayloads.sendToPlayer(near, payload);
+            }
+        }
     }
 
     /** A direction turned by a random angle, most often a small one. */
@@ -435,10 +472,14 @@ public final class Shooters {
             String last = state.rounds().isEmpty() ? state.chamber() : state.rounds().getLast();
             loaded = state.withRounds(Collections.nCopies(magazine.capacity(), Round.of(last) == null ? Rounds.plain(magazine.caliber()) : last));
         }
-        if (loaded.chamber().isEmpty()) {
+        boolean racked = loaded.chamber().isEmpty();
+        if (racked) {
             loaded = loaded.feed();
         }
         GunItem.setState(gun, loaded);
+        if (racked) {
+            empties(player, gun, 0);
+        }
         gunSound(player, tree, "magazine_in");
         script(player, "reload", tree, loaded.chamber(), "", loaded.rounds().size());
     }

@@ -84,7 +84,8 @@ public final class ModContent {
             Codec.LONG.optionalFieldOf("heat_at", 0L).forGetter(GunState::heatAt),
             Codec.floatRange(0, 1).optionalFieldOf("wear", 0F).forGetter(GunState::wear),
             Codec.INT.optionalFieldOf("mode", 0).forGetter(GunState::mode),
-            Codec.BOOL.optionalFieldOf("lamp", false).forGetter(GunState::lamp)).apply(i, GunState::new));
+            Codec.BOOL.optionalFieldOf("lamp", false).forGetter(GunState::lamp),
+            Codec.INT.optionalFieldOf("spent", 0).forGetter(GunState::spent)).apply(i, GunState::new));
 
     /** What changes while a gun is used. Firing must not look like the gun was swapped for another. */
     public static final DataComponentType<GunState> STATE = DataComponentType.<GunState>builder()
