@@ -47,7 +47,10 @@ def paint(m, w, h):
         for _ in range(w * h // 170):
             lum[rng.integers(1, h - 1), rng.integers(1, w - 1)] += 20
     out = np.zeros((h, w, 4), np.uint8)
-    out[..., :3] = np.clip(np.array(base) + lum[..., None], 0, 255); out[..., 3] = 90 if pattern == "glass" else 255
+    out[..., :3] = np.clip(np.array(base) + lum[..., None], 0, 255); out[..., 3] = 255
+    if pattern == "glass":  # clear, with a faint glint in two corners; the game drops anything fainter than 26
+        across = np.add.outer((np.arange(h) + .5) / h, (np.arange(w) + .5) / w)
+        out[..., 3] = np.where((across < .4) | (across > 1.6), 28, 0)
     _painted[m, w, h] = out
     return out
 
