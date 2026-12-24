@@ -643,6 +643,51 @@
         },
         {
           "type": "minecraft:item",
+          "name": "oa:knife_combat",
+          "weight": 5
+        },
+        {
+          "type": "minecraft:item",
+          "name": "oa:knife_karambit",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "oa:knife_push",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "oa:tomahawk",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "oa:machete",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "oa:entrenching_shovel",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "oa:crowbar",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "oa:sledgehammer",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "oa:baton",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
           "name": "oa:iw4_magazine",
           "weight": 8,
           "modifier": {

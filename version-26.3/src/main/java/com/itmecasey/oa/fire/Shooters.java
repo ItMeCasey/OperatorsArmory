@@ -62,8 +62,12 @@ public final class Shooters {
      * LOAD puts in one loose round after the other, CYCLE works a pump or a bolt after a shot.
      */
     public enum Doing {
-        NOTHING, RELOAD, RACK, MAGAZINE_OUT, LOAD, CYCLE
+        NOTHING, RELOAD, RACK, MAGAZINE_OUT, LOAD, CYCLE, STRIKE
     }
+
+    /** A hit with the gun butt, and when in it the butt lands. */
+    public static final int STRIKE_TIME = 14;
+    private static final int STRIKE_LANDS = 4;
 
     private static final class Shooter {
         boolean trigger;
@@ -75,6 +79,8 @@ public final class Shooters {
         Doing doing = Doing.NOTHING;
         long until;
         int slot = -1;
+        /** The butt has landed, or missed. */
+        boolean struck;
         @Nullable PartTree gun;
         @Nullable UUID lamp;
         int lampParts;
@@ -130,6 +136,7 @@ public final class Shooters {
                     sound(player, "mode", .5F, 1);
                 }
             }
+            case STRIKE -> strike(player, shooter, gun);
             case LAMP -> {
                 PartTree tree = GunItem.tree(gun);
                 if (GunStats.has(tree, "laser") || GunStats.has(tree, "light")) {
@@ -138,6 +145,22 @@ public final class Shooters {
                 }
             }
         }
+    }
+
+    /** Whoever needs it drops everything else for it. The rounds that are in stay in. */
+    private static void strike(ServerPlayer player, Shooter shooter, ItemStack gun) {
+        if (shooter.doing == Doing.STRIKE) {
+            return;
+        }
+        if (shooter.doing != Doing.NOTHING) {
+            boolean loading = shooter.doing == Doing.LOAD;
+            stop(player, shooter);
+            if (loading) {
+                loaded(player, gun, GunItem.tree(gun));
+            }
+        }
+        shooter.struck = false;
+        start(player, shooter, Doing.STRIKE, STRIKE_TIME);
     }
 
     private static boolean usable(ServerPlayer player) {
@@ -224,7 +247,9 @@ public final class Shooters {
             // out while the action or the cylinder is open
             empties(player, player.getMainHandItem(), doing == Doing.LOAD ? 4 : ticks / 3);
         }
-        if (doing != Doing.LOAD) {
+        if (doing == Doing.STRIKE) {
+            sound(player, "swing_heavy", .5F, 1.15F);
+        } else if (doing != Doing.LOAD) {
             gunSound(player, shooter.gun, doing == Doing.RACK || doing == Doing.CYCLE ? "rack" : "magazine_out");
         }
     }
@@ -269,6 +294,10 @@ public final class Shooters {
                 stop(player, shooter);
                 loaded(player, gun, shooter.gun);
             } else {
+                if (shooter.doing == Doing.STRIKE && !shooter.struck && now >= shooter.until - STRIKE_TIME + STRIKE_LANDS) {
+                    shooter.struck = true;
+                    Strikers.butt(player, shooter.gun, stats);
+                }
                 if (now >= shooter.until) {
                     Doing done = shooter.doing;
                     shooter.doing = Doing.NOTHING;
@@ -433,6 +462,9 @@ public final class Shooters {
     }
 
     private static void finish(ServerPlayer player, Shooter shooter, ItemStack gun, Doing done) {
+        if (done == Doing.STRIKE) {
+            return;
+        }
         GunState state = GunItem.state(gun);
         PartTree tree = GunItem.tree(gun);
         Inventory inventory = player.getInventory();

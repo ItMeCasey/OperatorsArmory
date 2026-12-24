@@ -8,7 +8,9 @@ import com.itmecasey.oa.client.AssembledModel;
 import com.itmecasey.oa.client.Cases;
 import com.itmecasey.oa.client.GrenadeHands;
 import com.itmecasey.oa.client.GunHands;
+import com.itmecasey.oa.client.MeleeHands;
 import com.itmecasey.oa.item.GrenadeItem;
+import com.itmecasey.oa.item.MeleeItem;
 import com.itmecasey.oa.item.Wardrobe;
 import com.itmecasey.oa.client.OaClient;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -69,6 +71,9 @@ final class NeoForgeClient {
         // core-bypass: Core has no hook for how an item is held
         bus.addListener(RegisterClientExtensionsEvent.class, event -> event.registerItem(new GrenadeHold(),
                 ModContent.items().values().stream().filter(GrenadeItem.class::isInstance).toArray(Item[]::new)));
+        // core-bypass: Core has no hook for how an item is held
+        bus.addListener(RegisterClientExtensionsEvent.class, event -> event.registerItem(new MeleeHold(),
+                ModContent.items().values().stream().filter(MeleeItem.class::isInstance).toArray(Item[]::new)));
         bus.addListener(EntityRenderersEvent.AddLayers.class, event -> { // core-bypass: Core has no hook for what is drawn on players
             event.getSkins().forEach(skin -> {
                 armor(event.getPlayerRenderer(skin), skin == PlayerModelType.SLIM);
@@ -110,7 +115,7 @@ final class NeoForgeClient {
         // core-bypass: Core has no hook for drawing in the world
         game.addListener(SubmitCustomGeometryEvent.class, event -> Cases.submit(event.getPoseStack(), event.getSubmitNodeCollector(), event.getLevelRenderState().cameraRenderState.pos));
         game.addListener(InputEvent.InteractionKeyMappingTriggered.class, event -> { // core-bypass: Core has no hook for clicks
-            if (event.isAttack() && (GunHands.onAttack() || GrenadeHands.onAttack()) || event.isUseItem() && (GunHands.onUse() || GrenadeHands.onUse())) {
+            if (event.isAttack() && (GunHands.onAttack() || GrenadeHands.onAttack() || MeleeHands.onAttack()) || event.isUseItem() && (GunHands.onUse() || GrenadeHands.onUse() || MeleeHands.onUse())) {
                 event.setSwingHand(false);
                 event.setCanceled(true);
             }
@@ -147,6 +152,19 @@ final class NeoForgeClient {
         public boolean applyForgeHandTransform(PoseStack pose, PlayerRenderState player, HumanoidArm arm, ItemStack stack, float partialTick, float equip, float swing) {
             GrenadeHands.hold(pose, arm, stack, partialTick, equip);
             return true;
+        }
+    }
+
+    /** A weapon wound up for a heavy hit is held back over the shoulder. */
+    private static final class MeleeHold implements IClientItemExtensions {
+        @Override
+        public HumanoidModel.@Nullable ArmPose getArmPose(LivingEntity entity, InteractionHand hand, ItemStack stack) {
+            return stack.has(ModContent.RAISED) ? HumanoidModel.ArmPose.THROW_TRIDENT : null;
+        }
+
+        @Override
+        public boolean applyForgeHandTransform(PoseStack pose, PlayerRenderState player, HumanoidArm arm, ItemStack stack, float partialTick, float equip, float swing) {
+            return MeleeHands.hold(pose, arm, stack, partialTick, equip);
         }
     }
 

@@ -3,13 +3,17 @@ package com.itmecasey.oa.neoforge;
 import com.itmecasey.oa.ModInfo;
 import com.itmecasey.oa.OperatorsArmory;
 import com.itmecasey.oa.fire.Smokes;
+import com.itmecasey.oa.fire.Strikers;
 import com.itmecasey.oa.item.HolderItem;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.sounds.SoundEvent;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus; // core-bypass: the item model event is on the mod bus
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.neoforge.common.NeoForge; // core-bypass: Core has no hook for clicks on another mod's items
 import net.neoforged.neoforge.event.ItemStackedOnOtherEvent; // core-bypass: Core has no hook for clicks on another mod's items
+import net.neoforged.neoforge.event.PlayLevelSoundEvent; // core-bypass: Core has no hook for the game's own sounds
 import net.neoforged.neoforge.event.entity.living.LivingEvent; // core-bypass: Core has no hook for what a monster can see
 
 @Mod(ModInfo.ID)
@@ -27,6 +31,19 @@ public final class NeoForgeEntry {
         NeoForge.EVENT_BUS.addListener(LivingEvent.LivingVisibilityEvent.class, event -> {
             if (Smokes.hidden(event.getEntity(), event.getLookingEntity())) {
                 event.modifyVisibility(0);
+            }
+        });
+        // core-bypass: Core has no hook for the game's own sounds
+        NeoForge.EVENT_BUS.addListener(PlayLevelSoundEvent.AtPosition.class, event -> {
+            if (event.getLevel().isClientSide() || event.getSound() == null) {
+                return;
+            }
+            SoundEvent before = event.getSound().value();
+            SoundEvent after = Strikers.heard(event.getLevel(), event.getPosition(), before);
+            if (after == null) {
+                event.setCanceled(true);
+            } else if (after != before) {
+                event.setSound(BuiltInRegistries.SOUND_EVENT.wrapAsHolder(after));
             }
         });
         boolean client = FMLEnvironment.getDist() == Dist.CLIENT;

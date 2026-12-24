@@ -1,7 +1,7 @@
 """Runs the dev screenshot tour on a real client, hidden and muted, and leaves the frames in <module>/run/screenshots.
 
 The client runs through the studio's isolated launcher (its own hidden Windows desktop) and quits by itself when the tour ends.
-With the word bench, fire, laser, rounds, grenades, armor, clothes or book it shows only the workbench, the guns in use, their lasers, the rounds, the grenades, armor, clothing, or the guide book.
+With the word bench, fire, laser, rounds, grenades, melee, armor, clothes or book it shows only the workbench, the guns in use, their lasers, the rounds, the grenades, the melee weapons, armor, clothing, or the guide book.
 With viewers and a list such as bei,smwti it starts those mods too and shows what they say about this one.
 """
 import os
@@ -30,7 +30,7 @@ def launcher(*args):
                    stdout=subprocess.DEVNULL, check=False)
 
 
-MODE = next((word for word in ("bench", "fire", "laser", "cases", "rounds", "grenades", "armor", "clothes", "book", "viewers") if word in sys.argv), "1")
+MODE = next((word for word in ("bench", "fire", "laser", "cases", "rounds", "grenades", "melee", "armor", "clothes", "book", "viewers") if word in sys.argv), "1")
 
 
 def built(folder):

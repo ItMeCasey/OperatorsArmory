@@ -62,18 +62,10 @@ public record Grenade(String id, Kind kind, int fuse, float radius, float damage
     }
 
     private static Grenade read(String id, JsonObject json) {
-        return new Grenade(id, Kind.valueOf(json.get("kind").getAsString().toUpperCase(Locale.ROOT)), (int) number(json, "fuse", 60, 1, 1200), number(json, "radius", 5, .5F, 32),
-                number(json, "damage", 0, 0, 1000), (int) number(json, "duration", 0, 0, 12000), number(json, "noise", 0, 0, 512), number(json, "speed", 1, .1F, 4),
+        return new Grenade(id, Kind.valueOf(json.get("kind").getAsString().toUpperCase(Locale.ROOT)), (int) GunParts.number(json, "fuse", 60, 1, 1200), GunParts.number(json, "radius", 5, .5F, 32),
+                GunParts.number(json, "damage", 0, 0, 1000), (int) GunParts.number(json, "duration", 0, 0, 12000), GunParts.number(json, "noise", 0, 0, 512), GunParts.number(json, "speed", 1, .1F, 4),
                 json.has("impact") && json.get("impact").getAsBoolean(),
                 json.has("color") ? Integer.parseInt(json.get("color").getAsString().replace("#", ""), 16) : 0xFFFFFF);
-    }
-
-    private static float number(JsonObject json, String name, float without, float least, float most) {
-        float value = json.has(name) ? json.get(name).getAsFloat() : without;
-        if (!(value >= least && value <= most)) {
-            throw new IllegalArgumentException(name + " must be from " + least + " to " + most + ", got " + value);
-        }
-        return value;
     }
 
     /** What a frag does to someone this far away with nothing in between. */

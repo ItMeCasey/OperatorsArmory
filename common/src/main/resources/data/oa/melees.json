@@ -1,0 +1,13 @@
+{
+  "melee": [
+    "oa:knife_combat",
+    "oa:knife_karambit",
+    "oa:knife_push",
+    "oa:tomahawk",
+    "oa:machete",
+    "oa:entrenching_shovel",
+    "oa:crowbar",
+    "oa:sledgehammer",
+    "oa:baton"
+  ]
+}

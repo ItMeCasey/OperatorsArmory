@@ -1,0 +1,16 @@
+{
+  "damage": 10,
+  "speed": 0.7,
+  "reach": 3.3,
+  "durability": 700,
+  "heavy": {
+    "blow": "overhead",
+    "damage": 20,
+    "windup": 18,
+    "reach": 3.5,
+    "pierce": 0.5,
+    "knockback": 1.5,
+    "stun": 30,
+    "doors": "break"
+  }
+}

@@ -349,9 +349,20 @@ public final class GunHands {
             pose.translate(0, -.015 * pull, .05 * pull);
             pose.rotateDegrees(Axis.XP, 3 * pull);
             pose.rotateDegrees(Axis.ZP, hand * -5 * pull);
+        } else if (mine && doing == Doing.STRIKE) {
+            butt(pose, hand, progress(partialTick));
         } else if (mine && doing != Doing.NOTHING && doing != Doing.LOAD) {
             motion(pose, hand, progress(partialTick));
         }
+    }
+
+    /** The gun is turned across and its butt pushed forward. */
+    private static void butt(PoseStack pose, int hand, float p) {
+        float turned = smooth(p / .22F) * smooth((1 - p) / .5F);
+        float push = bump(p, .3F, .2F);
+        pose.translate(-hand * .3 * turned, .12 * turned, -.1 * turned - .3 * push);
+        pose.rotateDegrees(Axis.YP, hand * 125 * turned);
+        pose.rotateDegrees(Axis.XP, 12 * turned);
     }
 
     /** A reload tips the gun over and brings it back; the bolt is pulled near the end of it. */

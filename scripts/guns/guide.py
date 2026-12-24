@@ -41,6 +41,12 @@ CHAPTERS = {
         ("grenades.2", "Blast Grenades", None, "Walls stop the blast. It breaks glass, plants and other fragile things.\n\nFrag: three and a half seconds, deadly up close.\n\nMini Frag: two seconds, a small blast, and flies the farthest.\n\nHeavy Stick: five seconds and the largest blast. Hard to throw far.\n\nImpact: goes off where it hits."),
         ("grenades.4", "Flashbangs", None, "A flashbang blinds and deafens whoever sees it go off. Turn away or get behind a wall. Monsters lose sight of you for a while."),
         ("grenades.3", "Smoke", None, "Smoke pours out for eighteen seconds. Monsters cannot see through it.\n\nIt comes in white, red, orange, yellow, green, blue and purple.")]),
+    "melee": ("Melee", "knife_combat", [
+        ("melee.1", "Quick and Heavy", None, "The attack button is a quick hit. Hold the use button to wind up, and let go for a heavy one.\n\nChoosing another item takes the weapon down again."),
+        ("melee.2", "Knives", None, "Fast and short. A heavy stab from behind does far more damage.\n\nCombat Knife: a bit of everything.\n\nKarambit: the fastest, and the worst from behind.\n\nPush Dagger: goes through armor."),
+        ("melee.3", "Tools", None, "Tactical Tomahawk: chops wood, and hits hard.\n\nMachete: long, and sweeps through several enemies.\n\nEntrenching Shovel: digs, and knocks enemies back."),
+        ("melee.4", "Breaching", None, "Crowbar: a heavy hit opens any door, trapdoor or gate, iron ones too.\n\nSledgehammer: slow, and a heavy hit breaks doors and glass.\n\nTelescoping Baton: a heavy hit stuns."),
+        ("melee.5", "Gun Butt", None, "The Gun Butt Strike key hits with the gun in your hands. It does little damage, but it pushes back and stuns for a moment. It also stops a reload.")]),
     "armor": ("Armor", "plate_carrier", [
         ("armor.1", "Levels", None, "Every plate has a level, and every round pierces up to one. A plate stops rounds at or below its level: only a blunt hit gets through. Other rounds go through with less force.\n\n1: pistol hollow points, birdshot.\n2: 9x19mm and .357 FMJ, buckshot.\n3: 5.56mm and 7.62x39mm FMJ, slugs.\n4: 7.62x51mm FMJ, 5.56mm AP.\n5: 7.62x39mm AP."),
         ("armor.2", "Covered Places", None, "Only the part of the body behind the armor is protected. A plate carrier with one plate leaves the back open, and no vest covers the legs.\n\nThe workbench shows the level over each place."),

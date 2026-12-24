@@ -1,0 +1,16 @@
+{
+  "damage": 4,
+  "speed": 2.5,
+  "reach": 2.4,
+  "durability": 320,
+  "tool": "sword",
+  "heavy": {
+    "blow": "stab",
+    "damage": 9,
+    "windup": 7,
+    "reach": 2.7,
+    "behind": 2,
+    "pierce": 0.7,
+    "knockback": 0.1
+  }
+}

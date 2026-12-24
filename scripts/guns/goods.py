@@ -1,5 +1,6 @@
 """What is neither a gun part nor a round: the ammo box, the cleaning kit and the guide book. Their models, every recipe and the chest loot."""
 import grenades
+import melee
 import rounds
 from parts import LASERS, PARTS, b, part, s
 from armor import GUARDS  # noqa: F401  its parts have to be there first
@@ -23,7 +24,7 @@ POLY, GLASS, REDSTONE = "minecraft:black_dye", "minecraft:glass_pane", "minecraf
 LEATHER, WOOL, STRING = "minecraft:leather", "#minecraft:wool", "minecraft:string"
 # made at the workbench: how many, and what they cost
 RECIPES = {
-    **rounds.RECIPES, **grenades.RECIPES, "ammo_box": (1, {"minecraft:paper": 6, "minecraft:string": 1}), "cleaning_kit": (1, {"#minecraft:wool": 1, STICK: 2, IRON: 1, COPPER: 1}),
+    **rounds.RECIPES, **grenades.RECIPES, **melee.RECIPES, "ammo_box": (1, {"minecraft:paper": 6, "minecraft:string": 1}), "cleaning_kit": (1, {"#minecraft:wool": 1, STICK: 2, IRON: 1, COPPER: 1}),
     "plate_carrier": (1, {LEATHER: 4, WOOL: 2, STRING: 4, IRON: 1}), "ballistic_helmet": (1, {LEATHER: 2, IRON: 4, STRING: 4, POLY: 1}), "plate_steel": (1, {IRON: 9}), "plate_poly": (1, {"minecraft:slime_ball": 3, STRING: 8, WOOL: 1}),
     "plate_ceramic": (1, {"minecraft:brick": 8, IRON: 3, WOOL: 1}), "plate_ceramic_heavy": (1, {"minecraft:brick": 12, "minecraft:diamond": 1, IRON: 4, WOOL: 1}),
     "soft_vest": (1, {LEATHER: 3, WOOL: 3, STRING: 6}), "assault_vest": (1, {LEATHER: 8, WOOL: 4, STRING: 8, IRON: 2}), "bump_helmet": (1, {POLY: 2, IRON: 1, LEATHER: 1}), "heavy_helmet": (1, {IRON: 9, LEATHER: 2, STRING: 2}),
@@ -63,7 +64,7 @@ RECIPES = {
     "iw4_stock_skeleton": (1, {IRON: 2, POLY: 1}), "iw4_stock_precision": (1, {IRON: 3, POLY: 3})}
 
 # (weight, least, most) in a chest that has something from this mod in it
-LOOT_AMMO = {**rounds.LOOT, **grenades.LOOT, "iw4_magazine": (8, 1, 2), "zk47_magazine": (8, 1, 2), "m9c_magazine": (8, 1, 2),
+LOOT_AMMO = {**rounds.LOOT, **grenades.LOOT, **melee.LOOT, "iw4_magazine": (8, 1, 2), "zk47_magazine": (8, 1, 2), "m9c_magazine": (8, 1, 2),
              "m9k_magazine": (6, 1, 2), "ap30_magazine_short": (4, 1, 1), "iw10_magazine": (4, 1, 1), "iw60_box": (2, 1, 1), "iw4_drum": (1, 1, 1), "zk47_drum": (1, 1, 1), "m9c_magazine_long": (2, 1, 1), "cleaning_kit": (6, 1, 1), "armor_repair_kit": (4, 1, 1), "ammo_box": (4, 1, 1)}
 LOOT_CHESTS = {"simple_dungeon": .3, "abandoned_mineshaft": .25, "pillager_outpost": .6, "village/village_weaponsmith": .5, "stronghold_corridor": .4, "desert_pyramid": .25, "jungle_temple": .25, "shipwreck_supply": .25,
                "underwater_ruin_big": .2, "woodland_mansion": .4, "bastion_other": .35, "bastion_treasure": .5, "nether_bridge": .3, "end_city_treasure": .5, "ancient_city": .35}

@@ -1,0 +1,16 @@
+{
+  "damage": 6,
+  "speed": 1.2,
+  "reach": 3.2,
+  "durability": 450,
+  "tool": "shovel",
+  "heavy": {
+    "blow": "overhead",
+    "damage": 10,
+    "windup": 11,
+    "reach": 3.4,
+    "pierce": 0.1,
+    "knockback": 0.8,
+    "stun": 16
+  }
+}

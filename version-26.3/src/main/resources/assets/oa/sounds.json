@@ -471,6 +471,89 @@
       }
     ]
   },
+  "swing": {
+    "subtitle": "subtitles.oa.swing",
+    "sounds": [
+      {
+        "name": "oa:swing"
+      }
+    ]
+  },
+  "swing_heavy": {
+    "subtitle": "subtitles.oa.swing_heavy",
+    "sounds": [
+      {
+        "name": "oa:swing_heavy"
+      }
+    ]
+  },
+  "slash": {
+    "subtitle": "subtitles.oa.slash",
+    "sounds": [
+      {
+        "name": "oa:slash"
+      }
+    ]
+  },
+  "cut": {
+    "subtitle": "subtitles.oa.cut",
+    "sounds": [
+      {
+        "name": "oa:cut"
+      }
+    ]
+  },
+  "stab": {
+    "subtitle": "subtitles.oa.stab",
+    "sounds": [
+      {
+        "name": "oa:stab"
+      }
+    ]
+  },
+  "chop": {
+    "subtitle": "subtitles.oa.chop",
+    "sounds": [
+      {
+        "name": "oa:chop"
+      }
+    ]
+  },
+  "blunt": {
+    "subtitle": "subtitles.oa.blunt",
+    "sounds": [
+      {
+        "name": "oa:blunt"
+      }
+    ]
+  },
+  "butt": {
+    "subtitle": "subtitles.oa.butt",
+    "sounds": [
+      {
+        "name": "minecraft:entity.player.attack.strong",
+        "type": "event",
+        "volume": 0.9,
+        "pitch": 1.1
+      }
+    ]
+  },
+  "pry": {
+    "subtitle": "subtitles.oa.pry",
+    "sounds": [
+      {
+        "name": "oa:pry"
+      }
+    ]
+  },
+  "breach": {
+    "subtitle": "subtitles.oa.breach",
+    "sounds": [
+      {
+        "name": "oa:breach"
+      }
+    ]
+  },
   "bench_make": {
     "subtitle": "subtitles.oa.bench_make",
     "sounds": [

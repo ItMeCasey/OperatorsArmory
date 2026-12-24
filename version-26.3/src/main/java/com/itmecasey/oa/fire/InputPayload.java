@@ -15,7 +15,7 @@ public record InputPayload(int held, int act) implements CustomPacketPayload {
     public static final int PULLED = 4;
 
     public enum Act {
-        RELOAD, RACK, MODE, LAMP
+        RELOAD, RACK, MODE, LAMP, STRIKE
     }
 
     public static final Type<InputPayload> TYPE = new Type<>(Ids.id("input"));
