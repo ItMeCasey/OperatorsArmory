@@ -1,0 +1,9 @@
+{
+  "caliber": "7.62x39",
+  "damage": 10.5,
+  "speed": 715,
+  "penetration": 0.45,
+  "drag": 0.0013,
+  "heat": 1.1,
+  "tracer": "#6CFF4A"
+}

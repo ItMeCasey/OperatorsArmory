@@ -278,7 +278,7 @@ public final class Shooters {
         double moving = player.getKnownMovement().horizontalDistance() / .28;
         Handling.Stance stance = new Handling.Stance(aiming, player.isCrouching(), !player.onGround() && !player.isPassenger() && !player.isInWater(), (float) moving);
         boolean laser = state.lamp() && GunStats.has(tree, "laser");
-        double stray = Math.toRadians(Handling.spread(stats, stance, laser, heat, OaConfig.wear.get() ? state.wear() : 0)) / 2;
+        double stray = Math.toRadians(Handling.spread(stats, stance, laser, heat, OaConfig.wear.get() ? state.wear() : 0, round.accuracy())) / 2;
         Vec3 look = player.getLookAngle();
         Vec3 side = Math.abs(look.y) > .99 ? new Vec3(1, 0, 0) : look.cross(new Vec3(0, 1, 0)).normalize();
         Vec3 up = side.cross(look);
@@ -296,8 +296,8 @@ public final class Shooters {
         }
         GunItem.setState(gun, jam == GunState.Jam.NONE ? after.feed() : after.withChamber("").withJam(jam));
 
-        float up1 = (float) (Handling.climb(stats, stance) * (.85 + random.nextFloat() * .3) * OaConfig.recoil.get());
-        float side1 = (float) (Handling.sway(stats, stance) * (random.nextFloat() * 2 - 1) * OaConfig.recoil.get());
+        float up1 = (float) (Handling.climb(stats, stance) * round.recoil() * (.85 + random.nextFloat() * .3) * OaConfig.recoil.get());
+        float side1 = (float) (Handling.sway(stats, stance) * round.recoil() * (random.nextFloat() * 2 - 1) * OaConfig.recoil.get());
         BarelyCorePayloads.sendToPlayer(player, new ShotPayload(up1, side1));
         effects(player, tree, stats, round, aiming);
         script(player, "shot", tree, round.id(), "", 0);

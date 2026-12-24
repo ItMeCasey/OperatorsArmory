@@ -1,0 +1,28 @@
+{
+  "type": "oa:gunsmithing",
+  "ingredients": [
+    {
+      "item": "minecraft:paper",
+      "count": 4
+    },
+    {
+      "item": "minecraft:iron_ingot",
+      "count": 8
+    },
+    {
+      "item": "minecraft:copper_ingot",
+      "count": 8
+    },
+    {
+      "item": "minecraft:gunpowder",
+      "count": 24
+    },
+    {
+      "item": "minecraft:iron_nugget",
+      "count": 16
+    }
+  ],
+  "result": {
+    "id": "oa:box_762_subsonic"
+  }
+}

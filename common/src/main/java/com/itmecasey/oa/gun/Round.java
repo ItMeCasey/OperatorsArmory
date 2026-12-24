@@ -9,9 +9,12 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * One kind of cartridge. {@code damage} is in half hearts at {@code speed} meters a second, {@code penetration} the share of armor it ignores,
- * {@code drag} the share of speed lost each meter. The rest are factors on the gun's own numbers. {@code tracer} is a color, or -1.
+ * {@code drag} the share of speed lost each meter. {@code velocity}, {@code recoil}, {@code accuracy}, {@code heat}, {@code wear} and
+ * {@code noise} are factors on the gun's own numbers; a lower accuracy factor strays less. A round of several {@code pellets} does its damage
+ * with each of them, and they fly apart by {@code spread} minutes of angle. {@code tracer} is a color, or -1.
  */
-public record Round(String id, String caliber, float damage, float speed, float penetration, float drag, float velocity, float heat, float wear, float noise, int tracer) {
+public record Round(String id, String caliber, float damage, float speed, float penetration, float drag, float velocity, float recoil, float accuracy, float heat, float wear, float noise,
+        int pellets, float spread, int tracer) {
     private static final Map<String, Round> BUILT_IN = new LinkedHashMap<>();
     private static volatile Map<String, Round> all;
 
@@ -52,7 +55,8 @@ public record Round(String id, String caliber, float damage, float speed, float 
 
     private static Round read(String id, JsonObject json) {
         return new Round(id, json.get("caliber").getAsString(), number(json, "damage", 0, 1000), number(json, "speed", 1, 3000), number(json, "penetration", 0, 1),
-                number(json, "drag", 0, 1), factor(json, "velocity"), factor(json, "heat"), factor(json, "wear"), factor(json, "noise"),
+                number(json, "drag", 0, 1), factor(json, "velocity"), factor(json, "recoil"), factor(json, "accuracy"), factor(json, "heat"), factor(json, "wear"), factor(json, "noise"),
+                json.has("pellets") ? (int) number(json, "pellets", 1, 64) : 1, json.has("spread") ? number(json, "spread", 0, 5400) : 0,
                 json.has("tracer") ? Integer.parseInt(json.get("tracer").getAsString().replace("#", ""), 16) : -1);
     }
 
@@ -66,5 +70,10 @@ public record Round(String id, String caliber, float damage, float speed, float 
             throw new IllegalArgumentException(name + " must be from " + least + " to " + most + ", got " + value);
         }
         return value;
+    }
+
+    /** The name of the item that is a box of one of the mod's own rounds. */
+    public static String box(String round) {
+        return round.substring(round.indexOf(':') + 1).replaceFirst("round_", "box_");
     }
 }

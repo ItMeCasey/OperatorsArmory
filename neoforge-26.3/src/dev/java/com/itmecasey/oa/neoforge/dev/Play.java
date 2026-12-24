@@ -125,7 +125,9 @@ public final class Play {
         com.itmecasey.oa.gun.Round.all().keySet().forEach(id -> {
             ammo.add(Rounds.stack(id, 64));
         });
-        ammo.add(new ItemStack(ModContent.items().get("ammo_box")));
+        List<ItemStack> boxes = new ArrayList<>();
+        com.itmecasey.oa.gun.Round.builtIn().keySet().forEach(id -> boxes.add(new ItemStack(ModContent.items().get(com.itmecasey.oa.gun.Round.box(id)))));
+        boxes.add(new ItemStack(ModContent.items().get("ammo_box")));
         ammo.add(new ItemStack(ModContent.items().get("cleaning_kit"), 8));
         List<ItemStack> materials = new ArrayList<>();
         for (String item : new String[] {"iron_ingot", "copper_ingot", "gold_ingot", "gunpowder", "redstone", "glass_pane", "amethyst_shard", "glowstone_dust", "flint", "iron_nugget", "oak_planks", "white_wool",
@@ -136,6 +138,7 @@ public final class Play {
         chest(level, new BlockPos(-4, g, -5), parts);
         chest(level, new BlockPos(-2, g, -5), parts.subList(Math.min(27, parts.size()), parts.size()));
         chest(level, new BlockPos(0, g, -5), ammo);
+        chest(level, new BlockPos(2, g, -5), boxes);
         chest(level, new BlockPos(8, g, -5), materials);
         GunPart magazine = GunParts.all().get("oa:iw4_magazine");
         player.getInventory().setItem(0, GunItem.loaded(GunParts.builds().get("iw4")));

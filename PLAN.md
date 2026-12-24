@@ -23,7 +23,10 @@ Mod id `oa`, repository `OperatorsArmory`, public, MIT.
 **ZK-47 parts (12):** receiver (root), barrel, gas tube, wood handguard, railed handguard, dust cover, railed dust cover, wood stock, folding stock, grip, magazine, muzzle brake.
 **M9C parts (4):** frame (root), slide, barrel, magazine.
 **Shared parts (9):** iron sights, holographic sight, micro red dot, low-power variable scope, suppressor, vertical foregrip, weapon light, laser module in six colors (red, yellow, green, cyan, blue, purple), pistol light. A gun takes as many lasers as fit.
-**Ammo (7 rounds and an ammo box):** 5.56 FMJ, AP, subsonic, tracer; 7.62x39 FMJ; 9x19 FMJ, JHP.
+**Ammo:** every round comes loose and in a box of 128, and an Ammo Box takes 512 of any one kind.
+- 5.56x45: FMJ, AP, JHP, subsonic, tracer, match. 7.62x39: FMJ, AP, JHP, subsonic, tracer. 9x19: FMJ, JHP, AP, subsonic, +P, tracer.
+- In `rounds.py`, added by themselves once a gun fires them: 7.62x51 (FMJ, AP, JHP, subsonic, tracer, match), .357 Magnum (FMJ, JHP, AP, +P, light load, shotshell), 12 gauge (00 and No. 4 buckshot, birdshot, slug, AP slug, flechette).
+- Rounds and boxes are flat pictures, not models. `scripts/guns/flat.py` colors templates drawn in PixelLab; it also has templates for 16 calibers, more shells and more boxes that nothing uses yet.
 **Other:** Gunsmith Workbench (two blocks wide), cleaning kit, guide book.
 
 ## How it plays
@@ -66,7 +69,6 @@ Also before the first release: BEI, JEI, REI and EMI where they exist (including
 
 ## Later
 - The rest of the parts library: other barrels, handguards, stocks, muzzle devices, magazines and optics from the pack.
-- Remaining ammo types for each caliber.
 - Phase 2 and 3 brands: shotguns, bolt-actions, worn surplus parts.
 - Preset saving and the test-fire range from the concept screen.
 - Limb damage, which would be a separate medical mod. Kitted slots for slings or rigs.

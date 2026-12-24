@@ -168,6 +168,15 @@ final class FireTest {
             Rounds.move(item("round_9_fmj", 64), box, 64);
         }
         check.accept("a box holds 512 of one kind", Rounds.in(box).size() == 512 && Rounds.move(item("round_9_jhp", 1), item("ammo_box", 1), 1) == 1 && Rounds.move(item("round_9_jhp", 1), box, 1) == 0);
+        ItemStack made = item("box_556_ap", 1);
+        ItemStack rifle = item("iw4_magazine", 1);
+        check.accept("a box made for one round comes full and fills a magazine", Rounds.in(made).size() == Rounds.SMALL_BOX && Rounds.move(made, rifle, 99) == 30 && Rounds.in(made).size() == Rounds.SMALL_BOX - 30
+                && Rounds.in(rifle).getFirst().equals("oa:round_556_ap"));
+        check.accept("it takes only that round back", Rounds.move(item("round_556_fmj", 1), made, 1) == 0 && Rounds.move(item("round_556_ap", 1), made, 1) == 1);
+        while (!Rounds.takeTop(made).isEmpty()) {
+            // until it is empty
+        }
+        check.accept("an empty one stays empty and stays its own kind", Rounds.in(made).isEmpty() && Rounds.in(made.copy()).isEmpty() && Rounds.move(item("round_556_fmj", 1), made, 1) == 0);
         ItemStack pistol = item("m9c_magazine", 1);
         check.accept("a box fills a magazine", Rounds.move(box, pistol, 99) == 17 && Rounds.in(box).size() == 495);
 
@@ -426,7 +435,7 @@ final class FireTest {
         check.accept("a clean gun takes no kit", GunItem.state(entity.gun()).wear() == 0 && !menu.clickMenuButton(player, GunsmithMenu.cleanButton(4)));
 
         long made = server.getRecipeManager().getRecipes().stream().filter(r -> r.value() instanceof GunsmithingRecipe).count();
-        check.accept("everything can be made: " + made, made == GunParts.all().size() + Round.all().size() + 2 + (SCRIPTS ? 1 : 0) && Pages.collect(server).size() == made);
+        check.accept("everything can be made: " + made, made == GunParts.all().size() + Round.all().size() + Round.builtIn().size() + 2 + (SCRIPTS ? 1 : 0) && Pages.collect(server).size() == made);
         player.getInventory().clearContent();
         player.containerMenu = menu;
         player.getInventory().setItem(0, new ItemStack(Items.COPPER_INGOT, 5));

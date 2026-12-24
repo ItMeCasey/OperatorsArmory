@@ -38,6 +38,9 @@ OperatorsArmory.addRound('mypack:round_556_match', { caliber: '5.56x45', damage:
 OperatorsArmory.addPart('mypack:short_suppressor', { ...everything a part's file has })
 ```
 
+Optional numbers of a round, all 1 when left out: `velocity`, `recoil`, `accuracy` (lower strays less), `heat`, `wear` and `noise` multiply the gun's own.
+`pellets` is how many projectiles it holds, each doing `damage`, and `spread` the angle they fly apart in minutes of angle. `tracer` is a color.
+
 An added magazine is loaded by clicking rounds or an Ammo Box on it in the inventory. An added part changes the gun's numbers, mounts and rails right away. To be drawn on the gun it also needs a resource pack that lists its
 model in `assets/oa/items/<receiver>.json`.
 

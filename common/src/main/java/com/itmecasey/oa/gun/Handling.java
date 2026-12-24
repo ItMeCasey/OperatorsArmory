@@ -13,9 +13,9 @@ public final class Handling {
     public record Stance(boolean aiming, boolean crouching, boolean airborne, float moving) {
     }
 
-    /** How far a shot can stray from where the gun points. */
-    public static double spread(GunStats stats, Stance stance, boolean laser, float heat, float wear) {
-        double group = stats.accuracy() / 120 * (1 + Math.max(0, heat - .3) * 2) * (1 + wear * 1.5);
+    /** How far a shot can stray from where the gun points. {@code round} is the round's own factor. */
+    public static double spread(GunStats stats, Stance stance, boolean laser, float heat, float wear, float round) {
+        double group = stats.accuracy() * round / 120 * (1 + Math.max(0, heat - .3) * 2) * (1 + wear * 1.5);
         double hip = stance.aiming() ? 0 : 2.6 * (1.3 - stats.ergonomics() / 160) * (laser ? .5 : 1);
         double shaken = (stance.aiming() ? .35 : 1.4) * Math.clamp(stance.moving(), 0, 1) + (stance.airborne() ? 2.5 : 0);
         return group + (hip + shaken) * (stance.crouching() ? .7 : 1);

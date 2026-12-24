@@ -15,6 +15,7 @@ import com.itmecasey.oa.item.Rounds;
 import com.itmecasey.oa.recipe.GunsmithingRecipe;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -113,7 +114,11 @@ public final class ModContent {
             String name = round.substring(round.indexOf(':') + 1);
             ITEMS.put(name, new RoundItem(properties(name)));
         }
-        ITEMS.put("ammo_box", new AmmoBoxItem(properties("ammo_box").stacksTo(1)));
+        for (String round : Round.builtIn().keySet()) {
+            String name = Round.box(round);
+            ITEMS.put(name, new AmmoBoxItem(properties(name).stacksTo(1).component(ROUNDS, Collections.nCopies(Rounds.SMALL_BOX, round)), round, Rounds.SMALL_BOX));
+        }
+        ITEMS.put("ammo_box", new AmmoBoxItem(properties("ammo_box").stacksTo(1), "", Rounds.BOX));
         ITEMS.put("cleaning_kit", new Item(properties("cleaning_kit").stacksTo(16)));
     }
 

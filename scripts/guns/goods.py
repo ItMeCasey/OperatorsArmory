@@ -1,34 +1,7 @@
-"""What is not a gun part: rounds, the ammo box, the cleaning kit and the guide book. Their models, the rounds' numbers, every recipe and the chest loot."""
-from parts import LASERS, PARTS, b, part, s, tube
+"""What is neither a gun part nor a round: the ammo box, the cleaning kit and the guide book. Their models, every recipe and the chest loot."""
+import rounds
+from parts import LASERS, PARTS, b, part, s
 
-R = 1.35  # rounds are drawn a little fatter than they are, or they would be needles
-
-
-def cartridge(r, case, neck, bullet, tip, shell, head, band=None, blunt=False):
-    """A round lying along -Z: case length, neck length, bullet length and half width of the tip."""
-    r *= R; k = r * .82 if neck else r; z = case + neck
-    e = [*tube(r * 1.02, -.16, 0, shell), *tube(r * .8, -.3, -.14, shell), *tube(r, -case, -.28, shell)]
-    if neck:
-        e += [*tube(r * .9, -case - .14, -case + .02, shell), *tube(k * .92, -z, -case - .1, shell)]
-    if band:
-        e += tube(k * .9, -z - .18, -z + .02, band)
-    e += tube(k * .84, -z - bullet * .45, -z + .02, head)
-    e += tube(k * (.7 if blunt else .6), -z - bullet * .75, -z - bullet * .43, head)
-    return e + tube(k * (.5 if blunt else tip), -z - bullet, -z - bullet * .73, head)
-
-
-# id: title, caliber, model, numbers. speed is the speed the damage is meant for, in m/s; the rest are explained in Round.java
-ROUNDS = {
-    "round_556_fmj": ("5.56x45mm FMJ", "5.56x45", cartridge(.32, 2.35, .45, 1.1, .3, "brass", "copper"), dict(damage=8, speed=880, penetration=.35, drag=.0011)),
-    "round_556_ap": ("5.56x45mm AP", "5.56x45", cartridge(.32, 2.35, .45, 1.1, .3, "brass", "black"), dict(damage=7, speed=880, penetration=.8, drag=.0010, velocity=1.05, heat=1.35, wear=1.35)),
-    "round_556_subsonic": ("5.56x45mm Subsonic", "5.56x45", cartridge(.32, 2.35, .45, 1.0, .3, "brass", "steel", "blue", True), dict(damage=9.5, speed=880, penetration=.25, drag=.0009, velocity=.7, noise=.38)),
-    "round_556_tracer": ("5.56x45mm Tracer", "5.56x45", cartridge(.32, 2.35, .45, 1.1, .3, "brass", "copper", "red2"), dict(damage=8, speed=880, penetration=.35, drag=.0011, heat=1.1, tracer="#FF7A30")),
-    "round_762_fmj": ("7.62x39mm FMJ", "7.62x39", cartridge(.38, 2.0, .4, 1.15, .3, "gun2", "copper"), dict(damage=10.5, speed=715, penetration=.45, drag=.0013)),
-    "round_9_fmj": ("9x19mm FMJ", "9x19", cartridge(.33, 1.27, 0, .7, .5, "brass", "copper", blunt=True), dict(damage=6, speed=360, penetration=.25, drag=.0016)),
-    "round_9_jhp": ("9x19mm JHP", "9x19", cartridge(.33, 1.27, 0, .62, .6, "brass", "copper", blunt=True) + tube(.2, -1.92, -1.88, "black"), dict(damage=8.5, speed=360, penetration=.08, drag=.0018, velocity=.98))}
-
-for name, (title, _, boxes, _) in ROUNDS.items():
-    part(name, title, "item", boxes)
 part("ammo_box", "Ammo Box", "item", [
     b(2.6, 0, 3.6, -3.6, 3.6, "tan"), b(2.7, 3.2, 3.8, -3.7, 3.7, "tan"), b(.5, 3.7, 3.86, -3.7, 3.7, "tan2"), *s(2.6, .06, .5, .8, -2.6, -.6, "tan2"), *s(2.6, .06, 1.1, 1.4, -2.6, -1.2, "tan2"),
     *s(2.6, .06, 2.1, 2.8, .4, 2.6, "tan2"), *s(2.6, .06, 1.4, 1.7, 1.0, 2.6, "tan2"), b(1.6, 1.2, 2.4, 3.55, 3.68, "tan2"), b(1.6, 1.2, 2.4, -3.68, -3.55, "tan2")])
@@ -43,9 +16,7 @@ IRON, NUGGET, COPPER, POWDER, PLANKS, STICK = "minecraft:iron_ingot", "minecraft
 POLY, GLASS, REDSTONE, LEAD = "minecraft:black_dye", "minecraft:glass_pane", "minecraft:redstone", "minecraft:flint"
 # made at the workbench: how many, and what they cost
 RECIPES = {
-    "round_556_fmj": (16, {COPPER: 2, POWDER: 2, NUGGET: 4}), "round_556_ap": (16, {COPPER: 2, POWDER: 3, IRON: 1, LEAD: 1}), "round_556_subsonic": (16, {COPPER: 2, POWDER: 1, NUGGET: 6}),
-    "round_556_tracer": (16, {COPPER: 2, POWDER: 2, NUGGET: 4, "minecraft:glowstone_dust": 1}), "round_762_fmj": (16, {IRON: 1, COPPER: 1, POWDER: 3}), "round_9_fmj": (20, {COPPER: 2, POWDER: 1, NUGGET: 4}),
-    "round_9_jhp": (20, {COPPER: 3, POWDER: 1, NUGGET: 2}), "ammo_box": (1, {"minecraft:paper": 6, "minecraft:string": 1}), "cleaning_kit": (1, {"#minecraft:wool": 1, STICK: 2, IRON: 1, COPPER: 1}),
+    **rounds.RECIPES, "ammo_box": (1, {"minecraft:paper": 6, "minecraft:string": 1}), "cleaning_kit": (1, {"#minecraft:wool": 1, STICK: 2, IRON: 1, COPPER: 1}),
     "iw4_lower": (1, {IRON: 6, REDSTONE: 1}), "iw4_upper": (1, {IRON: 5}), "iw4_handle": (1, {IRON: 1}), "iw4_barrel_short": (1, {IRON: 5}), "iw4_barrel_long": (1, {IRON: 7}), "iw4_gas_block": (1, {IRON: 1}),
     "iw4_handguard_slotted": (1, {IRON: 3}), "iw4_handguard_quad": (1, {IRON: 4}), "iw4_tube": (1, {IRON: 2}), "iw4_stock_adjustable": (1, {IRON: 1, POLY: 2}), "iw4_stock_fixed": (1, {IRON: 2, POLY: 3}),
     "iw4_grip": (1, {IRON: 1, POLY: 1}), "iw4_magazine": (1, {IRON: 1, POLY: 1}), "iw4_brake": (1, {IRON: 2}),
@@ -57,8 +28,7 @@ RECIPES = {
     "pistol_light": (1, {IRON: 1, REDSTONE: 1, "minecraft:glowstone_dust": 1}), "rail_section_short": (1, {IRON: 1}), "rail_section_long": (1, {IRON: 2})}
 
 # (weight, least, most) in a chest that has something from this mod in it
-LOOT_AMMO = {"round_556_fmj": (20, 10, 40), "round_556_ap": (5, 6, 18), "round_556_subsonic": (6, 8, 24), "round_556_tracer": (6, 8, 24), "round_762_fmj": (20, 10, 40), "round_9_fmj": (22, 12, 48), "round_9_jhp": (8, 8, 24),
-             "iw4_magazine": (8, 1, 2), "zk47_magazine": (8, 1, 2), "m9c_magazine": (8, 1, 2), "cleaning_kit": (6, 1, 1), "ammo_box": (4, 1, 1)}
+LOOT_AMMO = {**rounds.LOOT, "iw4_magazine": (8, 1, 2), "zk47_magazine": (8, 1, 2), "m9c_magazine": (8, 1, 2), "cleaning_kit": (6, 1, 1), "ammo_box": (4, 1, 1)}
 LOOT_CHESTS = {"simple_dungeon": .3, "abandoned_mineshaft": .25, "pillager_outpost": .6, "village/village_weaponsmith": .5, "stronghold_corridor": .4, "desert_pyramid": .25, "jungle_temple": .25, "shipwreck_supply": .25,
                "underwater_ruin_big": .2, "woodland_mansion": .4, "bastion_other": .35, "bastion_treasure": .5, "nether_bridge": .3, "end_city_treasure": .5, "ancient_city": .35}
 

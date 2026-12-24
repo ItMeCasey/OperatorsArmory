@@ -18,13 +18,13 @@ class HandlingTest {
 
     @Test
     void aimingAndCrouchingSteadyTheGunAndHeatAndWearDoNot() {
-        double aimed = Handling.spread(rifle, AIMED, false, 0, 0);
+        double aimed = Handling.spread(rifle, AIMED, false, 0, 0, 1);
         assertTrue(aimed < .1);
-        assertTrue(Handling.spread(rifle, HIP, false, 0, 0) > aimed * 5);
-        assertTrue(Handling.spread(rifle, HIP, true, 0, 0) < Handling.spread(rifle, HIP, false, 0, 0));
-        assertTrue(Handling.spread(rifle, new Stance(false, true, false, 0), false, 0, 0) < Handling.spread(rifle, HIP, false, 0, 0));
-        assertTrue(Handling.spread(rifle, AIMED, false, 1, 0) > aimed);
-        assertTrue(Handling.spread(rifle, AIMED, false, 0, 1) > aimed);
+        assertTrue(Handling.spread(rifle, HIP, false, 0, 0, 1) > aimed * 5);
+        assertTrue(Handling.spread(rifle, HIP, true, 0, 0, 1) < Handling.spread(rifle, HIP, false, 0, 0, 1));
+        assertTrue(Handling.spread(rifle, new Stance(false, true, false, 0), false, 0, 0, 1) < Handling.spread(rifle, HIP, false, 0, 0, 1));
+        assertTrue(Handling.spread(rifle, AIMED, false, 1, 0, 1) > aimed);
+        assertTrue(Handling.spread(rifle, AIMED, false, 0, 1, 1) > aimed);
         assertTrue(Handling.climb(rifle, AIMED) < Handling.climb(rifle, HIP));
     }
 
@@ -78,5 +78,23 @@ class HandlingTest {
         round.addProperty("penetration", 4);
         assertFalse(Round.change(Map.of("oa:round_556_fmj", round)).isEmpty());
         assertEquals(Round.builtIn(), Round.all());
+    }
+
+    @Test
+    void everyCaliberHasRoundsToChooseFrom() {
+        Map<String, List<Round>> kinds = Round.builtIn().values().stream().collect(java.util.stream.Collectors.groupingBy(Round::caliber));
+        for (GunPart gun : GunParts.builtIn().values()) {
+            if (gun.isRoot()) {
+                List<Round> rounds = kinds.get(gun.caliber());
+                assertTrue(rounds.size() >= 5, gun.caliber());
+                assertTrue(rounds.stream().map(r -> r.damage() + " " + r.penetration() + " " + r.velocity() + " " + r.noise() + " " + r.tracer() + " " + r.accuracy()).distinct().count() == rounds.size(), gun.caliber());
+            }
+        }
+        Round plain = Round.of("oa:round_556_fmj");
+        Round piercing = Round.of("oa:round_556_ap");
+        Round hollow = Round.of("oa:round_556_jhp");
+        assertTrue(piercing.penetration() > plain.penetration() && piercing.damage() < plain.damage());
+        assertTrue(hollow.penetration() < plain.penetration() && hollow.damage() > plain.damage());
+        assertTrue(Handling.spread(rifle, AIMED, false, 0, 0, Round.of("oa:round_556_match").accuracy()) < Handling.spread(rifle, AIMED, false, 0, 0, plain.accuracy()));
     }
 }

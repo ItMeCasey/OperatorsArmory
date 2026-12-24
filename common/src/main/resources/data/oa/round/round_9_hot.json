@@ -1,0 +1,12 @@
+{
+  "caliber": "9x19",
+  "damage": 6.5,
+  "speed": 360,
+  "penetration": 0.32,
+  "drag": 0.0016,
+  "velocity": 1.15,
+  "recoil": 1.3,
+  "noise": 1.15,
+  "heat": 1.4,
+  "wear": 1.6
+}

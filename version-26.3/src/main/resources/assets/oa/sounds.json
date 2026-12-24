@@ -3,10 +3,7 @@
     "subtitle": "subtitles.oa.shot_iw4",
     "sounds": [
       {
-        "name": "minecraft:entity.firework_rocket.blast",
-        "type": "event",
-        "volume": 1,
-        "pitch": 0.75
+        "name": "oa:shot_iw4"
       }
     ]
   },
@@ -14,10 +11,7 @@
     "subtitle": "subtitles.oa.shot_zk47",
     "sounds": [
       {
-        "name": "minecraft:entity.firework_rocket.large_blast",
-        "type": "event",
-        "volume": 1,
-        "pitch": 0.85
+        "name": "oa:shot_zk47"
       }
     ]
   },
@@ -25,10 +19,7 @@
     "subtitle": "subtitles.oa.shot_m9c",
     "sounds": [
       {
-        "name": "minecraft:entity.firework_rocket.blast",
-        "type": "event",
-        "volume": 0.9,
-        "pitch": 1.25
+        "name": "oa:shot_m9c"
       }
     ]
   },
@@ -36,10 +27,7 @@
     "subtitle": "subtitles.oa.shot_suppressed",
     "sounds": [
       {
-        "name": "minecraft:entity.breeze.shoot",
-        "type": "event",
-        "volume": 0.8,
-        "pitch": 1.7
+        "name": "oa:shot_suppressed"
       }
     ]
   },
@@ -80,10 +68,7 @@
     "subtitle": "subtitles.oa.magazine_in",
     "sounds": [
       {
-        "name": "minecraft:item.crossbow.loading_end",
-        "type": "event",
-        "volume": 1,
-        "pitch": 1.1
+        "name": "oa:magazine_in"
       }
     ]
   },
