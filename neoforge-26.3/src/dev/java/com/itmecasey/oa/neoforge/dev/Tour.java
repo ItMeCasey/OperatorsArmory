@@ -524,7 +524,7 @@ public final class Tour {
         then(2, () -> {
             command("fill -2 " + g + " 25 3 " + (g + 3) + " 25 minecraft:air");
             command("tp @s 0.5 " + g + " 24 0 0");
-            hold(GunItem.loaded(GunBuild.mount(GunParts.builds().get("iw4_long"), List.of("upper", "handguard", "left@3"), "oa:laser_green").gun()));
+            hold(GunItem.loaded(lasers("laser", "laser_green", "laser_blue")));
         });
         then(20, () -> act(InputPayload.Act.LAMP));
         then(2, () -> use(true));
