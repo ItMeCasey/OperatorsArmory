@@ -8,6 +8,8 @@ import math
 PARTS = {}
 MM = 1 / 15.0
 SHORT = .8  # rifle barrels against their real length
+# Real proportions look like sticks next to a player whose arm is 4 units wide, so everything is thicker than life.
+WIDE, ROUND, DEEP = 1.7, 1.35, 1.35  # DEEP: handguards hang lower under the barrel
 
 
 def b(hw, y0, y1, z0, z1, m, tilt=None, x=0.0):
@@ -589,7 +591,7 @@ r6_grip("r6_grip_rubber", "MagCore R6 Rubber Grip", "poly", "poly2", (-4.6, -4.2
 # ================================================================= more attachments
 def flat(r):
     """The half width to give s() so that its plates lie on a tube of this radius."""
-    return r * .92 * 1.35 / 1.7
+    return r * .92 * ROUND / WIDE
 
 
 part("flash_hider", "HushTech Flash Hider", "muzzle", [
@@ -646,10 +648,17 @@ part("iw4_magazine_short", "MagCore IW-4 20-Round Magazine", "iw4_mag", [
 
 
 def drum(name, title, slot, m, m2, neck, depth, y, r):
-    """A drum magazine: crossed slabs around a hub, with ribs from the hub out."""
-    e = [b(neck[0], y + r - 1.2, neck[1], -depth, depth, m), b(1.0, y - r * .72, y + r * .72, -r, r, m), b(.98, y - r, y + r, -r * .72, r * .72, m), b(1.04, y - r * .86, y + r * .86, -r * .86, r * .86, m),
-         *s(1.04, .08, y - r * .6, y + r * .6, -r * .6, r * .6, m2), *s(1.12, .1, y - r * .42, y + r * .42, -r * .42, r * .42, m), *s(1.22, .08, y - .55, y + .55, -.55, .55, "steel"),
-         *s(1.04, .12, y - r * .8, y + r * .8, -.18, .18, m2), *s(1.04, .12, y - .18, y + .18, -r * .8, r * .8, m2), b(neck[0] + .05, y + r - .1, y + r + .35, -depth - .06, depth + .06, m2), b(neck[0] * .55, neck[1] - .1, neck[1] + .28, -depth + .2, depth - .5, "brass"), b(neck[0] * .36, neck[1] - .05, neck[1] + .3, -depth, -depth + .4, "copper")]
+    """A drum magazine. The rounds lie along the barrel, so its round faces look forward and back: crossed slabs around a hub."""
+    d = depth
+    def disc(k, a, c, mat):  # stepped corners, k: size against the drum
+        q = r * k
+        return [b(q * .72 / WIDE, y - q, y + q, a, c, mat), b(q / WIDE, y - q * .72, y + q * .72, a, c, mat), b(q * .87 / WIDE, y - q * .87, y + q * .87, a, c, mat)]
+    e = [b(neck[0], y + r - 1.0, neck[1], -d, d, m), b(neck[0] + .05, y + r - .1, y + r + .35, -d - .06, d + .06, m2), *disc(1, -d, d, m), *disc(1.03, -d + .35, -d + .7, m2), *disc(1.03, d - .7, d - .35, m2), *disc(1.02, -.2, .2, m2)]
+    for f in (-1, 1):  # both faces: a ring, spokes and the winding key
+        def face(k0, k1):
+            return sorted((f * (d + k0), f * (d + k1)))
+        e += [*disc(.74, *face(-.05, .1), m2), *disc(.56, *face(0, .18), m), b(.16, y - r * .8, y + r * .8, *face(0, .14), m2), b(r * .8 / WIDE, y - .26, y + .26, *face(0, .14), m2), b(.4, y - .65, y + .65, *face(.1, .32), "steel")]
+    e += [b(neck[0] * .55, neck[1] - .1, neck[1] + .28, -d + .2, d - .5, "brass"), b(neck[0] * .36, neck[1] - .05, neck[1] + .3, -d, -d + .4, "copper")]
     part(name, title, slot, e)
 
 
@@ -670,8 +679,6 @@ part("iw4_stock_precision", "Apex Precision Stock", "iw4_stock", [
 
 
 # ================================================================= bulk
-# Real proportions look like sticks next to a player whose arm is 4 units wide, so everything is thicker than life.
-WIDE, ROUND, DEEP = 1.7, 1.35, 1.35  # DEEP: handguards hang lower under the barrel
 
 
 def bulk(box, deep):

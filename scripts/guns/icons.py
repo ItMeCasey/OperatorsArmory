@@ -35,6 +35,37 @@ def dilate(m):
     return q
 
 
+def piece(m):
+    """The pixels that hang together with the first one. Spreads a whole row or column of touching pixels at a time."""
+    m = np.pad(m, 1); down = m.T
+    rows, columns = np.cumsum(~m).reshape(m.shape), np.cumsum(~down).reshape(down.shape)  # the same number along a run of pixels
+    seen = np.zeros_like(m); seen[tuple(np.argwhere(m)[0])] = True
+    while True:
+        g = (np.bincount(rows[seen], minlength=rows[-1, -1] + 1) > 0)[rows] & m
+        h = ((np.bincount(columns[g.T], minlength=columns[-1, -1] + 1) > 0)[columns] & down).T
+        if (h == seen).all():
+            return seen[1:-1, 1:-1]
+        seen = h
+
+
+def loose(m):
+    """True when the gun is not one connected piece."""
+    return not (piece(m) == m).all()
+
+
+def joined(m, cov):
+    """Fills the pixels where a thin spot fell between two of them, so that a part is one piece. cov: how much of each pixel it covers."""
+    m = m.copy()
+    while True:
+        p = piece(m); rest = m & ~p; free = (cov > 0) & ~m
+        gap = free & dilate(p) & dilate(rest)
+        if not gap.any():
+            near = free & dilate(p); gap = near & dilate(free & dilate(rest))
+            if not gap.any():
+                return m
+        m[np.unravel_index(np.argmax(np.where(gap, cov, 0)), m.shape)] = True
+
+
 def sprite(name, sc, roll=0):
     """The part drawn alone at sc pixels per unit: pixels and the pixel its origin is on. Thin parts are kept at least one pixel wide."""
     key = (name, round(sc, 5), roll)
@@ -50,7 +81,7 @@ def sprite(name, sc, roll=0):
         c = p[1:-1, 1:-1]
         peak = (c >= np.where(dilate(fill), .2, .12)) & ~fill & ((c >= np.maximum(p[:-2, 1:-1], p[2:, 1:-1])) | (c >= np.maximum(p[1:-1, :-2], p[1:-1, 2:])))
         out = np.zeros((n, n, 4), np.uint8)
-        out[..., :3] = np.clip(col * 1.22 + 6, 0, 255); out[..., 3] = (fill | peak) * 255
+        out[..., :3] = np.clip(col * 1.22 + 6, 0, 255); out[..., 3] = joined(fill | peak, cov) * 255
         ys, xs = np.where(out[..., 3])
         y0, x0 = ys.min(), xs.min()
         _sprites[key] = out[y0:ys.max() + 1, x0:xs.max() + 1], (n // 2 - int(x0), n // 2 - int(y0))
@@ -120,19 +151,6 @@ def icon(t, sc, root, px):
         img[y0:y0 + s.shape[0], x0:x0 + s.shape[1]][k] = s[k]; m[y0:y0 + s.shape[0], x0:x0 + s.shape[1]] |= k
     img[dilate(m) & ~m] = OUTLINE
     return img, m
-
-
-def loose(m):
-    """True when the gun is not one connected piece. Spreads from one pixel, a whole row or column of touching pixels at a time."""
-    m = np.pad(m, 1); down = m.T
-    rows, columns = np.cumsum(~m).reshape(m.shape), np.cumsum(~down).reshape(down.shape)  # the same number along a run of pixels
-    seen = np.zeros_like(m); seen[tuple(np.argwhere(m)[0])] = True
-    while True:
-        g = (np.bincount(rows[seen], minlength=rows[-1, -1] + 1) > 0)[rows] & m
-        h = (np.bincount(columns[g.T], minlength=columns[-1, -1] + 1) > 0)[columns] & down
-        if (h.T == seen).all():
-            return not (seen == m).all()
-        seen = h.T
 
 
 def by_gun():

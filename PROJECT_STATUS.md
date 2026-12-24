@@ -25,6 +25,23 @@ Spend: none
 - [x] Unit tests and headless self test pass locally (w:2)
 - [ ] Casey has played it and approved it (w:1)
 
+## More platforms and attachments
+- [x] Lineup chosen by Casey and written in PLAN.md (w:1)
+- [x] Six platforms laid out with sockets, rails and sample builds (w:5)
+- [x] Attachments, magazines and IW-4 furniture laid out (w:3)
+- [ ] Rounds: 12 gauge, 7.62x51 and .357 Magnum models and numbers (w:2)
+- [ ] Stats, required parts, sights, hold points and tags for the new parts (w:3)
+- [ ] Recipes, chest loot, socket names and guide book pages for the new parts (w:2)
+- [ ] Pump and bolt action (w:3)
+- [ ] Shell-by-shell and loose-round loading, tube magazine and cylinder (w:4)
+- [ ] Shotgun pellets (w:2)
+- [ ] Burst fire (w:1)
+- [ ] Belt box and its reload (w:2)
+- [ ] Long scope zoom, flip magnifier and bipod effect (w:3)
+- [ ] Moving parts animated: pump, bolt, cylinder, feed cover (w:3)
+- [ ] Sounds for the new guns picked by Casey (w:2)
+- [ ] New platforms and attachments seen working in the client (w:3)
+
 ## Branding and listing
 - [ ] Icon picked, banners, description and listing (w:2)
 - [ ] CurseForge project created and id recorded (w:1)
