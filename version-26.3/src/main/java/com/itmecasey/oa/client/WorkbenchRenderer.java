@@ -8,6 +8,7 @@ import com.itmecasey.oa.gun.GunParts;
 import com.itmecasey.oa.item.ArmorItem;
 import com.itmecasey.oa.item.ClothingItem;
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
@@ -52,7 +53,7 @@ final class WorkbenchRenderer implements BlockEntityRenderer<GunsmithWorkbenchBl
 
     /** A gun lies on its side, a vest on its back; a helmet stands. */
     private enum Lies {
-        ON_ITS_SIDE, ON_ITS_BACK, UPRIGHT
+        ON_ITS_SIDE, ON_ITS_BACK, UPRIGHT, TURNED
     }
 
     @Override
@@ -71,7 +72,7 @@ final class WorkbenchRenderer implements BlockEntityRenderer<GunsmithWorkbenchBl
         GunBox box = GunBox.of(GunItem.tree(bench.gun()));
         state.turn = -(bench.getBlockState().getValue(GunsmithWorkbenchBlock.FACING).toYRot() + 180);
         GunPart.Slot worn = GunParts.known(GunItem.tree(bench.gun()).part()).worn();
-        state.lies = bench.gun().getItem() instanceof GunItem ? Lies.ON_ITS_SIDE : worn == GunPart.Slot.HEAD || worn == GunPart.Slot.FEET || worn == GunPart.Slot.HAT || worn == GunPart.Slot.EYES || worn == GunPart.Slot.FACE ? Lies.UPRIGHT : Lies.ON_ITS_BACK;
+        state.lies = bench.gun().getItem() instanceof GunItem ? Lies.ON_ITS_SIDE : worn == GunPart.Slot.HEAD || worn == GunPart.Slot.FEET || worn == GunPart.Slot.HAT || worn == GunPart.Slot.EYES || worn == GunPart.Slot.FACE || worn == GunPart.Slot.SECURE ? Lies.UPRIGHT : worn == GunPart.Slot.BACK ? Lies.TURNED : Lies.ON_ITS_BACK;
         state.scale = Math.min(LARGEST, Math.min(MAT_LENGTH / Math.max(box.length(), box.width()), MAT_DEPTH / box.height()));
         state.bottom = box.bottom();
         state.back = box.back();
@@ -101,6 +102,10 @@ final class WorkbenchRenderer implements BlockEntityRenderer<GunsmithWorkbenchBl
                 pose.translate(0, -state.middleY / 16, -state.back / 16);
             }
             case UPRIGHT -> pose.translate(0, -state.bottom / 16, -state.middleZ / 16);
+            case TURNED -> { // a backpack shows its pockets
+                pose.rotateDegrees(Axis.YP, 180);
+                pose.translate(0, -state.bottom / 16, -state.middleZ / 16);
+            }
         }
         state.gun.submit(pose, collector, state.lightCoords, OverlayTexture.NO_OVERLAY, 0);
         pose.popPose();

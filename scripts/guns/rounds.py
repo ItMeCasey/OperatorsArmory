@@ -74,6 +74,11 @@ CALIBERS = {
 FIRED = {gun[0] for gun in GUNS.values()}
 
 
+def stripe(kind, card):
+    """Blue does not show on the blue box."""
+    return "cyan" if (kind, card) == ("subsonic", "navy") else STRIPE[kind]
+
+
 def pictures(caliber, kind):
     """The loose round and its box."""
     look, (shape, card) = LOOK[kind], CARTON[caliber]
@@ -81,7 +86,7 @@ def pictures(caliber, kind):
         return flat.shell(*look), flat.box(shape, card, look[1], look[1])
     if kind == "tracer" and caliber == "7.62x39":
         look = (*look[:2], "lime")
-    return flat.cartridge(caliber, *look), flat.box(shape, card, "cyan" if (kind, card) == ("subsonic", "navy") else STRIPE[kind], look[1])
+    return flat.cartridge(caliber, *look), flat.box(shape, card, stripe(kind, card), look[1])
 
 
 ROUNDS, TITLES, PICTURES, RECIPES, LOOT = {}, {}, {}, {}, {}

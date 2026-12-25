@@ -199,6 +199,12 @@ public final class Tour {
         if (only.equals("rounds")) {
             roundsPlan();
         }
+        if (only.equals("newguns")) {
+            newGunsPlan();
+        }
+        if (only.equals("placed")) {
+            placedPlan();
+        }
         if (only.equals("melee")) {
             meleePlan();
         }
@@ -940,7 +946,7 @@ public final class Tour {
                 var state = ModContent.BENCH.defaultBlockState();
                 player.level().setBlockAndUpdate(pos, state);
                 ModContent.BENCH.setPlacedBy(player.level(), pos, state, player, ItemStack.EMPTY);
-                ((GunsmithWorkbenchBlockEntity) player.level().getBlockEntity(pos)).container().setItem(0, cloth("assault_pack", "woodland"));
+                ((GunsmithWorkbenchBlockEntity) player.level().getBlockEntity(pos)).container().setItem(0, cloth("assault_pack", "woodland")); player.getInventory().setItem(player.getInventory().getSelectedSlot(), cloth("day_pack", ""));
             });
             command("tp @s 20.5 " + (g + 1) + " 2.2 0 38");
         });
@@ -1312,6 +1318,120 @@ public final class Tour {
             });
         });
         shot(30, "rounds_ground");
+    }
+
+    /** The guns with a pump, a bolt, a burst, a box or a cylinder: at rest, aimed, cycling and reloading. */
+    private static void newGunsPlan() {
+        then(100, () -> {
+            scale(3);
+            command("fill -12 " + g + " 9 12 " + (g + 9) + " 9 minecraft:air");
+            command("fill -8 " + g + " 24 8 " + (g + 5) + " 24 minecraft:spruce_planks");
+        });
+        // the gun, how long it takes to be ready again, and what it is reloaded with
+        String[][] guns = {{"g12", "round_12_buck", ""}, {"g12_tactical", "round_12_slug", ""}, {"m9k", "round_9_fmj", "m9k_magazine"}, {"ap30", "round_762x51_fmj", "ap30_magazine"},
+            {"iw10", "round_762x51_fmj", "iw10_magazine"}, {"iw60", "round_556_fmj", "iw60_box"}, {"r6", "round_357_fmj", ""}};
+        for (String[] gun : guns) {
+            String name = "new_" + gun[0];
+            then(5, () -> {
+                hold(loaded(gun[0]));
+                command("tp @s 0.5 " + g + " 0.5 0 2");
+            });
+            shot(30, name + "_hip");
+            then(2, () -> use(true));
+            shot(25, name + "_aim");
+            then(2, () -> use(false));
+            then(15, () -> attack(true));
+            shot(2, name + "_shot");
+            then(1, () -> attack(false));
+            for (int i = 1; i <= 5; i++) {
+                shot(3, name + "_cycle_" + i);
+            }
+            then(20, () -> {
+                state(s -> s.withRounds(s.rounds().subList(0, Math.min(1, s.rounds().size()))));
+                onServer(player -> {
+                    player.getInventory().setItem(9, gun[2].isEmpty() ? new ItemStack(ModContent.items().get(gun[1]), 32) : Rounds.full("oa:" + gun[2], "oa:" + gun[1]));
+                });
+            });
+            then(5, () -> act(InputPayload.Act.RELOAD));
+            for (int i = 1; i <= 6; i++) {
+                shot(8, name + "_reload_" + i);
+            }
+            then(120, () -> onServer(player -> System.out.println("OA-TOUR reloaded " + gun[0] + " " + GunItem.state(player.getMainHandItem()).rounds().size())));
+        }
+        then(5, () -> {
+            hold(loaded("g12"));
+            command("tp @s 0.5 " + g + " 18 0 0");
+        });
+        then(30, () -> attack(true));
+        then(3, () -> attack(false));
+        shot(6, "new_pellets");
+        then(5, () -> Minecraft.getInstance().options.setCameraType(CameraType.THIRD_PERSON_FRONT));
+        for (String gun : new String[] {"g12", "ap30", "iw60", "r6"}) {
+            then(5, () -> hold(loaded(gun)));
+            shot(25, "new_" + gun + "_third");
+        }
+    }
+
+    /** Boxes of rounds in the hand, dropped and in frames, then items lying the way placed.json says. */
+    private static void placedPlan() {
+        String[] boxes = {"box_556_fmj", "box_762_ap", "box_9_jhp", "box_762x51_match", "box_357_hot", "box_12_buck"};
+        then(100, () -> scale(3));
+        for (String name : boxes) {
+            then(5, () -> hold(new ItemStack(ModContent.items().get(name))));
+            shot(25, "placed_first_" + name);
+        }
+        then(5, () -> Minecraft.getInstance().options.setCameraType(CameraType.THIRD_PERSON_FRONT));
+        shot(25, "placed_third");
+        then(5, () -> {
+            Minecraft.getInstance().options.setCameraType(CameraType.FIRST_PERSON);
+            hold(ItemStack.EMPTY);
+            command("tp @s 0.5 " + g + " 1.5 0 25");
+            for (int i = 0; i < boxes.length; i++) {
+                command("summon item " + (2.2 - i * .7) + " " + g + " 4.5 {PickupDelay:32767,Age:-32768,Item:{id:\"oa:" + boxes[i] + "\",count:1}}");
+                command("summon item_frame " + (3 - i) + " " + (g + 1) + " 8 {Facing:2b,Item:{id:\"oa:" + boxes[i] + "\",count:1}}");
+            }
+        });
+        shot(50, "placed_dropped");
+        String[][] rows = {{"iw4_barrel_long", "zk47_magazine", "holo_sight", "suppressor", "bipod", "round_12_buck", "round_556_fmj", "grenade_frag", "knife_combat"},
+            {"box_556_fmj", "box_762_ap", "box_9_jhp", "box_762x51_match", "box_357_hot", "box_12_buck", "ammo_box", "guide_book", "crowbar"},
+            {"ballistic_helmet", "plate_carrier", "plate_steel", "combat_boots", "field_jacket", "field_cap"}};
+        then(5, () -> {
+            command("kill @e[type=item]");
+            command("kill @e[type=item_frame]");
+            command("fill -3 " + g + " 2 4 " + g + " 5 minecraft:oak_planks");
+            com.google.gson.JsonObject items;
+            try (var in = new java.io.InputStreamReader(GunParts.class.getResourceAsStream("/data/oa/placed.json"), java.nio.charset.StandardCharsets.UTF_8)) {
+                items = com.google.gson.JsonParser.parseReader(in).getAsJsonObject().getAsJsonObject("items");
+            } catch (IOException e) {
+                throw new java.io.UncheckedIOException(e);
+            }
+            for (int row = 0; row < rows.length; row++) {
+                for (int i = 0; i < rows[row].length; i++) {
+                    var how = items.getAsJsonObject("oa:" + rows[row][i]);
+                    var turn = how.getAsJsonArray("rotation");
+                    var move = how.getAsJsonArray("offset");
+                    float k = how.get("scale").getAsFloat();
+                    // an item display turns its item around once more by itself
+                    var q = new org.joml.Quaternionf().rotateXYZ((float) Math.toRadians(turn.get(0).getAsFloat()), (float) Math.toRadians(turn.get(1).getAsFloat()),
+                            (float) Math.toRadians(turn.get(2).getAsFloat())).rotateY((float) Math.PI);
+                    double x = .5 + (i - (rows[row].length - 1) / 2.0) * (row == 2 ? 1.05 : .7);
+                    command(String.format(java.util.Locale.ROOT, "summon item_display %.3f %d %.3f {item:{id:\"oa:%s\",count:1},transformation:{left_rotation:[%.5ff,%.5ff,%.5ff,%.5ff],right_rotation:[0f,0f,0f,1f],"
+                            + "translation:[%.4ff,%.4ff,%.4ff],scale:[%.4ff,%.4ff,%.4ff]}}", x, g + 1, 5.2 - row * 1.0, rows[row][i], q.x, q.y, q.z, q.w,
+                            move.get(0).getAsFloat(), move.get(1).getAsFloat(), move.get(2).getAsFloat(), k, k, k));
+                }
+            }
+            command("tp @s 0.5 " + (g + 1) + " 7 180 32");
+        });
+        shot(40, "placed_table");
+        for (double x : new double[] {-1.5, .5, 2.5}) {
+            then(5, () -> command("tp @s " + x + " " + (g + 1) + " 6.2 180 42"));
+            shot(15, "placed_table_" + (int) Math.round(x + 1.5));
+        }
+        // along the surface, where a thing that floats or sinks shows
+        then(5, () -> {
+            command("tp @s 0.5 " + g + " 7 180 8");
+        });
+        shot(15, "placed_table_low");
     }
 
     /** With recipe viewers and look-at mods installed: their pages for this mod, and what they say about a bench with a gun on it. */

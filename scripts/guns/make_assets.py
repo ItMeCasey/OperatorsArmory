@@ -15,6 +15,7 @@ from PIL import Image, ImageDraw
 
 import armor
 import bench
+import cartons
 import icons
 from check import CLIP, LOCAL, exists, legal
 import goods
@@ -22,6 +23,7 @@ import flat
 import grenades
 import guide
 import melee
+import placed
 import rounds
 import sounds
 from draw_colors import PATTERNS
@@ -97,7 +99,10 @@ PISTOLS = ("m9c", "r6")
 
 def display(name):
     """How the item sits in each view. The root's own values are used for the whole gun."""
-    gun, front = PARTS[name].get("gun"), 180 if "worn" in PARTS[name] else -90
+    gun, front = PARTS.get(name, {}).get("gun"), 180 if name in cartons.BOXES or "worn" in PARTS[name] else -90
+    worn = PARTS.get(name, {}).get("worn")
+    front = 0 if worn == "back" else front  # its pockets are behind
+    vest = worn in ("chest", "rig", "top")  # as wide as a body, and seen from the front
 
     def at(rot, scale, point, shift=(0, 0, 0)):
         t = -(rotation(*rot) @ (np.array(point, float) * scale)) + np.array(shift)
@@ -108,13 +113,13 @@ def display(name):
         views = {"thirdperson": at((6, -17, 0), third, hold, (0, -1.1, 1.2) if gun not in PISTOLS else (0, 0, -.4)), "firstperson": at((0, 0, 0), first, hold, (0, 1.2, -1.0)),
                  "ground": at((0, 0, 90), .26 if gun not in PISTOLS else .4, mid, (0, 1, 0)), "fixed": at((0, -90, 0), min(.95, 21.0 / long), mid), "gui": at((25, -50, 0), 14.0 / long, mid)}
     else:
-        lo, hi = CORNERS[name].min(0), CORNERS[name].max(0); mid = (lo + hi) / 2; k = min(.8, 10 / (hi - lo).max())
+        points = cartons.CORNERS[name] if name in cartons.BOXES else CORNERS[name]; lo, hi = points.min(0), points.max(0); mid = (lo + hi) / 2; k = min(.8, 10 / (hi - lo).max())
         if name in melee.HOLDS:
             turn, first, across, third = melee.HOLDS[name]
             views = {"thirdperson": at(across, third, (0, 0, 0), (0, 0, .4)), "firstperson": at(turn, first, (0, 0, 0), (0, 2.2, 0)), "ground": at((0, 0, 90), min(.5, 12 / (hi - lo).max()), mid, (0, 1, 0)),
                      "fixed": at((45, -90, 0), min(1.2, 19 / (hi - lo).max()), mid), "gui": at((25, -50, 0), k, mid)}
             return {("firstperson_righthand" if v == "firstperson" else "thirdperson_righthand" if v == "thirdperson" else v): q for v, q in views.items()}
-        views = {"thirdperson": at((0, 0, 0), min(k, .4), mid, (0, 2, 0)), "firstperson": at((0, -20, 0), min(k, .6), mid, (0, 3, 0)), "ground": at((0, 0, 0), min(k, .4), mid, (0, 1, 0)),
+        views = {"thirdperson": at((0, 0, 0), min(k, .4), mid, (0, 2, 0)), "firstperson": at((0, 160 if vest else -20, 0), min(k, 4.2 / (hi - lo).max() if name in cartons.BOXES else .34 if vest or worn == "back" else .6), mid, (0, 3, 0)), "ground": at((0, 0, 0), min(k, .4), mid, (0, 1, 0)),
                  "fixed": at((0, front, 0), min(1.2, 16 / (hi - lo).max()), mid), "gui": at((25, -50, 0), k, mid)}
     return {("firstperson_righthand" if k == "firstperson" else "thirdperson_righthand" if k == "thirdperson" else k): v for k, v in views.items()}
 
@@ -215,10 +220,10 @@ def held(size):
 
 
 def models():
-    """One model per part. Guns are painted into one texture, armor and clothing into another that also comes in every pattern. Returns where each part's seam is inside its model."""
+    """One model per part. Guns are painted into one texture, the boxes of rounds into another, armor and clothing into a third that also comes in every pattern. Returns where each part's seam is inside its model."""
     boxes = {**{n: grown(n) for n in PARTS}, **{f"{n}_live": grown(e) for n, e in grenades.LIVE.items()}}
     seams = {}
-    for texture, mine in (("parts", {n: e for n, e in boxes.items() if "armor" not in PARTS.get(n, {})}), ("cloth", {n: e for n, e in boxes.items() if "armor" in PARTS.get(n, {})})):
+    for texture, mine in (("parts", {n: e for n, e in boxes.items() if "armor" not in PARTS.get(n, {})}), ("cloth", {n: e for n, e in boxes.items() if "armor" in PARTS.get(n, {})}), ("cartons", {n: grown(e) for n, e in cartons.BOXES.items()})):
         patches = {(x["m"], *size(x, f)): None for e in mine.values() for x in e for f in FACES}
         side, spots = pack({k: k[1:] for k in patches})
         for colors in (None, *(PATTERNS if texture == "cloth" else ())):
@@ -229,7 +234,7 @@ def models():
         unit, skin = 16 / side, {"parts": f"oa:item/part/{texture}", "particle": f"oa:item/part/{texture}"}
         for name, e in mine.items():
             whole = name.removesuffix("_live")
-            lo, hi = CORNERS[whole].min(0), CORNERS[whole].max(0)
+            points = cartons.CORNERS[whole] if whole in cartons.BOXES else CORNERS[whole]; lo, hi = points.min(0), points.max(0)
             seam = np.round(8 - (lo + hi) / 2, 2)  # a model may only reach from -16 to 32
             seams[name] = n3(seam)
             out = [element(x, seam, spots, unit, "#parts") for x in e]
@@ -432,11 +437,14 @@ def main():
             data["tags"] = list(TAGS[n])
         put(DATA / f"{n}.json", data)
     for n, image in rounds.PICTURES.items():
-        # sharp at every size in a slot, and an ordinary flat item everywhere else
+        # sharp at every size in a slot. Everywhere else a round is an ordinary flat item and a box is a model
         slot = {"type": "oa:assembled", "root": oa(n), "parts": {}, "alone": [d[4] | {"at": (0, 0), "sprites": {oa(n): d[4]["sprites"][oa(n)]}} for d in done if d[0] == "loose"]}
-        picture(ASSETS / f"textures/item/flat/{n}.png", image)
-        put(ASSETS / f"models/item/flat/{n}.json", {"parent": "minecraft:item/generated", "textures": {"layer0": f"oa:item/flat/{n}"}, "display": held(.7 if n.startswith("box_") else .5)})
-        put(ASSETS / f"items/{n}.json", {"model": {"type": "minecraft:select", "property": "minecraft:display_context", "cases": [{"when": "gui", "model": slot}], "fallback": {"type": "minecraft:model", "model": f"oa:item/flat/{n}"}}})
+        solid = n in cartons.BOXES
+        if not solid:
+            picture(ASSETS / f"textures/item/flat/{n}.png", image)
+            put(ASSETS / f"models/item/flat/{n}.json", {"parent": "minecraft:item/generated", "textures": {"layer0": f"oa:item/flat/{n}"}, "display": held(.5)})
+        put(ASSETS / f"items/{n}.json", {"model": {"type": "minecraft:select", "property": "minecraft:display_context", "cases": [{"when": "gui", "model": slot}], "fallback": {"type": "minecraft:model", "model": f"oa:item/{'part' if solid else 'flat'}/{n}"}}})
+    put(DATA.parent / "placed.json", {"items": {oa(n): v for n, v in placed.placed().items()}})
     put(DATA.parent / "gun_parts.json", {"parts": [oa(n) for n in PARTS if PARTS[n]["slot"] != "item"], "touch": CLIP})
     def saved(t):
         return {"part": oa(t[0]), **({"parts": {k: saved(c) for k, c in t[1].items()}} if t[1] else {})}

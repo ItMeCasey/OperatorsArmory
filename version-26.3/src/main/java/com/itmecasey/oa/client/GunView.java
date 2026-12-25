@@ -108,8 +108,9 @@ public final class GunView extends CoreWidget implements HoverInfo {
         PartTree gun = GunItem.tree(menu.gun());
         if (layout == null || !layout.gun().equals(gun)) {
             if (layout == null || !layout.gun().part().equals(gun.part())) {
-                // a gun is seen from its side, armor from the front
-                yaw = GunParts.known(gun.part()).isRoot() ? -70 : -30;
+                // a gun is seen from its side, armor from the front, a backpack from the side its pockets are on
+                GunPart part = GunParts.known(gun.part());
+                yaw = part.isRoot() ? -70 : part.worn() == GunPart.Slot.BACK ? 150 : -30;
                 turnTo = null;
             }
             layout = Layout.of(gun);
