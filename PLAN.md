@@ -46,6 +46,7 @@ Mod id `oa`, repository `OperatorsArmory`, public, MIT.
 - **Getting things.** Parts and ammo are crafted at the workbench from vanilla materials (datapack recipe type) and appear in chest loot. Crafting and loot can each be turned off.
 - **Workbench screen.** Rotating 3D gun, clickable sockets, stat bars that preview a swap, parts pulled from the inventory. Picking a rail part lights its free positions; pointing at one previews the gun, clicking mounts or moves it. The gun shows on the bench in the world. Breaking the bench drops the gun.
 - **Config** through BarelyCoreConfigs: drop and drag, heat, wear, jams, weight, noise, headshot multiplier, damage multiplier, crafting, loot, aim hold or toggle (client).
+- **Player resource packs.** `blockPlayerResourcePacks` (off by default) leaves out every pack a player added while they are in that world; packs of the game, the mods and the server still load. The player's choice stays saved and loads again when they leave. It is enforced by the client, so it stops ordinary x-ray and see-through packs, not a changed client, and it does not cover shader packs.
 
 ## How parts slot together (models and icons)
 The most important requirement (Casey, 2026-12-24): parts must slot together correctly, in the 3D model and in the icon, the way Tinkers-style tools do.

@@ -23,6 +23,7 @@ public final class OaConfig {
     public static Supplier<Boolean> crafting = () -> true;
     public static Supplier<Boolean> loot = () -> true;
     public static Supplier<Boolean> bookOnFirstJoin = () -> true;
+    public static Supplier<Boolean> blockPacks = () -> false;
     public static Supplier<Boolean> hud = () -> true;
     public static Supplier<Boolean> toggleAim = () -> false;
     public static Supplier<Boolean> darkFlash = () -> false;
@@ -51,6 +52,7 @@ public final class OaConfig {
         crafting = b.comment("Guns, parts and ammunition can be made at the Gunsmith Workbench.").define("crafting", true);
         loot = b.comment("Guns, parts and ammunition are found in chests.").define("chestLoot", true);
         bookOnFirstJoin = b.comment("Give every player the guide book once.").define("bookOnFirstJoin", true);
+        blockPacks = b.comment("Leave out the players' own resource packs. The game's, the mods' and the server's own packs still load.").define("blockPlayerResourcePacks", false);
         b.register();
     }
 
