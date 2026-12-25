@@ -6,6 +6,7 @@ import com.itmecasey.oa.OaConfig;
 import com.itmecasey.oa.gun.GunParts;
 import com.itmecasey.oa.gun.Stamina;
 import com.itmecasey.oa.item.ArmorItem;
+import com.itmecasey.oa.item.Carry;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -94,7 +95,7 @@ public final class Exertion {
 
     /** The guns in the hands and the armor that is worn. */
     private static double kilograms(ServerPlayer player) {
-        double all = 0;
+        double all = Carry.weight(player);
         for (EquipmentSlot slot : CARRIED) {
             ItemStack stack = player.getItemBySlot(slot);
             if (GunItem.isGun(stack)) {

@@ -23,6 +23,7 @@ public final class NeoForgeEntry {
     public NeoForgeEntry(IEventBus bus) {
         OperatorsArmory.init();
         WardrobeStore.init(bus);
+        CarryStore.init(bus);
         // core-bypass: Core has no hook for clicks on another mod's items
         NeoForge.EVENT_BUS.addListener(ItemStackedOnOtherEvent.class, event -> {
             if (HolderItem.clicked(event.getStackedOnItem(), event.getCarriedItem(), event.getSlot(), event.getClickAction(), event.getPlayer(), event.getCarriedSlotAccess())) {

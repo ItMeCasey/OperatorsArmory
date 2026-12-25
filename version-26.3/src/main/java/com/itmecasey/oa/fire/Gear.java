@@ -8,6 +8,7 @@ import com.itmecasey.oa.OaConfig;
 import com.itmecasey.oa.gun.Handling;
 import com.itmecasey.oa.gun.GunParts;
 import com.itmecasey.oa.item.ArmorItem;
+import com.itmecasey.oa.item.Carry;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -108,7 +109,8 @@ public final class Gear {
     }
 
     public static void tick(ServerPlayer player) {
-        Shooters.slow(player, "armor_weight", Handling.burden(ArmorItem.weight(player), OaConfig.weight.get()));
+        Carry.tick(player);
+        Shooters.slow(player, "armor_weight", Handling.burden(ArmorItem.weight(player) + Carry.weight(player), OaConfig.weight.get()));
         night(player, goggles(player));
         lamp(player, headlamp(player));
     }

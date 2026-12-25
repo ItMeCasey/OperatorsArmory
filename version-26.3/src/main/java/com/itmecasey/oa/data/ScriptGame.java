@@ -21,6 +21,8 @@ import java.util.Map;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import com.itmecasey.oa.item.ArmorItem;
+import com.itmecasey.oa.item.Carry;
+import com.itmecasey.oa.item.Pouches;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
@@ -90,6 +92,29 @@ public final class ScriptGame implements OaApi.Game {
                 piece.put("part", Rounds.id(worn.get(i)));
                 pattern(worn.get(i), piece);
                 out.put(Wardrobe.SLOTS.get(i).name().toLowerCase(Locale.ROOT), piece);
+            }
+        }
+        return out;
+    }
+
+    @Override
+    public @Nullable Map<String, Object> carried(String name) {
+        ServerPlayer player = server == null ? null : server.getPlayerList().getPlayerByName(name);
+        return player == null ? null : carried(player);
+    }
+
+    public static Map<String, Object> carried(LivingEntity body) {
+        Map<String, Object> out = new LinkedHashMap<>();
+        List<ItemStack> worn = Carry.all(body);
+        for (int i = 0; i < worn.size(); i++) {
+            ItemStack stack = worn.get(i);
+            if (!stack.isEmpty()) {
+                Map<String, Object> piece = new LinkedHashMap<>();
+                piece.put("part", Rounds.id(stack));
+                pattern(stack, piece);
+                piece.put("items", Pouches.on(Pouches.CARRIED + i, stack).stream().flatMap(pouch -> Pouches.contents(stack, pouch).stream()).filter(s -> !s.isEmpty())
+                        .map(s -> Map.<String, Object>of("item", Rounds.id(s), "count", s.getCount())).toList());
+                out.put(Carry.SLOTS.get(i).name().toLowerCase(Locale.ROOT), piece);
             }
         }
         return out;

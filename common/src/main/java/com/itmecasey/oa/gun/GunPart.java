@@ -47,12 +47,16 @@ public record GunPart(String id, String gun, List<String> slots, Map<String, Soc
     public record Beam(float x, float y, float z, int color) {
     }
 
-    /** Where a piece of armor is worn, and after those the places for clothing under it. */
+    /** Where a piece of armor is worn, after those the places for clothing under it, and last the places for what things are carried in. */
     public enum Slot {
-        HEAD, CHEST, LEGS, FEET, HAT, EYES, FACE, TOP, HANDS;
+        HEAD, CHEST, LEGS, FEET, HAT, EYES, FACE, TOP, HANDS, RIG, BACK, SECURE;
 
         public boolean clothing() {
-            return ordinal() > FEET.ordinal();
+            return ordinal() > FEET.ordinal() && !carrying();
+        }
+
+        public boolean carrying() {
+            return ordinal() > HANDS.ordinal();
         }
     }
 

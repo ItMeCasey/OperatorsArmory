@@ -223,6 +223,27 @@
       ]
     },
     {
+      "key": "carrying",
+      "icon": "oa:assault_pack",
+      "pages": [
+        {
+          "key": "carrying.1"
+        },
+        {
+          "key": "carrying.2"
+        },
+        {
+          "key": "carrying.3"
+        },
+        {
+          "key": "carrying.4"
+        },
+        {
+          "key": "carrying.5"
+        }
+      ]
+    },
+    {
       "key": "care",
       "icon": "oa:cleaning_kit",
       "pages": [
@@ -3337,6 +3358,292 @@
                 },
                 {
                   "item": "minecraft:string",
+                  "count": 1
+                }
+              ]
+            },
+            {
+              "result": "oa:light_rig",
+              "count": 1,
+              "cells": [
+                {
+                  "item": "minecraft:leather",
+                  "count": 2
+                },
+                {
+                  "item": "#minecraft:wool",
+                  "count": 1
+                },
+                {
+                  "item": "minecraft:string",
+                  "count": 3
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
+            {
+              "result": "oa:assault_rig",
+              "count": 1,
+              "cells": [
+                {
+                  "item": "minecraft:leather",
+                  "count": 4
+                },
+                {
+                  "item": "#minecraft:wool",
+                  "count": 2
+                },
+                {
+                  "item": "minecraft:string",
+                  "count": 5
+                },
+                {
+                  "item": "minecraft:iron_ingot",
+                  "count": 1
+                }
+              ]
+            },
+            {
+              "result": "oa:shell_rig",
+              "count": 1,
+              "cells": [
+                {
+                  "item": "minecraft:leather",
+                  "count": 3
+                },
+                {
+                  "item": "#minecraft:wool",
+                  "count": 1
+                },
+                {
+                  "item": "minecraft:string",
+                  "count": 5
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
+            {
+              "result": "oa:patrol_armored_rig",
+              "count": 1,
+              "cells": [
+                {
+                  "item": "minecraft:leather",
+                  "count": 6
+                },
+                {
+                  "item": "#minecraft:wool",
+                  "count": 3
+                },
+                {
+                  "item": "minecraft:string",
+                  "count": 6
+                },
+                {
+                  "item": "minecraft:iron_ingot",
+                  "count": 1
+                }
+              ]
+            },
+            {
+              "result": "oa:breacher_armored_rig",
+              "count": 1,
+              "cells": [
+                {
+                  "item": "minecraft:leather",
+                  "count": 10
+                },
+                {
+                  "item": "#minecraft:wool",
+                  "count": 6
+                },
+                {
+                  "item": "minecraft:string",
+                  "count": 10
+                },
+                {
+                  "item": "minecraft:iron_ingot",
+                  "count": 3
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
+            {
+              "result": "oa:sling_bag",
+              "count": 1,
+              "cells": [
+                {
+                  "item": "minecraft:leather",
+                  "count": 2
+                },
+                {
+                  "item": "#minecraft:wool",
+                  "count": 2
+                },
+                {
+                  "item": "minecraft:string",
+                  "count": 2
+                }
+              ]
+            },
+            {
+              "result": "oa:day_pack",
+              "count": 1,
+              "cells": [
+                {
+                  "item": "minecraft:leather",
+                  "count": 4
+                },
+                {
+                  "item": "#minecraft:wool",
+                  "count": 4
+                },
+                {
+                  "item": "minecraft:string",
+                  "count": 4
+                },
+                {
+                  "item": "minecraft:iron_ingot",
+                  "count": 1
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
+            {
+              "result": "oa:assault_pack",
+              "count": 1,
+              "cells": [
+                {
+                  "item": "minecraft:leather",
+                  "count": 7
+                },
+                {
+                  "item": "#minecraft:wool",
+                  "count": 6
+                },
+                {
+                  "item": "minecraft:string",
+                  "count": 6
+                },
+                {
+                  "item": "minecraft:iron_ingot",
+                  "count": 2
+                }
+              ]
+            },
+            {
+              "result": "oa:field_rucksack",
+              "count": 1,
+              "cells": [
+                {
+                  "item": "minecraft:leather",
+                  "count": 12
+                },
+                {
+                  "item": "#minecraft:wool",
+                  "count": 8
+                },
+                {
+                  "item": "minecraft:string",
+                  "count": 8
+                },
+                {
+                  "item": "minecraft:iron_ingot",
+                  "count": 4
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
+            {
+              "result": "oa:secure_pouch",
+              "count": 1,
+              "cells": [
+                {
+                  "item": "minecraft:iron_ingot",
+                  "count": 6
+                },
+                {
+                  "item": "minecraft:redstone",
+                  "count": 2
+                },
+                {
+                  "item": "minecraft:ender_pearl",
+                  "count": 1
+                },
+                {
+                  "item": "minecraft:diamond",
+                  "count": 1
+                }
+              ]
+            },
+            {
+              "result": "oa:secure_case",
+              "count": 1,
+              "cells": [
+                {
+                  "item": "minecraft:iron_ingot",
+                  "count": 12
+                },
+                {
+                  "item": "minecraft:redstone",
+                  "count": 4
+                },
+                {
+                  "item": "minecraft:ender_eye",
+                  "count": 1
+                },
+                {
+                  "item": "minecraft:diamond",
+                  "count": 2
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "recipes",
+          "recipes": [
+            {
+              "result": "oa:secure_container",
+              "count": 1,
+              "cells": [
+                {
+                  "item": "minecraft:iron_ingot",
+                  "count": 18
+                },
+                {
+                  "item": "minecraft:redstone",
+                  "count": 6
+                },
+                {
+                  "item": "minecraft:ender_eye",
+                  "count": 2
+                },
+                {
+                  "item": "minecraft:diamond",
+                  "count": 4
+                },
+                {
+                  "item": "minecraft:netherite_scrap",
                   "count": 1
                 }
               ]

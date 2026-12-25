@@ -20,7 +20,7 @@ must('unknown names', OA.part('oa:none') == null && OA.round('oa:none') == null 
 must('files', OA.part('oa:suppressor') != null && OA.round('oa:round_556_ap').get('caliber') == '5.56x45' && OA.grenade('oa:grenade_frag').get('kind') == 'frag' && OA.melee('oa:baton').get('heavy').get('blow') == 'overhead')
 must('statsFor a name', OA.statsFor('iw4').get('weight') > 0)
 must('statsFor a map', OA.statsFor({ part: 'oa:zk47_receiver', parts: { barrel: 'oa:zk47_barrel' } }).get('weight') < OA.statsFor('zk47').get('weight'))
-must('a player who is not there', OA.heldGun('Nobody') == null && OA.wornArmor('Nobody') == null && OA.wornClothing('Nobody') == null && OA.stance('Nobody') == null)
+must('a player who is not there', OA.heldGun('Nobody') == null && OA.wornArmor('Nobody') == null && OA.wornClothing('Nobody') == null && OA.carried('Nobody') == null && OA.stance('Nobody') == null)
 
 // changes, and back
 OA.changeRound('oa:round_9_fmj', { drag: 0.5 })

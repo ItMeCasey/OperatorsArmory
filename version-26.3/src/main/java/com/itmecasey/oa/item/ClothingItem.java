@@ -17,7 +17,7 @@ import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.level.Level;
 
 /** Something to wear under armor, for looks. */
-public final class ClothingItem extends Item {
+public class ClothingItem extends Item {
     public ClothingItem(Properties properties) {
         super(properties.stacksTo(1));
     }

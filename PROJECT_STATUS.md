@@ -83,6 +83,7 @@ Spend: PixelLab subscription (item pictures), ElevenLabs credits (sound takes)
 - [~] Guide pages, recipe viewers, in-world info, script events: seen in BEI, JEI, SMWTI and Jade, not looked at in REI or EMI, KubeJS has no 26.3 build (w:3)
 - [x] Armor sounds picked by Casey: plate stops, plate pierced, putting on armor and clothes, goggles (w:1)
 - [x] Clothing worn under the armor, looks only: ten pieces in five slots, ten colors and camouflage for clothing and armor, self tested and seen in the client (w:4)
+- [x] Rigs, armored rigs, backpacks and secure containers with their own pockets, places on the body, drop rules and a server option that locks the inventory, self tested and seen in the client (w:5)
 
 ## Branding and listing
 - [ ] Icon picked, banners, description and listing (w:2)

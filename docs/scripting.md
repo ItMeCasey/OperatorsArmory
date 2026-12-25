@@ -138,6 +138,7 @@ OperatorsArmory.on('target_hit', event => {
 | `armor()` | the names of the complete pieces of armor, such as `plate_carrier` |
 | `wornArmor(playerName)` | the mod's armor the player wears, by `head`, `chest`, `legs` and `feet`: `part`, `parts`, `condition` (0 to 1), `weight`, `levels` by place, and `pattern` if it was colored |
 | `wornClothing(playerName)` | the mod's clothing the player wears, by `hat`, `eyes`, `face`, `top` and `hands`: `part`, and `pattern` if it was colored |
+| `carried(playerName)` | what the player carries, by `rig`, `back` and `secure`: `part`, `pattern` if it was colored, and `items`, a list of `item` and `count` |
 | `stance(playerName)` | how the player stands: `lean` (-1 left to 1 right), `aiming`, `rested` (the gun lies on something), the strength left in `legs` and `arms` (0 to 1) and `winded` |
 | `patterns()` | the names of the colors and camouflage |
 

@@ -171,7 +171,19 @@
     "oa:balaclava",
     "oa:shemagh",
     "oa:ballistic_glasses",
-    "oa:ballistic_goggles"
+    "oa:ballistic_goggles",
+    "oa:light_rig",
+    "oa:assault_rig",
+    "oa:shell_rig",
+    "oa:patrol_armored_rig",
+    "oa:breacher_armored_rig",
+    "oa:sling_bag",
+    "oa:day_pack",
+    "oa:assault_pack",
+    "oa:field_rucksack",
+    "oa:secure_pouch",
+    "oa:secure_case",
+    "oa:secure_container"
   ],
   "touch": 0.16
 }

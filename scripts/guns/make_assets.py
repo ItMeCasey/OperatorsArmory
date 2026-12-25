@@ -193,7 +193,7 @@ def firing_range():
 
 
 LANG = {
-    "block.oa.gunsmith_workbench": "Gunsmith Workbench", "container.oa.field_strip": "Field Strip", "key.oa.field_strip": "Field Strip", "key.oa.gear": "Worn Gear", "key.oa.goggles": "Night Vision Goggles", "key.oa.headlamp": "Headlamp", "container.oa.gear": "Worn Gear", "gui.oa.plates": "Plates", "gui.oa.pouches": "Pouches", **{f"pattern.oa.{k}": t for k, (t, _) in PATTERNS.items()}, "pattern.oa.none": "Original Colors", "key.oa.reload": "Reload", "key.oa.fire_mode": "Fire Mode", "key.oa.lamp": "Light and Laser", "key.oa.strike": "Gun Butt Strike", "key.category.oa.main": "Operator's Armory",
+    "block.oa.gunsmith_workbench": "Gunsmith Workbench", "container.oa.field_strip": "Field Strip", "key.oa.field_strip": "Field Strip", "key.oa.gear": "Worn Gear", "key.oa.goggles": "Night Vision Goggles", "key.oa.headlamp": "Headlamp", "container.oa.gear": "Worn Gear", "gui.oa.plates": "Plates", "gui.oa.pouches": "Pouches", "gui.oa.pockets": "Pockets", "gui.oa.backpack": "Backpack", "gui.oa.secure": "Secure Container", **{f"pattern.oa.{k}": t for k, (t, _) in PATTERNS.items()}, "pattern.oa.none": "Original Colors", "key.oa.reload": "Reload", "key.oa.fire_mode": "Fire Mode", "key.oa.lamp": "Light and Laser", "key.oa.strike": "Gun Butt Strike", "key.category.oa.main": "Operator's Armory",
     "key.oa.lean_left": "Lean Left", "key.oa.lean_right": "Lean Right", "key.oa.check": "Check Magazine", "key.oa.grenade": "Quick Grenade", "key.oa.melee": "Quick Melee", "gui.oa.rested": "Rested", **{f"block.oa.{k}": v[1] for k, v in targets.TARGETS.items()},
     "gui.oa.saved": "Saved Builds", "gui.oa.save": "Save", "gui.oa.name": "Name", "gui.oa.refit": "Assemble", "gui.oa.delete": "Delete",
     "gui.oa.target.damage": "%s: %s damage", "gui.oa.target.distance": "%s m", "gui.oa.target.group": "%s hits within %s cm",
@@ -234,22 +234,33 @@ def models():
             seams[name] = n3(seam)
             out = [element(x, seam, spots, unit, "#parts") for x in e]
             for bone in dict.fromkeys(x["bone"] for x in e if "bone" in x):  # armor on limbs is worn in pieces
-                put(ASSETS / f"models/item/part/{name}_{bone}.json", {"textures": skin, "elements": [element(dict(x, rot=None) if "clothes" in PARTS[whole] else x, seam, spots, unit, "#parts") for x in e if x.get("bone") == bone]})
+                put(ASSETS / f"models/item/part/{name}_{bone}.json", {"textures": skin, "elements": [element(dict(x, rot=None) if "clothes" in PARTS[whole] and bone.endswith("_arm") else x, seam, spots, unit, "#parts") for x in e if x.get("bone") == bone]})
             put(ASSETS / f"models/item/part/{name}.json", {"textures": skin, "display": display(whole), "elements": out})
     return seams
 
 
-def glove():
-    """The one glyph Barely Core does not have: a glove, white like Core's, which the theme colors."""
+def glyph(draw):
+    """What Barely Core has no glyph for, white like Core's, which the theme colors."""
     k = 8
     big = Image.new("L", (32 * k, 32 * k)); pen = ImageDraw.Draw(big)
-    box = lambda x0, y0, x1, y1, c=255: pen.rectangle((x0 * k, y0 * k, x1 * k - 1, y1 * k - 1), fill=c)
-    for x, top in ((9, 6), (13, 4), (17, 4), (21, 6)):  # fingers
-        box(x, top, x + 3, 16)
-    box(9, 15, 24, 23); pen.polygon([(q[0] * k, q[1] * k) for q in ((3, 14), (6, 12), (10, 17), (10, 22))], fill=255)  # palm and thumb
-    box(10, 25, 23, 29)  # cuff
+    draw(lambda x0, y0, x1, y1, c=255: pen.rectangle((x0 * k, y0 * k, x1 * k - 1, y1 * k - 1), fill=c), lambda *points: pen.polygon([(x * k, y * k) for x, y in points], fill=255))
     out = np.full((32, 32, 4), 255, np.uint8); out[..., 3] = np.asarray(big.resize((32, 32), Image.BOX))
     return out
+
+
+def rig(box, _):
+    for x in (6, 21):  # shoulder straps
+        box(x, 2, x + 5, 15)
+    box(3, 14, 29, 29); box(3, 17, 29, 18, 0)
+    for x in (10, 21):  # three pockets
+        box(x, 18, x + 1, 29, 0)
+
+
+def glove(box, polygon):
+    for x, top in ((9, 6), (13, 4), (17, 4), (21, 6)):  # fingers
+        box(x, top, x + 3, 16)
+    box(9, 15, 24, 23); polygon((3, 14), (6, 12), (10, 17), (10, 22))  # palm and thumb
+    box(10, 25, 23, 29)  # cuff
 
 
 def scope(n=512):
@@ -442,6 +453,7 @@ def main():
     data = ROOT / "version-26.3/src/main/resources/data"
     for tag, names in melee.TAGS.items():
         put(data / f"minecraft/tags/item/{tag}.json", {"values": [oa(n) for n in names]})
+    put(data / "oa/tags/item/not_in_secure_containers.json", {"values": ["#minecraft:enchantable/weapon", "#minecraft:enchantable/bow", "#minecraft:enchantable/crossbow", "#minecraft:enchantable/trident", "#minecraft:enchantable/mace", "#minecraft:enchantable/armor", "minecraft:elytra", "#minecraft:shulker_boxes", "#minecraft:bundles"]})
     put(data / "oa/tags/block/pried_open.json", {"values": ["#minecraft:doors", "#minecraft:trapdoors", "#minecraft:fence_gates"]})
     put(data / "oa/tags/block/breached.json", {"values": ["#oa:pried_open", "#oa:fragile"]})
     for n, (count, cost) in goods.RECIPES.items():
@@ -465,7 +477,8 @@ def main():
     copy = {"vertex_shader": "minecraft:core/screenquad", "fragment_shader": "minecraft:post/blit", "inputs": [{"sampler_name": "In", "target": "swap"}], "output": "minecraft:main", "uniforms": {"BlitConfig": [{"name": "ColorModulate", "type": "vec4", "value": [1.0, 1.0, 1.0, 1.0]}]}}
     put(ASSETS / "post_effect/night_vision.json", {"targets": {"swap": {}}, "passes": [convolve, copy]})
     put(DATA.parent / "patterns.json", {"patterns": [{"name": k, "colors": [r << 16 | g << 8 | b for r, g, b in v]} for k, (_, v) in PATTERNS.items()]})
-    picture(ASSETS / "textures/gui/glyph/glove.png", glove())
+    picture(ASSETS / "textures/gui/glyph/glove.png", glyph(glove))
+    picture(ASSETS / "textures/gui/glyph/rig.png", glyph(rig))
     put(ASSETS / "equipment/worn.json", {"layers": {"wolf_body": [{"texture": "minecraft:armadillo_scute"}]}})  # ArmorLayer.java draws it instead; the game wants some layer, and no wolf wears this
     # Cases.java colors it
     picture(ASSETS / "textures/misc/white.png", np.full((4, 4, 4), 255, np.uint8))

@@ -14,6 +14,7 @@ from parts import FACE, PARTS, SAMPLES, assemble, socket, spin, turned
 
 SIZES = (32, 48, 64, 80, 96, 128)
 VIEW = view(0, 0, 45)  # guns: from the side, on the diagonal
+REAR = view(135, 30)  # a backpack from the side its pockets are on
 LOOSE = view(-45, 30)  # a part on its own and armor: at the angle of a block item
 OUTLINE = (17, 17, 22, 255)
 # back to front
@@ -21,6 +22,10 @@ ORDER = ["g12_side", "far laser", "far weapon_light", "far section", "g12_barrel
          "iw4_stock", "zk47_stock", "iw4_handguard", "zk47_handguard", "g12_pump", "m9k_handguard", "iw10_handguard", "iw60_handguard", "section", "foregrip", "weapon_light", "pistol_light", "scope", "holo_sight", "micro_dot", "rear_sight", "front_sight", "laser",
          "near section", "near weapon_light", "near laser", "plate", "side_plate", "neck_guard", "shoulder_pads", "groin_guard", "pouch", "goggles", "headlamp", "ear_protection", "visor", "face_shield", "neck_flap", "thigh_guards", "knee_guards", "item"]
 _sprites, _nudge = {}, {}
+
+
+def angle(name):
+    return REAR if PARTS[name].get("worn") == "back" else LOOSE
 
 
 def look(name):
@@ -74,7 +79,7 @@ def joined(m, cov):
 
 def sprite(name, sc, roll=0, alone=False):
     """One part at sc pixels per unit: pixels and the pixel its origin is on. Thin parts are kept at least one pixel wide."""
-    key, V = (name, round(sc, 5), roll, alone), LOOSE if alone else look(name)
+    key, V = (name, round(sc, 5), roll, alone), angle(name) if alone else look(name)
     if key not in _sprites:
         k = max(3, min(8, round(12 / sc)))
         n = 2 * int(np.ceil(np.abs((corners_at(name, roll) @ V.T)[:, :2]).max() * sc) + 3)
@@ -84,7 +89,7 @@ def sprite(name, sc, roll=0, alone=False):
 
 def tones(name, sc):
     """Like sprite, for a piece of clothing or armor on its own: also which of a pattern's three colors each pixel has (or -1), and how bright it is."""
-    V, k = LOOSE, max(3, min(8, round(12 / sc)))
+    V, k = angle(name), max(3, min(8, round(12 / sc)))
     n = 2 * int(np.ceil(np.abs((corners_at(name, 0) @ V.T)[:, :2]).max() * sc) + 3)
     one = [(name, (0, 0, 0), 0)], V, sc * k, (n * k, n * k), (0, 0, 0), None
     return pixels(render(*one), n, k, True, render(*one, "tones"))
@@ -194,7 +199,7 @@ def fit(trees, px):
 
 def fit_alone(name, px):
     """The zoom and the origin's pixel that make a part on its own fill the slot."""
-    p = (corners_at(name, 0) @ LOOSE.T)[:, :2]
+    p = (corners_at(name, 0) @ angle(name).T)[:, :2]
     sc = (px - 2) / (p.max(0) - p.min(0)).max()
     while True:
         s, o = sprite(name, sc, 0, True)

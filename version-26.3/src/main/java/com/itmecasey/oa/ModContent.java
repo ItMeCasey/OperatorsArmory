@@ -13,6 +13,7 @@ import com.itmecasey.oa.gun.Round;
 import com.itmecasey.oa.guide.GuideBookItem;
 import com.itmecasey.oa.item.AmmoBoxItem;
 import com.itmecasey.oa.item.ArmorItem;
+import com.itmecasey.oa.item.CarryItem;
 import com.itmecasey.oa.item.ClothingItem;
 import com.itmecasey.oa.item.GrenadeItem;
 import com.itmecasey.oa.item.HolderItem;
@@ -165,7 +166,7 @@ public final class ModContent {
         ITEMS.put("guide_book", new GuideBookItem(properties("guide_book").stacksTo(1)));
         GunParts.builtIn().values().forEach(part -> {
             String name = part.id().substring(part.id().indexOf(':') + 1);
-            ITEMS.put(name, part.isRoot() ? new GunItem(properties(name).stacksTo(1)) : ClothingItem.is(part) ? new ClothingItem(properties(name)) : ArmorItem.is(part) ? new ArmorItem(ArmorItem.properties(properties(name), part)) : part.capacity() > 0 ? new HolderItem(properties(name).stacksTo(1)) : new Item(properties(name).stacksTo(16)));
+            ITEMS.put(name, part.isRoot() ? new GunItem(properties(name).stacksTo(1)) : ClothingItem.is(part) ? new ClothingItem(properties(name)) : CarryItem.is(part) ? new CarryItem(properties(name)) : ArmorItem.is(part) ? new ArmorItem(ArmorItem.properties(properties(name), part)) : part.capacity() > 0 ? new HolderItem(properties(name).stacksTo(1)) : new Item(properties(name).stacksTo(16)));
         });
         for (String round : Round.builtIn().keySet()) {
             String name = round.substring(round.indexOf(':') + 1);

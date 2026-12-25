@@ -12,10 +12,12 @@ import com.itmecasey.oa.client.GunHands;
 import com.itmecasey.oa.client.MeleeHands;
 import com.itmecasey.oa.item.GrenadeItem;
 import com.itmecasey.oa.item.MeleeItem;
+import com.itmecasey.oa.item.Carry;
 import com.itmecasey.oa.item.Wardrobe;
 import com.itmecasey.oa.client.OaClient;
 import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.List;
+import java.util.stream.Stream;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.ClientAvatarEntity;
 import net.minecraft.client.model.HumanoidModel;
@@ -87,7 +89,7 @@ final class NeoForgeClient {
         bus.addListener(RegisterRenderStateModifiersEvent.class, event -> event.registerAvatarEntityModifier(new AvatarRenderStateModifier() {
             @Override
             public <T extends Avatar & ClientAvatarEntity> void accept(T avatar, AvatarRenderState state) {
-                state.setRenderData(CLOTHES, Wardrobe.all(avatar));
+                state.setRenderData(CLOTHES, Stream.concat(Wardrobe.all(avatar).stream(), Carry.seen(avatar).stream()).toList());
             }
         }));
         // core-bypass: Core has no hook for the arm in front of the camera

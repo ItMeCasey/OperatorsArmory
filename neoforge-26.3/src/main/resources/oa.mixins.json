@@ -3,6 +3,7 @@
   "minVersion": "0.8",
   "package": "com.itmecasey.oa.neoforge.mixin",
   "compatibilityLevel": "JAVA_25",
-  "client": ["CameraMixin", "LevelExtractorMixin", "LocalPlayerMixin", "MinecraftMixin"],
+  "mixins": ["InventoryMixin", "SlotMixin"],
+  "client": ["AbstractContainerScreenMixin", "CameraMixin", "LevelExtractorMixin", "LocalPlayerMixin", "MinecraftMixin"],
   "injectors": { "defaultRequire": 1 }
 }

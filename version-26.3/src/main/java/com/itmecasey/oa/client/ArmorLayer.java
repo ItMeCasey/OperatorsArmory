@@ -1,12 +1,17 @@
 package com.itmecasey.oa.client;
 
 import com.itmecasey.oa.gun.GunPart;
+import com.itmecasey.oa.gun.GunParts;
 import com.itmecasey.oa.item.ArmorItem;
+import com.itmecasey.oa.item.Carry;
 import com.itmecasey.oa.item.ClothingItem;
+import com.itmecasey.oa.item.Rounds;
 import com.itmecasey.oa.item.Wardrobe;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Function;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.HumanoidModel;
@@ -28,7 +33,7 @@ public final class ArmorLayer<S extends HumanoidRenderState, M extends HumanoidM
     private final Function<S, List<ItemStack>> clothes;
     private final boolean slim;
 
-    /** {@code clothes}: what of {@link Wardrobe} is on the body that is drawn. */
+    /** {@code clothes}: what of {@link Wardrobe} is on the body that is drawn, and after that what is seen of {@link Carry}. */
     public ArmorLayer(RenderLayerParent<S, M> parent, Function<S, List<ItemStack>> clothes, boolean slim) {
         super(parent);
         this.clothes = clothes;
@@ -46,11 +51,12 @@ public final class ArmorLayer<S extends HumanoidRenderState, M extends HumanoidM
             piece(pose, collector, light, state, state.legsEquipment, "body", model.body, 7);
             limbs(pose, collector, light, state, state.legsEquipment, "leg", model.rightLeg, model.leftLeg, 7);
             limbs(pose, collector, light, state, state.feetEquipment, "leg", model.rightLeg, model.leftLeg, 3);
+            carried(pose, collector, light, state, model, clothes.apply(state));
         }
     }
 
     private void clothes(PoseStack pose, SubmitNodeCollector collector, int light, S state, M model, List<ItemStack> worn) {
-        for (int i = 0; i < worn.size(); i++) {
+        for (int i = 0; i < Math.min(worn.size(), Wardrobe.SLOTS.size()); i++) {
             ItemStack stack = worn.get(i);
             if (stack.isEmpty()) {
                 continue;
@@ -76,9 +82,77 @@ public final class ArmorLayer<S extends HumanoidRenderState, M extends HumanoidM
         }
     }
 
+    /** The rig and the backpack lie on whatever is under them: what is in front of the body and behind it moves out as far as that is thick, and the straps over the shoulders reach from one to the other. */
+    private void carried(PoseStack pose, SubmitNodeCollector collector, int light, S state, M model, List<ItemStack> worn) {
+        ItemStack rig = at(worn, Carry.RIG);
+        ItemStack bag = at(worn, Carry.BACK);
+        ItemStack top = worn.isEmpty() ? ItemStack.EMPTY : worn.get(Wardrobe.SLOTS.indexOf(GunPart.Slot.TOP));
+        Thick under = Thick.of(top).or(Thick.of(state.chestEquipment));
+        if (!rig.isEmpty()) {
+            laid(pose, collector, light, state.outlineColor, rig, model.body, under.chest(), under.back());
+            under = new Thick(under.chest() + Thick.RIG, under.shoulder() + Thick.RIG, under.back() + Thick.RIG);
+        }
+        if (!bag.isEmpty()) {
+            laid(pose, collector, light, state.outlineColor, bag, model.body, under.shoulder(), under.back());
+        }
+    }
+
+    private static ItemStack at(List<ItemStack> worn, int place) {
+        return Wardrobe.SLOTS.size() + place < worn.size() ? worn.get(Wardrobe.SLOTS.size() + place) : ItemStack.EMPTY;
+    }
+
+    private static void laid(PoseStack pose, SubmitNodeCollector collector, int light, int outline, ItemStack stack, ModelPart body, float front, float back) {
+        draw(pose, collector, light, outline, stack, "front", body, 18, new Fit(0, 0, -front, 1, 1));
+        draw(pose, collector, light, outline, stack, "rear", body, 18, new Fit(0, 0, back, 1, 1));
+        float deep = (2 * STRAP + front + back) / (2 * STRAP);
+        draw(pose, collector, light, outline, stack, "straps", body, 18, new Fit(0, Math.min(.35F, Math.max(front, back) * .3F), (back - front) / 2, 1 + Math.min(.08F, Math.max(front, back) * .06F), deep));
+    }
+
+    /** How far from the middle of the body the straps of rigs and backpacks reach to the front and to the rear, in pixels; carry.py draws them so. */
+    private static final float STRAP = 2.6F;
+
+    /** Moved and stretched, in pixels and as factors, after everything else. */
+    private record Fit(float x, float y, float z, float wide, float deep) {
+        static final Fit NONE = new Fit(0, 0, 0, 1, 1);
+    }
+
+    /** How far something worn on the body stands out from where rigs and backpacks begin, in pixels: in front at the height of the belly, in front under the straps of a backpack, and at the back. */
+    private record Thick(float chest, float shoulder, float back) {
+        /** How thick the straps of a rig are. */
+        static final float RIG = .62F;
+        /** Where the front and the rear of a rig begin without anything under them. */
+        private static final float SKIN = 2.38F;
+        private static final Thick NONE = new Thick(0, 0, 0);
+        private static final Thick VANILLA = new Thick(.7F, .7F, .7F);
+        private static final Map<GunPart, Thick> KNOWN = new ConcurrentHashMap<>();
+
+        static Thick of(ItemStack stack) {
+            if (stack.isEmpty()) {
+                return NONE;
+            }
+            GunPart part = GunParts.all().get(Rounds.id(stack));
+            return part == null || part.worn() == null ? VANILLA : KNOWN.computeIfAbsent(part, p -> new Thick(out(p, 0, 4, -5, 0, -1), out(p, 2.7F, 3.8F, 2, 5, -1), out(p, 0, 4, -6, 5, 1)));
+        }
+
+        /** The farthest any box of the part reaches there. Heights are from the origin of a vest, 18 pixels above the feet. */
+        private static float out(GunPart part, float x0, float x1, float y0, float y1, int way) {
+            float most = 0;
+            for (GunPart.Bounds b : part.solid()) {
+                if (b.x1() > x0 && b.x0() < x1 && b.y1() > y0 && b.y0() < y1) {
+                    most = Math.max(most, (way < 0 ? -b.z0() : b.z1()) - SKIN);
+                }
+            }
+            return most;
+        }
+
+        Thick or(Thick o) {
+            return new Thick(Math.max(chest, o.chest), Math.max(shoulder, o.shoulder), Math.max(back, o.back));
+        }
+    }
+
     private void sleeves(PoseStack pose, SubmitNodeCollector collector, int light, int outline, ItemStack stack, M model, int middle) {
-        draw(pose, collector, light, outline, stack, "right_arm", model.rightArm, middle, slim ? 1 : 0);
-        draw(pose, collector, light, outline, stack, "left_arm", model.leftArm, middle, slim ? -1 : 0);
+        draw(pose, collector, light, outline, stack, "right_arm", model.rightArm, middle, slim(slim ? 1 : 0));
+        draw(pose, collector, light, outline, stack, "left_arm", model.leftArm, middle, slim(slim ? -1 : 0));
     }
 
     /** The sleeves and gloves on the arm the holder sees. */
@@ -86,7 +160,7 @@ public final class ArmorLayer<S extends HumanoidRenderState, M extends HumanoidM
         for (GunPart.Slot slot : List.of(GunPart.Slot.TOP, GunPart.Slot.HANDS)) {
             int at = Wardrobe.SLOTS.indexOf(slot);
             if (at < worn.size() && !worn.get(at).isEmpty()) {
-                draw(pose, collector, light, 0, worn.get(at), right ? "right_arm" : "left_arm", arm, slot == GunPart.Slot.TOP ? 18 : 13, !slim ? 0 : right ? 1 : -1);
+                draw(pose, collector, light, 0, worn.get(at), right ? "right_arm" : "left_arm", arm, slot == GunPart.Slot.TOP ? 18 : 13, slim(!slim ? 0 : right ? 1 : -1));
             }
         }
     }
@@ -99,12 +173,16 @@ public final class ArmorLayer<S extends HumanoidRenderState, M extends HumanoidM
     /** {@code only}: the part of the body to draw, or empty for everything that is on no limb. {@code middle}: how high above the feet the origin of the piece is, in pixels; armor.py has the same numbers. */
     private void piece(PoseStack pose, SubmitNodeCollector collector, int light, S state, ItemStack stack, String only, ModelPart bone, int middle) {
         if (ArmorItem.isWorn(stack) || stack.getItem() instanceof ClothingItem) {
-            draw(pose, collector, light, state.outlineColor, stack, only, bone, middle, 0);
+            draw(pose, collector, light, state.outlineColor, stack, only, bone, middle, Fit.NONE);
         }
     }
 
-    /** {@code thin}: 1 for the right arm of a slim body, -1 for its left one, 0 for anything else. */
-    private static void draw(PoseStack pose, SubmitNodeCollector collector, int light, int outline, ItemStack stack, String only, ModelPart bone, int middle, int thin) {
+    /** {@code side}: 1 for the right arm of a slim body, -1 for its left one, 0 for anything else. It goes toward the body, where both kinds of arm begin. */
+    private static Fit slim(int side) {
+        return side == 0 ? Fit.NONE : new Fit(side * 4 * (1 - SLIM), 0, 0, SLIM, 1);
+    }
+
+    private static void draw(PoseStack pose, SubmitNodeCollector collector, int light, int outline, ItemStack stack, String only, ModelPart bone, int middle, Fit fit) {
         ItemStackRenderState model = new ItemStackRenderState();
         AssembledModel.onlyOn(only, () -> Minecraft.getInstance().getItemModelResolver().updateForTopItem(model, stack, ItemDisplayContext.HEAD, null, null, 0));
         if (model.isEmpty()) {
@@ -117,10 +195,9 @@ public final class ArmorLayer<S extends HumanoidRenderState, M extends HumanoidM
         // the parts are measured upward, the game's models down from the neck, which is 24 pixels high
         pose.translate(0, (24 - middle) / 16F, 0);
         pose.rotateDegrees(Axis.ZP, 180);
-        if (thin != 0) {
-            // toward the body, where both kinds of arm begin
-            pose.translate(thin * 4 / 16F * (1 - SLIM), 0, 0);
-            pose.scale(SLIM, 1, 1);
+        if (fit != Fit.NONE) {
+            pose.translate(fit.x() / 16, fit.y() / 16, fit.z() / 16);
+            pose.scale(fit.wide(), 1, fit.deep());
         }
         model.submit(pose, collector, light, OverlayTexture.NO_OVERLAY, outline);
         pose.popPose();

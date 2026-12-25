@@ -40,6 +40,11 @@ class OaApiTest {
         }
 
         @Override
+        public Map<String, Object> carried(String player) {
+            return Map.of();
+        }
+
+        @Override
         public Map<String, Object> stance(String player) {
             return Map.of();
         }

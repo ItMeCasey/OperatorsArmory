@@ -4,6 +4,7 @@ import melee
 import rounds
 from parts import LASERS, PARTS, b, part, s
 from armor import GUARDS  # noqa: F401  its parts have to be there first
+import carry  # noqa: F401  and these
 from stats import MAGAZINES, PISTOL_LASERS, STATS, TAGS
 
 part("ammo_box", "Ammo Box", "item", [
@@ -34,6 +35,11 @@ RECIPES = {
     "visor": (1, {GLASS: 3, POLY: 1}), "face_shield": (1, {GLASS: 6, IRON: 3}), "neck_flap": (1, {LEATHER: 1, STRING: 2}), "thigh_guards": (1, {IRON: 2, POLY: 2, LEATHER: 1}), "knee_guards": (1, {IRON: 2, POLY: 1, LEATHER: 1}),
     "combat_shirt": (1, {WOOL: 3, STRING: 2}), "field_jacket": (1, {WOOL: 4, LEATHER: 1, STRING: 2}), "tactical_gloves": (1, {LEATHER: 2, STRING: 1}), "field_cap": (1, {WOOL: 1, STRING: 1}), "boonie_hat": (1, {WOOL: 2, STRING: 1}), "beanie": (1, {WOOL: 1, STRING: 2}),
     "balaclava": (1, {WOOL: 1, STRING: 3}), "shemagh": (1, {WOOL: 2}), "ballistic_glasses": (1, {GLASS: 1, POLY: 1}), "ballistic_goggles": (1, {GLASS: 1, POLY: 1, STRING: 1}),
+    "light_rig": (1, {LEATHER: 2, WOOL: 1, STRING: 3}), "assault_rig": (1, {LEATHER: 4, WOOL: 2, STRING: 5, IRON: 1}), "shell_rig": (1, {LEATHER: 3, WOOL: 1, STRING: 5}),
+    "patrol_armored_rig": (1, {LEATHER: 6, WOOL: 3, STRING: 6, IRON: 1}), "breacher_armored_rig": (1, {LEATHER: 10, WOOL: 6, STRING: 10, IRON: 3}),
+    "sling_bag": (1, {LEATHER: 2, WOOL: 2, STRING: 2}), "day_pack": (1, {LEATHER: 4, WOOL: 4, STRING: 4, IRON: 1}), "assault_pack": (1, {LEATHER: 7, WOOL: 6, STRING: 6, IRON: 2}), "field_rucksack": (1, {LEATHER: 12, WOOL: 8, STRING: 8, IRON: 4}),
+    "secure_pouch": (1, {IRON: 6, REDSTONE: 2, "minecraft:ender_pearl": 1, "minecraft:diamond": 1}), "secure_case": (1, {IRON: 12, REDSTONE: 4, "minecraft:ender_eye": 1, "minecraft:diamond": 2}),
+    "secure_container": (1, {IRON: 18, REDSTONE: 6, "minecraft:ender_eye": 2, "minecraft:diamond": 4, "minecraft:netherite_scrap": 1}),
     "armor_repair_kit": (1, {LEATHER: 1, STRING: 4, IRON: 2, "minecraft:brick": 2}),
     "iw4_lower": (1, {IRON: 6, REDSTONE: 1}), "iw4_upper": (1, {IRON: 5}), "iw4_handle": (1, {IRON: 1}), "iw4_barrel_short": (1, {IRON: 5}), "iw4_barrel_long": (1, {IRON: 7}), "iw4_gas_block": (1, {IRON: 1}),
     "iw4_handguard_slotted": (1, {IRON: 3}), "iw4_handguard_quad": (1, {IRON: 4}), "iw4_tube": (1, {IRON: 2}), "iw4_stock_adjustable": (1, {IRON: 1, POLY: 2}), "iw4_stock_fixed": (1, {IRON: 2, POLY: 3}),
@@ -76,7 +82,7 @@ def loot(saved, samples):
         return {"type": "minecraft:item", "name": f"oa:{name}", "weight": weight, **({"modifier": more[0]} if more else {})}
     parts = [n for n in STATS if n not in MAGAZINES or "loose" in TAGS.get(n, ())]
     plain = ("iw4_irons", "zk47", "m9c", "g12_field", "m9k", "ap30_hunter", "r6")
-    rare = ("scope", "holo_sight", "suppressor", "long_scope", "prism_scope", "suppressor_compact", "suppressor_shotgun", "iw60_receiver", "night_vision", "plate_ceramic_heavy", "assault_vest", "heavy_helmet", "face_shield")
+    rare = ("scope", "holo_sight", "suppressor", "long_scope", "prism_scope", "suppressor_compact", "suppressor_shotgun", "iw60_receiver", "night_vision", "plate_ceramic_heavy", "assault_vest", "heavy_helmet", "face_shield", "breacher_armored_rig", "field_rucksack", "secure_pouch", "secure_case", "secure_container")
     guns = [entry(t[0], 3 if k in plain else 1, {"type": "minecraft:set_components", "components": {
         "oa:parts": saved(t)["parts"], "oa:state": {"wear": .35 if k in plain else .2}}}) for k, t in samples.items()]
     count = lambda lo, hi: {"type": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": lo, "max": hi}}

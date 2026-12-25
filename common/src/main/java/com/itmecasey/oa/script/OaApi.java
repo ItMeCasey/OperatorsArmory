@@ -35,6 +35,9 @@ public final class OaApi {
         /** The mod's clothing a player wears, by slot. Null when the player is not there. */
         Map<String, Object> wornClothing(String player);
 
+        /** The rig, backpack and secure container a player wears, with what is in them. Null when the player is not there. */
+        Map<String, Object> carried(String player);
+
         /** How a player stands and how tired they are. Null when the player is not there. */
         Map<String, Object> stance(String player);
 
@@ -210,6 +213,14 @@ public final class OaApi {
      */
     public Map<String, Object> wornClothing(String player) {
         return game == null ? null : game.wornClothing(player);
+    }
+
+    /**
+     * The rig, backpack and secure container a player wears, by {@code rig}, {@code back} and {@code secure}: its {@code part}, its {@code pattern} if it
+     * was colored, and {@code items}, a list of what is in it, each with its {@code item} and {@code count}. Null when the player is not there.
+     */
+    public Map<String, Object> carried(String player) {
+        return game == null ? null : game.carried(player);
     }
 
     /**

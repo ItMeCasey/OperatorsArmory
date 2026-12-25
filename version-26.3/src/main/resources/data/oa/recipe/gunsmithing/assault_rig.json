@@ -1,0 +1,24 @@
+{
+  "type": "oa:gunsmithing",
+  "ingredients": [
+    {
+      "item": "minecraft:leather",
+      "count": 4
+    },
+    {
+      "item": "#minecraft:wool",
+      "count": 2
+    },
+    {
+      "item": "minecraft:string",
+      "count": 5
+    },
+    {
+      "item": "minecraft:iron_ingot",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "oa:assault_rig"
+  }
+}

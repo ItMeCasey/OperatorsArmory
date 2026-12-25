@@ -94,6 +94,27 @@ Looks only: no protection, no weight. It has its own five slots on the worn gear
 - Colors for clothing and armor: black, gray, white, tan, olive, navy, and woodland, desert, urban and winter camouflage. Chosen at the workbench, free. What is mounted on armor gets the same color. Metal, hard plastic and lenses keep theirs.
 - `scripts/guns/clothes.py` has the models, `draw_colors.py` the colors. The game reads the colors from `patterns.json`.
 
+## Rigs, backpacks and secure containers (asked for by Casey, 2026-12-24)
+Chosen by Casey: normal slots, no grid; the 27-slot inventory stays, with a server option that locks it; finished rigs with fixed pockets; a plain rig goes only over a vest without pouches; no carrier or other vest together with an armored rig.
+
+| Piece | Worn | Holds |
+|---|---|---|
+| Light Chest Rig | rig | 3 magazines, 1 grenade, 2 of anything |
+| Assault Chest Rig | rig | 4 magazines, 2 grenades, 4 of anything |
+| Shotgunner's Rig | rig | 4 stacks of rounds, 1 grenade, 3 of anything |
+| Patrol Armored Rig | chest | front and back plate; 3 magazines, 1 grenade, 2 of anything |
+| Breacher Armored Rig | chest | level 2 by itself; plates in front, back and sides, neck guard, shoulder pads; 4 magazines, 2 grenades, 4 of anything |
+| Sling Bag, Day Pack, Assault Pack, Field Rucksack | back | 9, 18, 27, 36 of anything |
+| Secure Pouch, Secure Case, Secure Container | secure | 2, 4, 6; no weapons, armor or bags |
+
+- Rig, back and secure are three new places on the worn gear screen (K). An armored rig is a vest: it takes the chest slot, so it replaces every carrier. While one is worn, or a vest with pouches, the rig place is shut and a rig that was there comes off into the inventory.
+- What is in a rig, bag or secure container stays in it when it is taken off. A bag with something in it does not go into another bag.
+- Reloading and grenades take from rig pockets as they do from pouches. Never from a backpack or secure container.
+- Something picked up with a full inventory goes into the backpack.
+- On death the rig and backpack drop with what is in them. The secure container stays with its owner, with what is in it. Operator's Theater uses this one instead of its own secure pouches.
+- `lockInventory` (off) shuts the 27 slots: nothing goes in, what is already there can be taken out. Creative players are not locked.
+- Others see the rig and backpack, never what is in them. The secure container is not seen.
+
 ## For add-on mods
 - Armor parts, plates and levels are data files, read the way gun parts and rounds are. A new carrier, plate or helmet needs a JSON file and a model, no code.
 - ModJS first, then KubeJS: change any part, and hear `armor_hit` (zone, level, stopped or not) and `plate_broken`.

@@ -1576,6 +1576,66 @@
           "type": "minecraft:item",
           "name": "oa:ballistic_goggles",
           "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "oa:light_rig",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "oa:assault_rig",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "oa:shell_rig",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "oa:patrol_armored_rig",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "oa:breacher_armored_rig",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "oa:sling_bag",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "oa:day_pack",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "oa:assault_pack",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "oa:field_rucksack",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "oa:secure_pouch",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "oa:secure_case",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "oa:secure_container",
+          "weight": 2
         }
       ]
     },

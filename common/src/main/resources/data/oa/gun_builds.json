@@ -1279,6 +1279,37 @@
     },
     "combat_boots": {
       "part": "oa:combat_boots"
+    },
+    "patrol_armored_rig": {
+      "part": "oa:patrol_armored_rig",
+      "parts": {
+        "front": {
+          "part": "oa:plate_steel"
+        },
+        "back": {
+          "part": "oa:plate_steel"
+        }
+      }
+    },
+    "breacher_armored_rig": {
+      "part": "oa:breacher_armored_rig",
+      "parts": {
+        "front": {
+          "part": "oa:plate_ceramic"
+        },
+        "back": {
+          "part": "oa:plate_ceramic"
+        },
+        "sides": {
+          "part": "oa:side_plates_steel"
+        },
+        "neck": {
+          "part": "oa:neck_guard"
+        },
+        "shoulders": {
+          "part": "oa:shoulder_pads"
+        }
+      }
     }
   }
 }

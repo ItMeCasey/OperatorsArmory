@@ -21,6 +21,8 @@ import com.itmecasey.oa.gun.GunBuild;
 import com.itmecasey.oa.gun.GunParts;
 import com.itmecasey.oa.gun.GunState;
 import com.itmecasey.oa.item.ArmorItem;
+import com.itmecasey.oa.item.Carry;
+import com.itmecasey.oa.item.CarryItem;
 import com.itmecasey.oa.item.ClothingItem;
 import com.itmecasey.oa.item.Wardrobe;
 import com.itmecasey.oa.item.Rounds;
@@ -205,6 +207,9 @@ public final class Tour {
         }
         if (only.equals("armor")) {
             armorPlan();
+        }
+        if (only.equals("carry")) {
+            carryPlan();
         }
         if (only.equals("clothes")) {
             clothesPlan();
@@ -822,7 +827,9 @@ public final class Tour {
         for (String name : names) {
             ItemStack stack = cloth(name, pattern);
             int slot = ClothingItem.slot(stack);
-            if (slot < 0) {
+            if (stack.getItem() instanceof CarryItem) {
+                Carry.set(body, CarryItem.place(stack), stack);
+            } else if (slot < 0) {
                 body.setItemSlot(stack.get(net.minecraft.core.component.DataComponents.EQUIPPABLE).slot(), stack);
             } else {
                 Wardrobe.set(body, slot, stack);
@@ -847,9 +854,104 @@ public final class Tour {
         }
     }
 
+    private static void carryPlan() {
+        List<String> all = new ArrayList<>(ModContent.items().entrySet().stream().filter(e -> e.getValue() instanceof CarryItem).map(java.util.Map.Entry::getKey).toList());
+        all.addAll(List.of("patrol_armored_rig", "breacher_armored_rig"));
+        List<String> patterns = new ArrayList<>(com.itmecasey.oa.gun.Patterns.NAMES);
+        then(200, () -> onServer(player -> {
+            player.getInventory().clearContent();
+            for (int i = 0; i < 36; i++) {
+                player.getInventory().setItem((9 + i) % 36, cloth(all.get(i % all.size()), i < all.size() ? "" : patterns.get(i % patterns.size())));
+            }
+        }));
+        then(10, () -> Minecraft.getInstance().setScreenAndShow(new InventoryScreen(Minecraft.getInstance().player)));
+        for (int s : new int[] {4, 8}) {
+            then(5, () -> scale(s));
+            shot(25, "carry_slots_" + s);
+        }
+        then(5, () -> {
+            Minecraft.getInstance().setScreenAndShow(null);
+            scale(4);
+            onServer(GearMenu::open);
+        });
+        shot(30, "carry_gear_empty");
+        then(5, () -> onServer(player -> {
+            outfit(player, "", "field_cap", "combat_shirt", "combat_trousers", "combat_boots", "assault_rig", "assault_pack", "secure_container");
+            player.getInventory().clearContent();
+            for (ItemStack stack : List.of(com.itmecasey.oa.item.Rounds.full("oa:iw4_magazine", "oa:round_556_fmj"), com.itmecasey.oa.item.Rounds.full("oa:iw4_magazine", "oa:round_556_ap"), cloth("grenade_frag", ""), cloth("grenade_smoke_white", ""),
+                    new ItemStack(net.minecraft.world.item.Items.BREAD, 12), cloth("box_556_fmj", ""), new ItemStack(net.minecraft.world.item.Items.DIAMOND, 5), cloth("night_vision", ""), new ItemStack(net.minecraft.world.item.Items.GOLDEN_APPLE, 3))) {
+                player.getInventory().add(stack);
+            }
+            for (int i = 0; i < 9; i++) {
+                int at = i;
+                var from = player.containerMenu.slots.stream().filter(s -> s.container == player.getInventory() && s.getContainerSlot() == at).findFirst().orElseThrow();
+                player.containerMenu.quickMoveStack(player, from.index);
+            }
+        }));
+        shot(30, "carry_gear_rig");
+        then(5, () -> onServer(player -> player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, wearing("breacher_armored_rig"))));
+        shot(30, "carry_gear_armored");
+        then(5, () -> scale(2));
+        shot(20, "carry_gear_small");
+        then(5, () -> {
+            scale(4);
+            onServer(player -> {
+                player.getInventory().setItem(12, new ItemStack(net.minecraft.world.item.Items.STONE, 20));
+                com.itmecasey.oa.OaConfig.lockInventory = () -> true;
+            });
+        });
+        shot(20, "carry_gear_locked");
+        then(5, () -> {
+            Minecraft.getInstance().player.closeContainer();
+            Minecraft.getInstance().setScreenAndShow(new InventoryScreen(Minecraft.getInstance().player));
+        });
+        shot(20, "carry_inventory_locked");
+        String[] base = {"combat_shirt", "combat_trousers", "combat_boots"};
+        then(5, () -> {
+            Minecraft.getInstance().setScreenAndShow(null);
+            com.itmecasey.oa.OaConfig.lockInventory = () -> false;
+            String[][] sets = {{"light_rig", "sling_bag"}, {"assault_rig", "assault_pack"}, {"shell_rig", "day_pack"}, {"plate_carrier", "assault_rig", "field_rucksack"}, {"soft_vest", "shell_rig", "sling_bag"},
+                    {"patrol_armored_rig", "assault_pack"}, {"breacher_armored_rig", "field_rucksack"}, {"field_jacket", "light_rig"}, {"day_pack"}, {"plate_carrier", "light_rig"}};
+            for (int i = 0; i < sets.length; i++) {
+                String[] set = java.util.stream.Stream.concat(java.util.Arrays.stream(base), java.util.Arrays.stream(sets[i])).toArray(String[]::new);
+                for (int side = 0; side < 3; side++) {
+                    dressed(4 - i * 1.7 - side * 19, 3.6, new float[] {25, 155, 90}[side], i % 3 == 0, "", set);
+                }
+            }
+            for (int i = 0; i < patterns.size(); i++) {
+                dressed(-54 - i * 1.7, 3.6, i % 2 == 0 ? 25 : 155, false, patterns.get(i), "combat_shirt", "combat_trousers", "combat_boots", i % 3 == 0 ? "assault_rig" : "breacher_armored_rig", i % 3 == 0 ? "assault_pack" : i % 3 == 1 ? "field_rucksack" : "day_pack");
+            }
+        });
+        for (int side = 0; side < 3; side++) {
+            for (int part = 0; part < 3; part++) {
+                double x = 2.3 - part * 5.4 - side * 19;
+                then(15, () -> command("tp @s " + x + " " + (g - .2) + " 0.2 0 3"));
+                shot(20, "carry_" + new String[] {"front", "back", "side"}[side] + "_" + part);
+            }
+        }
+        for (int part = 0; part < 2; part++) {
+            double x = -57 - part * 8;
+            then(15, () -> command("tp @s " + x + " " + (g - .2) + " -1 0 3"));
+            shot(20, "carry_patterns_" + part);
+        }
+        BlockPos pos = new BlockPos(20, g, 5);
+        then(5, () -> {
+            onServer(player -> {
+                var state = ModContent.BENCH.defaultBlockState();
+                player.level().setBlockAndUpdate(pos, state);
+                ModContent.BENCH.setPlacedBy(player.level(), pos, state, player, ItemStack.EMPTY);
+                ((GunsmithWorkbenchBlockEntity) player.level().getBlockEntity(pos)).container().setItem(0, cloth("assault_pack", "woodland"));
+            });
+            command("tp @s 20.5 " + (g + 1) + " 2.2 0 38");
+        });
+        shot(40, "carry_bench");
+        then(5, () -> onServer(player -> GunsmithMenu.openBench(player, (GunsmithWorkbenchBlockEntity) player.level().getBlockEntity(pos))));
+        shot(30, "carry_bench_screen");
+    }
+
     private static void clothesPlan() {
         List<String> patterns = new ArrayList<>(com.itmecasey.oa.gun.Patterns.NAMES);
-        List<String> clothes = ModContent.items().entrySet().stream().filter(e -> e.getValue() instanceof ClothingItem).map(java.util.Map.Entry::getKey).toList();
+        List<String> clothes = ModContent.items().entrySet().stream().filter(e -> e.getValue() instanceof ClothingItem && !(e.getValue() instanceof CarryItem)).map(java.util.Map.Entry::getKey).toList();
         String[] summer = {"field_cap", "ballistic_glasses", "combat_shirt", "tactical_gloves", "combat_trousers", "combat_boots"};
         String[] scout = {"boonie_hat", "shemagh", "field_jacket", "tactical_gloves", "combat_trousers", "combat_boots"};
         String[] masked = {"beanie", "balaclava", "ballistic_goggles", "combat_shirt", "tactical_gloves", "combat_trousers", "combat_boots"};

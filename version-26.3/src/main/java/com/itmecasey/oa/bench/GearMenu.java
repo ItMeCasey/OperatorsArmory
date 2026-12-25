@@ -5,12 +5,16 @@ import com.itmecasey.oa.GunItem;
 import com.itmecasey.oa.gun.GunBuild;
 import com.itmecasey.oa.gun.PartTree;
 import com.itmecasey.oa.item.ArmorItem;
+import com.itmecasey.oa.item.Carry;
+import com.itmecasey.oa.item.CarryItem;
 import com.itmecasey.oa.item.ClothingItem;
 import com.itmecasey.oa.item.Magazines;
 import com.itmecasey.oa.item.Pouches;
 import com.itmecasey.oa.item.Rounds;
 import com.itmecasey.oa.item.Wardrobe;
+import java.util.ArrayList;
 import java.util.List;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
@@ -24,8 +28,9 @@ import net.minecraft.world.inventory.ArmorSlot;
 import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
+import org.jspecify.annotations.Nullable;
 
-/** What the player wears: the armor, the plates in the vest and the pouches on it. */
+/** What the player wears: the armor, the plates in the vest, the pouches on it, and the rig, backpack and secure container with what is in them. */
 public class GearMenu extends AbstractContainerMenu {
     public static BarelyCoreMenu<GearMenu, Boolean> TYPE;
     public static final int PLATES = 3;
@@ -36,15 +41,26 @@ public class GearMenu extends AbstractContainerMenu {
     public static final int PLATE_X = 110;
     public static final int POUCH_X = 136;
     public static final int SLOTS_Y = 32;
+    /** Where what is carried is worn, under the picture of the player. */
+    public static final int CARRY_X = 28;
+    public static final int CARRY_Y = 95;
+    public static final int BAG = 36;
+    public static final int SAFE = 6;
+    public static final int BAG_X = 252;
+    public static final int SAFE_Y = 124;
     public static final int INVENTORY_X = 44;
     public static final int INVENTORY_Y = 116;
     private static final int ARMOR = 4;
     private static final int HELD = PLATES + POUCHES * Pouches.MOST;
-    private static final int OWN = ARMOR + HELD + Wardrobe.SLOTS.size();
+    private static final int CARRIED = HELD + Wardrobe.SLOTS.size();
+    private static final int IN_BAG = CARRIED + Carry.SLOTS.size();
+    private static final int IN_SAFE = IN_BAG + BAG;
+    private static final int OWN = ARMOR + IN_SAFE + SAFE;
     private static final Identifier[] EMPTY = {InventoryMenu.EMPTY_ARMOR_SLOT_HELMET, InventoryMenu.EMPTY_ARMOR_SLOT_CHESTPLATE, InventoryMenu.EMPTY_ARMOR_SLOT_LEGGINGS, InventoryMenu.EMPTY_ARMOR_SLOT_BOOTS};
 
     private final Inventory inventory;
     private final Player player;
+    private final Container worn;
 
     /**
      * The plates, pouches and clothing as slots. Everything is read from what is worn each time and written back at once: a reload can take from a pouch
@@ -52,6 +68,8 @@ public class GearMenu extends AbstractContainerMenu {
      */
     private final class Live extends SimpleContainer {
         private final ItemStack[] last = new ItemStack[OWN - ARMOR];
+        /** What each slot of a bag was read from. It never changes, so as long as it is still there nothing has to be read again. */
+        private final Object[] from = new Object[OWN - ARMOR];
 
         Live() {
             super(OWN - ARMOR);
@@ -60,6 +78,13 @@ public class GearMenu extends AbstractContainerMenu {
 
         @Override
         public ItemStack getItem(int slot) {
+            if (slot >= IN_BAG) {
+                Object held = Carry.get(player, slot < IN_SAFE ? Carry.BACK : Carry.SECURE).get(DataComponents.CONTAINER);
+                if (held != null && held == from[slot]) {
+                    return super.getItem(slot);
+                }
+                from[slot] = held;
+            }
             ItemStack now = read(slot);
             if (!ItemStack.matches(now, last[slot])) {
                 last[slot] = now.copy();
@@ -94,7 +119,7 @@ public class GearMenu extends AbstractContainerMenu {
         for (int i = 0; i < ARMOR; i++) {
             addSlot(new ArmorSlot(inventory, player, ArmorItem.SLOTS.get(i), 39 - i, ARMOR_X, TOP + i * 18, EMPTY[i]));
         }
-        Container worn = player.level().isClientSide() ? new SimpleContainer(OWN - ARMOR) : new Live();
+        worn = player.level().isClientSide() ? new SimpleContainer(OWN - ARMOR) : new Live();
         for (int i = 0; i < PLATES; i++) {
             addSlot(new Own(worn, i, PLATE_X, SLOTS_Y + i * 18));
         }
@@ -103,6 +128,15 @@ public class GearMenu extends AbstractContainerMenu {
         }
         for (int i = 0; i < Wardrobe.SLOTS.size(); i++) {
             addSlot(new Own(worn, HELD + i, CLOTHES_X, TOP + i * 18));
+        }
+        for (int i = 0; i < Carry.SLOTS.size(); i++) {
+            addSlot(new Own(worn, CARRIED + i, CARRY_X + i * 18, CARRY_Y));
+        }
+        for (int i = 0; i < BAG; i++) {
+            addSlot(new Own(worn, IN_BAG + i, BAG_X + i % 9 * 18, SLOTS_Y + i / 9 * 18));
+        }
+        for (int i = 0; i < SAFE; i++) {
+            addSlot(new Own(worn, IN_SAFE + i, BAG_X + i * 18, SAFE_Y));
         }
         for (int i = 0; i < 36; i++) {
             addSlot(new Slot(inventory, (i + 9) % 36, INVENTORY_X + i % 9 * 18, INVENTORY_Y + i / 9 * 18 + (i < 27 ? 0 : 4)));
@@ -126,14 +160,23 @@ public class GearMenu extends AbstractContainerMenu {
 
         @Override
         public int getMaxStackSize() {
-            return getContainerSlot() < PLATES || getContainerSlot() >= HELD ? 1 : super.getMaxStackSize();
+            return getContainerSlot() < PLATES || getContainerSlot() >= HELD && getContainerSlot() < IN_BAG ? 1 : super.getMaxStackSize();
         }
 
         /** Its number in {@link Wardrobe#SLOTS}, or -1. */
         public int clothing() {
-            return getContainerSlot() - HELD < 0 ? -1 : getContainerSlot() - HELD;
+            return getContainerSlot() < HELD || getContainerSlot() >= CARRIED ? -1 : getContainerSlot() - HELD;
         }
 
+        /** Its number in {@link Carry#SLOTS}, or -1. */
+        public int carrying() {
+            return getContainerSlot() < CARRIED || getContainerSlot() >= IN_BAG ? -1 : getContainerSlot() - CARRIED;
+        }
+
+        /** Whether it is one of those in the backpack or the secure container. */
+        public boolean inBag() {
+            return getContainerSlot() >= IN_BAG;
+        }
     }
 
     public static void open(ServerPlayer player) {
@@ -152,7 +195,35 @@ public class GearMenu extends AbstractContainerMenu {
     }
 
     public List<Pouches.Pouch> pouches() {
-        return Pouches.all(player).stream().limit(POUCHES).toList();
+        List<Pouches.Pouch> out = new ArrayList<>(Pouches.on(Pouches.CARRIED + Carry.RIG, carried(Carry.RIG)));
+        for (int i = 0; i < ARMOR; i++) {
+            out.addAll(Pouches.on(i, player.getItemBySlot(ArmorItem.SLOTS.get(i))));
+        }
+        return out.stream().limit(POUCHES).toList();
+    }
+
+    /** A client only knows it from this menu. */
+    private ItemStack carried(int place) {
+        return player.level().isClientSide() ? worn.getItem(CARRIED + place) : Carry.get(player, place);
+    }
+
+    /** The pocket a slot shows, or null when there is none now. */
+    private Pouches.@Nullable Slot pocket(int slot) {
+        if (slot < HELD) {
+            List<Pouches.Pouch> pouches = pouches();
+            int at = (slot - PLATES) / Pouches.MOST;
+            int index = (slot - PLATES) % Pouches.MOST;
+            return at < pouches.size() && index < pouches.get(at).slots() ? new Pouches.Slot(pouches.get(at), index) : null;
+        }
+        int place = slot < IN_SAFE ? Carry.BACK : Carry.SECURE;
+        int index = slot - (slot < IN_SAFE ? IN_BAG : IN_SAFE);
+        for (Pouches.Pouch pouch : Pouches.on(Pouches.CARRIED + place, carried(place))) {
+            if (index < pouch.slots()) {
+                return new Pouches.Slot(pouch, index);
+            }
+            index -= pouch.slots();
+        }
+        return null;
     }
 
     public boolean hasPlates() {
@@ -163,19 +234,17 @@ public class GearMenu extends AbstractContainerMenu {
         if (slot < PLATES) {
             return slot < plates().size();
         }
-        if (slot >= HELD) {
-            return true;
-        }
-        List<Pouches.Pouch> pouches = pouches();
-        int at = (slot - PLATES) / Pouches.MOST;
-        return at < pouches.size() && (slot - PLATES) % Pouches.MOST < pouches.get(at).slots();
+        return slot >= HELD && slot < IN_BAG || pocket(slot) != null;
     }
 
     private boolean takes(int slot, ItemStack stack) {
         if (stack.isEmpty() || !exists(slot)) {
             return false;
         }
-        if (slot >= HELD) {
+        if (slot >= CARRIED && slot < IN_BAG) {
+            return CarryItem.place(stack) == slot - CARRIED && Carry.free(player, slot - CARRIED);
+        }
+        if (slot >= HELD && slot < CARRIED) {
             return ClothingItem.slot(stack) == slot - HELD;
         }
         if (slot < PLATES) {
@@ -184,35 +253,42 @@ public class GearMenu extends AbstractContainerMenu {
             GunBuild.Change off = GunBuild.unmount(tree, spot.path());
             return GunBuild.mount(off == null ? tree : off.gun(), spot.path(), Rounds.id(stack)) != null;
         }
-        return Pouches.takes(pouches().get((slot - PLATES) / Pouches.MOST).part(), stack);
+        return Pouches.takes(pocket(slot).pouch(), stack);
     }
 
     private ItemStack read(int slot) {
         if (!exists(slot)) {
             return ItemStack.EMPTY;
         }
-        if (slot >= HELD) {
+        if (slot >= CARRIED && slot < IN_BAG) {
+            return Carry.get(player, slot - CARRIED).copy();
+        }
+        if (slot >= HELD && slot < CARRIED) {
             return Wardrobe.get(player, slot - HELD).copy();
         }
         if (slot < PLATES) {
             GunBuild.Change off = GunBuild.unmount(GunItem.tree(vest()), plates().get(slot).path());
             return off == null ? ItemStack.EMPTY : Magazines.apply(vest(), off, ItemStack.EMPTY, List.of()).removed().getFirst();
         }
-        Pouches.Pouch pouch = pouches().get((slot - PLATES) / Pouches.MOST);
-        return Pouches.contents(player.getItemBySlot(pouch.on()), pouch).get((slot - PLATES) % Pouches.MOST);
+        Pouches.Slot pocket = pocket(slot);
+        return Pouches.contents(Pouches.worn(player, pocket.pouch().on()), pocket.pouch()).get(pocket.index());
     }
 
     private void write(int slot, ItemStack stack) {
         if (!exists(slot)) {
             return;
         }
-        if (slot >= HELD) {
+        if (slot >= CARRIED && slot < IN_BAG) {
+            Carry.set(player, slot - CARRIED, stack);
+            return;
+        }
+        if (slot >= HELD && slot < CARRIED) {
             Wardrobe.set(player, slot - HELD, stack);
             return;
         }
         if (slot >= PLATES) {
-            Pouches.Pouch pouch = pouches().get((slot - PLATES) / Pouches.MOST);
-            Pouches.set(player.getItemBySlot(pouch.on()), pouch, (slot - PLATES) % Pouches.MOST, stack);
+            Pouches.Slot pocket = pocket(slot);
+            Pouches.set(player, pocket.pouch(), pocket.index(), stack);
             return;
         }
         List<String> path = plates().get(slot).path();

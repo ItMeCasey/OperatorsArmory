@@ -48,7 +48,7 @@ public final class ArmorItem extends Item {
     }
 
     public static boolean is(GunPart part) {
-        return part.worn() != null && !part.worn().clothing() || part.guard() != null;
+        return part.worn() != null && !part.worn().clothing() && !part.worn().carrying() || part.guard() != null;
     }
 
     public static Properties properties(Properties properties, GunPart part) {

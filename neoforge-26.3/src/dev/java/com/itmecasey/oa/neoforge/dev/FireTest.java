@@ -35,6 +35,8 @@ import com.itmecasey.oa.gun.Round;
 import com.itmecasey.oa.OaConfig;
 import com.itmecasey.oa.item.ArmorItem;
 import com.itmecasey.oa.item.Wardrobe;
+import com.itmecasey.oa.item.Carry;
+import com.itmecasey.oa.item.CarryItem;
 import com.itmecasey.oa.item.ClothingItem;
 import com.itmecasey.oa.item.Magazines;
 import com.itmecasey.oa.item.Pouches;
@@ -486,7 +488,7 @@ final class FireTest {
         player.containerMenu = menu;
         int pouch = 4 + GearMenu.PLATES;
         long open = menu.slots.stream().filter(net.minecraft.world.inventory.Slot::isActive).count();
-        check.accept("the gear screen has the slots the vest has: " + open, open == 4 + 3 + 4 * 2 + Wardrobe.SLOTS.size() + 36);
+        check.accept("the gear screen has the slots the vest has: " + open, open == 4 + 3 + 4 * 2 + Wardrobe.SLOTS.size() + Carry.SLOTS.size() + 36);
         ItemStack loaded = Rounds.full("oa:iw4_magazine", "oa:round_556_ap");
         menu.setCarried(loaded.copy());
         click(menu, pouch);
@@ -525,10 +527,10 @@ final class FireTest {
         int plates = 1;
         player.setItemSlot(EquipmentSlot.CHEST, ItemStack.EMPTY);
         menu.broadcastChanges();
-        check.accept("without a vest there are no pouches", menu.slots.stream().filter(net.minecraft.world.inventory.Slot::isActive).count() == 40 + Wardrobe.SLOTS.size() && menu.getSlot(pouch).getItem().isEmpty() && menu.getCarried().getCount() == plates);
+        check.accept("without a vest there are no pouches", menu.slots.stream().filter(net.minecraft.world.inventory.Slot::isActive).count() == 40 + Wardrobe.SLOTS.size() + Carry.SLOTS.size() && menu.getSlot(pouch).getItem().isEmpty() && menu.getCarried().getCount() == plates);
         menu.setCarried(ItemStack.EMPTY);
-        check.accept("a vest that is taken off keeps its pouches", Pouches.on(EquipmentSlot.CHEST, off).size() == 4
-                && Pouches.contents(off, Pouches.on(EquipmentSlot.CHEST, off).get(3)).getFirst().is(ModContent.items().get("grenade_frag")));
+        check.accept("a vest that is taken off keeps its pouches", Pouches.on(1, off).size() == 4
+                && Pouches.contents(off, Pouches.on(1, off).get(3)).getFirst().is(ModContent.items().get("grenade_frag")));
         ItemStack bag = Magazines.apply(off, GunBuild.unmount(GunItem.tree(off), List.of("pouch_4")), ItemStack.EMPTY, List.of("pouch_4")).removed().getFirst();
         check.accept("a pouch that comes off keeps what is in it", bag.has(DataComponents.CONTAINER));
         player.containerMenu = player.inventoryMenu;
@@ -558,6 +560,7 @@ final class FireTest {
         check.accept("scripts can read armor: " + read.keySet(), read.keySet().equals(java.util.Set.of("chest")) && ((Map<?, ?>) read.get("chest")).get("levels") instanceof Map<?, ?> levels && levels.containsKey("back"));
 
         clothing();
+        carrying();
         packs();
         player.getInventory().setItem(0, item("grenade_frag", 1));
         ticks(Throwers.AGAIN);
@@ -570,6 +573,201 @@ final class FireTest {
         player.setItemSlot(EquipmentSlot.CHEST, ItemStack.EMPTY);
         Gear.tick(player);
         hold("iw4");
+    }
+
+    private static int held(List<ItemStack> stacks, net.minecraft.world.item.Item item) {
+        return stacks.stream().filter(s -> s.is(item)).mapToInt(ItemStack::getCount).sum();
+    }
+
+    private int bagged(int place, net.minecraft.world.item.Item item) {
+        ItemStack worn = Carry.get(player, place);
+        return Pouches.on(Pouches.CARRIED + place, worn).stream().mapToInt(p -> held(Pouches.contents(worn, p), item)).sum();
+    }
+
+    /** Rigs, armored rigs, backpacks and secure containers, and the option that locks the inventory. */
+    private void carrying() {
+        var hand = net.minecraft.world.InteractionHand.MAIN_HAND;
+        ItemStack vest = player.getItemBySlot(EquipmentSlot.CHEST).copy();
+        player.setItemSlot(EquipmentSlot.CHEST, ItemStack.EMPTY);
+        player.getInventory().clearContent();
+        player.getInventory().setSelectedSlot(0);
+        Map<String, Integer> sizes = Map.of("light_rig", 6, "assault_rig", 10, "shell_rig", 8, "sling_bag", 9, "day_pack", 18, "assault_pack", 27, "field_rucksack", 36, "secure_pouch", 2, "secure_case", 4, "secure_container", 6);
+        java.util.Set<String> seen = new java.util.HashSet<>();
+        ModContent.items().forEach((name, item) -> {
+            if (item instanceof CarryItem) {
+                seen.add(name);
+                ItemStack stack = new ItemStack(item);
+                player.setItemInHand(hand, stack);
+                item.use(level, player, hand);
+                int place = CarryItem.place(stack);
+                int room = Pouches.on(Pouches.CARRIED + place, stack).stream().mapToInt(Pouches.Pouch::slots).sum();
+                check.accept("using it puts on the " + name + " with its slots: " + room, Carry.get(player, place).is(item) && room == sizes.getOrDefault(name, -1));
+            }
+        });
+        check.accept("every one of them is there", seen.equals(sizes.keySet()));
+        player.getInventory().clearContent();
+        check.accept("they weigh something: " + Carry.weight(player), Carry.weight(player) > 1);
+
+        // a rig
+        hold("iw4");
+        Carry.set(player, Carry.RIG, item("assault_rig", 1));
+        Carry.set(player, Carry.BACK, item("field_rucksack", 1));
+        Carry.set(player, Carry.SECURE, item("secure_container", 1));
+        GearMenu menu = new GearMenu(1, player.getInventory(), true);
+        player.containerMenu = menu;
+        int pockets = 4 + GearMenu.PLATES;
+        int carry = pockets + GearMenu.POUCHES * Pouches.MOST + Wardrobe.SLOTS.size();
+        int bag = carry + Carry.SLOTS.size();
+        int safe = bag + GearMenu.BAG;
+        long open = menu.slots.stream().filter(net.minecraft.world.inventory.Slot::isActive).count();
+        check.accept("the gear screen shows every pocket: " + open, open == 4 + Wardrobe.SLOTS.size() + Carry.SLOTS.size() + 10 + 36 + 6 + 36);
+        menu.setCarried(Rounds.full("oa:iw4_magazine", "oa:round_556_ap"));
+        click(menu, pockets);
+        check.accept("a magazine goes into a rig", menu.getCarried().isEmpty() && bagged(Carry.RIG, ModContent.items().get("iw4_magazine")) == 1);
+        menu.setCarried(new ItemStack(Items.APPLE, 5));
+        click(menu, pockets + 1);
+        check.accept("a magazine pocket takes no apples", menu.getCarried().getCount() == 5);
+        click(menu, pockets + 3 * Pouches.MOST);
+        check.accept("the last pockets take anything", menu.getCarried().isEmpty() && bagged(Carry.RIG, Items.APPLE) == 5);
+        GunItem.setState(gun(), GunItem.state(gun()).withRounds(Collections.nCopies(4, FMJ)));
+        press(0, InputPayload.Act.RELOAD.ordinal());
+        ticks(80);
+        check.accept("a reload takes from the rig and puts the old one there", GunItem.state(gun()).rounds().getLast().equals("oa:round_556_ap") && Rounds.in(Pouches.get(player, Pouches.FIRST)).size() == 4);
+        check.accept("and the screen shows it", Rounds.in(menu.getSlot(pockets).getItem()).size() == 4);
+
+        // others are not told what is in it
+        check.accept("others see the rig and the backpack without what is in them", Carry.seen(player).get(Carry.RIG).is(ModContent.items().get("assault_rig")) && !Carry.seen(player).get(Carry.RIG).has(DataComponents.CONTAINER)
+                && Carry.seen(player).get(Carry.BACK).is(ModContent.items().get("field_rucksack")) && Carry.seen(player).get(Carry.SECURE).isEmpty());
+
+        // vests under it
+        Gear.tick(player);
+        wear(EquipmentSlot.CHEST, "plate_carrier");
+        Gear.tick(player);
+        check.accept("a rig stays on over a vest without pouches", !Carry.get(player, Carry.RIG).isEmpty());
+        wear(EquipmentSlot.CHEST, "patrol_armored_rig");
+        Gear.tick(player);
+        ItemStack off = player.getInventory().getNonEquipmentItems().stream().filter(s -> s.is(ModContent.items().get("assault_rig"))).findFirst().orElse(ItemStack.EMPTY);
+        check.accept("an armored rig takes its place, and it keeps what is in it", Carry.get(player, Carry.RIG).isEmpty() && Pouches.holding(off));
+        menu.setCarried(off.copy());
+        click(menu, carry);
+        check.accept("no rig goes over an armored rig", !menu.getCarried().isEmpty() && Carry.get(player, Carry.RIG).isEmpty());
+        click(menu, bag);
+        check.accept("a rig with something in it does not go into a backpack", !menu.getCarried().isEmpty() && bagged(Carry.BACK, off.getItem()) == 0);
+        menu.setCarried(Rounds.full("oa:iw4_magazine", FMJ));
+        click(menu, pockets);
+        check.accept("an armored rig has pockets and plates", menu.getCarried().isEmpty() && menu.hasPlates() && Pouches.find(player, s -> Rounds.in(s).size() == 30) == Pouches.FIRST);
+        click(menu, 4);
+        check.accept("its plates come out: " + menu.getCarried(), menu.getCarried().is(ModContent.items().get("plate_steel")) && Pouches.find(player, s -> Rounds.in(s).size() == 30) == Pouches.FIRST);
+        click(menu, 4);
+        wear(EquipmentSlot.CHEST, "plate_carrier_loaded");
+        Gear.tick(player);
+        menu.setCarried(item("light_rig", 1));
+        click(menu, carry);
+        check.accept("no rig goes over a vest with pouches", !menu.getCarried().isEmpty());
+        player.setItemSlot(EquipmentSlot.CHEST, ItemStack.EMPTY);
+
+        // the backpack
+        click(menu, bag);
+        check.accept("an empty rig goes into a backpack", menu.getCarried().isEmpty() && bagged(Carry.BACK, ModContent.items().get("light_rig")) == 1);
+        menu.setCarried(new ItemStack(Items.SHULKER_BOX));
+        click(menu, bag + 1);
+        check.accept("a shulker box does not", !menu.getCarried().isEmpty());
+        menu.setCarried(new ItemStack(Items.DIRT, 64));
+        click(menu, bag + 35);
+        click(menu, bag + 35);
+        check.accept("what comes out is there once", menu.getCarried().getCount() == 64 && bagged(Carry.BACK, Items.DIRT) == 0);
+        click(menu, bag + 35);
+        menu.quickMoveStack(player, bag + 35);
+        check.accept("shift click takes it out", bagged(Carry.BACK, Items.DIRT) == 0 && held(player.getInventory().getNonEquipmentItems(), Items.DIRT) == 64);
+        player.getInventory().clearContent();
+        for (int i = 0; i < 36; i++) {
+            player.getInventory().setItem(i, new ItemStack(Items.STONE, 64));
+        }
+        ItemStack found = new ItemStack(Items.DIAMOND, 40);
+        check.accept("with a full inventory things go into the backpack", player.getInventory().add(found) && found.isEmpty() && bagged(Carry.BACK, Items.DIAMOND) == 40);
+        found = new ItemStack(Items.DIAMOND, 40);
+        player.getInventory().add(found);
+        check.accept("onto what is there first", found.isEmpty() && bagged(Carry.BACK, Items.DIAMOND) == 80 && menu.getSlot(bag + 1).getItem().getCount() == 64);
+        ItemStack sword = new ItemStack(Items.IRON_SWORD);
+        sword.setDamageValue(5);
+        player.getInventory().add(sword);
+        check.accept("a worn tool too", sword.isEmpty() && bagged(Carry.BACK, Items.IRON_SWORD) == 1);
+        ItemStack much = new ItemStack(Items.DIRT, 64);
+        for (int i = 0; i < 40; i++) {
+            much.setCount(64);
+            player.getInventory().add(much);
+        }
+        check.accept("and stay out when that is full as well", much.getCount() == 64);
+
+        // the secure container
+        for (ItemStack no : List.of(GunItem.loaded(GunParts.builds().get("m9c")), new ItemStack(Items.IRON_SWORD), new ItemStack(Items.BOW), new ItemStack(Items.IRON_HELMET), item("plate_steel", 1), item("knife_combat", 1), item("sling_bag", 1), new ItemStack(Items.SHULKER_BOX), new ItemStack(Items.BUNDLE))) {
+            menu.setCarried(no.copy());
+            click(menu, safe);
+            check.accept("a secure container takes no " + no, !menu.getCarried().isEmpty() && menu.getSlot(safe).getItem().isEmpty());
+        }
+        menu.setCarried(new ItemStack(Items.EMERALD, 7));
+        click(menu, safe + 5);
+        check.accept("but other things", menu.getCarried().isEmpty() && Pouches.contents(Carry.get(player, Carry.SECURE), Pouches.on(6, Carry.get(player, Carry.SECURE)).getLast()).getLast().getCount() == 7);
+        ItemStack rucksack = Carry.get(player, Carry.BACK).copy();
+        click(menu, carry + 1);
+        menu.broadcastChanges();
+        check.accept("a backpack comes off with what is in it", ItemStack.matches(menu.getCarried(), rucksack) && Carry.get(player, Carry.BACK).isEmpty() && menu.getSlot(bag + 1).getItem().isEmpty());
+        click(menu, carry + 1);
+        check.accept("and goes back on", ItemStack.matches(Carry.get(player, Carry.BACK), rucksack) && menu.getSlot(bag + 1).getItem().getCount() == 64);
+
+        // the locked inventory
+        player.getInventory().clearContent();
+        player.getInventory().setItem(20, new ItemStack(Items.STONE, 10));
+        int twenty = menu.slots.stream().filter(s -> s.container == player.getInventory() && s.getContainerSlot() == 20).findFirst().orElseThrow().index;
+        var option = OaConfig.lockInventory;
+        check.accept("the inventory is not locked unless the server says so", !option.get());
+        OaConfig.lockInventory = () -> true;
+        ItemStack five = new ItemStack(Items.STONE, 5);
+        check.accept("nothing goes onto what is in a locked slot", menu.getSlot(twenty).safeInsert(five).getCount() == 5 && player.getInventory().getItem(20).getCount() == 10);
+        menu.setCarried(five);
+        click(menu, twenty + 1);
+        check.accept("or into an empty one", menu.getCarried().getCount() == 5 && player.getInventory().getItem(21).isEmpty());
+        click(menu, twenty);
+        check.accept("what is there comes out, also onto more of the same", menu.getCarried().getCount() == 15 && player.getInventory().getItem(20).isEmpty());
+        menu.setCarried(ItemStack.EMPTY);
+        Carry.set(player, Carry.BACK, item("sling_bag", 1));
+        for (int i = 0; i < 9 + 9; i++) {
+            player.getInventory().add(new ItemStack(Items.COBBLESTONE, 64));
+        }
+        ItemStack left = new ItemStack(Items.COBBLESTONE, 64);
+        check.accept("things go to the hotbar, then the backpack, then nowhere", !player.getInventory().add(left) && left.getCount() == 64 && held(player.getInventory().getNonEquipmentItems().subList(0, 9), Items.COBBLESTONE) == 9 * 64
+                && held(player.getInventory().getNonEquipmentItems(), Items.COBBLESTONE) == 9 * 64 && bagged(Carry.BACK, Items.COBBLESTONE) == 9 * 64);
+        player.setGameMode(GameType.CREATIVE);
+        check.accept("creative players are not locked out", player.getInventory().getFreeSlot() == 9);
+        player.setGameMode(GameType.SURVIVAL);
+        OaConfig.lockInventory = option;
+        check.accept("without the option all of it is there again", player.getInventory().getFreeSlot() == 9);
+        player.containerMenu = player.inventoryMenu;
+        player.getInventory().clearContent();
+
+        // saved, read by scripts, dropped
+        Carry.set(player, Carry.RIG, off);
+        check.accept("scripts can read it: " + ScriptGame.carried(player), ScriptGame.carried(player).keySet().equals(java.util.Set.of("rig", "back", "secure"))
+                && ((Map<?, ?>) ScriptGame.carried(player).get("secure")).get("items").equals(List.of(Map.of("item", "minecraft:emerald", "count", 7))));
+        var saved = net.minecraft.world.level.storage.TagValueOutput.createWithContext(net.minecraft.util.ProblemReporter.DISCARDING, player.registryAccess());
+        player.saveWithoutId(saved);
+        Mob other = EntityTypes.ZOMBIE.create(level, EntitySpawnReason.COMMAND);
+        other.load(net.minecraft.world.level.storage.TagValueInput.create(net.minecraft.util.ProblemReporter.DISCARDING, player.registryAccess(), saved.buildResult()));
+        check.accept("it is saved with the body", ItemStack.listMatches(Carry.all(other), Carry.all(player)) && ItemStack.listMatches(Carry.seen(other), Carry.seen(player)));
+        var rules = level.getGameRules();
+        boolean kept = rules.get(net.minecraft.world.level.gamerules.GameRules.KEEP_INVENTORY);
+        for (boolean keep : new boolean[] {true, false}) {
+            rules.set(net.minecraft.world.level.gamerules.GameRules.KEEP_INVENTORY, keep, server);
+            List<net.minecraft.world.entity.item.ItemEntity> drops = new java.util.ArrayList<>();
+            net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(new net.neoforged.neoforge.event.entity.living.LivingDropsEvent(player, player.damageSources().generic(), drops, false));
+            check.accept(keep ? "all of it stays on when the inventory is kept" : "otherwise the rig and the backpack drop with what is in them: " + drops.size(), keep ? drops.isEmpty() && !Carry.get(player, Carry.RIG).isEmpty()
+                    : drops.size() == 2 && drops.stream().allMatch(d -> Pouches.holding(d.getItem())) && Carry.get(player, Carry.RIG).isEmpty() && Carry.get(player, Carry.BACK).isEmpty() && Carry.seen(player).stream().allMatch(ItemStack::isEmpty));
+        }
+        rules.set(net.minecraft.world.level.gamerules.GameRules.KEEP_INVENTORY, kept, server);
+        check.accept("the secure container stays with what is in it", bagged(Carry.SECURE, Items.EMERALD) == 7);
+        Carry.set(player, Carry.SECURE, ItemStack.EMPTY);
+        player.setItemSlot(EquipmentSlot.CHEST, vest);
+        Gear.tick(player);
     }
 
     private void packs() {
@@ -588,7 +786,7 @@ final class FireTest {
         double weight = ArmorItem.weight(player);
         int[] slots = new int[Wardrobe.SLOTS.size()];
         ModContent.items().forEach((name, item) -> {
-            if (item instanceof ClothingItem) {
+            if (item instanceof ClothingItem && !(item instanceof CarryItem)) {
                 player.setItemInHand(hand, new ItemStack(item));
                 item.use(player.level(), player, hand);
                 int slot = ClothingItem.slot(new ItemStack(item));

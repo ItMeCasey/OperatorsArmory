@@ -7,6 +7,7 @@ import numpy as np
 
 import armor  # noqa: F401  adds its parts to PARTS
 import clothes  # noqa: F401  and its clothing
+import carry  # noqa: F401  and its rigs and bags
 import goods  # noqa: F401  adds its items to PARTS
 from draw_colors import PATTERNS, SMOKES
 from parts import PARTS, assemble, turned
@@ -21,7 +22,7 @@ MATERIALS = {
     "oak": ((172, 134, 82), 6, .8, "wood"), "oak2": ((134, 98, 56), 5, .7, "wood"), "frame": ((92, 96, 104), 7, 1.1, ""), "frame2": ((58, 61, 68), 5, 1.0, ""), "edge": ((206, 213, 222), 4, .8, ""), "mat": ((46, 122, 92), 3, .5, "grid"),
     "peg": ((186, 152, 108), 4, .8, "holes"), "olive": ((98, 108, 62), 5, 1.0, ""), "olive2": ((70, 78, 44), 4, .8, ""), "handle": ((190, 52, 40), 4, .8, ""),
     "blue": ((58, 92, 186), 3, .6, ""), "canvas": ((142, 118, 82), 4, .9, "weave"), "canvas2": ((112, 92, 62), 4, .9, "weave"), "canvas3": ((72, 62, 46), 3, .6, "weave"), "shell": ((132, 114, 82), 5, 1.0, ""),
-    "navy": ((50, 58, 78), 3, .9, "weave"), "navy2": ((34, 39, 54), 3, .7, "weave"), "ranger": ((92, 100, 70), 4, .9, "weave"), "ranger2": ((70, 78, 52), 4, .9, "weave"), "ranger3": ((46, 52, 36), 3, .6, "weave"), "ranger4": ((88, 97, 68), 5, 1.0, ""),
+    "navy": ((50, 58, 78), 3, .9, "weave"), "navy2": ((34, 39, 54), 3, .7, "weave"), "navy3": ((26, 29, 40), 3, .5, "weave"), "ranger": ((92, 100, 70), 4, .9, "weave"), "ranger2": ((70, 78, 52), 4, .9, "weave"), "ranger3": ((46, 52, 36), 3, .6, "weave"), "ranger4": ((88, 97, 68), 5, 1.0, ""),
     "khaki": ((128, 114, 84), 5, .6, "weave"), "khaki2": ((108, 95, 68), 4, .8, "weave"), "khaki3": ((82, 71, 50), 3, .5, "weave"), "suede": ((126, 92, 60), 6, .8, ""), "suede2": ((98, 70, 45), 5, .8, ""),
     "cloth": ((112, 108, 84), 5, .6, "weave"), "cloth2": ((94, 90, 68), 4, .8, "weave"), "cloth3": ((58, 56, 44), 3, .5, "weave"), "scarf": ((172, 150, 111), 5, .8, "weave"), "scarf2": ((132, 112, 80), 4, .8, "weave"), "shade": ((44, 48, 56), 0, 0, "shade"),
     "bone": ((206, 200, 180), 4, .9, ""), "bone2": ((168, 160, 138), 4, .7, ""), "red2": ((206, 62, 40), 3, .6, ""), "paper": ((222, 212, 186), 5, .4, "wood"), "lamp2": ((232, 232, 226), 3, .5, "")}
@@ -32,7 +33,7 @@ MATERIALS |= {f"smoke_{k}": (v, 4, .7, "") for k, (_, v) in SMOKES.items()}
 GLOWS = {"red", "lamp", *(f"beam_{k}" for k in LASERS)}
 # the materials a pattern colors, and how bright each is next to the pattern's own color. PLAIN ones get its darkest color and no blotches
 CLOTH = {"canvas": 1, "canvas2": .82, "shell": 1, "navy": 1, "navy2": .74, "ranger": 1, "ranger2": .82, "ranger4": 1, "khaki": 1, "khaki2": .85, "cloth": 1, "cloth2": .85, "scarf": 1, "scarf2": .8}
-PLAIN = {"canvas3": .72, "ranger3": .72, "khaki3": .72, "cloth3": .72, "suede": .9, "suede2": .74}
+PLAIN = {"canvas3": .72, "navy3": .6, "ranger3": .72, "khaki3": .72, "cloth3": .72, "suede": .9, "suede2": .74}
 GRAY = 150  # what a color is drawn over in the pictures the game colors by itself
 _painted = {}
 
