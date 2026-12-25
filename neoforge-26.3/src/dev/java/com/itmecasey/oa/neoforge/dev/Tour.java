@@ -217,6 +217,9 @@ public final class Tour {
         if (only.equals("carry")) {
             carryPlan();
         }
+        if (only.equals("theme")) {
+            themePlan();
+        }
         if (only.equals("clothes")) {
             clothesPlan();
         }
@@ -953,6 +956,45 @@ public final class Tour {
         shot(40, "carry_bench");
         then(5, () -> onServer(player -> GunsmithMenu.openBench(player, (GunsmithWorkbenchBlockEntity) player.level().getBlockEntity(pos))));
         shot(30, "carry_bench_screen");
+    }
+
+    /** This mod's screens in the Departures theme that it brings along. */
+    private static void themePlan() {
+        BlockPos pos = new BlockPos(20, g, 5);
+        then(200, () -> {
+            com.itmecasey.barelycore.api.client.Themes.select("departures");
+            if (!com.itmecasey.barelycore.api.client.Themes.current().id().equals("departures")) {
+                throw new IllegalStateException("the Departures theme is not there");
+            }
+            scale(4);
+            onServer(player -> {
+                outfit(player, "", "field_cap", "combat_shirt", "combat_trousers", "combat_boots", "assault_rig", "assault_pack", "secure_container");
+                player.getInventory().clearContent();
+                for (String id : List.of("iw4_magazine", "holo_sight", "scope", "grenade_frag", "box_556_fmj")) {
+                    player.getInventory().add(cloth(id, ""));
+                }
+                GearMenu.open(player);
+            });
+        });
+        shot(30, "theme_gear");
+        then(5, () -> {
+            onServer(player -> {
+                var state = ModContent.BENCH.defaultBlockState();
+                player.level().setBlockAndUpdate(pos, state);
+                ModContent.BENCH.setPlacedBy(player.level(), pos, state, player, ItemStack.EMPTY);
+                ((GunsmithWorkbenchBlockEntity) player.level().getBlockEntity(pos)).container().setItem(0, GunItem.stack(GunParts.builds().get("iw4")));
+            });
+            command("tp @s 20.5 " + (g + 1) + " 2.2 0 38");
+        });
+        then(30, () -> onServer(player -> GunsmithMenu.openBench(player, (GunsmithWorkbenchBlockEntity) player.level().getBlockEntity(pos))));
+        shot(40, "theme_bench");
+        then(5, () -> com.itmecasey.barelycore.api.client.Themes.select("light"));
+        shot(20, "theme_bench_light");
+        then(5, () -> onServer(player -> {
+            player.closeContainer();
+            GearMenu.open(player);
+        }));
+        shot(30, "theme_gear_light");
     }
 
     private static void clothesPlan() {

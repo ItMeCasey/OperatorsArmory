@@ -1,0 +1,119 @@
+{
+  "id": "departures",
+  "name": "Departures",
+  "base": "dark",
+  "colors": {
+    "panel": "#17171A",
+    "border": "#4A4A52",
+    "button": "#2B2B31",
+    "slot": "#212126",
+    "slot_border": "#3C3C44",
+    "text": "#F0E6C4",
+    "text_muted": "#A89F86",
+    "hover": "#28FFFFFF",
+    "accent": "#F0A020",
+    "track": "#3A3A42"
+  },
+  "sprites": {
+    "panel": {
+      "texture": "departures:textures/gui/panel.png",
+      "border": 8,
+      "fill": "tile"
+    },
+    "button": {
+      "texture": "departures:textures/gui/button.png",
+      "border": 4,
+      "fill": "stretch"
+    },
+    "button_hovered": {
+      "texture": "departures:textures/gui/button_hovered.png",
+      "border": 4,
+      "fill": "stretch"
+    },
+    "button_selected": {
+      "texture": "departures:textures/gui/button_selected.png",
+      "border": 4,
+      "fill": "stretch"
+    },
+    "slot": {
+      "texture": "departures:textures/gui/slot.png",
+      "border": 0,
+      "fill": "tile"
+    },
+    "field": {
+      "texture": "departures:textures/gui/field.png",
+      "border": 2,
+      "fill": "tile"
+    },
+    "popup": {
+      "texture": "departures:textures/gui/popup.png",
+      "border": 2,
+      "fill": "tile"
+    },
+    "scroll_track": {
+      "texture": "departures:textures/gui/scroll_track.png",
+      "border": [
+        0,
+        2,
+        0,
+        2
+      ],
+      "fill": "tile"
+    },
+    "scroll_thumb": {
+      "texture": "departures:textures/gui/scroll_thumb.png",
+      "border": 2,
+      "fill": "tile"
+    },
+    "scroll_thumb_selected": {
+      "texture": "departures:textures/gui/scroll_thumb_selected.png",
+      "border": 2,
+      "fill": "tile"
+    },
+    "checkbox": {
+      "texture": "departures:textures/gui/checkbox.png",
+      "border": 4,
+      "fill": "tile"
+    },
+    "check": {
+      "texture": "departures:textures/gui/check.png",
+      "border": 0,
+      "fill": "tile"
+    },
+    "radio": {
+      "texture": "departures:textures/gui/radio.png",
+      "border": 0,
+      "fill": "tile"
+    },
+    "radio_hovered": {
+      "texture": "departures:textures/gui/radio_hovered.png",
+      "border": 0,
+      "fill": "tile"
+    },
+    "radio_dot": {
+      "texture": "departures:textures/gui/radio_dot.png",
+      "border": 0,
+      "fill": "tile"
+    },
+    "knob": {
+      "texture": "departures:textures/gui/knob.png",
+      "border": 0,
+      "fill": "tile"
+    },
+    "knob_off": {
+      "texture": "departures:textures/gui/knob_off.png",
+      "border": 0,
+      "fill": "tile"
+    },
+    "bar": {
+      "texture": "departures:textures/gui/bar.png",
+      "border": 0,
+      "fill": "tile"
+    },
+    "bar_fill": {
+      "texture": "departures:textures/gui/bar_fill.png",
+      "border": 0,
+      "fill": "tile"
+    }
+  }
+}

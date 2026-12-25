@@ -45,9 +45,7 @@ public final class GearScreen extends CoreContainerScreen<GearMenu> {
     protected void drawBackground(Canvas canvas, int mouseX, int mouseY, float partialTick) {
         int x = panelLeft();
         int y = panelTop();
-        canvas.fill(x, y, x + WIDTH, y + HEIGHT, canvas.color(Color.PANEL));
-        canvas.outline(x, y, WIDTH, HEIGHT, canvas.color(Color.BORDER));
-        canvas.fill(x, y, x + WIDTH, y + Panels.BAR, canvas.color(Color.ACCENT));
+        Panels.panel(canvas, x, y, WIDTH, HEIGHT);
         for (Slot slot : menu.slots) {
             if (slot.isActive()) {
                 Panels.slot(canvas, x + slot.x - 1, y + slot.y - 1);
