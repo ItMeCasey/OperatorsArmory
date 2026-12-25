@@ -11,7 +11,8 @@ public final class SoundNames {
             "magazine_in_iw60", "cylinder_out", "cylinder_in", "load_round_g12", "load_round_r6", "load_round", "case_rifle", "case_pistol", "case_shell", "mode", "hit",
             "bench_mount", "bench_remove", "bench_make", "clean", "pin", "throw", "bounce", "frag", "flash", "smoke", "smoke_hiss", "ringing",
             "swing", "swing_heavy", "slash", "cut", "stab", "chop", "blunt", "butt", "pry", "breach",
-            "target_steel", "target_paper", "target_paint");
+            "target_steel", "target_paper", "target_paint",
+            "armor_stop", "armor_pierce", "armor_on", "clothes_on", "goggles");
 
     private SoundNames() {
     }
