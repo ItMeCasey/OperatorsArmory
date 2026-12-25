@@ -384,6 +384,7 @@ final class FireTest {
         check.accept("a lean is not done at once", Shooters.shift(player) > 0 && Shooters.shift(player) < Stances.LEAN / 2);
         ticks(10);
         check.accept("leaning moves the eyes", Math.abs(Shooters.shift(player) - Stances.LEAN) < 1e-3);
+        check.accept("scripts can read a lean: " + ScriptGame.stance(player), Math.abs((double) ScriptGame.stance(player).get("lean") - 1) < .01 && ScriptGame.stance(player).get("rested").equals(false));
         player.setYRot(0);
         player.setXRot(0);
         // looking south, right is west: past the edge of a wall that hides the target from the middle
@@ -417,6 +418,7 @@ final class FireTest {
         level.setBlock(ledge, Blocks.STONE.defaultBlockState(), 2);
         ticks(2);
         check.accept("a ledge right under the gun holds it: " + Shooters.rested(player), Shooters.rested(player));
+        check.accept("scripts can read a rested gun", ScriptGame.stance(player).get("rested").equals(true) && ScriptGame.stance(player).get("aiming").equals(true));
         for (int i = 0; i < 100; i++) {
             ticks(1);
             Exertion.tick(player);
@@ -436,6 +438,7 @@ final class FireTest {
             ran++;
         }
         check.accept("legs run out and stop a sprint: " + ran, ran > 100 && ran < 440 && Exertion.of(player).winded());
+        check.accept("scripts can read tired legs: " + ScriptGame.stance(player), ScriptGame.stance(player).get("winded").equals(true) && (double) ScriptGame.stance(player).get("legs") < .5);
         float legs = Exertion.of(player).legs();
         for (int i = 0; i < 120; i++) {
             Exertion.tick(player);
@@ -1216,6 +1219,9 @@ final class FireTest {
 
     private void range() {
         hold("iw4");
+        List<ScriptEvents.Event> told = new ArrayList<>();
+        OaApi api = TestScript.api("TEST");
+        api.on("target_hit", told::add);
         BlockPos pos = player.blockPosition().offset(0, 0, 6);
         for (TargetBlock block : List.of(ModContent.PAPER_TARGET, ModContent.STEEL_TARGET)) {
             String name = block.steel() ? "steel" : "paper";
@@ -1228,11 +1234,15 @@ final class FireTest {
                 check.accept(name + " facing " + facing + " takes a hit to the head: " + target.zone() + " " + target.damage() + " " + target.meters(),
                         target.marks().size() == 1 && target.zone() != null && target.zone().slot() == Armor.Zone.HEAD.slot() && target.meters() > 5 && target.meters() < 6.5);
                 double hurt = target.damage();
+                check.accept(name + " tells scripts: " + told, told.size() == 1 && told.getFirst().target().equals("oa:" + name + "_target") && told.getFirst().headshot() && told.getFirst().value() == hurt
+                        && told.getFirst().zone().equals(target.zone().name().toLowerCase(java.util.Locale.ROOT)) && told.getFirst().gun().equals("oa:iw4_lower"));
+                told.clear();
                 look(Vec3.atBottomCenterOf(pos).add(.1, 19 / 16.0, 0));
                 float took = shot(behind, 0);
                 check.accept(name + " shows where and how far apart: " + target.marks() + " " + target.group(), target.marks().size() == 2 && target.zone() == Armor.Zone.CHEST && target.damage() < hurt
                         && target.group() > 45 && target.group() < 60 && (target.marks().getLast().across() > 0) == (facing == Direction.NORTH));
                 check.accept(name + (block.steel() ? " stops the bullet" : " lets the bullet through") + ": " + took, block.steel() == (took == 0));
+                told.clear();
                 level.destroyBlock(pos.above(), true);
                 check.accept(name + " is gone as a whole", level.getBlockState(pos).isAir());
             }
@@ -1249,6 +1259,7 @@ final class FireTest {
         ticks(4);
         check.accept("all pellets of a shell count together: " + target.marks().size() + " " + target.damage(), target.marks().size() > 4 && target.damage() > Round.of("oa:round_12_buck").damage() * 3);
         level.destroyBlock(pos, false);
+        api.clearListeners();
         refit();
     }
 

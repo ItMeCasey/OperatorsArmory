@@ -8,7 +8,7 @@ import java.util.logging.Logger;
 
 /** Events scripts listen to. A listener that throws is logged as one line and skipped. */
 public final class ScriptEvents {
-    public static final Set<String> NAMES = Set.of("shot", "hit", "kill", "reload", "jam", "throw", "explode", "strike", "armor_hit", "plate_broken");
+    public static final Set<String> NAMES = Set.of("shot", "hit", "kill", "reload", "jam", "throw", "explode", "strike", "armor_hit", "plate_broken", "target_hit");
     private static final Logger LOG = Logger.getLogger("oa");
     private static final List<Listener> LISTENERS = new CopyOnWriteArrayList<>();
 
@@ -21,6 +21,7 @@ public final class ScriptEvents {
      * the magazine on reload. For a grenade {@code gun} is empty and {@code round} the grenade, for a heavy melee hit {@code round} is the weapon and for a gun butt it is empty; {@code distance} and {@code headshot} are for hit and kill. The place is the player's, or on hit and kill the target's.
      * {@code armor} is the armor part a bullet hit, {@code zone} the place on the body such as {@code chest}, {@code level} the level the part had, and {@code stopped}
      * whether it held; they are for armor_hit and plate_broken, which are otherwise like hit, with {@code value} the damage that got through.
+     * On target_hit {@code target} is the block, {@code value} what the bullet would have done to a body and {@code zone} the place on the figure, empty beside it.
      */
     public record Event(String name, String player, String dimension, double x, double y, double z, String gun, String round, String target, double value, double distance,
             boolean headshot, String armor, String zone, int level, boolean stopped) {
@@ -34,7 +35,7 @@ public final class ScriptEvents {
 
     static void on(String owner, String name, Consumer<Event> listener) {
         if (!NAMES.contains(name)) {
-            throw new IllegalArgumentException("OperatorsArmory: unknown event " + name + ", use one of shot, hit, kill, reload, jam, throw, explode, strike, armor_hit, plate_broken");
+            throw new IllegalArgumentException("OperatorsArmory: unknown event " + name + ", use one of shot, hit, kill, reload, jam, throw, explode, strike, armor_hit, plate_broken, target_hit");
         }
         LISTENERS.add(new Listener(owner, name, listener));
     }

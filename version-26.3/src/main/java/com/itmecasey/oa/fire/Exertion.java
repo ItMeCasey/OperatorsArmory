@@ -51,6 +51,12 @@ public final class Exertion {
         return ALL.computeIfAbsent(player.getUUID(), id -> new Entry()).stamina;
     }
 
+    /** What is left right now; whoever does not tire has everything. */
+    public static StaminaPayload now(ServerPlayer player) {
+        Entry entry = counts(player) ? ALL.get(player.getUUID()) : null;
+        return entry == null ? FULL : new StaminaPayload(entry.stamina.legs(), entry.stamina.arms(), entry.stamina.winded());
+    }
+
     public static void tick(MinecraftServer server) {
         server.getPlayerList().getPlayers().forEach(Exertion::tick);
     }

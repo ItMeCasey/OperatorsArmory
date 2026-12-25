@@ -111,11 +111,20 @@ call `clearListeners()` first.
 | `strike` | a heavy melee hit or a gun butt lands | the entity type | the damage |
 | `armor_hit` | a bullet hits a place the mod's armor covers | the wearer's entity type | the damage that got through |
 | `plate_broken` | a plate or other armor part has no condition left | the wearer's entity type | the damage that got through |
+| `target_hit` | a bullet hits a paper or steel target | `oa:paper_target` or `oa:steel_target` | the damage a body would have taken, 0 beside the figure |
 
 Every event has `name()`, `player()`, `dimension()`, `x()`, `y()`, `z()`, `gun()` (its lower or frame) and `round()`. For a grenade `gun()` is empty and `round()` is the grenade. For a heavy melee hit `gun()` is empty and `round()` is the weapon; for a gun butt `round()` is empty. `strike`, `hit` and `kill` also
 have `distance()` and `headshot()`, and their place is the target's.
 `armor_hit` and `plate_broken` have those too, and `armor()` (the part that was hit, such as `oa:plate_steel`), `zone()` (`head`, `face`, `neck`, `chest`, `back`, `sides`, `groin`, `thighs` or `shins`),
 `level()` (the part's level before the hit) and `stopped()`.
+`target_hit` has `distance()`, `headshot()` and `zone()`, which is empty beside the figure. Every pellet of a shell is a hit of its own.
+
+```js
+const points = { head: 10, face: 10, chest: 8, sides: 6, groin: 5 }
+OperatorsArmory.on('target_hit', event => {
+    console.info(event.player() + ' scored ' + (points[event.zone()] || 1) + ' from ' + Math.round(event.distance()) + ' m')
+})
+```
 
 ## Reads
 
@@ -129,6 +138,7 @@ have `distance()` and `headshot()`, and their place is the target's.
 | `armor()` | the names of the complete pieces of armor, such as `plate_carrier` |
 | `wornArmor(playerName)` | the mod's armor the player wears, by `head`, `chest`, `legs` and `feet`: `part`, `parts`, `condition` (0 to 1), `weight`, `levels` by place, and `pattern` if it was colored |
 | `wornClothing(playerName)` | the mod's clothing the player wears, by `hat`, `eyes`, `face`, `top` and `hands`: `part`, and `pattern` if it was colored |
+| `stance(playerName)` | how the player stands: `lean` (-1 left to 1 right), `aiming`, `rested` (the gun lies on something), the strength left in `legs` and `arms` (0 to 1) and `winded` |
 | `patterns()` | the names of the colors and camouflage |
 
 Numbers of a gun: `ergonomics`, `verticalRecoil`, `horizontalRecoil`, `velocity`, `accuracy`, `weight`, `noise`, `pattern` and `heating` (both 1 for no change).

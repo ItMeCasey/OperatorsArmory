@@ -93,6 +93,6 @@ Spend: PixelLab subscription (item pictures), ElevenLabs credits (sound takes)
 ## Testing and release
 - [ ] Shared CI installed and green (w:1)
 - [x] Recipe viewer and in-world info integrations (w:3)
-- [x] ModJS global (w:2)
+- [x] ModJS global: reads and changes for guns, rounds, grenades, melee, armor, clothing and movement, and eleven events; a script that uses every call and event passes on a server (w:3)
 - [~] KubeJS bridge: written and unit tested, not run yet because KubeJS has no 26.3 build (w:1)
 - [ ] First beta on CurseForge (w:1)

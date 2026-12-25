@@ -35,6 +35,9 @@ public final class OaApi {
         /** The mod's clothing a player wears, by slot. Null when the player is not there. */
         Map<String, Object> wornClothing(String player);
 
+        /** How a player stands and how tired they are. Null when the player is not there. */
+        Map<String, Object> stance(String player);
+
         /** A part's or round's file as it is now, or null. {@code folder} is {@code gun_part}, {@code round}, {@code grenade} or {@code melee}. */
         JsonObject file(String folder, String id);
 
@@ -207,6 +210,14 @@ public final class OaApi {
      */
     public Map<String, Object> wornClothing(String player) {
         return game == null ? null : game.wornClothing(player);
+    }
+
+    /**
+     * How a player stands: {@code lean} from -1 on the left to 1 on the right, {@code aiming}, {@code rested} when the gun lies on something, the strength left in
+     * {@code legs} and {@code arms} from 0 to 1, and {@code winded} when the legs ran out. Null when the player is not there.
+     */
+    public Map<String, Object> stance(String player) {
+        return game == null ? null : game.stance(player);
     }
 
     /** The names of the colors and camouflage that armor and clothing can have. */

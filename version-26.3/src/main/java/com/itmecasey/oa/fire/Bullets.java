@@ -391,7 +391,11 @@ public final class Bullets {
         BlockState state = b.level.getBlockState(hit.getBlockPos());
         Vec3 at = hit.getLocation();
         if (state.getBlock() instanceof TargetBlock target) {
-            target.hit(b.level, hit.getBlockPos(), state, at, Flight.damage(b.round, metersPerSecond) * OaConfig.damage.get(), OaConfig.headshot.get(), b.flown);
+            TargetBlock.Hit marked = target.hit(b.level, hit.getBlockPos(), state, at, Flight.damage(b.round, metersPerSecond) * OaConfig.damage.get(), OaConfig.headshot.get(), b.flown);
+            if (marked != null && ScriptEvents.heard("target_hit")) {
+                ScriptEvents.fire(new ScriptEvents.Event("target_hit", b.owner.getGameProfile().name(), b.level.dimension().identifier().toString(), at.x, at.y, at.z, b.gun, b.round.id(),
+                        BuiltInRegistries.BLOCK.getKey(target).toString(), marked.damage(), b.flown, marked.head(), "", marked.zone() == null ? "" : marked.zone().name().toLowerCase(Locale.ROOT), 0, false));
+            }
         }
         Vec3 out = Vec3.atLowerCornerOf(hit.getDirection().getUnitVec3i());
         b.level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, state), true, false, at.x + out.x * .15, at.y + out.y * .15, at.z + out.z * .15, 7, .03, .03, .03, .06);

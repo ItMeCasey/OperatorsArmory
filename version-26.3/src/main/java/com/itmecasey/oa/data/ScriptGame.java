@@ -10,6 +10,10 @@ import com.itmecasey.oa.gun.Armor;
 import com.itmecasey.oa.gun.GunPart;
 import com.itmecasey.oa.gun.GunState;
 import com.itmecasey.oa.gun.PartTree;
+import com.itmecasey.oa.fire.Exertion;
+import com.itmecasey.oa.fire.Shooters;
+import com.itmecasey.oa.fire.Stances;
+import com.itmecasey.oa.fire.StaminaPayload;
 import com.itmecasey.oa.script.OaApi;
 import java.util.LinkedHashMap;
 import java.util.Locale;
@@ -88,6 +92,24 @@ public final class ScriptGame implements OaApi.Game {
                 out.put(Wardrobe.SLOTS.get(i).name().toLowerCase(Locale.ROOT), piece);
             }
         }
+        return out;
+    }
+
+    @Override
+    public @Nullable Map<String, Object> stance(String name) {
+        ServerPlayer player = server == null ? null : server.getPlayerList().getPlayerByName(name);
+        return player == null ? null : stance(player);
+    }
+
+    public static Map<String, Object> stance(ServerPlayer player) {
+        StaminaPayload left = Exertion.now(player);
+        Map<String, Object> out = new LinkedHashMap<>();
+        out.put("lean", Shooters.shift(player) / Stances.LEAN);
+        out.put("aiming", Shooters.aiming(player));
+        out.put("rested", Shooters.rested(player));
+        out.put("legs", (double) left.legs());
+        out.put("arms", (double) left.arms());
+        out.put("winded", left.winded());
         return out;
     }
 

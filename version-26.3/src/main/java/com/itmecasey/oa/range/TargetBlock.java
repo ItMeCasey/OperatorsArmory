@@ -107,11 +107,18 @@ public class TargetBlock extends Block implements EntityBlock {
         return state.getValue(HALF) == DoubleBlockHalf.LOWER ? pos : pos.below();
     }
 
-    /** A bullet hit it here. {@code damage} is what it would do to a body, {@code head} what a hit to the head multiplies that by. */
-    public void hit(ServerLevel level, BlockPos pos, BlockState state, Vec3 at, double damage, double head, double meters) {
+    /** What a bullet did: the place on the figure, null beside it, and the damage a body would have taken. */
+    public record Hit(Armor.@Nullable Zone zone, double damage) {
+        public boolean head() {
+            return zone != null && zone.slot() == Armor.Zone.HEAD.slot();
+        }
+    }
+
+    /** A bullet hit it here. Null when it only hit the stand. {@code damage} is what it would do to a body, {@code head} what a hit to the head multiplies that by. */
+    public @Nullable Hit hit(ServerLevel level, BlockPos pos, BlockState state, Vec3 at, double damage, double head, double meters) {
         BlockPos lower = lower(state, pos);
         if (!(level.getBlockEntity(lower) instanceof TargetBlockEntity target)) {
-            return;
+            return null;
         }
         double x = (at.x - lower.getX() - .5) * 16;
         double z = (at.z - lower.getZ() - .5) * 16;
@@ -123,13 +130,15 @@ public class TargetBlock extends Block implements EntityBlock {
         };
         double up = (at.y - lower.getY()) * 16;
         if (up < 1.5) {
-            return;
+            return null;
         }
         Armor.Zone zone = zone(across, up);
-        boolean first = target.hit(new TargetBlockEntity.Mark((float) across, (float) up), zone, zone == null ? 0 : damage * (zone.slot() == Armor.Zone.HEAD.slot() ? head : 1), meters, level.getGameTime());
+        Hit hit = new Hit(zone, zone == null ? 0 : damage * (zone.slot() == Armor.Zone.HEAD.slot() ? head : 1));
+        boolean first = target.hit(new TargetBlockEntity.Mark((float) across, (float) up), zone, hit.damage(), meters, level.getGameTime());
         if (steel && first) {
             level.playSound(null, at.x, at.y, at.z, ModContent.sound("target_steel"), SoundSource.BLOCKS, 2, .97F + level.getRandom().nextFloat() * .06F);
         }
+        return hit;
     }
 
     /** The place on the figure, or null beside it. */
