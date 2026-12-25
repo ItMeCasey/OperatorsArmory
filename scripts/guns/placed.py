@@ -1,13 +1,14 @@
 """How every item lies when it is set down in the world: its real size and which way it rests. Written to placed.json for whatever sets items down.
 
 Lengths are in blocks. To draw an item: turn its model by rotation (X, Y, Z, as in a display) around its origin, which is a part's mounting seam or the
-middle of a flat picture, scale it, then move it by offset. It then stands on the middle of the spot and size is its box.
+middle of a box of rounds or a flat picture, scale it, then move it by offset. It then stands on the middle of the spot and size is its box.
 What can carry other parts has "assembled": its offset and size are those of the bare part, and a whole one needs them from its own bounds.
 """
 import math
 
 import numpy as np
 
+import cartons
 import rounds
 from draw import CORNERS
 from parts import PARTS
@@ -23,7 +24,6 @@ UPRIGHT = {"holo_sight", "scope", "tube_dot", "prism_scope", "long_scope", "magn
 LYING = {"side_plates_steel", "side_plates_ceramic", "neck_guard", "ear_protection", "visor", "night_vision", "headlamp", "neck_flap"}  # worn things that stand on their own
 TURNS = {"bipod": BACK, "iw4_drum": BACK, "zk47_drum": BACK, "grenade_heavy": FLAT, "guide_book": (0, 90, 90)}
 LENGTH = {"5.56x45": 5.7, "7.62x39": 5.6, "9x19": 3.0, "7.62x51": 7.1, ".357 Magnum": 4.0, "12 gauge": 7.0}  # of a round, in centimeters
-CARTON = {"5.56x45": 15, "7.62x39": 15, "9x19": 13, "7.62x51": 19, ".357 Magnum": 15, "12 gauge": 24}
 
 
 def rotation(rx, ry, rz):
@@ -66,13 +66,18 @@ def place(points, k, rot):
 
 
 def flat(n, picture):
-    """A picture lying on its back, one pixel thick."""
-    caliber = next(c for c, (short, _, _) in rounds.CALIBERS.items() if n.split("_")[1] == short); cm = (CARTON if n.startswith("box_") else LENGTH)[caliber]
+    """The picture of a loose round lying on its back, one pixel thick."""
+    cm = LENGTH[rounds.ROUNDS[n][0]]
     y, x = np.nonzero(picture[..., 3]); w = 16 / picture.shape[0]
     x0, x1, y0, y1 = x.min() * w - 8, (x.max() + 1) * w - 8, 8 - (y.max() + 1) * w, 8 - y.min() * w
-    long = max(x1 - x0, y1 - y0) if n.startswith("box_") else math.hypot(x1 - x0, y1 - y0)  # a round is drawn from corner to corner
-    return place(np.array([(a, b, c) for a in (x0, x1) for b in (y0, y1) for c in (-.5, .5)]), shown(cm) * .16 / long, (-90, 0, 0))
+    return place(np.array([(a, b, c) for a in (x0, x1) for b in (y0, y1) for c in (-.5, .5)]), shown(cm) * .16 / math.hypot(x1 - x0, y1 - y0), (-90, 0, 0))  # it is drawn from corner to corner
+
+
+def carton(n):
+    p = cartons.CORNERS[n]; cm = np.ptp(p, 0).max() * UNIT
+    return place(p, shown(cm) / cm * UNIT * .16, (0, 0, 0))
 
 
 def placed():
-    return {n: place(CORNERS[n], scale(n), turn(n)) | ({"assembled": True} if PARTS[n]["slot"] == "root" and "clothes" not in PARTS[n] else {}) for n in PARTS} | {n: flat(n, q) for n, q in rounds.PICTURES.items()}
+    parts = {n: place(CORNERS[n], scale(n), turn(n)) | ({"assembled": True} if PARTS[n]["slot"] == "root" and "clothes" not in PARTS[n] else {}) for n in PARTS}
+    return parts | {n: carton(n) if n in cartons.BOXES else flat(n, q) for n, q in rounds.PICTURES.items()}
