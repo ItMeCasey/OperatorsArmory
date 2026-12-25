@@ -146,6 +146,17 @@ Chosen by Casey (2026-12-24) from a list for the extraction series. Mobs with gu
 - **Saved builds.** The workbench keeps builds by name, on the player's own computer, and puts one together from the parts in the inventory.
 - **Firing range.** Paper and steel targets show each hit with its damage, distance and place on the body, and how tight the group is.
 
+## Mobs with guns
+Asked for by Casey, 2026-12-24, for the enemies of Operator's Theater. Armory gives mobs working guns; who they are and how they fight belongs to the mod that makes them.
+
+- `MobGuns.pull(mob, point, aiming)`: the mob's AI calls it for every tick the trigger is held. The gun in the main hand then does what it does for a player: rate of fire, spread, heat, wear, jams, pump and bolt, cases, noise, flash and sound.
+- An empty gun is reloaded and a jam cleared on the next pull. `reload`, `doing` and `out` are there for AI that wants to choose the moment.
+- A mob that is an `InventoryCarrier` reloads from its own inventory and runs out. Any other mob never runs out.
+- Mobs miss as much as a player with the same gun and stance. Worse aim is a point beside the target.
+- Bullets from mobs hurt players and other mobs, scale with the difficulty like other mob damage, and shatter glass only when the `mob_griefing` game rule is on.
+- Vanilla mobs that hold a gun do not shoot by themselves.
+- Left to the mod with the mob: how its model holds the gun, weapon lights, grenades.
+
 ## Later
 - The rest of the parts library from the pack.
 - Worn surplus parts.

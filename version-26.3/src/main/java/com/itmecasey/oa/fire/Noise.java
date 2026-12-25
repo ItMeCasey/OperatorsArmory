@@ -13,6 +13,7 @@ import net.minecraft.world.entity.ai.util.DefaultRandomPos;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 /** Monsters that hear a shot and have nothing better to do walk toward it. */
 public final class Noise {
@@ -37,13 +38,17 @@ public final class Noise {
     }
 
     static void heard(ServerLevel level, LivingEntity from, double radius) {
-        heard(level, from.position(), radius);
+        heard(level, from, from.position(), radius);
     }
 
     static void heard(ServerLevel level, Vec3 at, double radius) {
+        heard(level, null, at, radius);
+    }
+
+    private static void heard(ServerLevel level, @Nullable LivingEntity from, Vec3 at, double radius) {
         long until = level.getGameTime() + LOOKING;
         for (Mob mob : level.getEntitiesOfClass(Mob.class, AABB.ofSize(at, radius * 2, Math.min(radius, 48) * 2, radius * 2))) {
-            if (mob instanceof Enemy && mob instanceof PathfinderMob walker && free(walker) && walker.distanceToSqr(at) <= radius * radius && (SEARCHING.containsKey(walker) || SEARCHING.size() < MOST)) {
+            if (mob != from && mob instanceof Enemy && mob instanceof PathfinderMob walker && free(walker) && walker.distanceToSqr(at) <= radius * radius && (SEARCHING.containsKey(walker) || SEARCHING.size() < MOST)) {
                 SEARCHING.put(walker, new Heard(at, until));
             }
         }

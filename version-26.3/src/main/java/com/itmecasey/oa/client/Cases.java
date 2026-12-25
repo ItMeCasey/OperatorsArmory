@@ -18,7 +18,7 @@ import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
@@ -133,13 +133,13 @@ public final class Cases {
     }
 
     private static void drop(Minecraft minecraft, ClientLevel level, CasePayload cases) {
-        if (!(level.getEntity(cases.shooter()) instanceof Player player)) {
+        if (!(level.getEntity(cases.shooter()) instanceof LivingEntity player)) {
             return;
         }
         RandomSource random = level.getRandom();
         boolean own = player == minecraft.getCameraEntity() && minecraft.options.getCameraType().isFirstPerson();
         Vec3 at = Muzzle.world(player, own ? cases.first() : cases.third());
-        Vec3 look = player.getLookAngle();
+        Vec3 look = Muzzle.look(player);
         Vec3 right = Math.abs(look.y) > .99 ? new Vec3(1, 0, 0) : look.cross(new Vec3(0, 1, 0)).normalize();
         Shape shape = Shape.of(cases.caliber());
         for (int i = 0; i < cases.count(); i++) {

@@ -40,6 +40,7 @@ import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
@@ -78,7 +79,7 @@ public final class Bullets {
 
     private static final class Bullet {
         final ServerLevel level;
-        final ServerPlayer owner;
+        final LivingEntity owner;
         final String gun;
         final Round round;
         final Volley volley;
@@ -89,7 +90,7 @@ public final class Bullets {
         /** Armor levels it lost to what it went through. */
         double lost;
 
-        Bullet(ServerLevel level, ServerPlayer owner, String gun, Round round, Vec3 at, Vec3 going, Volley volley) {
+        Bullet(ServerLevel level, LivingEntity owner, String gun, Round round, Vec3 at, Vec3 going, Volley volley) {
             this.volley = volley;
             this.level = level;
             this.owner = owner;
@@ -112,11 +113,11 @@ public final class Bullets {
     }
 
     /** The first stretch is flown at once, so a shot at something near lands in the tick it was fired. */
-    public static void fire(ServerLevel level, ServerPlayer owner, String gun, Round round, Vec3 from, Vec3 going) {
+    public static void fire(ServerLevel level, LivingEntity owner, String gun, Round round, Vec3 from, Vec3 going) {
         fire(level, owner, gun, round, from, going, new Volley());
     }
 
-    static void fire(ServerLevel level, ServerPlayer owner, String gun, Round round, Vec3 from, Vec3 going, Volley volley) {
+    static void fire(ServerLevel level, LivingEntity owner, String gun, Round round, Vec3 from, Vec3 going, Volley volley) {
         Bullet bullet = new Bullet(level, owner, gun, round, from, going, volley);
         if (fly(bullet)) {
             FLYING.add(bullet);
@@ -131,7 +132,7 @@ public final class Bullets {
 
     /** Moves the bullet by one tick. False when it is done. */
     private static boolean fly(Bullet b) {
-        if (++b.age > LIFE || b.flown > FARTHEST || b.owner.isRemoved() && b.owner.hasDisconnected()) {
+        if (++b.age > LIFE || b.flown > FARTHEST || b.owner instanceof ServerPlayer player && player.isRemoved() && player.hasDisconnected()) {
             return false;
         }
         Vec3 start = b.at;
@@ -207,7 +208,7 @@ public final class Bullets {
     }
 
     private static void shatter(Bullet b, BlockPos pos) {
-        if (OaConfig.shatter.get() && BarelyCorePermissions.mayBreak(b.owner, pos)) {
+        if (OaConfig.shatter.get() && (b.owner instanceof Player player ? BarelyCorePermissions.mayBreak(player, pos) : b.level.getGameRules().get(GameRules.MOB_GRIEFING))) {
             b.level.destroyBlock(pos, false, b.owner);
         }
     }
@@ -218,7 +219,7 @@ public final class Bullets {
     }
 
     private static boolean canHit(Bullet b, Entity e) {
-        return e != b.owner && e.isPickable() && e.isAlive() && !e.isSpectator() && e.getRootVehicle() != b.owner.getRootVehicle() && !(e instanceof Player player && !b.owner.canHarmPlayer(player));
+        return e != b.owner && e.isPickable() && e.isAlive() && !e.isSpectator() && e.getRootVehicle() != b.owner.getRootVehicle() && !(e instanceof Player player && b.owner instanceof Player shooter && !shooter.canHarmPlayer(player));
     }
 
     /** Where the bullet passes the middle of the body decides, not where it touches the box around it. */
@@ -268,7 +269,7 @@ public final class Bullets {
         ScreenEffects.Surface surface = armor == null ? surface(body) : armor.cover() == null ? ScreenEffects.Surface.FLESH : ScreenEffects.Surface.METAL;
         if (!target.hurtServer(b.level, source, dealt)) {
             if (blocking) {
-                ScreenEffects.hitMarker(b.owner, 0xFFFFFF, ScreenEffects.Surface.SHIELD);
+                marker(b, 0xFFFFFF, ScreenEffects.Surface.SHIELD);
             }
             return;
         }
@@ -299,12 +300,18 @@ public final class Bullets {
             b.level.playSound(null, at.x, at.y, at.z, ModContent.sound(armor == null || armor.cover() == null ? "hit" : armor.outcome().stopped() ? "armor_stop" : "armor_pierce"), SoundSource.PLAYERS, .8F, .95F + b.level.getRandom().nextFloat() * .1F);
         }
         if (first || killed) {
-            ScreenEffects.hitMarker(b.owner, killed ? 0xD0463C : head ? 0xFFC040 : 0xFFFFFF, surface);
+            marker(b, killed ? 0xD0463C : head ? 0xFFC040 : 0xFFFFFF, surface);
         }
         double took = body == null ? dealt : Math.max(0, before - Math.max(0, body.getHealth() + body.getAbsorptionAmount()));
         script(b, "hit", target, at, took, head);
         if (killed) {
             script(b, "kill", target, at, took, head);
+        }
+    }
+
+    private static void marker(Bullet b, int color, ScreenEffects.Surface surface) {
+        if (b.owner instanceof ServerPlayer player) {
+            ScreenEffects.hitMarker(player, color, surface);
         }
     }
 
@@ -326,14 +333,14 @@ public final class Bullets {
 
     private static void script(Bullet b, String event, Entity target, Vec3 at, double damage, boolean head) {
         if (ScriptEvents.heard(event)) {
-            ScriptEvents.fire(new ScriptEvents.Event(event, b.owner.getGameProfile().name(), b.level.dimension().identifier().toString(), at.x, at.y, at.z, b.gun, b.round.id(),
+            ScriptEvents.fire(new ScriptEvents.Event(event, Shooters.name(b.owner), b.level.dimension().identifier().toString(), at.x, at.y, at.z, b.gun, b.round.id(),
                     BuiltInRegistries.ENTITY_TYPE.getKey(target.getType()).toString(), damage, b.flown, head));
         }
     }
 
     private static void armor(Bullet b, String event, Entity target, Worn.Hit hit, Vec3 at, double damage, boolean head) {
         if (ScriptEvents.heard(event)) {
-            ScriptEvents.fire(new ScriptEvents.Event(event, b.owner.getGameProfile().name(), b.level.dimension().identifier().toString(), at.x, at.y, at.z, b.gun, b.round.id(),
+            ScriptEvents.fire(new ScriptEvents.Event(event, Shooters.name(b.owner), b.level.dimension().identifier().toString(), at.x, at.y, at.z, b.gun, b.round.id(),
                     BuiltInRegistries.ENTITY_TYPE.getKey(target.getType()).toString(), damage, b.flown, head, hit.cover().part().id(), hit.zone().name().toLowerCase(Locale.ROOT), hit.cover().level(), hit.outcome().stopped()));
         }
     }
@@ -393,7 +400,7 @@ public final class Bullets {
         if (state.getBlock() instanceof TargetBlock target) {
             TargetBlock.Hit marked = target.hit(b.level, hit.getBlockPos(), state, at, Flight.damage(b.round, metersPerSecond) * OaConfig.damage.get(), OaConfig.headshot.get(), b.flown);
             if (marked != null && ScriptEvents.heard("target_hit")) {
-                ScriptEvents.fire(new ScriptEvents.Event("target_hit", b.owner.getGameProfile().name(), b.level.dimension().identifier().toString(), at.x, at.y, at.z, b.gun, b.round.id(),
+                ScriptEvents.fire(new ScriptEvents.Event("target_hit", Shooters.name(b.owner), b.level.dimension().identifier().toString(), at.x, at.y, at.z, b.gun, b.round.id(),
                         BuiltInRegistries.BLOCK.getKey(target).toString(), marked.damage(), b.flown, marked.head(), "", marked.zone() == null ? "" : marked.zone().name().toLowerCase(Locale.ROOT), 0, false));
             }
         }

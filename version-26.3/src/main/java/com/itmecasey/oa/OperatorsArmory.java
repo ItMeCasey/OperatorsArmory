@@ -28,6 +28,7 @@ import com.itmecasey.oa.fire.Gear;
 import com.itmecasey.oa.fire.GearPayload;
 import com.itmecasey.oa.fire.InputPayload;
 import com.itmecasey.oa.fire.LeanPayload;
+import com.itmecasey.oa.fire.MobGuns;
 import com.itmecasey.oa.fire.PinPayload;
 import com.itmecasey.oa.fire.Shooters;
 import com.itmecasey.oa.fire.ShotPayload;
@@ -133,6 +134,7 @@ public final class OperatorsArmory {
         });
         BarelyCoreEvents.serverTick(server -> {
             Shooters.tick(server);
+            MobGuns.tick();
             Exertion.tick(server);
             Throwers.tick(server);
             Gear.tick(server);
@@ -143,6 +145,7 @@ public final class OperatorsArmory {
         BarelyCoreEvents.serverStarted(ScriptGame::server);
         BarelyCoreEvents.serverStopping(server -> {
             Shooters.clear();
+            MobGuns.clear();
             Exertion.clear();
             Throwers.clear();
             Gear.clear();

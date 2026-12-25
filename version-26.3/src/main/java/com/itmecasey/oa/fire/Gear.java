@@ -145,11 +145,11 @@ public final class Gear {
     }
 
     /** A shot, for everybody near. Ear protection makes it quiet and still tells where it came from. */
-    static void loud(ServerLevel level, ServerPlayer from, SoundEvent sound, float volume, float pitch) {
+    static void loud(ServerLevel level, LivingEntity from, SoundEvent sound, float volume, float pitch) {
         double range = sound.getRange(volume);
         List<ServerPlayer> near = level.players().stream().filter(p -> p.distanceToSqr(from) < range * range).toList();
         if (near.stream().noneMatch(p -> wears(p, "ear_protection"))) {
-            level.playSound(null, from, sound, SoundSource.PLAYERS, volume, pitch);
+            level.playSound(null, from, sound, from.getSoundSource(), volume, pitch);
             return;
         }
         long seed = level.getRandom().nextLong();
@@ -161,7 +161,7 @@ public final class Gear {
                 heard = (float) (Math.min(1, volume) * (1 - way.length() / range) * QUIET);
                 at = player.position().add(way.length() > 2 ? way.normalize().scale(2) : way);
             }
-            player.connection.send(new ClientboundSoundPacket(BuiltInRegistries.SOUND_EVENT.wrapAsHolder(sound), SoundSource.PLAYERS, at.x, at.y, at.z, heard, pitch, seed)); // core-bypass: the same sound at another volume for each listener
+            player.connection.send(new ClientboundSoundPacket(BuiltInRegistries.SOUND_EVENT.wrapAsHolder(sound), from.getSoundSource(), at.x, at.y, at.z, heard, pitch, seed)); // core-bypass: the same sound at another volume for each listener
         }
     }
 }

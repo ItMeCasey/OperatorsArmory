@@ -15,6 +15,7 @@ import com.itmecasey.oa.fire.Exertion;
 import com.itmecasey.oa.fire.Gear;
 import com.itmecasey.oa.fire.GearPayload;
 import com.itmecasey.oa.fire.InputPayload;
+import com.itmecasey.oa.fire.MobGuns;
 import com.itmecasey.oa.fire.Noise;
 import com.itmecasey.oa.fire.PinPayload;
 import com.itmecasey.oa.fire.Shooters;
@@ -27,6 +28,7 @@ import com.itmecasey.oa.fire.Throwers;
 import com.itmecasey.oa.gun.Armor;
 import com.itmecasey.oa.gun.Grenade;
 import com.itmecasey.oa.gun.GunBuild;
+import com.itmecasey.oa.gun.GunPart;
 import com.itmecasey.oa.gun.GunParts;
 import com.itmecasey.oa.gun.GunState;
 import com.itmecasey.oa.gun.Melee;
@@ -112,6 +114,7 @@ final class FireTest {
         for (int i = 0; i < n; i++) {
             server.getWorldData().overworldData().setGameTime(++time);
             Shooters.tick(player);
+            MobGuns.tick();
             Bullets.tick();
         }
     }
@@ -186,6 +189,7 @@ final class FireTest {
         grenades();
         melee();
         jams();
+        mobs();
         bench();
         data();
         loot();
@@ -1370,6 +1374,147 @@ final class FireTest {
         ticks(1);
         check.accept("and with wear it does not", GunItem.state(gun()).rounds().size() == 29);
         player.setXRot(0);
+    }
+
+    private static int left(Mob mob) {
+        GunState state = GunItem.state(mob.getMainHandItem());
+        return state.rounds().size() + (state.chamber().isEmpty() ? 0 : 1);
+    }
+
+    private static void arm(Mob mob, String build) {
+        mob.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, GunItem.loaded(GunParts.builds().get(build)));
+    }
+
+    /** The mob holds the trigger for this many ticks. How many shots came of it. */
+    private int pull(Mob mob, Vec3 at, int ticks) {
+        int shots = 0;
+        for (int i = 0; i < ticks; i++) {
+            int before = left(mob);
+            MobGuns.pull(mob, at, true);
+            ticks(1);
+            shots += Math.max(0, before - left(mob));
+        }
+        return shots;
+    }
+
+    /** Until the gun is loaded or cleared, or this many ticks. */
+    private int busy(Mob mob, int most) {
+        int n = 0;
+        while (n < most && (n == 0 || MobGuns.doing(mob) != Shooters.Doing.NOTHING)) {
+            ticks(1);
+            n++;
+        }
+        return n;
+    }
+
+    private void mobs() {
+        var jams = OaConfig.jams;
+        OaConfig.jams = () -> false;
+        player.getInventory().clearContent();
+        Mannequin body = EntityTypes.MANNEQUIN.create(level, EntitySpawnReason.COMMAND);
+        body.setNoGravity(true);
+        body.setPos(player.getX(), player.getY(), player.getZ() + 16);
+        level.addFreshEntity(body);
+        Vec3 chest = body.position().add(0, 1.1, 0);
+        Mob zombie = target(EntityTypes.ZOMBIE, 4);
+        check.accept("a mob without a gun has no trigger to pull", !MobGuns.pull(zombie, chest, true) && MobGuns.out(zombie));
+
+        List<ScriptEvents.Event> told = new ArrayList<>();
+        OaApi api = TestScript.api("TEST");
+        api.on("shot", told::add);
+        api.on("hit", told::add);
+        api.on("reload", told::add);
+        arm(zombie, "m9c");
+        body.setHealth(20);
+        int single = pull(zombie, chest, 1);
+        ticks(20);
+        check.accept("one pull of a pistol is one shot: " + single, single == 1 && left(zombie) == GunItem.magazine(GunItem.tree(zombie.getMainHandItem())).capacity());
+        check.accept("a mob's bullet hurts, and the mob did it: " + body.getHealth(), body.getHealth() < 20 && body.getLastDamageSource() != null && body.getLastDamageSource().getEntity() == zombie
+                && body.getLastDamageSource().is(ModContent.BULLET));
+        check.accept("scripts hear of it without a player: " + told, told.stream().map(ScriptEvents.Event::name).sorted().toList().equals(List.of("hit", "shot")) && told.stream().allMatch(e -> e.player().isEmpty()));
+        check.accept("the gun gets worn", GunItem.state(zombie.getMainHandItem()).wear() > 0);
+
+        arm(zombie, "iw4");
+        float rpm = GunParts.known(GunItem.tree(zombie.getMainHandItem()).part()).stat("rpm");
+        int burst = pull(zombie, chest, 20);
+        check.accept("held down it fires at its own rate: " + burst + " in a second, " + rpm + " a minute", Math.abs(burst - rpm / 60) <= 1.5);
+        ticks(5);
+        int after = left(zombie);
+        ticks(20);
+        check.accept("and stops when it is let go", left(zombie) == after);
+        body.setHealth(20);
+        pull(zombie, chest, 60);
+        check.accept("an empty gun is reloaded, which takes time", MobGuns.doing(zombie) == Shooters.Doing.RELOAD && left(zombie) == 0);
+        told.clear();
+        int took = busy(zombie, 200);
+        check.accept("a mob without an inventory never runs out: " + left(zombie) + " after " + took, left(zombie) == 30 && took > 10 && took < 200 && !MobGuns.out(zombie)
+                && told.stream().anyMatch(e -> e.name().equals("reload")));
+
+        for (GunState.Jam jam : List.of(GunState.Jam.STOVEPIPE, GunState.Jam.DOUBLE_FEED)) {
+            GunItem.setState(zombie.getMainHandItem(), GunItem.state(zombie.getMainHandItem()).withJam(jam).withChamber(""));
+            int before = left(zombie);
+            pull(zombie, chest, 1);
+            boolean waits = left(zombie) == before && MobGuns.doing(zombie) != Shooters.Doing.NOTHING;
+            busy(zombie, 200);
+            check.accept("a mob clears a " + jam, waits && GunItem.state(zombie.getMainHandItem()).jam() == GunState.Jam.NONE && !GunItem.state(zombie.getMainHandItem()).chamber().isEmpty() && left(zombie) == before);
+        }
+
+        var pillager = (net.minecraft.world.entity.monster.illager.Pillager) target(EntityTypes.PILLAGER, 4);
+        zombie.discard();
+        arm(pillager, "iw4");
+        pillager.getInventory().addItem(Rounds.full("oa:iw4_magazine", "oa:round_556_ap"));
+        pull(pillager, chest, 60);
+        busy(pillager, 200);
+        ItemStack old = pillager.getInventory().getItem(0);
+        check.accept("a mob with an inventory takes a magazine from it", GunItem.state(pillager.getMainHandItem()).chamber().equals("oa:round_556_ap") && left(pillager) == 30
+                && old.is(ModContent.items().get("iw4_magazine")) && Rounds.in(old).isEmpty() && pillager.getInventory().countItem(old.getItem()) == 1);
+        int all = pull(pillager, chest, 80);
+        check.accept("and runs out: " + all, all == 30 && left(pillager) == 0 && MobGuns.out(pillager) && MobGuns.doing(pillager) == Shooters.Doing.NOTHING && !MobGuns.reload(pillager));
+
+        for (String build : GunParts.builds().keySet()) {
+            arm(pillager, build);
+            GunPart magazine = GunItem.magazine(GunItem.tree(pillager.getMainHandItem()));
+            boolean loose = com.itmecasey.oa.gun.Feed.loose(magazine);
+            pillager.getInventory().clearContent();
+            pillager.getInventory().addItem(loose ? Rounds.stack(Rounds.plain(magazine.caliber()), 3) : Rounds.full(magazine.id(), Rounds.plain(magazine.caliber())));
+            int full = left(pillager);
+            int fired = pull(pillager, chest, 40);
+            boolean shoots = fired > 0;
+            GunItem.setState(pillager.getMainHandItem(), GunState.EMPTY.withMode(GunItem.state(pillager.getMainHandItem()).mode()));
+            // the gun is ready for the next pull
+            ticks(40);
+            if (MobGuns.doing(pillager) != Shooters.Doing.NOTHING) {
+                busy(pillager, 200);
+            }
+            if (left(pillager) == 0) {
+                pull(pillager, chest, 1);
+                busy(pillager, 400);
+            }
+            int now = left(pillager);
+            check.accept("a mob fires and loads " + build + ": " + fired + " of " + full + ", then " + now, shoots && now == (loose ? 3 : magazine.capacity()));
+        }
+
+        var griefing = net.minecraft.world.level.gamerules.GameRules.MOB_GRIEFING;
+        boolean allowed = level.getGameRules().get(griefing);
+        BlockPos pane = player.blockPosition().offset(0, 1, 8);
+        arm(pillager, "iw4");
+        for (boolean may : new boolean[] {false, true}) {
+            level.getGameRules().set(griefing, may, server);
+            level.setBlock(pane, Blocks.GLASS.defaultBlockState(), 2);
+            pull(pillager, Vec3.atCenterOf(pane), 3);
+            ticks(5);
+            check.accept("mobs shatter glass only with mob griefing: " + may, level.getBlockState(pane).isAir() == may);
+        }
+        level.getGameRules().set(griefing, allowed, server);
+        level.removeBlock(pane, false);
+
+        pull(pillager, pillager.getEyePosition().add(0, 40, 20), 1);
+        pillager.discard();
+        ticks(10);
+        check.accept("a mob that is gone holds no gun", MobGuns.doing(pillager) == Shooters.Doing.NOTHING && !MobGuns.pull(pillager, chest, true));
+        ScriptEvents.clear("TEST");
+        body.discard();
+        OaConfig.jams = jams;
     }
 
     /** Two parts of the same kind, one of them named: each keeps its own name, also after it was moved. */

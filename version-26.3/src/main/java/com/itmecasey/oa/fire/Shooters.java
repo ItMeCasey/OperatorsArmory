@@ -32,10 +32,10 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Prediction;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -216,7 +216,7 @@ public final class Shooters {
     }
 
     /** Two rounds stuck in the gun stay there until the magazine is out. */
-    private static boolean canRack(ItemStack gun) {
+    static boolean canRack(ItemStack gun) {
         GunPart magazine = GunItem.magazine(GunItem.tree(gun));
         return GunItem.state(gun).jam() != GunState.Jam.DOUBLE_FEED || magazine == null || Feed.loose(magazine);
     }
@@ -276,13 +276,18 @@ public final class Shooters {
                 }
                 int i = k < pouched ? Pouches.FIRST + k : k - pouched;
                 ItemStack stack = Pouches.get(player, i);
-                if (!stack.isEmpty() && Rounds.in(stack).size() > most && !Feed.loose(GunParts.all().get(Rounds.id(stack))) && GunParts.fits(Rounds.id(stack), spot.parent(), spot.name(), spot.roll())) {
+                if (fuller(stack, spot, most)) {
                     best = i;
                     most = Rounds.in(stack).size();
                 }
             }
         }
         return best;
+    }
+
+    /** Whether it is a magazine for this place with more than {@code most} rounds in it. */
+    static boolean fuller(ItemStack stack, GunBuild.Spot spot, int most) {
+        return !stack.isEmpty() && Rounds.in(stack).size() > most && !Feed.loose(GunParts.all().get(Rounds.id(stack))) && GunParts.fits(Rounds.id(stack), spot.parent(), spot.name(), spot.roll());
     }
 
     private static void start(ServerPlayer player, Shooter shooter, Doing doing, int ticks) {
@@ -403,6 +408,12 @@ public final class Shooters {
 
     /** One pull of the trigger. False when nothing came of it. */
     private static boolean fire(ServerPlayer player, ItemStack gun, PartTree tree, GunStats stats, boolean aiming, long now) {
+        Vec3 eye = player.getEyePosition().add(Stances.right(player).scale(shift(player)));
+        return shoot(player, gun, tree, stats, eye, player.getLookAngle(), aiming, rested(player), player.hasInfiniteMaterials(), now);
+    }
+
+    /** One shot from {@code eye} along {@code look}, by a player or a mob. {@code spared} is for guns that do not wear. False when nothing came of it. */
+    static boolean shoot(LivingEntity player, ItemStack gun, PartTree tree, GunStats stats, Vec3 eye, Vec3 look, boolean aiming, boolean rested, boolean spared, long now) {
         GunState state = GunItem.state(gun);
         GunPart magazine = GunItem.magazine(tree);
         Round round = Round.of(Feed.next(state, magazine));
@@ -412,7 +423,7 @@ public final class Shooters {
             sound(player, "dry", .5F, 1);
             return false;
         }
-        ServerLevel level = player.level();
+        ServerLevel level = (ServerLevel) player.level();
         RandomSource random = level.getRandom();
         float heat = OaConfig.heat.get() ? state.heatNow(now) : 0;
         GunState.Jam jam = OaConfig.jams.get() && random.nextFloat() < Handling.jamChance(condition, heat, reliability) ? Feed.jam(magazine, random.nextFloat()) : GunState.Jam.NONE;
@@ -425,14 +436,12 @@ public final class Shooters {
             return false;
         }
         double moving = player.getKnownMovement().horizontalDistance() / .28;
-        Handling.Stance stance = new Handling.Stance(aiming, player.isCrouching(), !player.onGround() && !player.isPassenger() && !player.isInWater(), (float) moving, GunStats.has(tree, "bipod"), rested(player));
+        Handling.Stance stance = new Handling.Stance(aiming, player.isCrouching(), !player.onGround() && !player.isPassenger() && !player.isInWater(), (float) moving, GunStats.has(tree, "bipod"), rested);
         boolean laser = state.lamp() && GunStats.has(tree, "laser");
         double stray = Math.toRadians(Handling.spread(stats, stance, laser, heat, OaConfig.wear.get() ? state.wear() : 0, round.accuracy())) / 2;
-        Vec3 look = player.getLookAngle();
         Vec3 side = Math.abs(look.y) > .99 ? new Vec3(1, 0, 0) : look.cross(new Vec3(0, 1, 0)).normalize();
         Vec3 up = side.cross(look);
         Vec3 way = strayed(look, side, up, stray, random);
-        Vec3 eye = player.getEyePosition().add(Stances.right(player).scale(shift(player)));
         double speed = Flight.perTick(stats.velocity() * round.velocity());
         Bullets.Volley volley = new Bullets.Volley();
         double scatter = Math.toRadians(Handling.scatter(stats, round)) / 2;
@@ -444,7 +453,7 @@ public final class Shooters {
         if (OaConfig.heat.get()) {
             after = after.withHeat(heat + HEAT * round.heat() * stats.heating(), now);
         }
-        if (OaConfig.wear.get() && !player.hasInfiniteMaterials()) {
+        if (OaConfig.wear.get() && !spared) {
             after = after.withWear(after.wear() + round.wear() / Math.max(1, GunParts.known(tree.part()).stat("durability")));
         }
         boolean keeps = Feed.cylinder(magazine) || Feed.manual(GunItem.mode(tree, state)) || jam == GunState.Jam.STOVEPIPE;
@@ -455,14 +464,16 @@ public final class Shooters {
 
         float up1 = (float) (Handling.climb(stats, stance) * round.recoil() * (.85 + random.nextFloat() * .3) * OaConfig.recoil.get());
         float side1 = (float) (Handling.sway(stats, stance) * round.recoil() * (random.nextFloat() * 2 - 1) * OaConfig.recoil.get());
-        BarelyCorePayloads.sendToPlayer(player, new ShotPayload(up1, side1));
+        if (player instanceof ServerPlayer holder) {
+            BarelyCorePayloads.sendToPlayer(holder, new ShotPayload(up1, side1));
+        }
         effects(player, tree, stats, round, aiming);
         script(player, "shot", tree, round.id(), "", 0);
         return true;
     }
 
     /** The empty cases still in the gun come out. */
-    private static void empties(ServerPlayer player, ItemStack gun, int wait) {
+    static void empties(LivingEntity player, ItemStack gun, int wait) {
         GunState state = GunItem.state(gun);
         if (state.spent() > 0) {
             PartTree tree = GunItem.tree(gun);
@@ -472,8 +483,8 @@ public final class Shooters {
     }
 
     /** Everybody near sees and hears cases drop. They are only a picture. */
-    private static void eject(ServerPlayer player, PartTree tree, String caliber, int count, int wait) {
-        ServerLevel level = player.level();
+    private static void eject(LivingEntity player, PartTree tree, String caliber, int count, int wait) {
+        ServerLevel level = (ServerLevel) player.level();
         if (level.getEntity(player.getId()) != player) {
             return;
         }
@@ -496,8 +507,8 @@ public final class Shooters {
     }
 
     /** What the shot looks and sounds like, and who hears it. */
-    private static void effects(ServerPlayer player, PartTree tree, GunStats stats, Round round, boolean aiming) {
-        ServerLevel level = player.level();
+    private static void effects(LivingEntity player, PartTree tree, GunStats stats, Round round, boolean aiming) {
+        ServerLevel level = (ServerLevel) player.level();
         boolean quiet = GunStats.has(tree, "suppressor");
         float loud = stats.noise() * round.noise();
         SoundEvent shot = quiet ? ModContent.sound("suppressed_" + round.caliberName(), "shot_suppressed") : ModContent.sound("shot_" + GunParts.known(tree.part()).gun(), "shot_iw4");
@@ -625,7 +636,7 @@ public final class Shooters {
     }
 
     /** Mounting the same kind of magazine again is a swap too, which the bench has no use for. */
-    private static GunBuild.@Nullable Change mount(PartTree tree, GunBuild.Spot spot, String magazine) {
+    static GunBuild.@Nullable Change mount(PartTree tree, GunBuild.Spot spot, String magazine) {
         if (!magazine.equals(spot.part())) {
             return GunBuild.mount(tree, spot, magazine);
         }
@@ -667,17 +678,22 @@ public final class Shooters {
     }
 
     /** A sound of handling this gun: its own where it has one. */
-    private static void gunSound(ServerPlayer player, PartTree gun, String name) {
-        player.level().playSound(null, player, ModContent.sound(name + "_" + GunParts.known(gun.part()).gun(), name), SoundSource.PLAYERS, .7F, 1);
+    static void gunSound(LivingEntity player, PartTree gun, String name) {
+        player.level().playSound(null, player, ModContent.sound(name + "_" + GunParts.known(gun.part()).gun(), name), player.getSoundSource(), .7F, 1);
     }
 
-    private static void sound(ServerPlayer player, String name, float volume, float pitch) {
-        player.level().playSound(null, player, ModContent.sound(name), SoundSource.PLAYERS, volume, pitch);
+    static void sound(LivingEntity player, String name, float volume, float pitch) {
+        player.level().playSound(null, player, ModContent.sound(name), player.getSoundSource(), volume, pitch);
     }
 
-    private static void script(ServerPlayer player, String event, PartTree gun, String round, String target, double value) {
+    /** What scripts are told: the player's name, or nothing for a mob. */
+    static String name(LivingEntity shooter) {
+        return shooter instanceof ServerPlayer player ? player.getGameProfile().name() : "";
+    }
+
+    static void script(LivingEntity player, String event, PartTree gun, String round, String target, double value) {
         if (ScriptEvents.heard(event)) {
-            ScriptEvents.fire(new ScriptEvents.Event(event, player.getGameProfile().name(), player.level().dimension().identifier().toString(), player.getX(), player.getY(), player.getZ(),
+            ScriptEvents.fire(new ScriptEvents.Event(event, name(player), player.level().dimension().identifier().toString(), player.getX(), player.getY(), player.getZ(),
                     gun.part(), round, target, value, 0, false));
         }
     }

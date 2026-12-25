@@ -14,7 +14,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.ChatFormatting;
 import net.minecraft.resources.Identifier;
-import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.Container;
 import net.minecraft.world.item.ItemStack;
 
 /** Rounds in magazines and boxes. The last one in the list is on top. */
@@ -148,7 +148,7 @@ public final class Rounds {
     }
 
     /** The slot the next round that is wanted comes from: loose rounds first, then boxes. Or -1. {@code not} is passed over. */
-    public static int source(Inventory inventory, ItemStack not, boolean boxes, Predicate<String> wanted) {
+    public static int source(Container inventory, ItemStack not, boolean boxes, Predicate<String> wanted) {
         int box = -1;
         for (int i = 0; i < inventory.getContainerSize(); i++) {
             ItemStack stack = inventory.getItem(i);

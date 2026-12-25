@@ -1,6 +1,6 @@
 # Project Status
 <!-- status-format: 1 -->
-Updated: 2026-12-24
+Updated: 2026-12-25
 Summary: Build modular firearms part by part, with real ballistics, magazines and handling.
 Spend: PixelLab subscription (item pictures), ElevenLabs credits (sound takes)
 
@@ -15,7 +15,7 @@ Spend: PixelLab subscription (item pictures), ElevenLabs credits (sound takes)
 - [x] Gunsmith Workbench, its screen and field strip (w:5)
 - [x] Rails with mount positions, bolt-on rail sections, and moving parts along them (w:4)
 - [x] Magazines, ammo, reloading and controls (w:4)
-- [~] At least five kinds of round for every caliber, loose and boxed, seen in game: made for all six calibers, the new guns' three calibers not seen in game yet (w:3)
+- [x] At least five kinds of round for every caliber, loose and boxed, seen in game (w:3)
 - [x] Ballistics, recoil, damage, headshots and noise (w:5)
 - [x] Aiming: sights and scopes (w:4)
 - [x] Lasers in six colors, several on one gun, drawn from each lens along the barrel (w:2)
@@ -37,15 +37,15 @@ Spend: PixelLab subscription (item pictures), ElevenLabs credits (sound takes)
 - [x] Pump and bolt action, seen in the client (w:3)
 - [x] Shell-by-shell and loose-round loading, tube magazine and cylinder, seen in the client (w:4)
 - [x] Shotgun pellets, seen in the client (w:2)
-- [~] Burst fire (w:1)
+- [x] Burst fire (w:1)
 - [x] Belt box and its reload, seen in the client (w:2)
-- [~] Long scope zoom, flip magnifier and bipod effect (w:3)
+- [x] Long scope zoom, flip magnifier and bipod effect (w:3)
 - [x] Firing code for the new guns compiled, unit tests and server self test passed (w:2)
 - [x] Moving parts animated: pump, bolt, cylinder, feed cover, seen in the client firing and reloading (w:3)
 - [x] Sounds for the new guns picked by Casey; the AP-30 magazine coming out is a real recording (freesound.org 263513, CC0) (w:2)
 - [x] Empty cases fly out, land and lie on the ground, seen in the client (w:2)
 - [x] Case landing sounds picked by Casey (w:1)
-- [~] New platforms and attachments seen working in the client: all six platforms, not yet burst fire, the flip magnifier or the bipod (w:3)
+- [x] New platforms and attachments seen working in the client: all six platforms, burst fire, the flip magnifier and the bipod (w:3)
 
 ## Grenades
 - [x] Four frags, a flashbang and smokes in seven colors: models, icons, numbers, recipes and chest loot (w:3)
@@ -74,6 +74,10 @@ Spend: PixelLab subscription (item pictures), ElevenLabs credits (sound takes)
 - [x] Target sounds picked by Casey: two steel hits that alternate at random, fresh paper and fresh paint (w:1)
 - [ ] Casey has used them and approved them (w:1)
 
+## Mobs with guns
+- [x] Any mob can fire, work, clear and reload every gun when its AI says so, server self test passed (w:3)
+- [x] A mob shooting seen in a client: fire and cases at its gun; sound not checked (w:1)
+
 ## Armor
 - [x] Plan written with Casey in ARMOR.md (w:1)
 - [x] Armor levels, body zones, wear and a piercing number for every round, unit and server self tests passed (w:4)
@@ -82,7 +86,7 @@ Spend: PixelLab subscription (item pictures), ElevenLabs credits (sound takes)
 - [x] Workbench, worn gear screen, repair kit, recipes, loot and weight, self tested and seen in the client (w:4)
 - [x] Soft vest, assault vest, bump and heavy helmets, trousers and boots, seen in the client (w:4)
 - [x] Protection add-ons, pouches and helmet electronics, self tested and seen in the client (w:5)
-- [~] Guide pages, recipe viewers, in-world info, script events: seen in BEI, JEI, SMWTI and Jade, not looked at in REI or EMI, KubeJS has no 26.3 build (w:3)
+- [~] Guide pages, recipe viewers, in-world info, script events: seen in BEI, JEI, SMWTI and Jade, and REI; EMI has no 26.3 build, KubeJS has no 26.3 build (w:3)
 - [x] Armor sounds picked by Casey: plate stops, plate pierced, putting on armor and clothes, goggles (w:1)
 - [x] Clothing worn under the armor, looks only: ten pieces in five slots, ten colors and camouflage for clothing and armor, self tested and seen in the client (w:4)
 - [x] Rigs, armored rigs, backpacks and secure containers with their own pockets, places on the body, drop rules and a server option that locks the inventory, self tested and seen in the client (w:5)

@@ -113,6 +113,8 @@ call `clearListeners()` first.
 | `plate_broken` | a plate or other armor part has no condition left | the wearer's entity type | the damage that got through |
 | `target_hit` | a bullet hits a paper or steel target | `oa:paper_target` or `oa:steel_target` | the damage a body would have taken, 0 beside the figure |
 
+`player()` is empty when a mob fired the gun.
+
 Every event has `name()`, `player()`, `dimension()`, `x()`, `y()`, `z()`, `gun()` (its lower or frame) and `round()`. For a grenade `gun()` is empty and `round()` is the grenade. For a heavy melee hit `gun()` is empty and `round()` is the weapon; for a gun butt `round()` is empty. `strike`, `hit` and `kill` also
 have `distance()` and `headshot()`, and their place is the target's.
 `armor_hit` and `plate_broken` have those too, and `armor()` (the part that was hit, such as `oa:plate_steel`), `zone()` (`head`, `face`, `neck`, `chest`, `back`, `sides`, `groin`, `thighs` or `shins`),

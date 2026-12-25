@@ -16,7 +16,7 @@ public final class ScriptEvents {
     }
 
     /**
-     * What a listener receives. {@code gun} is the id of the gun's root part, {@code round} the round fired (on a reload, the next one to fire).
+     * What a listener receives. {@code player} is empty when a mob fired the gun. {@code gun} is the id of the gun's root part, {@code round} the round fired (on a reload, the next one to fire).
      * {@code target} is the entity type on hit and kill and the kind of jam on jam. {@code value} is the damage on hit and kill and the rounds in
      * the magazine on reload. For a grenade {@code gun} is empty and {@code round} the grenade, for a heavy melee hit {@code round} is the weapon and for a gun butt it is empty; {@code distance} and {@code headshot} are for hit and kill. The place is the player's, or on hit and kill the target's.
      * {@code armor} is the armor part a bullet hit, {@code zone} the place on the body such as {@code chest}, {@code level} the level the part had, and {@code stopped}
