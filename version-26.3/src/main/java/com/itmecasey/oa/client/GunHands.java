@@ -17,6 +17,7 @@ import com.itmecasey.oa.gun.PartTree;
 import com.itmecasey.oa.item.ArmorItem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
+import java.util.function.Predicate;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
@@ -57,6 +58,7 @@ public final class GunHands {
     /** Degrees that arms with nothing left in them wander. */
     private static final double WANDER = .9;
 
+    private static Predicate<HitResult> usable = hit -> false;
     private static boolean firing;
     private static boolean clicked;
     private static boolean using;
@@ -126,8 +128,16 @@ public final class GunHands {
         return !interacting;
     }
 
+    /** For other mods: what else the use button is for with a weapon in the hand, like loot that lies around. */
+    public static void usable(Predicate<HitResult> more) {
+        usable = usable.or(more);
+    }
+
     static boolean canUse(Minecraft minecraft) {
         HitResult hit = minecraft.hitResult;
+        if (hit != null && hit.getType() != HitResult.Type.MISS && usable.test(hit)) {
+            return true;
+        }
         if (hit instanceof EntityHitResult entity) {
             // things whose use matters more than aiming: trades, rides, frames and stands
             return entity.getEntity() instanceof AbstractVillager || entity.getEntity() instanceof VehicleEntity || entity.getEntity() instanceof PlayerRideable
