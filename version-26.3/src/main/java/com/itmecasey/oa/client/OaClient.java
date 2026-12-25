@@ -69,6 +69,7 @@ public final class OaClient {
         BarelyCoreClient.clientLeave(GrenadeHands::reset);
         BarelyCoreClient.clientLeave(MeleeHands::reset);
         BarelyCoreClient.clientLeave(Dazzle::reset);
+        BarelyCoreClient.tick(PackBlock::tick);
         BarelyCoreClient.tick(Cases::tick);
         BarelyCoreClient.clientLeave(Cases::clear);
         BarelyCoreClient.hudLayer(Ids.id("gun"), GunHud::draw);

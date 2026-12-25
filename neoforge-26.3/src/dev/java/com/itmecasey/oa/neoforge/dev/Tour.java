@@ -83,7 +83,9 @@ public final class Tour {
         if (minecraft.mouseHandler.isMouseGrabbed()) {
             minecraft.mouseHandler.releaseMouse();
         }
-        if (!loading) {
+        if (PackTour.WANTED) {
+            PackTour.tick(minecraft);
+        } else if (!loading) {
             createWorld(minecraft);
         } else if (!planned) {
             if (minecraft.level != null && minecraft.player != null && minecraft.gui.screen() == null && ++idle > 60) {

@@ -2,6 +2,7 @@ package com.itmecasey.oa.neoforge.dev;
 
 import com.itmecasey.oa.GunItem;
 import com.itmecasey.oa.ModContent;
+import com.itmecasey.oa.PackRules;
 import com.itmecasey.oa.bench.CraftPayload;
 import com.itmecasey.oa.bench.GearMenu;
 import com.itmecasey.oa.bench.GunsmithMenu;
@@ -62,6 +63,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.packs.repository.PackSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
@@ -553,6 +555,7 @@ final class FireTest {
         check.accept("scripts can read armor: " + read.keySet(), read.keySet().equals(java.util.Set.of("chest")) && ((Map<?, ?>) read.get("chest")).get("levels") instanceof Map<?, ?> levels && levels.containsKey("back"));
 
         clothing();
+        packs();
         player.getInventory().setItem(0, item("grenade_frag", 1));
         ticks(Throwers.AGAIN);
         pin(PinPayload.Act.PULL);
@@ -564,6 +567,16 @@ final class FireTest {
         player.setItemSlot(EquipmentSlot.CHEST, ItemStack.EMPTY);
         Gear.tick(player);
         hold("iw4");
+    }
+
+    private void packs() {
+        PackSource player = PackSource.DEFAULT;
+        check.accept("player packs are not blocked unless the server says so", !OaConfig.blockPacks.get());
+        check.accept("a pack from the player's folder is blocked", !PackRules.allowed("file/xray.zip", player, false));
+        check.accept("a pack that calls itself built in is blocked", !PackRules.allowed("global/xray.zip", PackSource.BUILT_IN, false));
+        check.accept("the game's and the mods' packs still load", PackRules.allowed("vanilla", PackSource.BUILT_IN, true)
+                && PackRules.allowed("mod_resources", player, true) && PackRules.allowed("mod/oa", player, false));
+        check.accept("the server's pack still loads", PackRules.allowed("server/1", PackSource.SERVER, false));
     }
 
     private void clothing() {
