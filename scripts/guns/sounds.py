@@ -5,11 +5,12 @@ SOUNDS = {
     "shot_iw4": ("entity.firework_rocket.blast", 1, .75, "Rifle fires"), "shot_zk47": ("entity.firework_rocket.large_blast", 1, .85, "Rifle fires"), "shot_m9c": ("entity.firework_rocket.blast", .9, 1.25, "Pistol fires"),
     "shot_g12": ("entity.firework_rocket.large_blast", 1, .65, "Shotgun fires"), "shot_m9k": ("entity.firework_rocket.blast", .9, 1.1, "Submachine gun fires"), "shot_ap30": ("entity.firework_rocket.large_blast", 1, .75, "Rifle fires"),
     "shot_iw10": ("entity.firework_rocket.large_blast", 1, .95, "Rifle fires"), "shot_iw60": ("entity.firework_rocket.blast", 1, .65, "Machine gun fires"), "shot_r6": ("entity.firework_rocket.large_blast", .95, 1.2, "Revolver fires"),
+    "shot_lm95": ("entity.firework_rocket.blast", 1, .8, "Rifle fires"), "shot_dh2": ("entity.firework_rocket.blast", 1, .72, "Rifle fires"), "shot_lm92": ("entity.firework_rocket.blast", .9, 1.35, "Pistol fires"),
     # one per caliber; the last is for a caliber from a datapack or a script
-    **{f"suppressed_{c}": ("entity.breeze.shoot", .8, pitch, "Suppressed shot") for c, pitch in (("5_56x45", 1.7), ("7_62x39", 1.5), ("9x19", 1.9), ("7_62x51", 1.3), ("357_magnum", 1.6), ("12_gauge", 1.1))},
+    **{f"suppressed_{c}": ("entity.breeze.shoot", .8, pitch, "Suppressed shot") for c, pitch in (("5_56x45", 1.7), ("7_62x39", 1.5), ("9x19", 1.9), ("7_62x51", 1.3), ("357_magnum", 1.6), ("12_gauge", 1.1), ("5_8x42", 1.6), ("5_8x21", 2))},
     "shot_suppressed": ("entity.breeze.shoot", .8, 1.7, "Suppressed shot"), "dry": ("block.dispenser.fail", .7, 1.7, "Trigger clicks"), "rack": ("block.iron_trapdoor.open", .7, 1.6, "Action cycles"),
     **{f"rack_{g}": ("block.iron_trapdoor.open", .7, pitch, title) for g, pitch, title in (("iw4", 1.6, "Action cycles"), ("zk47", 1.4, "Action cycles"), ("m9c", 1.9, "Slide cycles"), ("m9k", 1.8, "Action cycles"),
-                                                                                       ("iw10", 1.3, "Action cycles"), ("iw60", 1.1, "Action cycles"), ("g12", 1.2, "Pump cycles"), ("ap30", 1.5, "Bolt cycles"))},
+                                                                                       ("iw10", 1.3, "Action cycles"), ("iw60", 1.1, "Action cycles"), ("g12", 1.2, "Pump cycles"), ("ap30", 1.5, "Bolt cycles"), ("lm95", 1.5, "Action cycles"), ("dh2", 1.45, "Action cycles"), ("lm92", 2, "Slide cycles"))},
     "magazine_out": ("item.crossbow.loading_start", .9, 1.2, "Magazine comes out"), "magazine_in": ("item.crossbow.loading_end", 1, 1.1, "Magazine clicks in"),
     **{f"magazine_out_{g}": ("item.crossbow.loading_start", .9, pitch, title) for g, pitch, title in (("m9k", 1.4, "Magazine comes out"), ("ap30", 1.1, "Magazine comes out"), ("iw10", 1, "Magazine comes out"), ("iw60", .8, "Ammo box comes off"))},
     **{f"magazine_in_{g}": ("item.crossbow.loading_end", 1, pitch, title) for g, pitch, title in (("m9k", 1.3, "Magazine clicks in"), ("ap30", 1, "Magazine clicks in"), ("iw10", .9, "Magazine clicks in"), ("iw60", .7, "Feed cover closes"))},
@@ -29,7 +30,8 @@ SOUNDS = {
     "clothes_on": ("item.armor.equip_leather", 1, 1, "Clothes are put on"), "goggles": ("block.lever.click", .6, 1.7, "Goggles switch"),
     "bench_make": ("block.smithing_table.use", .8, 1.1, "Workbench used"), "clean": ("item.brush.brushing.generic", 1, 1, "Gun is cleaned")}
 # without a take of its own, a sound uses another one's
-SHARED = {"shot_iw10": "shot_ap30", "shot_m9k": "shot_m9c", "shot_iw60": "shot_iw4", "shot_suppressed": "suppressed_5_56x45", "rack": "rack_iw4",
+SHARED = {"shot_lm95": "shot_iw4", "shot_dh2": "shot_iw4", "shot_lm92": "shot_m9c", "suppressed_5_8x42": "suppressed_5_56x45", "suppressed_5_8x21": "suppressed_9x19",
+          "rack_lm95": "rack_iw4", "rack_dh2": "rack_iw4", "rack_lm92": "rack_m9c", "shot_iw10": "shot_ap30", "shot_m9k": "shot_m9c", "shot_iw60": "shot_iw4", "shot_suppressed": "suppressed_5_56x45", "rack": "rack_iw4",
           **{f"{s}_{g}": s for s in ("magazine_out", "magazine_in") for g in ("m9k", "ap30", "iw10", "iw60")}}
 
 

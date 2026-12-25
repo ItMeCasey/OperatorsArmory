@@ -17,7 +17,10 @@ CHAPTERS = {
         ("guns.ap30", "Apex AP-30", None, "Fires 7.62x51mm. The bolt is worked after every shot, and nothing shoots straighter. Its chassis holds the magazine, the grip and the stock."),
         ("guns.iw10", "Ironworks IW-10", None, "Fires 7.62x51mm, one shot at a time. Hits like the AP-30 without a bolt to work. It shares its grip, stocks and charging handle with the IW-4."),
         ("guns.iw60", "Ironworks IW-60", None, "Fires 5.56x45mm, automatic, from a belt box of 100 or 200 rounds. Heavy, slow to reload and slow to heat."),
-        ("guns.r6", "Marek R6", None, "Fires .357 Magnum from a cylinder of six. It never catches a case. Rounds go in one at a time.")]),
+        ("guns.r6", "Marek R6", None, "Fires .357 Magnum from a cylinder of six. It never catches a case. Rounds go in one at a time."),
+        ("guns.lm95", "Longmen LM-95", None, "Fires 5.8x42mm, automatic or one shot at a time. A bullpup: the magazine sits behind the grip, so the gun is short for its barrel. It takes a 75-round drum."),
+        ("guns.dh2", "Daehan DH-2", None, "Fires 5.56x45mm, automatic, in bursts of three or one shot at a time. It takes the IW-4's magazines and grip, and its stock folds."),
+        ("guns.lm92", "Longmen LM-92", None, "Fires 5.8x21mm, one shot at a time. Twenty rounds in the grip, and they go through more than 9x19.")]),
     "building": ("Building", "iw4_upper", [
         ("building.1", "Sockets", "socket", "Click a socket or a mounted part in the view to choose it. The list shows what you carry that fits. Point at a part to see how the numbers change."),
         ("building.2", "Rails", "rails", "A rail has numbered positions. Choose a part from the list and click where it goes. Click it again to choose it, and another position to slide it there."),

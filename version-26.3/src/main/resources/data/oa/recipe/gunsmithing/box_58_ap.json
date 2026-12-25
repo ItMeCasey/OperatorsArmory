@@ -1,0 +1,28 @@
+{
+  "type": "oa:gunsmithing",
+  "ingredients": [
+    {
+      "item": "minecraft:paper",
+      "count": 4
+    },
+    {
+      "item": "minecraft:copper_ingot",
+      "count": 16
+    },
+    {
+      "item": "minecraft:gunpowder",
+      "count": 16
+    },
+    {
+      "item": "minecraft:iron_ingot",
+      "count": 16
+    },
+    {
+      "item": "minecraft:flint",
+      "count": 8
+    }
+  ],
+  "result": {
+    "id": "oa:box_58_ap"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "caliber": "5.8x42",
+  "damage": 8.5,
+  "speed": 930,
+  "penetration": 0.42,
+  "pierce": 3,
+  "drag": 0.0012,
+  "heat": 1.1,
+  "tracer": "#6CFF4A"
+}

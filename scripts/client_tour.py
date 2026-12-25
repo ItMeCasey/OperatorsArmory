@@ -31,7 +31,7 @@ def launcher(*args):
                    stdout=subprocess.DEVNULL, check=False)
 
 
-MODE = next((word for word in ("bench", "fire", "laser", "cases", "newguns", "placed", "rounds", "grenades", "melee", "armor", "clothes", "carry", "gear", "theme", "handling", "book", "packs", "viewers") if word in sys.argv), "1")
+MODE = next((word for word in ("bench", "fire", "laser", "cases", "newguns", "asian", "final", "retake", "placed", "rounds", "grenades", "melee", "armor", "clothes", "carry", "gear", "theme", "handling", "book", "packs", "viewers") if word in sys.argv), "1")
 
 
 def built(folder):

@@ -28,6 +28,8 @@ CASES = {
     "7.62x51": {"pointed": ("762x51_pointed", 86), "hollow": ("762x51_hollow", 91), "blunt": ("762x51_blunt", 89)},
     "9x19": {"pointed": ("9_round", 79), "hollow": ("9_hollow", 79), "blunt": ("9_flat", 78), "sharp": ("9_sharp", 77)},
     ".357 Magnum": {"pointed": ("357_round", 92), "hollow": ("357_hollow", 89), "blunt": ("357_flat", 89), "sharp": ("357_sharp", 89), "capsule": ("357_capsule", 90)},
+    "5.8x42": {"pointed": ("545_pointed", 84), "hollow": ("545_hollow", 85), "blunt": ("545_blunt", 88)},
+    "5.8x21": {"pointed": ("57_pointed", 90), "hollow": ("57_hollow", 87), "blunt": ("57_blunt", 87)},
     # not fired by any gun yet
     **{caliber: {"pointed": (f"{n}_pointed", p), "hollow": (f"{n}_hollow", h), "blunt": (f"{n}_blunt", b)} for caliber, n, p, h, b in (
         (".22 LR", "22", 82, 78, 83), (".45 ACP", "45", 79, 79, 81), ("10mm Auto", "10mm", 87, 85, 85), (".50 AE", "50ae", 86, 79, 84), (".44 Magnum", "44", 92, 93, 94), (".38 Special", "38", 91, 89, 92),

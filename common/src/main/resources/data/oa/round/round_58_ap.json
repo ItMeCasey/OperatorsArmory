@@ -1,0 +1,12 @@
+{
+  "caliber": "5.8x42",
+  "damage": 7.5,
+  "speed": 930,
+  "penetration": 0.83,
+  "pierce": 4,
+  "drag": 0.0011,
+  "velocity": 1.04,
+  "recoil": 1.08,
+  "heat": 1.35,
+  "wear": 1.35
+}

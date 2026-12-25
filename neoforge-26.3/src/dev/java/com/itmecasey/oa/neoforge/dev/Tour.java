@@ -200,7 +200,7 @@ public final class Tour {
         if (only.equals("rounds")) {
             roundsPlan();
         }
-        if (only.equals("newguns")) {
+        if (only.equals("newguns") || only.equals("asian")) {
             newGunsPlan();
         }
         if (only.equals("placed")) {
@@ -1508,13 +1508,18 @@ public final class Tour {
     /** The guns with a pump, a bolt, a burst, a box or a cylinder: at rest, aimed, cycling and reloading. */
     private static void newGunsPlan() {
         then(100, () -> {
-            scale(3);
+            scale(2);
             command("fill -12 " + g + " 9 12 " + (g + 9) + " 9 minecraft:air");
             command("fill -8 " + g + " 24 8 " + (g + 5) + " 24 minecraft:spruce_planks");
         });
         // the gun, how long it takes to be ready again, and what it is reloaded with
         String[][] guns = {{"g12", "round_12_buck", ""}, {"g12_tactical", "round_12_slug", ""}, {"m9k", "round_9_fmj", "m9k_magazine"}, {"ap30", "round_762x51_fmj", "ap30_magazine"},
             {"iw10", "round_762x51_fmj", "iw10_magazine"}, {"iw60", "round_556_fmj", "iw60_box"}, {"r6", "round_357_fmj", ""}};
+        boolean asian = "asian".equals(System.getenv("OA_TOUR"));
+        if (asian) {
+            guns = new String[][] {{"lm95", "round_58_fmj", "lm95_magazine"}, {"dh2", "round_556_fmj", "iw4_magazine"}, {"lm92", "round_58x21_fmj", "lm92_magazine"},
+                    {"lm95_modern", "round_58_fmj", "lm95_magazine"}, {"dh2_modern", "round_556_fmj", "iw4_magazine"}};
+        }
         for (String[] gun : guns) {
             String name = "new_" + gun[0];
             then(5, () -> {
@@ -1551,7 +1556,7 @@ public final class Tour {
         then(3, () -> attack(false));
         shot(6, "new_pellets");
         then(5, () -> Minecraft.getInstance().options.setCameraType(CameraType.THIRD_PERSON_FRONT));
-        for (String gun : new String[] {"g12", "ap30", "iw60", "r6"}) {
+        for (String gun : asian ? new String[] {"lm95", "dh2", "lm92", "lm95_support"} : new String[] {"g12", "ap30", "iw60", "r6"}) {
             then(5, () -> hold(loaded(gun)));
             shot(25, "new_" + gun + "_third");
         }

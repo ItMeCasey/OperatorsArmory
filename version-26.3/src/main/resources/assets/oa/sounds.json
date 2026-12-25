@@ -71,6 +71,30 @@
       }
     ]
   },
+  "shot_lm95": {
+    "subtitle": "subtitles.oa.shot_lm95",
+    "sounds": [
+      {
+        "name": "oa:shot_lm95"
+      }
+    ]
+  },
+  "shot_dh2": {
+    "subtitle": "subtitles.oa.shot_dh2",
+    "sounds": [
+      {
+        "name": "oa:shot_dh2"
+      }
+    ]
+  },
+  "shot_lm92": {
+    "subtitle": "subtitles.oa.shot_lm92",
+    "sounds": [
+      {
+        "name": "oa:shot_lm92"
+      }
+    ]
+  },
   "suppressed_5_56x45": {
     "subtitle": "subtitles.oa.suppressed_5_56x45",
     "sounds": [
@@ -116,6 +140,22 @@
     "sounds": [
       {
         "name": "oa:suppressed_12_gauge"
+      }
+    ]
+  },
+  "suppressed_5_8x42": {
+    "subtitle": "subtitles.oa.suppressed_5_8x42",
+    "sounds": [
+      {
+        "name": "oa:suppressed_5_56x45"
+      }
+    ]
+  },
+  "suppressed_5_8x21": {
+    "subtitle": "subtitles.oa.suppressed_5_8x21",
+    "sounds": [
+      {
+        "name": "oa:suppressed_9x19"
       }
     ]
   },
@@ -204,6 +244,30 @@
     "sounds": [
       {
         "name": "oa:rack_ap30"
+      }
+    ]
+  },
+  "rack_lm95": {
+    "subtitle": "subtitles.oa.rack_lm95",
+    "sounds": [
+      {
+        "name": "oa:rack_lm95"
+      }
+    ]
+  },
+  "rack_dh2": {
+    "subtitle": "subtitles.oa.rack_dh2",
+    "sounds": [
+      {
+        "name": "oa:rack_dh2"
+      }
+    ]
+  },
+  "rack_lm92": {
+    "subtitle": "subtitles.oa.rack_lm92",
+    "sounds": [
+      {
+        "name": "oa:rack_lm92"
       }
     ]
   },

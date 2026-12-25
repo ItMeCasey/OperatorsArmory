@@ -41,7 +41,7 @@ public final class Cases {
     private record Shape(float length, float width, boolean neck, boolean shell, String sound) {
         static Shape of(String caliber) {
             return switch (caliber) {
-                case "9x19" -> new Shape(.05F, .026F, false, false, "case_pistol");
+                case "9x19", "5.8x21" -> new Shape(.05F, .026F, false, false, "case_pistol");
                 case ".357 Magnum" -> new Shape(.08F, .026F, false, false, "case_pistol");
                 case "12 gauge" -> new Shape(.14F, .046F, false, true, "case_shell");
                 case "7.62x39" -> new Shape(.085F, .03F, true, false, "case_rifle");

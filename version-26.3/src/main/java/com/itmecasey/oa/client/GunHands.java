@@ -406,7 +406,7 @@ public final class GunHands {
         } else if (mine && doing == Doing.STRIKE) {
             butt(pose, hand, progress(partialTick));
         } else if (mine && doing != Doing.NOTHING && doing != Doing.LOAD) {
-            motion(pose, hand, progress(partialTick));
+            motion(pose, hand, progress(partialTick), GunItem.isGun(stack) && GunParts.known(GunItem.tree(stack).part()).has("bullpup"));
         }
     }
 
@@ -420,12 +420,17 @@ public final class GunHands {
     }
 
     /** A reload tips the gun over and brings it back; the bolt is pulled near the end of it. */
-    private static void motion(PoseStack pose, int hand, float p) {
+    private static void motion(PoseStack pose, int hand, float p, boolean bullpup) {
         float in = smooth(p / .25F) * smooth((1 - p) / .22F);
         float reach = doing == Doing.RACK ? .5F : 1;
         pose.translate(-hand * .1 * in * reach, -.1 * in * reach, .1 * in * reach);
         pose.rotateDegrees(Axis.XP, 16 * in * reach);
         pose.rotateDegrees(Axis.ZP, hand * -26 * in * reach);
+        // its magazine is behind the hand: the gun goes out and up to where that can be seen
+        if (bullpup && doing != Doing.RACK) {
+            pose.translate(-hand * .12 * in, .1 * in, -.42 * in);
+            pose.rotateDegrees(Axis.YP, hand * 22 * in);
+        }
         float pull = doing == Doing.CHECK ? 0 : doing == Doing.RACK ? bump(p, .5F, .22F) : bump(p, .4F, .08F) + bump(p, .72F, .06F);
         pose.translate(0, doing == Doing.RACK ? 0 : -.05 * pull, .07 * pull);
     }
