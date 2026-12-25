@@ -54,7 +54,7 @@ public final class OaConfig {
         loot = b.comment("Guns, parts and ammunition are found in chests.").define("chestLoot", true);
         bookOnFirstJoin = b.comment("Give every player the guide book once.").define("bookOnFirstJoin", true);
         blockPacks = b.comment("Leave out the players' own resource packs. The game's, the mods' and the server's own packs still load.").define("blockPlayerResourcePacks", false);
-        lockInventory = b.comment("Nothing goes into the 27 slots above the hotbar, so all room comes from rigs, backpacks and secure containers. What is already there can be taken out. Players in creative mode are not affected.").define("lockInventory", false);
+        lockInventory = b.comment("Players have no inventory besides the hotbar and what they wear: all room comes from rigs, backpacks and secure containers. The inventory key opens Worn Gear, and chests and other containers open beside it. What is already in the 27 slots can be taken out. Players in creative mode are not affected.").define("lockInventory", false);
         b.register();
     }
 

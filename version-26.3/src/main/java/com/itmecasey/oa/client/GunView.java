@@ -118,9 +118,8 @@ public final class GunView extends CoreWidget implements HoverInfo {
         return layout;
     }
 
-    /** From the gun's own axes to the screen's: x right, y down. */
     private Quaternionf rotation() {
-        return new Quaternionf().rotationZ((float) Math.PI).rotateX((float) Math.toRadians(-pitch)).rotateY((float) (Math.toRadians(yaw) - Math.PI));
+        return rotation(yaw, pitch);
     }
 
     /** Turns the gun when the spot is on the side that faces away. */
@@ -162,16 +161,8 @@ public final class GunView extends CoreWidget implements HoverInfo {
         GunBox box = layout().box();
         Marker target = turning ? null : target(mouseX, mouseY);
         PartTree shown = target == null ? null : host.preview(target.spot);
-        ItemDisplayEntityRenderState state = new ItemDisplayEntityRenderState();
-        state.entityType = EntityTypes.ITEM_DISPLAY;
-        Minecraft minecraft = Minecraft.getInstance();
-        minecraft.getItemModelResolver().updateForTopItem(state.item, shown == null ? gun : GunItem.stack(shown), ItemDisplayContext.NONE, minecraft.level, null, 0);
-        // the item display turns its item half around, so the middle of the gun is given turned as well
-        Vector3f middle = new Vector3f(0, -box.middleY() / 16, -box.middleZ() / 16).rotate(HALF_TURN);
-        state.renderState = new Display.RenderState(Display.GenericInterpolator.constant(new Transformation(middle, null, null, null)), Display.BillboardConstraints.FIXED, -1,
-                Display.FloatInterpolator.constant(0), Display.FloatInterpolator.constant(0), -1);
         canvas.enableScissor(x, y, x + width, y + height);
-        canvas.raw().entity(state, scale(box), new Vector3f(), rotation(), null, x, y, x + width, y + height);
+        model(canvas, shown == null ? gun : GunItem.stack(shown), box, scale(box), rotation(), x, y, width, height);
         canvas.nextLayer();
         List<Marker> markers = markers();
         Marker over = turning || target != null ? null : nearest(markers, mouseX, mouseY, 6);
@@ -189,6 +180,24 @@ public final class GunView extends CoreWidget implements HoverInfo {
             marker(canvas, marker, marker == over);
         }
         canvas.disableScissor();
+    }
+
+    /** From the gun's own axes to the screen's: x right, y down. */
+    static Quaternionf rotation(float yaw, float pitch) {
+        return new Quaternionf().rotationZ((float) Math.PI).rotateX((float) Math.toRadians(-pitch)).rotateY((float) (Math.toRadians(yaw) - Math.PI));
+    }
+
+    /** A whole gun in 3D with the middle of its box in the middle of this place on the screen. */
+    static void model(Canvas canvas, ItemStack gun, GunBox box, float scale, Quaternionf rotation, int x, int y, int width, int height) {
+        ItemDisplayEntityRenderState state = new ItemDisplayEntityRenderState();
+        state.entityType = EntityTypes.ITEM_DISPLAY;
+        Minecraft minecraft = Minecraft.getInstance();
+        minecraft.getItemModelResolver().updateForTopItem(state.item, gun, ItemDisplayContext.NONE, minecraft.level, null, 0);
+        // the item display turns its item half around, so the middle of the gun is given turned as well
+        Vector3f middle = new Vector3f(0, -box.middleY() / 16, -box.middleZ() / 16).rotate(HALF_TURN);
+        state.renderState = new Display.RenderState(Display.GenericInterpolator.constant(new Transformation(middle, null, null, null)), Display.BillboardConstraints.FIXED, -1,
+                Display.FloatInterpolator.constant(0), Display.FloatInterpolator.constant(0), -1);
+        canvas.raw().entity(state, scale, new Vector3f(), rotation, null, x, y, x + width, y + height);
     }
 
     private static void line(Canvas canvas, Marker marker, int color) {

@@ -2,18 +2,29 @@ package com.itmecasey.oa.bench;
 
 import com.itmecasey.barelycore.api.menu.BarelyCoreMenu;
 import com.itmecasey.oa.GunItem;
+import com.itmecasey.oa.ModContent;
+import com.itmecasey.oa.fire.Exertion;
 import com.itmecasey.oa.gun.GunBuild;
 import com.itmecasey.oa.gun.PartTree;
 import com.itmecasey.oa.item.ArmorItem;
 import com.itmecasey.oa.item.Carry;
 import com.itmecasey.oa.item.CarryItem;
 import com.itmecasey.oa.item.ClothingItem;
+import com.itmecasey.oa.gun.GunParts;
 import com.itmecasey.oa.item.Magazines;
+import com.itmecasey.oa.item.MeleeItem;
 import com.itmecasey.oa.item.Pouches;
 import com.itmecasey.oa.item.Rounds;
 import com.itmecasey.oa.item.Wardrobe;
 import java.util.ArrayList;
+import java.util.BitSet;
 import java.util.List;
+import java.util.Optional;
+import java.util.Set;
+import java.util.function.IntSupplier;
+import java.util.function.Supplier;
+import java.util.stream.IntStream;
+import java.util.stream.Stream;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -25,41 +36,125 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ArmorSlot;
+import net.minecraft.world.inventory.DataSlot;
 import net.minecraft.world.inventory.InventoryMenu;
+import net.minecraft.world.inventory.ChestMenu;
+import net.minecraft.world.inventory.DispenserMenu;
+import net.minecraft.world.inventory.HopperMenu;
+import net.minecraft.world.inventory.ShulkerBoxMenu;
 import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import org.jspecify.annotations.Nullable;
 
-/** What the player wears: the armor, the plates in the vest, the pouches on it, and the rig, backpack and secure container with what is in them. */
+/**
+ * What the player wears: the armor, the plates in the vest, the pouches on it, and the rig, backpack and secure container with what is in them. Where the server has
+ * taken the 27 slots of the inventory away, this is the inventory, and a container that is opened is shown beside it.
+ */
 public class GearMenu extends AbstractContainerMenu {
-    public static BarelyCoreMenu<GearMenu, Boolean> TYPE;
+    public static BarelyCoreMenu<GearMenu, Optional<Component>> TYPE;
     public static final int PLATES = 3;
-    public static final int POUCHES = 6;
-    public static final int ARMOR_X = 9;
-    public static final int TOP = 21;
-    public static final int CLOTHES_X = 84;
-    public static final int PLATE_X = 110;
-    public static final int POUCH_X = 136;
-    public static final int SLOTS_Y = 32;
-    /** Where what is carried is worn, under the picture of the player. */
-    public static final int CARRY_X = 28;
-    public static final int CARRY_Y = 95;
-    public static final int BAG = 36;
-    public static final int SAFE = 6;
-    public static final int BAG_X = 252;
-    public static final int SAFE_Y = 124;
-    public static final int INVENTORY_X = 44;
-    public static final int INVENTORY_Y = 116;
+    public static final int POUCHES = 12;
+    public static final int BAG = 108;
+    public static final int SAFE = 18;
+    public static final int TOP = 20;
+    /** From the title of a group to what is in it. */
+    public static final int TITLE = 12;
+    public static final int LEFT = 8;
+    /** The side of a place for clothing or armor, and the way to the next. */
+    public static final int CELL = 26;
+    public static final int NEXT = 28;
+    public static final int CLOTHES_X = 122;
+    public static final int WEAPON_Y = 162;
+    public static final int WEAPON_W = 69;
+    public static final int WEAPON_H = 50;
+    public static final int QUICK_Y = 218;
+    /** The rig, the backpack and the secure container under each other, each beside its pockets. */
+    public static final int CARRY_X = 154;
+    public static final int CARRY_CELL = 36;
+    public static final int POCKET_X = 195;
+    public static final int POUCH_NEXT = 20;
+    public static final int POUCH_Y = 40;
+    public static final int PLATE_X = 339;
+    public static final int BAG_Y = 99;
+    public static final int SAFE_Y = 188;
+    public static final int INVENTORY_X = 363;
+    public static final int COLUMNS = 5;
+    /** The most slots of an opened container that can be seen at once; how many are depends on the height of the window. */
+    public static final int SEEN = COLUMNS * 40;
+    /** The columns of pouches that fit beside a rig before the next line of them starts, and the height of a line. */
+    private static final int POUCH_COLUMNS = 7;
+    private static final int POUCH_LINE = 62;
+    private static final Set<Class<?>> STORAGE = Set.of(ChestMenu.class, ShulkerBoxMenu.class, HopperMenu.class, DispenserMenu.class);
     private static final int ARMOR = 4;
     private static final int HELD = PLATES + POUCHES * Pouches.MOST;
     private static final int CARRIED = HELD + Wardrobe.SLOTS.size();
     private static final int IN_BAG = CARRIED + Carry.SLOTS.size();
     private static final int IN_SAFE = IN_BAG + BAG;
     private static final int OWN = ARMOR + IN_SAFE + SAFE;
+    private static final int FAR = OWN + 36;
+    private static final Component TITLE_TEXT = Component.translatable("container.oa.gear");
     private static final Identifier[] EMPTY = {InventoryMenu.EMPTY_ARMOR_SLOT_HELMET, InventoryMenu.EMPTY_ARMOR_SLOT_CHESTPLATE, InventoryMenu.EMPTY_ARMOR_SLOT_LEGGINGS, InventoryMenu.EMPTY_ARMOR_SLOT_BOOTS};
+
+    /** The frame of a place that is larger than a slot. The slot is in its middle. */
+    public record Cell(int x, int y, int width, int height) {
+        int slotX() {
+            return x + (width - 16) / 2;
+        }
+
+        int slotY() {
+            return y + (height - 16) / 2;
+        }
+    }
+
+    /** The frame around the slot with this number, or null when it is only a slot. */
+    public @Nullable Cell cell(int index) {
+        int own = index - ARMOR;
+        if (index < ARMOR) {
+            return new Cell(LEFT, TOP + index * NEXT, CELL, CELL);
+        }
+        if (own >= HELD && own < CARRIED) {
+            return new Cell(CLOTHES_X, TOP + (own - HELD) * NEXT, CELL, CELL);
+        }
+        if (own >= CARRIED && own < IN_BAG) {
+            return new Cell(CARRY_X, tops[own - CARRIED] + TITLE, CARRY_CELL, CARRY_CELL);
+        }
+        int weapon = index - OWN - 27;
+        return weapon == 0 || weapon == 1 ? new Cell(LEFT + weapon * (WEAPON_W + 2), WEAPON_Y, WEAPON_W, WEAPON_H) : null;
+    }
+
+    /** The number in the hotbar of the slot with this number, or -1. */
+    public static int hotbar(int index) {
+        return index < OWN + 27 || index >= FAR ? -1 : index - OWN - 27;
+    }
 
     private final Inventory inventory;
     private final Player player;
+    /** Where the groups of the rig, the backpack and the secure container start. Only a client moves them. */
+    private final int[] tops = {TOP, BAG_Y, SAFE_Y};
+    /** The slots that are scrolled out of the column of the groups. */
+    private final BitSet away = new BitSet();
+    private int shown = SEEN;
+    /** Tenths of a kilogram. */
+    private final DataSlot weight = DataSlot.standalone();
+    /** What the opened container is called. */
+    private final @Nullable Component name;
+    /** Only on the server: the menu the container would have had, and its slots without those of the player. */
+    private final @Nullable Beside other;
+    private final List<Slot> found;
+    private final DataSlot size = DataSlot.standalone();
+    /** The first row that is seen. */
+    private final DataSlot row = DataSlot.standalone();
+    private final DataSlot known = DataSlot.standalone();
+    private final DataSlot total = DataSlot.standalone();
+    private final DataSlot percent = DataSlot.standalone();
+
+    /**
+     * A container beside the gear. Its own menu decides what may be taken and put in and when it closes. Of its slots the first {@code known} are found, those up to
+     * {@code total} hold something that is still hidden, and {@code percent} says how far the search for the next one is.
+     */
+    private record Beside(AbstractContainerMenu menu, IntSupplier known, IntSupplier total, IntSupplier percent) {
+    }
     private final Container worn;
 
     /**
@@ -113,33 +208,312 @@ public class GearMenu extends AbstractContainerMenu {
     }
 
     public GearMenu(int id, Inventory inventory, boolean server) {
+        this(id, inventory, null, null);
+    }
+
+    /** The client's side. */
+    public GearMenu(int id, Inventory inventory, Optional<Component> name) {
+        this(id, inventory, name.orElse(null), null);
+    }
+
+    /** The server's side with a container. */
+    public GearMenu(int id, Inventory inventory, Component name, AbstractContainerMenu menu, IntSupplier known, IntSupplier total, IntSupplier percent) {
+        this(id, inventory, name, new Beside(menu, known, total, percent));
+    }
+
+    private GearMenu(int id, Inventory inventory, @Nullable Component name, @Nullable Beside other) {
         super(TYPE.type(), id);
+        this.name = name;
+        this.other = other;
+        this.found = other == null ? List.of() : other.menu().slots.stream().filter(s -> !(s.container instanceof Inventory)).toList();
         this.inventory = inventory;
         this.player = inventory.player;
         for (int i = 0; i < ARMOR; i++) {
-            addSlot(new ArmorSlot(inventory, player, ArmorItem.SLOTS.get(i), 39 - i, ARMOR_X, TOP + i * 18, EMPTY[i]));
+            addSlot(new ArmorSlot(inventory, player, ArmorItem.SLOTS.get(i), 39 - i, cell(i).slotX(), cell(i).slotY(), EMPTY[i]) {
+                @Override
+                public boolean isHighlightable() {
+                    return false;
+                }
+            });
         }
         worn = player.level().isClientSide() ? new SimpleContainer(OWN - ARMOR) : new Live();
         for (int i = 0; i < PLATES; i++) {
-            addSlot(new Own(worn, i, PLATE_X, SLOTS_Y + i * 18));
+            addSlot(new Own(worn, i, PLATE_X, POUCH_Y + i * 18));
         }
         for (int i = 0; i < POUCHES * Pouches.MOST; i++) {
-            addSlot(new Own(worn, PLATES + i, POUCH_X + i / Pouches.MOST * 18, SLOTS_Y + 18 + i % Pouches.MOST * 18));
+            addSlot(new Own(worn, PLATES + i, POCKET_X + i / Pouches.MOST * POUCH_NEXT, POUCH_Y + i % Pouches.MOST * 18));
         }
         for (int i = 0; i < Wardrobe.SLOTS.size(); i++) {
-            addSlot(new Own(worn, HELD + i, CLOTHES_X, TOP + i * 18));
+            Cell cell = cell(ARMOR + HELD + i);
+            addSlot(new Own(worn, HELD + i, cell.slotX(), cell.slotY()));
         }
         for (int i = 0; i < Carry.SLOTS.size(); i++) {
-            addSlot(new Own(worn, CARRIED + i, CARRY_X + i * 18, CARRY_Y));
+            Cell cell = cell(ARMOR + CARRIED + i);
+            addSlot(new Own(worn, CARRIED + i, cell.slotX(), cell.slotY()));
         }
         for (int i = 0; i < BAG; i++) {
-            addSlot(new Own(worn, IN_BAG + i, BAG_X + i % 9 * 18, SLOTS_Y + i / 9 * 18));
+            addSlot(new Own(worn, IN_BAG + i, POCKET_X + i % 9 * 18, BAG_Y + TITLE + 1 + i / 9 * 18));
         }
         for (int i = 0; i < SAFE; i++) {
-            addSlot(new Own(worn, IN_SAFE + i, BAG_X + i * 18, SAFE_Y));
+            addSlot(new Own(worn, IN_SAFE + i, POCKET_X + i % 3 * 18, SAFE_Y + TITLE + 1 + i / 3 * 18));
         }
         for (int i = 0; i < 36; i++) {
-            addSlot(new Slot(inventory, (i + 9) % 36, INVENTORY_X + i % 9 * 18, INVENTORY_Y + i / 9 * 18 + (i < 27 ? 0 : 4)));
+            Cell cell = cell(OWN + i);
+            int x = cell != null ? cell.slotX() : i < 27 ? INVENTORY_X + i % COLUMNS * 18 : LEFT + 1 + (i - 29) * 20;
+            int y = cell != null ? cell.slotY() : i < 27 ? TOP + TITLE + 1 + i / COLUMNS * 18 : QUICK_Y;
+            boolean held = i >= 27;
+            addSlot(new Slot(inventory, (i + 9) % 36, x, y) {
+                @Override
+                public boolean isActive() {
+                    return held || showsInventory();
+                }
+
+                @Override
+                public boolean isHighlightable() {
+                    return cell == null;
+                }
+            });
+        }
+        Container seen = new SimpleContainer(SEEN);
+        for (int i = 0; i < SEEN; i++) {
+            addSlot(new Seen(seen, i, INVENTORY_X + i % COLUMNS * 18, TOP + TITLE + 1 + i / COLUMNS * 18));
+        }
+        size.set(found.size());
+        List.of(weight, size, row, known, total, percent).forEach(this::addDataSlot);
+    }
+
+    @Override
+    public void broadcastChanges() {
+        if (player instanceof ServerPlayer server) {
+            weight.set((int) Math.round(Exertion.kilograms(server) * 10));
+        }
+        if (other != null) {
+            // a search goes on in here
+            other.menu().broadcastChanges();
+            known.set(other.known().getAsInt());
+            total.set(other.total().getAsInt());
+            percent.set(other.percent().getAsInt());
+        }
+        super.broadcastChanges();
+    }
+
+    /** What the player carries, in kilograms. */
+    public double weight() {
+        return weight.get() / 10.0;
+    }
+
+    /** What the opened container is called, or null when there is none. */
+    public @Nullable Component name() {
+        return name;
+    }
+
+    /** All of its slots, also those that are not seen. */
+    public int size() {
+        return size.get();
+    }
+
+    public int row() {
+        return row.get();
+    }
+
+    /** The slot of the container with this number holds something nobody has found yet. */
+    public boolean hidden(int slot) {
+        return slot >= known.get() && slot < total.get();
+    }
+
+    /** The one that is being searched for, and how far that is. */
+    public int next() {
+        return known.get();
+    }
+
+    public int percent() {
+        return percent.get();
+    }
+
+    /** The 27 slots are there when the server has not taken them away, and as long as something is still in them. */
+    public boolean showsInventory() {
+        return name == null && (!Carry.locked(player) || inventory.getNonEquipmentItems().subList(9, 36).stream().anyMatch(s -> !s.isEmpty()));
+    }
+
+    public int top(int group) {
+        return tops[group];
+    }
+
+    public int pouchX(int pouch) {
+        return POCKET_X + pouch % POUCH_COLUMNS * POUCH_NEXT;
+    }
+
+    public int pouchY(int pouch) {
+        return tops[0] + POUCH_Y - TOP + pouch / POUCH_COLUMNS * POUCH_LINE;
+    }
+
+    /** How many rows of an opened container the window has room for. */
+    public void show(int rows) {
+        shown = Math.min(SEEN, rows * COLUMNS);
+    }
+
+    public boolean away(int slot) {
+        return away.get(slot);
+    }
+
+    /**
+     * Puts the groups under each other, each as high as what is in it, moved up by {@code scroll}. Slots that are not wholly above {@code bottom} and below the title
+     * of the screen are taken out of play. Returns the height of all of it. For the client, which alone draws them.
+     */
+    public int arrange(int scroll, int bottom) {
+        int pouches = pouches().size();
+        int bag = count(IN_BAG, BAG);
+        int safe = count(IN_SAFE, SAFE);
+        int across = safe > 6 ? 9 : 3;
+        int[] heights = {
+                Math.max(TITLE + CARRY_CELL + 4, TITLE + (pouches + POUCH_COLUMNS - 1) / POUCH_COLUMNS * POUCH_LINE + 4),
+                Math.max(TITLE + CARRY_CELL + 4, TITLE + (bag + 8) / 9 * 18 + 5),
+                Math.max(TITLE + CARRY_CELL + 4, TITLE + (safe + across - 1) / across * 18 + 5)};
+        tops[0] = TOP - scroll;
+        tops[1] = tops[0] + heights[0];
+        tops[2] = tops[1] + heights[1];
+        away.clear();
+        for (int i = 0; i < PLATES; i++) {
+            place(ARMOR + i, PLATE_X, tops[0] + POUCH_Y - TOP + i * 18, 16, bottom);
+        }
+        for (int i = 0; i < POUCHES * Pouches.MOST; i++) {
+            int pouch = i / Pouches.MOST;
+            place(ARMOR + PLATES + i, pouchX(pouch), pouchY(pouch) + i % Pouches.MOST * 18, 16, bottom);
+        }
+        for (int i = 0; i < Carry.SLOTS.size(); i++) {
+            Cell cell = cell(ARMOR + CARRIED + i);
+            place(ARMOR + CARRIED + i, cell.slotX(), cell.slotY(), 16, bottom);
+            if (cell.y() < TOP || cell.y() + cell.height() > bottom) {
+                away.set(ARMOR + CARRIED + i);
+            }
+        }
+        for (int i = 0; i < BAG; i++) {
+            place(ARMOR + IN_BAG + i, POCKET_X + i % 9 * 18, tops[1] + TITLE + 1 + i / 9 * 18, 16, bottom);
+        }
+        for (int i = 0; i < SAFE; i++) {
+            place(ARMOR + IN_SAFE + i, POCKET_X + i % across * 18, tops[2] + TITLE + 1 + i / across * 18, 16, bottom);
+        }
+        return heights[0] + heights[1] + heights[2];
+    }
+
+    private void place(int index, int x, int y, int height, int bottom) {
+        Slot slot = slots.get(index);
+        slot.x = x;
+        slot.y = y;
+        if (y < TOP || y + height > bottom) {
+            away.set(index);
+        }
+    }
+
+    private int count(int from, int most) {
+        return (int) IntStream.range(from, from + most).filter(this::exists).count();
+    }
+
+    /** Scrolls the container to the row with this number. */
+    @Override
+    public boolean clickMenuButton(Player player, int id) {
+        int rows = (found.size() + COLUMNS - 1) / COLUMNS;
+        if (id < 0 || id >= Math.max(1, rows)) {
+            return false;
+        }
+        row.set(id);
+        return true;
+    }
+
+    /** A slot of the opened container, which one depends on where it is scrolled to. The container's own slot decides about everything. */
+    public final class Seen extends Slot {
+        Seen(Container container, int slot, int x, int y) {
+            super(container, slot, x, y);
+        }
+
+        /** Its number in the container. */
+        public int number() {
+            return row.get() * COLUMNS + getContainerSlot();
+        }
+
+        private @Nullable Slot from() {
+            return number() < found.size() ? found.get(number()) : null;
+        }
+
+        @Override
+        public boolean isActive() {
+            return getContainerSlot() < shown && number() < size.get();
+        }
+
+        @Override
+        public ItemStack getItem() {
+            Slot from = from();
+            return from == null ? super.getItem() : from.getItem();
+        }
+
+        @Override
+        public void set(ItemStack stack) {
+            Slot from = from();
+            if (from == null) {
+                super.set(stack);
+            } else {
+                from.set(stack);
+            }
+        }
+
+        @Override
+        public void setByPlayer(ItemStack stack, ItemStack previous) {
+            Slot from = from();
+            if (from == null) {
+                super.setByPlayer(stack, previous);
+            } else {
+                from.setByPlayer(stack, previous);
+            }
+        }
+
+        @Override
+        public void setChanged() {
+            Slot from = from();
+            if (from == null) {
+                super.setChanged();
+            } else {
+                from.setChanged();
+            }
+        }
+
+        @Override
+        public ItemStack remove(int amount) {
+            Slot from = from();
+            return from == null ? super.remove(amount) : from.remove(amount);
+        }
+
+        @Override
+        public void onTake(Player player, ItemStack stack) {
+            Slot from = from();
+            if (from == null) {
+                super.onTake(player, stack);
+            } else {
+                from.onTake(player, stack);
+            }
+        }
+
+        @Override
+        public boolean mayPlace(ItemStack stack) {
+            Slot from = from();
+            return isActive() && !hidden(number()) && (from == null || from.mayPlace(stack));
+        }
+
+        @Override
+        public boolean mayPickup(Player player) {
+            Slot from = from();
+            return isActive() && !hidden(number()) && (from == null || from.mayPickup(player));
+        }
+
+        @Override
+        public int getMaxStackSize() {
+            Slot from = from();
+            return from == null ? super.getMaxStackSize() : from.getMaxStackSize();
+        }
+
+        @Override
+        public int getMaxStackSize(ItemStack stack) {
+            Slot from = from();
+            return from == null ? super.getMaxStackSize(stack) : from.getMaxStackSize(stack);
         }
     }
 
@@ -150,12 +524,22 @@ public class GearMenu extends AbstractContainerMenu {
 
         @Override
         public boolean isActive() {
+            return exists(getContainerSlot()) && !away.get(index);
+        }
+
+        /** Whether what is worn has this slot, also when it is scrolled out of sight. */
+        public boolean there() {
             return exists(getContainerSlot());
         }
 
         @Override
         public boolean mayPlace(ItemStack stack) {
             return takes(getContainerSlot(), stack);
+        }
+
+        @Override
+        public boolean isHighlightable() {
+            return getContainerSlot() < HELD || getContainerSlot() >= IN_BAG;
         }
 
         @Override
@@ -173,6 +557,12 @@ public class GearMenu extends AbstractContainerMenu {
             return getContainerSlot() < CARRIED || getContainerSlot() >= IN_BAG ? -1 : getContainerSlot() - CARRIED;
         }
 
+        /** Whose pockets it belongs to: the rig and pouches, the backpack or the secure container, as {@link Carry#SLOTS} counts them. -1 for none. */
+        public int group() {
+            int slot = getContainerSlot();
+            return slot >= IN_SAFE ? Carry.SECURE : slot >= IN_BAG ? Carry.BACK : slot >= PLATES && slot < HELD ? Carry.RIG : -1;
+        }
+
         /** Whether it is one of those in the backpack or the secure container. */
         public boolean inBag() {
             return getContainerSlot() >= IN_BAG;
@@ -181,8 +571,32 @@ public class GearMenu extends AbstractContainerMenu {
 
     public static void open(ServerPlayer player) {
         if (player.isAlive() && !player.isSpectator() && player.containerMenu == player.inventoryMenu) {
-            TYPE.open(player, Component.translatable("container.oa.gear"), true, (id, inventory, who) -> new GearMenu(id, inventory, true));
+            TYPE.open(player, TITLE_TEXT, Optional.empty(), (id, inventory, who) -> new GearMenu(id, inventory, true));
         }
+    }
+
+    /** The menu of the container that is shown beside the gear, on the server; null when there is none. */
+    public @Nullable AbstractContainerMenu beside() {
+        return other == null ? null : other.menu();
+    }
+
+    /** Whether a container with this menu is shown beside the gear for this player. */
+    public static boolean shows(Player player, AbstractContainerMenu menu) {
+        // only the game's own: another mod's menu may rely on rules of its own that its slots do not know
+        return Carry.locked(player) && STORAGE.contains(menu.getClass());
+    }
+
+    /** Opens a container, by the menu it would have had. */
+    public static void open(ServerPlayer player, Component name, AbstractContainerMenu menu) {
+        open(player, name, menu, () -> 0, () -> 0, () -> 0);
+    }
+
+    /**
+     * The same for a container that has to be searched: of its slots the first {@code known} are found, those up to {@code total} hold something hidden, and
+     * {@code percent} says how far the search for the next one is.
+     */
+    public static void open(ServerPlayer player, Component name, AbstractContainerMenu menu, IntSupplier known, IntSupplier total, IntSupplier percent) {
+        TYPE.open(player, TITLE_TEXT, Optional.of(name), (id, inventory, who) -> new GearMenu(id, inventory, name, menu, known, total, percent));
     }
 
     private ItemStack vest() {
@@ -190,14 +604,45 @@ public class GearMenu extends AbstractContainerMenu {
     }
 
     /** The sockets of the vest that can be changed without a workbench. */
+    /**
+     * What a worn thing has, worked out once and kept while it is the same thing with the same parts: every slot asks, every tick. Parts are never changed where they
+     * are, and a reload brings a new table of them, so comparing the two by identity is enough.
+     */
+    private static final class Known<T> {
+        private Item item;
+        private Object parts;
+        private Object table;
+        private T value;
+
+        T of(ItemStack stack, Supplier<T> work) {
+            Object now = stack.get(ModContent.PARTS);
+            if (value == null || item != stack.getItem() || parts != now || table != GunParts.all()) {
+                item = stack.getItem();
+                parts = now;
+                table = GunParts.all();
+                value = work.get();
+            }
+            return value;
+        }
+    }
+
+    private final Known<List<GunBuild.Spot>> plates = new Known<>();
+    /** By the numbers of {@link Pouches.Pouch#on}. */
+    private final List<Known<List<Pouches.Pouch>>> pockets = Stream.generate(() -> new Known<List<Pouches.Pouch>>()).limit(Pouches.CARRIED + Carry.SLOTS.size()).toList();
+
+    private List<Pouches.Pouch> on(int on, ItemStack stack) {
+        return pockets.get(on).of(stack, () -> Pouches.on(on, stack));
+    }
+
     private List<GunBuild.Spot> plates() {
-        return ArmorItem.isWorn(vest()) ? GunBuild.spots(GunItem.tree(vest())).stream().filter(s -> s.socket().fieldStrip()).limit(PLATES).toList() : List.of();
+        ItemStack vest = vest();
+        return plates.of(vest, () -> ArmorItem.isWorn(vest) ? GunBuild.spots(GunItem.tree(vest)).stream().filter(s -> s.socket().fieldStrip()).limit(PLATES).toList() : List.of());
     }
 
     public List<Pouches.Pouch> pouches() {
-        List<Pouches.Pouch> out = new ArrayList<>(Pouches.on(Pouches.CARRIED + Carry.RIG, carried(Carry.RIG)));
+        List<Pouches.Pouch> out = new ArrayList<>(on(Pouches.CARRIED + Carry.RIG, carried(Carry.RIG)));
         for (int i = 0; i < ARMOR; i++) {
-            out.addAll(Pouches.on(i, player.getItemBySlot(ArmorItem.SLOTS.get(i))));
+            out.addAll(on(i, player.getItemBySlot(ArmorItem.SLOTS.get(i))));
         }
         return out.stream().limit(POUCHES).toList();
     }
@@ -217,7 +662,7 @@ public class GearMenu extends AbstractContainerMenu {
         }
         int place = slot < IN_SAFE ? Carry.BACK : Carry.SECURE;
         int index = slot - (slot < IN_SAFE ? IN_BAG : IN_SAFE);
-        for (Pouches.Pouch pouch : Pouches.on(Pouches.CARRIED + place, carried(place))) {
+        for (Pouches.Pouch pouch : on(Pouches.CARRIED + place, carried(place))) {
             if (index < pouch.slots()) {
                 return new Pouches.Slot(pouch, index);
             }
@@ -311,9 +756,36 @@ public class GearMenu extends AbstractContainerMenu {
         if (!slot.hasItem()) {
             return ItemStack.EMPTY;
         }
+        if (player.level().isClientSide() && name != null) {
+            // only the server knows where it goes
+            return ItemStack.EMPTY;
+        }
         ItemStack stack = slot.getItem();
         ItemStack before = stack.copy();
-        if (!(index < OWN ? moveItemStackTo(stack, OWN, slots.size(), false) : moveItemStackTo(stack, 0, OWN, false))) {
+        if (index >= FAR) {
+            if (!slot.mayPickup(player)) {
+                return ItemStack.EMPTY;
+            }
+            // a weapon goes into the hand rather than the bag
+            boolean weapon = GunItem.isGun(stack) || stack.getItem() instanceof MeleeItem;
+            if (weapon) {
+                moveItemStackTo(stack, OWN + 27, FAR, false);
+            }
+            intoGear(stack);
+            moveItemStackTo(stack, OWN + 27, FAR, false);
+        } else {
+            if (other != null && slot.mayPickup(player)) {
+                putAway(stack);
+            }
+            if (stack.getCount() == before.getCount()) {
+                if (index < OWN) {
+                    moveItemStackTo(stack, OWN, FAR, false);
+                } else {
+                    intoGear(stack);
+                }
+            }
+        }
+        if (stack.getCount() == before.getCount()) {
             return ItemStack.EMPTY;
         }
         if (stack.isEmpty()) {
@@ -324,8 +796,34 @@ public class GearMenu extends AbstractContainerMenu {
         return before;
     }
 
+    /** Onto the body before into a pocket: every pocket takes anything, so a hat would end up in the first one. */
+    private void intoGear(ItemStack stack) {
+        moveItemStackTo(stack, 0, ARMOR, false);
+        moveItemStackTo(stack, ARMOR + HELD, ARMOR + IN_BAG, false);
+        moveItemStackTo(stack, 0, OWN, false);
+    }
+
+    /** Into the opened container, also where it is not seen: first onto what is there already, then into empty slots. */
+    private void putAway(ItemStack stack) {
+        for (boolean empty : new boolean[] {false, true}) {
+            for (int i = 0; i < found.size() && !stack.isEmpty(); i++) {
+                if (found.get(i).hasItem() != empty && !hidden(i)) {
+                    found.get(i).safeInsert(stack);
+                }
+            }
+        }
+    }
+
+    @Override
+    public void removed(Player player) {
+        super.removed(player);
+        if (other != null) {
+            other.menu().removed(player);
+        }
+    }
+
     @Override
     public boolean stillValid(Player player) {
-        return player.isAlive();
+        return player.isAlive() && (other == null || other.menu().stillValid(player));
     }
 }

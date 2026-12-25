@@ -495,7 +495,8 @@ final class FireTest {
         check.accept("a magazine goes into a pouch", menu.getCarried().isEmpty() && Pouches.get(player, Pouches.FIRST).is(loaded.getItem()));
         menu.setCarried(item("grenade_frag", 1));
         click(menu, pouch + 1);
-        check.accept("a magazine pouch takes no grenades", !menu.getCarried().isEmpty() && Pouches.get(player, Pouches.FIRST + 1).isEmpty());
+        check.accept("a magazine pouch takes a grenade too", menu.getCarried().isEmpty() && !Pouches.get(player, Pouches.FIRST + 1).isEmpty());
+        click(menu, pouch + 1);
         click(menu, pouch + 3 * Pouches.MOST);
         check.accept("a grenade pouch does", menu.getCarried().isEmpty() && Pouches.find(player, s -> s.is(ModContent.items().get("grenade_frag"))) >= 0);
 
@@ -626,7 +627,8 @@ final class FireTest {
         check.accept("a magazine goes into a rig", menu.getCarried().isEmpty() && bagged(Carry.RIG, ModContent.items().get("iw4_magazine")) == 1);
         menu.setCarried(new ItemStack(Items.APPLE, 5));
         click(menu, pockets + 1);
-        check.accept("a magazine pocket takes no apples", menu.getCarried().getCount() == 5);
+        check.accept("a magazine pocket takes apples", menu.getCarried().isEmpty() && bagged(Carry.RIG, Items.APPLE) == 5);
+        click(menu, pockets + 1);
         click(menu, pockets + 3 * Pouches.MOST);
         check.accept("the last pockets take anything", menu.getCarried().isEmpty() && bagged(Carry.RIG, Items.APPLE) == 5);
         GunItem.setState(gun(), GunItem.state(gun()).withRounds(Collections.nCopies(4, FMJ)));

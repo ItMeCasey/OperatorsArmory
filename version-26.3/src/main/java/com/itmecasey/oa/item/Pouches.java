@@ -29,7 +29,7 @@ public final class Pouches {
     /** The number of the first place of {@link Carry}; the numbers before it are those of {@link ArmorItem#SLOTS}. */
     public static final int CARRIED = ArmorItem.SLOTS.size();
     /** The most slots a part can have for one kind of thing. */
-    private static final int LIMIT = 54;
+    private static final int LIMIT = 108;
 
     /** What goes into a pocket. {@code tag}: what a part that is a pouch is marked with. {@code stat}: how many pockets of the kind a rig or bag has. */
     public enum Kind {
@@ -112,7 +112,8 @@ public final class Pouches {
 
     /** Whether the item goes into this pouch. */
     public static boolean takes(Pouch pouch, ItemStack stack) {
-        return pouch.kinds().stream().anyMatch(kind -> kind.takes(stack)) && (pouch.on() != CARRIED + Carry.SECURE || secure(stack));
+        // every pocket takes anything; its kinds only say how many there are of it
+        return Kind.ANYTHING.takes(stack) && (pouch.on() != CARRIED + Carry.SECURE || secure(stack));
     }
 
     private static boolean secure(ItemStack stack) {

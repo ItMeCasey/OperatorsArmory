@@ -171,7 +171,8 @@ public final class Tour {
 
     private static void scale(int scale) {
         Minecraft minecraft = Minecraft.getInstance();
-        minecraft.options.guiScale().set(scale);
+        // Casey: every client test is 1920x1080 at GUI scale 2, whatever a plan asks for
+        minecraft.options.guiScale().set(2);
         minecraft.resizeGui();
     }
 
@@ -216,6 +217,9 @@ public final class Tour {
         }
         if (only.equals("carry")) {
             carryPlan();
+        }
+        if (only.equals("gear")) {
+            gearPlan();
         }
         if (only.equals("theme")) {
             themePlan();
@@ -887,6 +891,8 @@ public final class Tour {
         then(5, () -> onServer(player -> {
             outfit(player, "", "field_cap", "combat_shirt", "combat_trousers", "combat_boots", "assault_rig", "assault_pack", "secure_container");
             player.getInventory().clearContent();
+            player.getInventory().setItem(9, loaded("zk47"));
+            player.getInventory().setItem(10, loaded("m9c"));
             for (ItemStack stack : List.of(com.itmecasey.oa.item.Rounds.full("oa:iw4_magazine", "oa:round_556_fmj"), com.itmecasey.oa.item.Rounds.full("oa:iw4_magazine", "oa:round_556_ap"), cloth("grenade_frag", ""), cloth("grenade_smoke_white", ""),
                     new ItemStack(net.minecraft.world.item.Items.BREAD, 12), cloth("box_556_fmj", ""), new ItemStack(net.minecraft.world.item.Items.DIAMOND, 5), cloth("night_vision", ""), new ItemStack(net.minecraft.world.item.Items.GOLDEN_APPLE, 3))) {
                 player.getInventory().add(stack);
@@ -895,6 +901,10 @@ public final class Tour {
                 int at = i;
                 var from = player.containerMenu.slots.stream().filter(s -> s.container == player.getInventory() && s.getContainerSlot() == at).findFirst().orElseThrow();
                 player.containerMenu.quickMoveStack(player, from.index);
+            }
+            for (int i = 0; i < 2; i++) {
+                player.getInventory().setItem(i, player.getInventory().getItem(9 + i));
+                player.getInventory().setItem(9 + i, ItemStack.EMPTY);
             }
         }));
         shot(30, "carry_gear_rig");
@@ -909,12 +919,78 @@ public final class Tour {
                 com.itmecasey.oa.OaConfig.lockInventory = () -> true;
             });
         });
-        shot(20, "carry_gear_locked");
+        shot(20, "carry_gear_left");
         then(5, () -> {
-            Minecraft.getInstance().player.closeContainer();
-            Minecraft.getInstance().setScreenAndShow(new InventoryScreen(Minecraft.getInstance().player));
+            onServer(player -> player.getInventory().setItem(12, ItemStack.EMPTY));
         });
-        shot(20, "carry_inventory_locked");
+        shot(20, "carry_gear_locked");
+        then(5, () -> Minecraft.getInstance().player.closeContainer());
+        // the inventory key, as the game handles it
+        then(10, () -> Minecraft.getInstance().gui.setScreen(new InventoryScreen(Minecraft.getInstance().player)));
+        then(20, () -> gearOpen(null));
+        then(5, () -> Minecraft.getInstance().player.closeContainer());
+        // the way a body opens in Operator's Theater
+        then(5, () -> onServer(player -> {
+            net.minecraft.world.SimpleContainer box = new net.minecraft.world.SimpleContainer(54);
+            List<String> loot = List.of("iw4_magazine", "box_556_ap", "grenade_frag", "holo_sight", "plate_steel", "field_cap", "scope", "assault_rig", "night_vision", "suppressor");
+            for (int i = 0; i < 54; i += 3) {
+                box.setItem(i, cloth(loot.get(i / 3 % loot.size()), ""));
+            }
+            player.openMenu(new net.minecraft.world.SimpleMenuProvider((id, inventory, who) -> net.minecraft.world.inventory.ChestMenu.sixRows(id, inventory, box), net.minecraft.network.chat.Component.literal("Viktor")));
+        }));
+        then(20, () -> gearOpen("Viktor"));
+        shot(10, "carry_gear_chest");
+        then(5, () -> onServer(player -> {
+            net.minecraft.world.SimpleContainer box = new net.minecraft.world.SimpleContainer(9);
+            box.setItem(0, cloth("round_556_fmj", ""));
+            box.setItem(1, cloth("knife_combat", ""));
+            GearMenu.open(player, net.minecraft.network.chat.Component.literal("Toolbox"), new net.minecraft.world.inventory.ChestMenu(net.minecraft.world.inventory.MenuType.GENERIC_9x1, 1, player.getInventory(), box, 1), () -> 2, () -> 5, () -> 60);
+        }));
+        then(20, () -> gearOpen("Toolbox"));
+        shot(10, "carry_gear_search");
+        then(5, () -> Minecraft.getInstance().gui.screen().children().stream().filter(com.itmecasey.barelycore.api.client.widget.PopupWindow.class::isInstance)
+                .forEach(w -> ((com.itmecasey.barelycore.api.client.widget.PopupWindow) w).open()));
+        shot(20, "carry_gear_stats");
+        then(5, () -> Minecraft.getInstance().player.closeContainer());
+        // more than fits, turned down with the wheel
+        then(5, () -> onServer(player -> {
+            net.minecraft.world.SimpleContainer box = new net.minecraft.world.SimpleContainer(216);
+            for (int i = 0; i < 216; i++) {
+                box.setItem(i, new ItemStack(net.minecraft.world.item.Items.ARROW, i % 64 + 1));
+            }
+            GearMenu.open(player, net.minecraft.network.chat.Component.literal("Storage"), new net.minecraft.world.inventory.AbstractContainerMenu(null, 1) {
+                {
+                    for (int i = 0; i < 216; i++) {
+                        addSlot(new net.minecraft.world.inventory.Slot(box, i, 0, 0));
+                    }
+                }
+
+                @Override
+                public ItemStack quickMoveStack(net.minecraft.world.entity.player.Player who, int index) {
+                    return ItemStack.EMPTY;
+                }
+
+                @Override
+                public boolean stillValid(net.minecraft.world.entity.player.Player who) {
+                    return true;
+                }
+            });
+        }));
+        then(20, () -> gearOpen("Storage"));
+        shot(10, "carry_gear_large");
+        then(5, () -> {
+            var screen = Minecraft.getInstance().gui.screen();
+            screen.mouseScrolled((screen.width - 464) / 2 + GearMenu.INVENTORY_X + 20, 100, 0, -50);
+        });
+        then(20, () -> {
+            var menu = (GearMenu) Minecraft.getInstance().player.containerMenu;
+            if (menu.row() != 17) {
+                throw new IllegalStateException("scrolled to row " + menu.row());
+            }
+            System.out.println("OA-TOUR gear scrolled to row " + menu.row());
+        });
+        shot(5, "carry_gear_scrolled");
+        then(5, () -> Minecraft.getInstance().player.closeContainer());
         String[] base = {"combat_shirt", "combat_trousers", "combat_boots"};
         then(5, () -> {
             Minecraft.getInstance().setScreenAndShow(null);
@@ -958,6 +1034,62 @@ public final class Tour {
         shot(30, "carry_bench_screen");
     }
 
+    /** The gear screen has to be open, beside a container with this name or alone. */
+    private static void gearOpen(String key) {
+        if (!(Minecraft.getInstance().player.containerMenu instanceof GearMenu menu) || !(Minecraft.getInstance().gui.screen() instanceof com.itmecasey.oa.client.GearScreen)) {
+            throw new IllegalStateException("the gear screen did not open, but " + Minecraft.getInstance().gui.screen());
+        }
+        String name = menu.name() == null ? null : menu.name().getString();
+        if (!java.util.Objects.equals(name, key)) {
+            throw new IllegalStateException("beside the gear is " + name);
+        }
+        System.out.println("OA-TOUR gear beside " + name);
+    }
+
+    /** A click inside the gear screen, given to the screen itself. */
+    private static void gearCorner(int x, int y) {
+        var screen = (com.itmecasey.oa.client.GearScreen) Minecraft.getInstance().gui.screen();
+        var event = new net.minecraft.client.input.MouseButtonEvent(screen.panelLeft() + x, screen.panelTop() + y, new net.minecraft.client.input.MouseButtonInfo(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT, 0));
+        screen.mouseClicked(event, false);
+        screen.mouseReleased(event);
+    }
+
+    private static void gearTaken(String item) {
+        ItemStack carried = Minecraft.getInstance().player.containerMenu.getCarried();
+        String now = carried.isEmpty() ? "" : com.itmecasey.oa.item.Rounds.id(carried);
+        System.out.println("OA-TOUR carried " + now);
+        if (!now.equals(item.isEmpty() ? "" : "oa:" + item)) {
+            throw new IllegalStateException("a click on a large place gave " + now + " and not " + item);
+        }
+    }
+
+    /** Only the worn gear screen, for a quick look: with a little gear, and beside a container without an inventory. */
+    private static void gearPlan() {
+        then(20, () -> onServer(player -> {
+            outfit(player, "", "field_cap", "combat_shirt", "combat_trousers", "combat_boots", "light_rig", "sling_bag");
+            player.getInventory().clearContent();
+            player.getInventory().add(loaded("iw4_long"));
+            player.getInventory().add(loaded("m9c"));
+            com.itmecasey.oa.OaConfig.lockInventory = () -> true;
+            GearMenu.open(player);
+        }));
+        then(1, () -> scale(2));
+        then(25, () -> Minecraft.getInstance().gui.toastManager().clear()); // recipe popups
+        shot(5, "gear_small");
+        then(5, () -> Minecraft.getInstance().player.closeContainer());
+        then(5, () -> onServer(player -> {
+            outfit(player, "", "field_cap", "combat_shirt", "combat_trousers", "combat_boots", "assault_rig", "assault_pack", "secure_container");
+            net.minecraft.world.SimpleContainer box = new net.minecraft.world.SimpleContainer(27);
+            List<String> loot = List.of("iw4_magazine", "box_556_ap", "grenade_frag", "holo_sight", "plate_steel", "scope");
+            for (int i = 0; i < loot.size(); i++) {
+                box.setItem(i * 4, cloth(loot.get(i), ""));
+            }
+            GearMenu.open(player, net.minecraft.network.chat.Component.literal("Crate"), net.minecraft.world.inventory.ChestMenu.threeRows(1, player.getInventory(), box));
+        }));
+        then(25, () -> Minecraft.getInstance().gui.toastManager().clear());
+        shot(5, "gear_loot");
+    }
+
     /** This mod's screens in the Departures theme that it brings along. */
     private static void themePlan() {
         BlockPos pos = new BlockPos(20, g, 5);
@@ -970,6 +1102,8 @@ public final class Tour {
             onServer(player -> {
                 outfit(player, "", "field_cap", "combat_shirt", "combat_trousers", "combat_boots", "assault_rig", "assault_pack", "secure_container");
                 player.getInventory().clearContent();
+                player.getInventory().add(loaded("iw4_long"));
+                player.getInventory().add(loaded("m9c"));
                 for (String id : List.of("iw4_magazine", "holo_sight", "scope", "grenade_frag", "box_556_fmj")) {
                     player.getInventory().add(cloth(id, ""));
                 }
@@ -977,6 +1111,15 @@ public final class Tour {
             });
         });
         shot(30, "theme_gear");
+        // the corner of a large place, far from the slot in its middle
+        then(5, () -> gearCorner(GearMenu.POCKET_X - 7, ((GearMenu) Minecraft.getInstance().player.containerMenu).top(1) + GearMenu.TITLE + 3));
+        then(10, () -> gearTaken("assault_pack"));
+        then(5, () -> gearCorner(GearMenu.POCKET_X - 7, ((GearMenu) Minecraft.getInstance().player.containerMenu).top(1) + GearMenu.TITLE + 3));
+        then(10, () -> gearTaken(""));
+        then(5, () -> gearCorner(GearMenu.LEFT + 3, GearMenu.WEAPON_Y + 3));
+        then(10, () -> gearTaken("iw4_lower"));
+        then(5, () -> gearCorner(GearMenu.LEFT + 3, GearMenu.WEAPON_Y + 3));
+        then(10, () -> gearTaken(""));
         then(5, () -> {
             onServer(player -> {
                 var state = ModContent.BENCH.defaultBlockState();

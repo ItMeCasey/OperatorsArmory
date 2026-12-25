@@ -51,6 +51,7 @@ import java.util.function.Consumer;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.ComponentSerialization;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
@@ -114,7 +115,7 @@ public final class OperatorsArmory {
         BarelyCorePayloads.playToServer(CraftPayload.TYPE, CraftPayload.CODEC, GunsmithMenu::make);
         BarelyCorePayloads.playToServer(RefitPayload.TYPE, RefitPayload.CODEC, GunsmithMenu::refit);
         BarelyCorePayloads.playToServer(InputPayload.TYPE, InputPayload.CODEC, Shooters::input);
-        GearMenu.TYPE = BarelyCoreMenu.register(ModInfo.ID, "gear", ByteBufCodecs.BOOL.cast(), GearMenu::new);
+        GearMenu.TYPE = BarelyCoreMenu.register(ModInfo.ID, "gear", ComponentSerialization.TRUSTED_OPTIONAL_STREAM_CODEC, GearMenu::new);
         BarelyCorePayloads.playToServer(GearPayload.TYPE, GearPayload.CODEC, Gear::input);
         BarelyCorePayloads.playToServer(PinPayload.TYPE, PinPayload.CODEC, Throwers::input);
         BarelyCorePayloads.playToServer(SwingPayload.TYPE, SwingPayload.CODEC, Strikers::input);

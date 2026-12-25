@@ -85,4 +85,14 @@ public final class OaClient {
         // core-bypass: the key that BarelyCoreClient.keyMapping takes
         BarelyCoreClient.keyMapping(new KeyMapping("key.oa." + name, code, KEYS), press);
     }
+
+    /** Opens Worn Gear in place of the inventory, where players have none. */
+    public static boolean gearForInventory() {
+        var player = net.minecraft.client.Minecraft.getInstance().player;
+        if (player == null || !com.itmecasey.oa.item.Carry.locked(player)) {
+            return false;
+        }
+        BarelyCorePayloads.sendToServer(new GearPayload(GearPayload.OPEN));
+        return true;
+    }
 }
