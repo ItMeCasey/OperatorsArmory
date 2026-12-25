@@ -1,0 +1,21 @@
+{
+  "type": "oa:gunsmithing",
+  "ingredients": [
+    {
+      "item": "minecraft:copper_ingot",
+      "count": 2
+    },
+    {
+      "item": "minecraft:gunpowder",
+      "count": 1
+    },
+    {
+      "item": "minecraft:iron_nugget",
+      "count": 6
+    }
+  ],
+  "result": {
+    "id": "oa:round_58x21_subsonic",
+    "count": 16
+  }
+}

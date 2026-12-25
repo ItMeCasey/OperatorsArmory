@@ -46,6 +46,7 @@ Spend: PixelLab subscription (item pictures), ElevenLabs credits (sound takes)
 - [x] Empty cases fly out, land and lie on the ground, seen in the client (w:2)
 - [x] Case landing sounds picked by Casey (w:1)
 - [~] New platforms and attachments seen working in the client: all six platforms, not yet burst fire, the flip magnifier or the bipod (w:3)
+- [~] Asian platforms: LM-95 bullpup, DH-2 rifle, LM-92 pistol, with 5.8x42 and 5.8x21 rounds; self test and one client look done, sounds picked (w:3)
 
 ## Grenades
 - [x] Four frags, a flashbang and smokes in seven colors: models, icons, numbers, recipes and chest loot (w:3)

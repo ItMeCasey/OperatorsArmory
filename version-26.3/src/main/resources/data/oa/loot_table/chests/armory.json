@@ -10,6 +10,146 @@
       "entries": [
         {
           "type": "minecraft:item",
+          "name": "oa:round_58_fmj",
+          "weight": 20,
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 10,
+              "max": 40
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "oa:box_58_fmj",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "oa:round_58_ap",
+          "weight": 5,
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 8,
+              "max": 24
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "oa:round_58_jhp",
+          "weight": 5,
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 8,
+              "max": 24
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "oa:round_58_subsonic",
+          "weight": 5,
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 8,
+              "max": 24
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "oa:round_58_tracer",
+          "weight": 5,
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 8,
+              "max": 24
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "oa:round_58x21_fmj",
+          "weight": 20,
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 10,
+              "max": 40
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "oa:box_58x21_fmj",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "oa:round_58x21_jhp",
+          "weight": 5,
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 8,
+              "max": 24
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "oa:round_58x21_ap",
+          "weight": 5,
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 8,
+              "max": 24
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "oa:round_58x21_subsonic",
+          "weight": 5,
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 8,
+              "max": 24
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "oa:round_58x21_tracer",
+          "weight": 5,
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 8,
+              "max": 24
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
           "name": "oa:round_556_fmj",
           "weight": 20,
           "modifier": {
@@ -740,6 +880,32 @@
         },
         {
           "type": "minecraft:item",
+          "name": "oa:lm95_magazine",
+          "weight": 6,
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 1,
+              "max": 2
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "oa:lm92_magazine",
+          "weight": 6,
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 1,
+              "max": 2
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
           "name": "oa:ap30_magazine_short",
           "weight": 4
         },
@@ -1375,6 +1541,106 @@
         {
           "type": "minecraft:item",
           "name": "oa:iw4_handguard_long",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "oa:lm95_receiver",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "oa:lm95_barrel_short",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "oa:lm95_barrel_standard",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "oa:lm95_barrel_long",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "oa:lm95_handguard_poly",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "oa:lm95_handguard_rail",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "oa:lm95_carry_handle",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "oa:lm95_rail_handle",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "oa:dh2_receiver",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "oa:dh2_rear_sight",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "oa:dh2_top_rail",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "oa:dh2_barrel_short",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "oa:dh2_barrel_standard",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "oa:dh2_handguard_poly",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "oa:dh2_handguard_rail",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "oa:dh2_stock_folding",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "oa:dh2_stock_adapter",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "oa:lm92_frame",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "oa:lm92_slide",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "oa:lm92_barrel",
           "weight": 4
         },
         {
@@ -2834,6 +3100,281 @@
                 },
                 "optic": {
                   "part": "oa:micro_dot"
+                }
+              },
+              "oa:state": {
+                "wear": 0.2
+              }
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "oa:lm95_receiver",
+          "weight": 3,
+          "modifier": {
+            "type": "minecraft:set_components",
+            "components": {
+              "oa:parts": {
+                "barrel": {
+                  "part": "oa:lm95_barrel_standard",
+                  "parts": {
+                    "muzzle": {
+                      "part": "oa:flash_hider"
+                    }
+                  }
+                },
+                "handguard": {
+                  "part": "oa:lm95_handguard_poly"
+                },
+                "handle": {
+                  "part": "oa:lm95_carry_handle"
+                },
+                "mag": {
+                  "part": "oa:lm95_magazine"
+                }
+              },
+              "oa:state": {
+                "wear": 0.35
+              }
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "oa:lm95_receiver",
+          "weight": 1,
+          "modifier": {
+            "type": "minecraft:set_components",
+            "components": {
+              "oa:parts": {
+                "barrel": {
+                  "part": "oa:lm95_barrel_short",
+                  "parts": {
+                    "muzzle": {
+                      "part": "oa:suppressor_compact"
+                    }
+                  }
+                },
+                "handguard": {
+                  "part": "oa:lm95_handguard_rail",
+                  "parts": {
+                    "bottom@3": {
+                      "part": "oa:angled_grip"
+                    }
+                  }
+                },
+                "handle": {
+                  "part": "oa:lm95_rail_handle",
+                  "parts": {
+                    "top@9": {
+                      "part": "oa:holo_sight"
+                    }
+                  }
+                },
+                "mag": {
+                  "part": "oa:lm95_magazine"
+                }
+              },
+              "oa:state": {
+                "wear": 0.2
+              }
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "oa:lm95_receiver",
+          "weight": 1,
+          "modifier": {
+            "type": "minecraft:set_components",
+            "components": {
+              "oa:parts": {
+                "barrel": {
+                  "part": "oa:lm95_barrel_long",
+                  "parts": {
+                    "muzzle": {
+                      "part": "oa:flash_hider"
+                    }
+                  }
+                },
+                "handguard": {
+                  "part": "oa:lm95_handguard_rail",
+                  "parts": {
+                    "bottom@3": {
+                      "part": "oa:bipod"
+                    }
+                  }
+                },
+                "handle": {
+                  "part": "oa:lm95_rail_handle",
+                  "parts": {
+                    "top@9": {
+                      "part": "oa:prism_scope"
+                    }
+                  }
+                },
+                "mag": {
+                  "part": "oa:lm95_drum"
+                }
+              },
+              "oa:state": {
+                "wear": 0.2
+              }
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "oa:dh2_receiver",
+          "weight": 3,
+          "modifier": {
+            "type": "minecraft:set_components",
+            "components": {
+              "oa:parts": {
+                "top": {
+                  "part": "oa:dh2_rear_sight"
+                },
+                "barrel": {
+                  "part": "oa:dh2_barrel_standard",
+                  "parts": {
+                    "muzzle": {
+                      "part": "oa:flash_hider"
+                    }
+                  }
+                },
+                "handguard": {
+                  "part": "oa:dh2_handguard_poly"
+                },
+                "mag": {
+                  "part": "oa:iw4_magazine"
+                },
+                "grip": {
+                  "part": "oa:iw4_grip"
+                },
+                "stock": {
+                  "part": "oa:dh2_stock_folding"
+                }
+              },
+              "oa:state": {
+                "wear": 0.35
+              }
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "oa:dh2_receiver",
+          "weight": 1,
+          "modifier": {
+            "type": "minecraft:set_components",
+            "components": {
+              "oa:parts": {
+                "top": {
+                  "part": "oa:dh2_top_rail",
+                  "parts": {
+                    "top@7": {
+                      "part": "oa:holo_sight"
+                    }
+                  }
+                },
+                "barrel": {
+                  "part": "oa:dh2_barrel_short",
+                  "parts": {
+                    "muzzle": {
+                      "part": "oa:flash_hider"
+                    }
+                  }
+                },
+                "handguard": {
+                  "part": "oa:dh2_handguard_rail",
+                  "parts": {
+                    "bottom@4": {
+                      "part": "oa:foregrip"
+                    }
+                  }
+                },
+                "mag": {
+                  "part": "oa:iw4_magazine"
+                },
+                "grip": {
+                  "part": "oa:iw4_grip"
+                },
+                "stock": {
+                  "part": "oa:dh2_stock_adapter",
+                  "parts": {
+                    "tube": {
+                      "part": "oa:iw4_tube",
+                      "parts": {
+                        "stock": {
+                          "part": "oa:iw4_stock_adjustable"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "oa:state": {
+                "wear": 0.2
+              }
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "oa:lm92_frame",
+          "weight": 3,
+          "modifier": {
+            "type": "minecraft:set_components",
+            "components": {
+              "oa:parts": {
+                "slide": {
+                  "part": "oa:lm92_slide",
+                  "parts": {
+                    "barrel": {
+                      "part": "oa:lm92_barrel"
+                    }
+                  }
+                },
+                "mag": {
+                  "part": "oa:lm92_magazine"
+                }
+              },
+              "oa:state": {
+                "wear": 0.35
+              }
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "oa:lm92_frame",
+          "weight": 1,
+          "modifier": {
+            "type": "minecraft:set_components",
+            "components": {
+              "oa:parts": {
+                "slide": {
+                  "part": "oa:lm92_slide",
+                  "parts": {
+                    "barrel": {
+                      "part": "oa:lm92_barrel",
+                      "parts": {
+                        "muzzle": {
+                          "part": "oa:suppressor_compact"
+                        }
+                      }
+                    },
+                    "optic": {
+                      "part": "oa:micro_dot"
+                    }
+                  }
+                },
+                "mag": {
+                  "part": "oa:lm92_magazine"
+                },
+                "under@1": {
+                  "part": "oa:pistol_light"
                 }
               },
               "oa:state": {

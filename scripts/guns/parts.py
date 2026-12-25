@@ -678,6 +678,113 @@ part("iw4_stock_precision", "Apex Precision Stock", "iw4_stock", [
     b(.34, -4.7, -4.1, 6.6, 7.6, "gun2")])
 
 
+# ================================================================= Longmen LM-95, a bullpup: the magazine and the action sit behind the grip
+# The seam at z = 0 is the front of the body; the butt ends 22 units behind it.
+part("lm95_receiver", "Longmen LM-95 Body", "root", [
+    b(.8, -1.6, 1.25, -.2, 20.0, "poly"), b(.86, -1.75, 1.4, -.4, .7, "gun2"), b(.6, 1.2, 1.75, .4, 19.0, "gun"), b(.5, 1.7, 1.95, .9, 3.4, "gun2"), b(.5, 1.7, 1.95, 13.4, 16.0, "gun2"),
+    b(.84, -1.85, -1.4, -.2, 9.0, "poly2"),
+    b(.86, -4.6, 1.4, 19.4, 21.4, "poly"), b(.9, -4.8, 1.5, 21.3, 22.1, "black"), *[b(.93, y, y + .22, 21.4, 22.16, "poly2") for y in (-4.1, -3.1, -2.1, -1.1, -.1, .9)],
+    b(.7, 1.2, 1.9, 14.0, 19.6, "poly2"), b(.74, -3.4, -1.5, 14.6, 19.6, "poly"), b(.6, -4.5, -3.2, 13.0, 19.8, "poly2"), *s(.74, .07, -2.9, -2.0, 15.4, 18.6, "black"),
+    b(.78, -3.1, -1.5, 8.4, 13.2, "poly"), b(.84, -3.15, -2.65, 8.3, 13.3, "poly2"), b(.3, -2.9, -2.0, 13.2, 14.0, "steel"),
+    b(.6, -6.2, -1.4, 3.4, 5.6, "poly", (20, -1.6, 4.5)), *[b(.66, y, y + .18, 3.6, 5.4, "poly2", (20, -1.6, 4.5)) for y in (-5.4, -4.7, -4.0, -3.3, -2.6)], b(.64, -6.55, -6.0, 3.3, 5.8, "black", (20, -1.6, 4.5)),
+    b(.58, -6.75, -5.85, -.4, 4.6, "poly"), b(.58, -6.6, -1.5, -1.0, .1, "poly", (10, -1.5, -.2)), b(.13, -3.3, -1.7, 1.5, 1.85, "steel"), b(.13, -3.8, -3.2, 1.25, 1.6, "steel"),
+    *s(.8, .08, -.2, .85, 9.6, 13.4, "black", "r"), *s(.8, .1, .1, .6, 10.0, 13.0, "steel", "r"), *s(.8, .2, .9, 1.15, 9.5, 13.6, "gun2", "r"),
+    *s(.8, .2, -1.15, -.65, 15.2, 16.2, "gun2", "l"), *s(.8, .3, -1.05, -.75, 15.6, 17.0, "steel", "l"),
+    *[r for z in (1.4, 7.6, 18.2) for r in s(.8, .08, -.4, -.05, z, z + .35, "steel")]],
+    dict(barrel=((0, 0, 0), "lm95_barrel"), handguard=((0, 0, 0), "lm95_handguard"), handle=((0, 1.9, 2.0), "lm95_handle"), mag=((0, -3.05, 10.8), "lm95_mag")), gun="lm95", gun_title="Longmen LM-95")
+
+
+def lm95_barrel(name, title, n):
+    g = min(n - 3, 9.6)
+    part(name, title, "lm95_barrel", [*tube(.6, -1.4, 0, "steel"), *tube(.46, -n + .9, -1.2, "gun"), *tube(.34, -n, -n + 1.0, "steel"), *tube(.4, -n + .25, -n + .4, "gun2"),
+                                      b(.4, -.45, 1.0, -g - .9, -g + .3, "gun2"), *tube(.3, -g, -.5, "gun2", .75), b(.2, -.7, -.4, -g - .7, -g - .1, "steel")], dict(muzzle=((0, 0, -n + .9), "muzzle")), length=n)
+
+
+lm95_barrel("lm95_barrel_short", "Longmen LM-95 Carbine Barrel", 11.5)
+lm95_barrel("lm95_barrel_standard", "Longmen LM-95 Barrel", 15.0)
+lm95_barrel("lm95_barrel_long", "Longmen LM-95 Heavy Barrel", 21.0)
+part("lm95_handguard_poly", "Longmen LM-95 Handguard", "lm95_handguard", [
+    b(.84, -1.5, 1.15, -8.4, 0, "poly"), b(.6, -1.75, -1.4, -8.0, -.2, "poly"), b(.6, 1.1, 1.5, -8.2, -.1, "poly2"), b(.9, -1.6, 1.25, -8.6, -7.9, "poly2"), b(.5, -.5, .5, -8.66, -8.5, "black"),
+    *[r for z in (-7.0, -5.6, -4.2, -2.8, -1.4) for r in s(.84, .1, -1.2, .8, z, z + .6, "poly2")]], length=8.6, encloses=("lm95_barrel",), hollow=True)
+part("lm95_handguard_rail", "Volga LM-95 Rail Handguard", "lm95_handguard", [
+    b(.84, -1.5, 1.15, -8.4, 0, "gun"), b(.6, 1.1, 1.5, -8.2, -.1, "gun2"), b(.9, -1.6, 1.25, -8.6, -7.9, "gun2"), b(.5, -.5, .5, -8.66, -8.5, "black"),
+    *[r for z in (-6.6, -4.4, -2.2) for r in s(.84, .06, -.5, .5, z, z + 1.2, "black")], *rail(-8.4, -.3, -2.15, down=True),
+    *[q for z in (-7.8, -6.7, -5.6, -4.5, -3.4, -2.3, -1.2) for q in s(.84, .24, -.6, .6, z, z + .6, "gun2")]],
+    rails=dict(bottom=mounts("down", -2.0, -8.4, -.3, "rail_under"), left=mounts("left", 0, -8.0, -.4, "rail_side", -1.05), right=mounts("right", 0, -8.0, -.4, "rail_side", 1.05)), length=8.6, encloses=("lm95_barrel",), hollow=True)
+_HANDLE = [b(.46, 0, 2.7, -1.0, .8, "gun"), b(.46, 0, 2.6, 12.6, 14.8, "gun"), b(.5, -.05, .5, -1.6, 1.4, "gun2"), b(.5, -.05, .5, 12.0, 15.6, "gun2"), b(.36, 2.0, 2.7, .6, 12.8, "gun"), b(.4, 2.55, 2.85, .2, 13.2, "gun2"),
+           b(.2, .5, .95, 3.6, 5.4, "steel"), b(.2, .9, 2.0, 4.0, 4.5, "steel"), *s(.46, .1, .6, 1.8, -.7, .4, "gun2"), *s(.46, .1, .6, 1.8, 13.0, 14.4, "gun2")]
+part("lm95_carry_handle", "Longmen LM-95 Carry Handle", "lm95_handle", _HANDLE + [
+    b(.34, 2.7, 3.0, -.8, .6, "gun2"), b(.09, 2.9, 4.15, -.6, .3, "gun2", x=.34), b(.09, 2.9, 4.15, -.6, .3, "gun2", x=-.34), b(.05, 2.95, 3.6, -.25, -.05, "steel"),
+    b(.34, 2.6, 3.05, 13.4, 14.6, "gun2"), b(.1, 3.0, 4.05, 13.8, 14.3, "gun2", x=.26), b(.1, 3.0, 4.05, 13.8, 14.3, "gun2", x=-.26), b(.34, 3.95, 4.2, 13.8, 14.3, "gun2")])
+part("lm95_rail_handle", "Volga LM-95 Rail Handle", "lm95_handle", _HANDLE + [*rail(-1.0, 14.6, 3.35), b(.09, 3.35, 4.3, -.9, -.6, "gun2", x=.34), b(.09, 3.35, 4.3, -.9, -.6, "gun2", x=-.34)],
+    rails=dict(top=mounts("up", 3.2, -.6, 14.6, "rail_top")))
+
+
+def lm95_curve(n30=True):
+    return [b(.56, -2.2, 1.4, -1.55, 1.55, "poly"), b(.54, -5.0, -2.0, -1.55, 1.55, "poly", (-10, -2.1, 1.55)), b(.53, -8.0, -4.7, -2.0, 1.1, "poly", (-19, -4.8, 1.1)),
+            *s(.55, .08, -4.8, -.6, -.9, -.5, "poly2", tilt=(-7, -2.1, 1.55)), *[b(.6, y, y + .24, -1.48, 1.48, "poly2", (-10, -2.1, 1.55)) for y in (-3.0, -3.9)],
+            *[b(.59, y, y + .24, -1.92, 1.02, "poly2", (-19, -4.8, 1.1)) for y in (-5.6, -6.5, -7.3)], b(.66, -8.6, -7.9, -2.25, 1.3, "poly2", (-19, -4.8, 1.1)), b(.3, 1.3, 1.65, -1.35, 1.1, "brass"), b(.2, 1.35, 1.7, -1.55, -1.15, "copper")]
+
+
+part("lm95_magazine", "Longmen LM-95 30-Round Magazine", "lm95_mag", lm95_curve())
+
+# ================================================================= Daehan DH-2
+part("dh2_receiver", "Daehan DH-2 Receiver", "root", [
+    b(.78, 0, 2.3, -6.0, 6.8, "gun"), b(.6, 2.2, 2.45, -5.8, 6.6, "gun2"), b(.74, -1.4, .05, -5.5, 6.6, "gun2"), b(.84, -4.0, -1.2, -5.2, -1.2, "gun"), b(.9, -4.2, -3.8, -5.35, -1.05, "gun2"), b(.8, -3.4, -1.2, -5.45, -5.1, "gun2"),
+    b(.24, -4.0, -3.75, -1.3, 2.5, "gun2"), b(.24, -3.9, -2.6, 2.2, 2.5, "gun2"), b(.13, -2.7, -1.4, .75, 1.1, "steel"), b(.13, -3.3, -2.6, .6, .92, "steel"),
+    b(.7, -3.7, -1.3, 2.4, 4.7, "gun"), b(.62, -2.4, -1.3, 4.6, 6.2, "gun"), b(.82, -1.5, 2.4, 6.5, 7.2, "gun2"), *tube(1.0, -6.1, -5.3, "gun2", 1.2),
+    *s(.78, .06, .7, 1.75, -3.9, .2, "black", "r"), *s(.78, .1, .95, 1.5, -3.6, -.9, "steel", "r"), *s(.78, .12, 1.75, 1.95, -4.0, .3, "gun2", "r"), b(.45, .7, 1.2, .9, 1.7, "steel", x=1.05),
+    *s(.78, .1, .5, 1.6, .5, .9, "gun2", "r"), *s(.74, .2, -.9, -.45, 3.0, 4.3, "gun2", "l"), *s(.84, .06, -3.0, -1.7, -4.6, -1.8, "gun2"),
+    *[r for y, z in ((-.9, -5.0), (-.9, 5.6), (.3, -5.2), (.3, 5.8)) for r in s(.78, .08, y, y + .3, z, z + .3, "steel")]],
+    dict(top=((0, 2.35, 2.4), "dh2_top"), barrel=((0, 1.2, -6), "dh2_barrel"), handguard=((0, 1.2, -6), "dh2_handguard"), mag=((0, -4.1, -3.2), "iw4_mag"), grip=((0, -3.6, 3.6), "iw4_grip"), stock=((0, .3, 7.2), "dh2_stock")),
+    gun="dh2", gun_title="Daehan DH-2")
+part("dh2_rear_sight", "Daehan DH-2 Sight Block", "dh2_top", [
+    b(.56, 0, .55, -2.4, 3.0, "gun"), b(.5, .5, .85, -.6, 2.6, "gun2"), b(.1, .6, 2.05, .5, 2.0, "gun", x=.46), b(.1, .6, 2.05, .5, 2.0, "gun", x=-.46), b(.36, .7, 1.05, 1.1, 1.5, "gun2"), b(.07, .95, 1.9, 1.2, 1.4, "gun2", x=.2), b(.07, .95, 1.9, 1.2, 1.4, "gun2", x=-.2),
+    b(.26, 1.8, 1.98, 1.2, 1.4, "gun2"), *s(.56, .22, .7, 1.3, .8, 1.5, "steel", "r")])
+part("dh2_top_rail", "Daehan DH-2 Top Rail", "dh2_top", [*rail(-7.6, 3.6, .8), b(.56, 0, .3, -7.6, 3.6, "gun")], rails=dict(top=mounts("up", .65, -7.6, 3.6, "rail_top")))
+
+
+def dh2_barrel(name, title, inches_mm):
+    n, g = inches_mm * MM * SHORT, 13.4
+    part(name, title, "dh2_barrel", [
+        *tube(.7, -1.3, 0, "steel"), *tube(.82, -1.0, -.6, "steel"), *tube(.5, -g, -1.2, "gun"), *tube(.4, -n + .9, -g + .2, "gun"), *tube(.32, -n, -n + 1.0, "steel"), *tube(.37, -n + .3, -n + .45, "gun2"),
+        *tube(.34, -g, -.8, "gun2", .95), b(.46, -.55, 1.3, -g - 1.0, -g + .5, "gun2"), b(.24, 1.2, 1.75, -g - .8, -g + .3, "gun2"), b(.09, 1.7, 2.95, -g - .6, -g + .1, "gun2", x=.34), b(.09, 1.7, 2.95, -g - .6, -g + .1, "gun2", x=-.34),
+        b(.05, 1.7, 2.55, -g - .35, -g - .15, "steel"), b(.2, -.9, -.5, -g - .7, -g, "steel")], dict(muzzle=((0, 0, -n + .9), "muzzle")), length=n)
+
+
+dh2_barrel("dh2_barrel_short", "Daehan DH-2 Carbine Barrel", 310 + 10)
+dh2_barrel("dh2_barrel_standard", "Daehan DH-2 Barrel", 465)
+part("dh2_handguard_poly", "Daehan DH-2 Handguard", "dh2_handguard", [
+    b(1.0, -1.0, 1.1, -12.0, 0, "poly"), b(.76, -1.3, -.95, -11.8, -.2, "poly"), b(.76, 1.05, 1.45, -11.8, -.2, "poly"), b(1.05, -1.1, 1.2, -12.3, -11.7, "gun2"), b(1.06, -1.1, 1.2, -.7, 0, "gun2"), b(.6, -.6, .6, -12.36, -12.2, "black"),
+    *[r for z in (-10.6, -9.2, -7.8, -6.4, -5.0, -3.6, -2.2) for r in s(1.0, .1, -.8, .8, z, z + .7, "poly2")]], length=12.3, encloses=("dh2_barrel",), hollow=True)
+part("dh2_handguard_rail", "Daehan DH-2 Quad Rail", "dh2_handguard", [
+    b(.9, -.95, 1.05, -12.0, 0, "gun"), b(1.05, -1.1, 1.2, -12.3, -11.7, "gun2"), b(1.06, -1.1, 1.2, -.7, 0, "gun2"), b(.6, -.6, .6, -12.36, -12.2, "black"), *[r for z in (-9.4, -6.2, -3.0) for r in s(.9, .06, -.5, .5, z, z + 1.6, "black")],
+    *rail(-11.7, -.7, 1.85), *rail(-11.7, -.7, -1.75, down=True), *[q for i in range(10) for q in s(.9, .26, -.6, .6, -11.6 + i * 1.1, -11.0 + i * 1.1, "gun2")]],
+    rails=dict(top=mounts("up", 1.7, -11.7, -.7, "rail_top"), bottom=mounts("down", -1.6, -11.7, -.7, "rail_under"), left=mounts("left", 0, -11.6, -.8, "rail_side", -1.14), right=mounts("right", 0, -11.6, -.8, "rail_side", 1.14)),
+    length=12.3, encloses=("dh2_barrel",), hollow=True)
+part("dh2_stock_folding", "Daehan DH-2 Folding Stock", "dh2_stock", [
+    b(.78, -1.5, 2.0, -.1, 1.2, "gun2"), *tube(.4, .2, 1.2, "steel", .3, .75), b(.6, .5, 1.7, 1.0, 9.6, "poly"), b(.5, 1.6, 1.95, 3.0, 9.0, "poly2"), b(.5, -1.4, -.5, 1.0, 3.4, "poly"), b(.46, -1.5, -.6, 2.8, 10.2, "poly", (-19, -1.0, 2.8)),
+    b(.66, -4.6, 1.8, 9.4, 10.8, "poly"), b(.7, -4.8, 1.9, 10.7, 11.4, "black"), *[b(.73, y, y + .22, 10.8, 11.46, "poly2") for y in (-4.1, -3.1, -2.1, -1.1, -.1, .9)], *s(.6, .06, .8, 1.4, 2.0, 8.6, "poly2"), b(.2, -3.6, -3.0, 8.9, 9.6, "steel")])
+part("dh2_stock_adapter", "Daehan DH-2 Stock Adapter", "dh2_stock", [b(.78, -1.5, 2.0, -.1, 1.2, "gun2"), b(.66, -.9, 1.1, 1.0, 2.0, "gun"), *s(.66, .1, -.4, .1, 1.2, 1.7, "steel")], dict(tube=((0, .1, 1.9), "iw4_tube")))
+
+# ================================================================= Longmen LM-92
+part("lm92_frame", "Longmen LM-92 Frame", "root", [
+    b(.72, -1.7, -.35, -5.8, 3.8, "poly"), b(.77, -.75, -.4, -5.7, 3.6, "poly2"), b(.72, -6.8, -.9, .0, 3.9, "poly", (13, -1, 1.9)), b(.78, -6.1, -2.0, .5, 3.4, "poly2", (13, -1, 1.9)), b(.76, -7.1, -6.6, -.2, 4.1, "black", (13, -1, 1.9)),
+    b(.5, -1.6, -.4, 3.4, 4.6, "poly"), b(.48, -4.5, -3.75, -3.9, .3, "poly"), b(.48, -4.4, -1.5, -4.5, -3.6, "poly"), b(.3, -3.4, -1.5, -.1, .5, "poly"), b(.14, -2.6, -1.5, -1.45, -1.15, "steel"), b(.14, -3.3, -2.5, -1.65, -1.3, "steel"),
+    *rail(-5.7, -3.0, -1.95, "poly2", .5, True), *s(.72, .1, -1.3, -1.05, -1.8, .4, "steel"), *s(.72, .2, -1.6, -1.05, .9, 1.5, "black", "l"), *s(.78, .06, -5.4, -2.3, .9, 3.0, "black", "l")],
+    dict(slide=((0, -.35, 0), "lm92_slide"), mag=((0, -6.3, 3.4), "lm92_mag")), rails=dict(under=mounts("down", -1.85, -5.7, -3.0, "pistol_rail")), gun="lm92", gun_title="Longmen LM-92")
+part("lm92_slide", "Longmen LM-92 Slide", "lm92_slide", [
+    b(.1, 1.95, 2.35, -5.9, -5.5, "black"), b(.45, 1.95, 2.06, 3.0, 3.5, "black"), b(.14, 2.0, 2.34, 3.0, 3.5, "black", x=.31), b(.14, 2.0, 2.34, 3.0, 3.5, "black", x=-.31),
+    b(.8, 0, 1.6, -6.2, 3.9, "gun"), b(.66, 1.55, 2.0, -6.0, 3.7, "gun"), b(.86, 0, .4, -6.3, -1.9, "gun2"), b(.82, 0, .25, -1.9, 3.85, "gun2"), *s(.8, .06, .8, 1.7, -2.4, .0, "steel", "r"), b(.55, 1.82, 2.04, -2.4, .0, "steel"),
+    *[r for z in (1.2, 1.8, 2.4, 3.0) for r in s(.8, .1, .35, 1.5, z, z + .26, "gun2")], b(.55, .25, 1.4, -6.34, -6.24, "black"), b(.3, 2.0, 2.2, -4.6, -1.0, "gun2"), *s(.8, .08, 1.0, 1.2, .2, 1.0, "steel", "r")],
+    dict(optic=((0, 1.9, 1.7), "pistol_optic"), barrel=((0, .85, -1.0), "lm92_barrel")), encloses=("lm92_barrel",))
+part("lm92_barrel", "Longmen LM-92 Barrel", "lm92_barrel", [
+    *tube(.42, -6.6, 0, "steel"), b(.46, -.45, .6, -1.1, .9, "steel"), *tube(.46, -6.4, -6.3, "gun2"), *tube(.46, -6.15, -6.05, "gun2"), *tube(.46, -5.9, -5.8, "gun2")], dict(muzzle=((0, 0, -5.7), "muzzle")), length=6.6)
+part("lm92_magazine", "Longmen LM-92 20-Round Magazine", "lm92_mag", [
+    b(.48, -.1, 5.2, -1.15, 1.15, "gun2", (13, 0, 0)), *s(.48, .05, .4, 4.7, -.4, .1, "steel", tilt=(13, 0, 0)), b(.8, -.7, -.05, -1.9, 1.8, "poly2", (13, 0, 0)), b(.74, -.85, -.6, -1.75, 1.65, "poly", (13, 0, 0)), b(.24, 5.1, 5.4, -1.0, .7, "brass", (13, 0, 0))])
+
+drum("lm95_drum", "Longmen LM-95 75-Round Drum", "lm95_mag", "gun", "gun2", (.56, 1.4), 1.9, -4.9, 3.5)
+
 # ================================================================= bulk
 
 
@@ -870,6 +977,36 @@ def r6(barrel="medium", cylinder="r6_cylinder", grip="wood", optic=None, light=N
 
 SAMPLES |= {"r6": r6(), "r6_snub": r6("short", "r6_cylinder", "rubber"), "r6_full": r6("long", "r6_cylinder_heavy", "rubber", "micro_dot", "pistol_light")}
 CHOICES["r6"] = r6, dict(barrel=("medium", "short", "long"), cylinder=("r6_cylinder", "r6_cylinder_heavy"), grip=("wood", "rubber"), optic=(None, "micro_dot"), light=(None, "pistol_light"))
+
+
+def lm95(barrel="standard", hg="poly", handle="carry", muzzle="flash_hider", optic=None, under=None, mag="lm95_magazine"):
+    if optic:
+        handle = "rail"
+    return tree("lm95_receiver", barrel=tree(f"lm95_barrel_{barrel}", **(dict(muzzle=tree(muzzle)) if muzzle else {})), handguard=tree(f"lm95_handguard_{hg}", **({"bottom@3": tree(under)} if under and hg == "rail" else {})),
+                handle=tree(f"lm95_{handle}_handle", **({"top@9": tree(optic)} if optic else {})), mag=tree(mag))
+
+
+def dh2(barrel="standard", hg="poly", top="rear_sight", stock="folding", muzzle="flash_hider", optic=None, under=None, mag="iw4_magazine", buttstock="adjustable"):
+    if optic:
+        top = "top_rail"
+    end = tree("dh2_stock_adapter", tube=tree("iw4_tube", stock=tree(f"iw4_stock_{buttstock}"))) if stock == "adapter" else tree(f"dh2_stock_{stock}")
+    return tree("dh2_receiver", top=tree(f"dh2_{top}", **({"top@7": tree(optic)} if optic else {})), barrel=tree(f"dh2_barrel_{barrel}", **(dict(muzzle=tree(muzzle)) if muzzle else {})),
+                handguard=tree(f"dh2_handguard_{hg}", **({"bottom@4": tree(under)} if under and hg == "rail" else {})), mag=tree(mag), grip=tree("iw4_grip"), stock=end)
+
+
+def lm92(optic=None, muzzle=None, light=None, mag="lm92_magazine"):
+    slide = dict(barrel=tree("lm92_barrel", **(dict(muzzle=tree(muzzle)) if muzzle else {})))
+    if optic:
+        slide["optic"] = tree(optic)
+    return tree("lm92_frame", slide=tree("lm92_slide", **slide), mag=tree(mag), **({"under@1": tree(light)} if light else {}))
+
+
+SAMPLES |= {"lm95": lm95(), "lm95_modern": lm95("short", "rail", muzzle="suppressor_compact", optic="holo_sight", under="angled_grip"), "lm95_support": lm95("long", "rail", optic="prism_scope", under="bipod", mag="lm95_drum"),
+            "dh2": dh2(), "dh2_modern": dh2("short", "rail", stock="adapter", optic="holo_sight", under="foregrip"), "lm92": lm92(), "lm92_quiet": lm92("micro_dot", "suppressor_compact", "pistol_light")}
+CHOICES["lm95"] = lm95, dict(barrel=("standard", "short", "long"), hg=("poly", "rail"), handle=("carry", "rail"), muzzle=(None, *MUZZLES), optic=(None, *OPTICS), under=(None, *UNDER), mag=("lm95_magazine", "lm95_drum"))
+CHOICES["dh2"] = dh2, dict(barrel=("standard", "short"), hg=("poly", "rail"), top=("rear_sight", "top_rail"), stock=("folding", "adapter"), muzzle=(None, *MUZZLES), optic=(None, *OPTICS), under=(None, *UNDER),
+                           mag=("iw4_magazine", "iw4_magazine_short", "iw4_drum"), buttstock=IW4_STOCKS)
+CHOICES["lm92"] = lm92, dict(optic=(None, "micro_dot"), muzzle=(None, *MUZZLES), light=(None, "pistol_light", "pistol_combo", "pistol_laser"), mag=("lm92_magazine",))
 
 
 SAMPLES |= {"iw4_marksman": iw4("rifle", "long", "precision", "compensator", "long_scope", None, "bipod", mag="iw4_magazine_short"), "iw4_breacher": iw4("short", "quad", "skeleton", "suppressor_compact", "tube_dot", None, "angled_grip", mag="iw4_drum"),

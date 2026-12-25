@@ -1,5 +1,15 @@
 {
   "rounds": [
+    "oa:round_58_fmj",
+    "oa:round_58_ap",
+    "oa:round_58_jhp",
+    "oa:round_58_subsonic",
+    "oa:round_58_tracer",
+    "oa:round_58x21_fmj",
+    "oa:round_58x21_jhp",
+    "oa:round_58x21_ap",
+    "oa:round_58x21_subsonic",
+    "oa:round_58x21_tracer",
     "oa:round_556_fmj",
     "oa:round_556_ap",
     "oa:round_556_jhp",

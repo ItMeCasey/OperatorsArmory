@@ -91,10 +91,10 @@ def rotation(rx, ry, rz):
 
 
 # where the hand holds each gun, in units from the root's seam
-HOLD = {"iw4": (0, -4.6, 4.6), "zk47": (0, -4.2, 6.6), "m9c": (0, -3.2, 2.6), "g12": (0, -2.9, 7.6), "m9k": (0, -3.4, 4.7), "ap30": (0, -4.2, 6.4), "iw10": (0, -4.6, 4.6), "iw60": (0, -3.7, 7.0), "r6": (0, -4.4, 7.2)}
+HOLD = {"iw4": (0, -4.6, 4.6), "zk47": (0, -4.2, 6.6), "m9c": (0, -3.2, 2.6), "g12": (0, -2.9, 7.6), "m9k": (0, -3.4, 4.7), "ap30": (0, -4.2, 6.4), "iw10": (0, -4.6, 4.6), "iw60": (0, -3.7, 7.0), "r6": (0, -4.4, 7.2), "lm95": (0, -4.2, 4.9), "dh2": (0, -4.6, 4.6), "lm92": (0, -3.4, 2.8)}
 # how large it is drawn for others and for the holder; a pistol is held out further
-SCALE = {"m9c": (.5, .62), "r6": (.5, .62), "m9k": (.44, .56)}
-PISTOLS = ("m9c", "r6")
+SCALE = {"m9c": (.5, .62), "lm92": (.5, .62), "r6": (.5, .62), "m9k": (.44, .56)}
+PISTOLS = ("m9c", "r6", "lm92")
 
 
 def display(name):

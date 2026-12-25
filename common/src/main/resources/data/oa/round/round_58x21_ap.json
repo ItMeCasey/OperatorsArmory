@@ -1,0 +1,12 @@
+{
+  "caliber": "5.8x21",
+  "damage": 4.5,
+  "speed": 480,
+  "penetration": 0.8,
+  "pierce": 4,
+  "drag": 0.0013,
+  "velocity": 1.08,
+  "recoil": 1.1,
+  "heat": 1.3,
+  "wear": 1.3
+}

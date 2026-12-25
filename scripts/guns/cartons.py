@@ -12,7 +12,7 @@ draw.MATERIALS.update({f"card_{k}": (v[3], 4, 1.0, "") for k, v in flat.COLORS.i
 # by template: length, height, depth, where the lid starts, or no lid
 SHAPES = {"slender": (10, 6.4, 5.8, 4.3), "short": (10, 6.4, 6.2, 4.3), "pistol": (8.6, 3.8, 5.6, None), "big": (12.6, 7.4, 7.2, None), "revolver": (10, 6.0, 6.0, 4.0), "shell": (12, 10.4, 9.0, None)}
 # the round on the front: length of the case and of the bullet, and how thick it is
-ROUND = {"5.56x45": (4.0, 2.0, 1.1), "7.62x39": (3.6, 2.0, 1.4), "9x19": (2.6, 1.5, 1.4), "7.62x51": (5.8, 2.8, 2.0), ".357 Magnum": (4.2, 1.5, 1.4), "12 gauge": (2.0, 5.2, 3.4)}
+ROUND = {"5.56x45": (4.0, 2.0, 1.1), "7.62x39": (3.6, 2.0, 1.4), "9x19": (2.6, 1.5, 1.4), "7.62x51": (5.8, 2.8, 2.0), ".357 Magnum": (4.2, 1.5, 1.4), "12 gauge": (2.0, 5.2, 3.4), "5.8x42": (4.2, 2.2, 1.2), "5.8x21": (2.4, 1.7, 1.2)}
 BOXES, CORNERS = {}, {}
 
 

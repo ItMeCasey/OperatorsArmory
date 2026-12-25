@@ -12,9 +12,10 @@ REQUIRED = {"iw4_lower": ("upper", "grip", "tube"), "iw4_upper": ("barrel", "han
             "zk47_receiver": ("barrel", "gas_tube", "cover", "grip"), "m9c_frame": ("slide",), "m9c_slide": ("barrel",),
             "iw4_barrel_rifle": ("gas",), "g12_receiver": ("barrel", "shell_tube"), "g12_tube_standard": ("pump",), "g12_tube_extended": ("pump",), "m9k_receiver": ("barrel", "handle", "grip"),
             "ap30_action": ("barrel", "bolt", "chassis"), "ap30_chassis": ("grip",), "iw10_lower": ("upper", "grip", "tube"), "iw10_upper": ("barrel", "handle"), "iw10_barrel_short": ("gas",), "iw10_barrel_long": ("gas",),
+            "lm95_receiver": ("barrel",), "dh2_receiver": ("barrel", "grip"), "lm92_frame": ("slide",), "lm92_slide": ("barrel",),
             "iw60_receiver": ("cover", "barrel", "grip", "tube"), "r6_frame": ("barrel", "cylinder", "grip")}
 # what comes off without a workbench
-FIELD = ["iw4_mag", "zk47_mag", "m9c_mag", "m9k_mag", "ap30_mag", "iw10_mag", "iw60_box", "muzzle", "shotgun_muzzle", "pistol_optic", "rail", "rail_top", "rail_side", "rail_under", "pistol_rail"]
+FIELD = ["iw4_mag", "zk47_mag", "m9c_mag", "m9k_mag", "ap30_mag", "iw10_mag", "iw60_box", "lm95_mag", "lm92_mag", "muzzle", "shotgun_muzzle", "pistol_optic", "rail", "rail_top", "rail_side", "rail_under", "pistol_rail"]
 
 
 def root(ergonomics, vertical, horizontal, rpm, noise, weight):
@@ -25,20 +26,23 @@ def root(ergonomics, vertical, horizontal, rpm, noise, weight):
 # how long working it takes. Where rounds go in one at a time, the reload is the time for one
 GUNS = {"iw4_lower": ("5.56x45", ("auto", "semi"), 46, 4500, 1.0), "zk47_receiver": ("7.62x39", ("auto", "semi"), 54, 6500, 1.8), "m9c_frame": ("9x19", ("semi",), 34, 4000, 1.2),
         "g12_receiver": ("12 gauge", ("pump",), 14, 3000, 1.6, 11), "m9k_receiver": ("9x19", ("auto", "burst", "semi"), 42, 5000, 1.2), "ap30_action": ("7.62x51", ("bolt",), 50, 3500, 1.5, 20),
-        "iw10_lower": ("7.62x51", ("semi",), 50, 4000, 1.0), "iw60_receiver": ("5.56x45", ("auto",), 120, 9000, 1.2), "r6_frame": (".357 Magnum", ("double",), 12, 5000, 2.0)}
+        "iw10_lower": ("7.62x51", ("semi",), 50, 4000, 1.0), "iw60_receiver": ("5.56x45", ("auto",), 120, 9000, 1.2), "r6_frame": (".357 Magnum", ("double",), 12, 5000, 2.0),
+        "lm95_receiver": ("5.8x42", ("auto", "semi"), 56, 5500, 1.4), "dh2_receiver": ("5.56x45", ("auto", "burst", "semi"), 46, 5500, 1.4), "lm92_frame": ("5.8x21", ("semi",), 34, 4500, 1.3)}
 # what each magazine takes and holds
 MAGAZINES = {"iw4_magazine": ("5.56x45", 30), "zk47_magazine": ("7.62x39", 30), "m9c_magazine": ("9x19", 17),
              "iw4_magazine_short": ("5.56x45", 20), "iw4_drum": ("5.56x45", 60), "zk47_drum": ("7.62x39", 75), "m9c_magazine_long": ("9x19", 33), "g12_tube_standard": ("12 gauge", 5), "g12_tube_extended": ("12 gauge", 8),
              "m9k_magazine": ("9x19", 30), "m9k_magazine_short": ("9x19", 20), "ap30_magazine": ("7.62x51", 10), "ap30_magazine_short": ("7.62x51", 5), "iw10_magazine": ("7.62x51", 20), "iw10_magazine_short": ("7.62x51", 10),
-             "iw60_box": ("5.56x45", 100), "iw60_box_large": ("5.56x45", 200), "r6_cylinder": (".357 Magnum", 6), "r6_cylinder_heavy": (".357 Magnum", 6)}
+             "iw60_box": ("5.56x45", 100), "iw60_box_large": ("5.56x45", 200), "r6_cylinder": (".357 Magnum", 6), "r6_cylinder_heavy": (".357 Magnum", 6),
+             "lm95_magazine": ("5.8x42", 30), "lm95_drum": ("5.8x42", 75), "lm92_magazine": ("5.8x21", 20)}
 # loose: rounds go in one at a time and it stays on the gun. cylinder: rounds are fired right from it, without a chamber
-TAGS = {**{name: ("laser",) for name, _ in LASERS.values()}, "weapon_light": ("light",), "pistol_light": ("light",), "suppressor": ("suppressor",),
+TAGS = {"lm95_receiver": ("bullpup",), **{name: ("laser",) for name, _ in LASERS.values()}, "weapon_light": ("light",), "pistol_light": ("light",), "suppressor": ("suppressor",),
         **{name: ("laser",) for name in PISTOL_LASERS}, "pistol_combo": ("light", "laser"), "suppressor_compact": ("suppressor",), "suppressor_shotgun": ("suppressor",), "m9k_barrel_silent": ("suppressor",),
         "g12_tube_standard": ("loose",), "g12_tube_extended": ("loose",), "r6_cylinder": ("loose", "cylinder"), "r6_cylinder_heavy": ("loose", "cylinder"), "bipod": ("bipod",), "magnifier": ("magnifier",),
         **{f"g12_pump_{k}": ("pump",) for k in ("poly", "wood", "rail")}, "ap30_bolt": ("bolt",), "iw60_cover": ("cover",), "iw60_cover_rail": ("cover",)}
 # sights built into a part, for when nothing better is mounted: x, y, z of the eye
 SIGHTS = {"zk47_receiver": (0, 2.74, -4.6), "m9c_slide": (0, 2.09, 3.3), "iw4_upper": (0, 3.6, 4),
-          "g12_receiver": (0, 1.74, 4.3), "m9k_receiver": (0, 3.4, 4), "ap30_action": (0, 3.4, 4), "iw10_upper": (0, 3.6, 4), "iw60_cover": (0, 1.78, -1.6), "iw60_cover_rail": (0, 3.1, -1.6), "r6_frame": (0, 1.98, 5.4)}
+          "g12_receiver": (0, 1.74, 4.3), "m9k_receiver": (0, 3.4, 4), "ap30_action": (0, 3.4, 4), "iw10_upper": (0, 3.6, 4), "iw60_cover": (0, 1.78, -1.6), "iw60_cover_rail": (0, 3.1, -1.6), "r6_frame": (0, 1.98, 5.4),
+          "lm95_carry_handle": (0, 3.6, 14.3), "lm95_rail_handle": (0, 3.9, 14.6), "lm92_slide": (0, 2.29, 3.5), "dh2_rear_sight": (0, 1.45, 1.4)}
 
 
 def mod(weight, ergonomics=0, recoil=0, accuracy=0, velocity=0, noise=0, pattern=0, heat=0):
@@ -74,4 +78,9 @@ STATS = {
     "flash_hider": mod(.07, 0, -3, 0, 0, -8), "compensator": mod(.11, -2, -12, 0, 0, 14), "suppressor_compact": mod(.28, -4, -6, 0, 0, -42), "bipod": mod(.35, -4), "angled_grip": mod(.08, 6, -3), "stubby_grip": mod(.06, 5, -3),
     "tube_dot": mod(.15, -1), "prism_scope": mod(.38, -3), "long_scope": mod(.75, -8, 0, -.15), "magnifier": mod(.26, -3), **{name: mod(.05, 2) for name in PISTOL_LASERS}, "pistol_combo": mod(.12, 1),
     "iw4_magazine_short": mod(.1), "iw4_drum": mod(.9, -9), "zk47_drum": mod(1.1, -10), "m9c_magazine_long": mod(.15, 1), "iw4_barrel_rifle": mod(.95, -4, -2, .95, 930, -4), "iw4_handguard_long": mod(.35, 5, -5),
+    "lm95_receiver": root(46, 100, 240, 650, 74, 1.9), "lm95_barrel_short": mod(.55, 5, 4, 2.3, 790, 8), "lm95_barrel_standard": mod(.72, 0, 0, 1.6, 930), "lm95_barrel_long": mod(1.1, -5, -5, 1.2, 970), "lm95_handguard_poly": mod(.2, 4, -3),
+    "lm95_handguard_rail": mod(.32, 2, -5), "lm95_carry_handle": mod(.25), "lm95_rail_handle": mod(.3, -1), "lm95_magazine": mod(.14, -2), "lm95_drum": mod(.95, -10),
+    "dh2_receiver": root(38, 98, 250, 750, 74, 1.3), "dh2_rear_sight": mod(.08), "dh2_top_rail": mod(.12), "dh2_barrel_short": mod(.72, 6, 4, 2.0, 800, 8), "dh2_barrel_standard": mod(.9, 0, 0, 1.4, 900), "dh2_handguard_poly": mod(.24, 3, -4),
+    "dh2_handguard_rail": mod(.42, 2, -6, -.05), "dh2_stock_folding": mod(.45, 6, -20), "dh2_stock_adapter": mod(.08),
+    "lm92_frame": root(72, 105, 150, 450, 46, .26), "lm92_slide": mod(.4), "lm92_barrel": mod(.14, 0, 0, 3.2, 480), "lm92_magazine": mod(.12, 2),
     "iw4_stock_skeleton": mod(.18, 10, -14), "iw4_stock_precision": mod(.6, 0, -28, -.05)}

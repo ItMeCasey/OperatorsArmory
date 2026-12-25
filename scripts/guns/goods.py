@@ -63,6 +63,11 @@ RECIPES = {
     "iw60_handguard_rail": (1, {IRON: 4}), "iw60_box": (1, {IRON: 3, "minecraft:leather": 1}), "iw60_box_large": (1, {IRON: 5, "minecraft:leather": 2}),
     "r6_frame": (1, {IRON: 4, REDSTONE: 1}), "r6_cylinder": (1, {IRON: 3}), "r6_cylinder_heavy": (1, {IRON: 4}), "r6_barrel_short": (1, {IRON: 1}), "r6_barrel_medium": (1, {IRON: 2}), "r6_barrel_long": (1, {IRON: 3}),
     "r6_grip_wood": (1, {IRON: 1, PLANKS: 1}), "r6_grip_rubber": (1, {IRON: 1, POLY: 1}),
+    "lm95_receiver": (1, {IRON: 6, POLY: 4, REDSTONE: 1}), "lm95_barrel_short": (1, {IRON: 5}), "lm95_barrel_standard": (1, {IRON: 7}), "lm95_barrel_long": (1, {IRON: 9}), "lm95_handguard_poly": (1, {IRON: 1, POLY: 2}), "lm95_handguard_rail": (1, {IRON: 4}),
+    "lm95_carry_handle": (1, {IRON: 2}), "lm95_rail_handle": (1, {IRON: 3}), "lm95_magazine": (1, {IRON: 1, POLY: 1}), "lm95_drum": (1, {IRON: 5}),
+    "dh2_receiver": (1, {IRON: 8, REDSTONE: 1}), "dh2_rear_sight": (1, {IRON: 1}), "dh2_top_rail": (1, {IRON: 2}), "dh2_barrel_short": (1, {IRON: 5}), "dh2_barrel_standard": (1, {IRON: 7}), "dh2_handguard_poly": (1, {IRON: 1, POLY: 2}),
+    "dh2_handguard_rail": (1, {IRON: 4}), "dh2_stock_folding": (1, {IRON: 2, POLY: 2}), "dh2_stock_adapter": (1, {IRON: 1}),
+    "lm92_frame": (1, {IRON: 2, POLY: 2, REDSTONE: 1}), "lm92_slide": (1, {IRON: 4}), "lm92_barrel": (1, {IRON: 2}), "lm92_magazine": (1, {IRON: 1}),
     "flash_hider": (1, {IRON: 1}), "compensator": (1, {IRON: 2}), "suppressor_compact": (1, {IRON: 3, "#minecraft:wool": 1}), "bipod": (1, {IRON: 3}), "angled_grip": (1, {IRON: 1, POLY: 1}), "stubby_grip": (1, {IRON: 1, POLY: 1}),
     "tube_dot": (1, {IRON: 2, GLASS: 1, REDSTONE: 1}), "prism_scope": (1, {IRON: 3, GLASS: 2, "minecraft:amethyst_shard": 1}), "long_scope": (1, {IRON: 5, GLASS: 4, "minecraft:amethyst_shard": 3}), "magnifier": (1, {IRON: 2, GLASS: 2, "minecraft:amethyst_shard": 1}),
     **{f"pistol_{name}": (1, {IRON: 1, REDSTONE: 2, "minecraft:amethyst_shard": 1, f"minecraft:{color}_dye": 1}) for color, (name, _) in LASERS.items()}, "pistol_combo": (1, {IRON: 1, REDSTONE: 2, "minecraft:glowstone_dust": 1, "minecraft:amethyst_shard": 1}),
@@ -71,7 +76,7 @@ RECIPES = {
 
 # (weight, least, most) in a chest that has something from this mod in it
 LOOT_AMMO = {**rounds.LOOT, **grenades.LOOT, **melee.LOOT, "iw4_magazine": (8, 1, 2), "zk47_magazine": (8, 1, 2), "m9c_magazine": (8, 1, 2),
-             "m9k_magazine": (6, 1, 2), "ap30_magazine_short": (4, 1, 1), "iw10_magazine": (4, 1, 1), "iw60_box": (2, 1, 1), "iw4_drum": (1, 1, 1), "zk47_drum": (1, 1, 1), "m9c_magazine_long": (2, 1, 1), "cleaning_kit": (6, 1, 1), "armor_repair_kit": (4, 1, 1), "ammo_box": (4, 1, 1)}
+             "m9k_magazine": (6, 1, 2), "lm95_magazine": (6, 1, 2), "lm92_magazine": (6, 1, 2), "ap30_magazine_short": (4, 1, 1), "iw10_magazine": (4, 1, 1), "iw60_box": (2, 1, 1), "iw4_drum": (1, 1, 1), "zk47_drum": (1, 1, 1), "m9c_magazine_long": (2, 1, 1), "cleaning_kit": (6, 1, 1), "armor_repair_kit": (4, 1, 1), "ammo_box": (4, 1, 1)}
 LOOT_CHESTS = {"simple_dungeon": .3, "abandoned_mineshaft": .25, "pillager_outpost": .6, "village/village_weaponsmith": .5, "stronghold_corridor": .4, "desert_pyramid": .25, "jungle_temple": .25, "shipwreck_supply": .25,
                "underwater_ruin_big": .2, "woodland_mansion": .4, "bastion_other": .35, "bastion_treasure": .5, "nether_bridge": .3, "end_city_treasure": .5, "ancient_city": .35}
 
@@ -81,7 +86,7 @@ def loot(saved, samples):
     def entry(name, weight, *more):
         return {"type": "minecraft:item", "name": f"oa:{name}", "weight": weight, **({"modifier": more[0]} if more else {})}
     parts = [n for n in STATS if n not in MAGAZINES or "loose" in TAGS.get(n, ())]
-    plain = ("iw4_irons", "zk47", "m9c", "g12_field", "m9k", "ap30_hunter", "r6")
+    plain = ("iw4_irons", "zk47", "m9c", "lm95", "dh2", "lm92", "g12_field", "m9k", "ap30_hunter", "r6")
     rare = ("scope", "holo_sight", "suppressor", "long_scope", "prism_scope", "suppressor_compact", "suppressor_shotgun", "iw60_receiver", "night_vision", "plate_ceramic_heavy", "assault_vest", "heavy_helmet", "face_shield", "breacher_armored_rig", "field_rucksack", "secure_pouch", "secure_case", "secure_container")
     guns = [entry(t[0], 3 if k in plain else 1, {"type": "minecraft:set_components", "components": {
         "oa:parts": saved(t)["parts"], "oa:state": {"wear": .35 if k in plain else .2}}}) for k, t in samples.items()]

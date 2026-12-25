@@ -18,7 +18,7 @@ ISOLATED = str(TOOLS / "launch-isolated.ps1")
 DESKTOP = "OperatorsArmoryTest"
 OPTIONS = FOLDER / "run" / "options.txt"
 OPTIONS.parent.mkdir(parents=True, exist_ok=True)
-wanted = {"tutorialStep": "none", "onboardAccessibility": "false", "skipMultiplayerWarning": "true", "joinedFirstServer": "true"}
+wanted = {"guiScale": "2", "tutorialStep": "none", "onboardAccessibility": "false", "skipMultiplayerWarning": "true", "joinedFirstServer": "true"}
 lines = OPTIONS.read_text().splitlines() if OPTIONS.exists() else []
 lines = [l for l in lines if l.split(":")[0] not in wanted] + [f"{k}:{v}" for k, v in wanted.items()]
 OPTIONS.write_text("\n".join(lines) + "\n")
@@ -31,7 +31,7 @@ def launcher(*args):
                    stdout=subprocess.DEVNULL, check=False)
 
 
-MODE = next((word for word in ("bench", "fire", "laser", "cases", "newguns", "placed", "rounds", "grenades", "melee", "armor", "clothes", "carry", "theme", "handling", "book", "packs", "viewers") if word in sys.argv), "1")
+MODE = next((word for word in ("bench", "fire", "laser", "cases", "newguns", "asian", "placed", "rounds", "grenades", "melee", "armor", "clothes", "carry", "theme", "handling", "book", "packs", "viewers") if word in sys.argv), "1")
 
 
 def built(folder):

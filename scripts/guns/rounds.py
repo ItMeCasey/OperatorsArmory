@@ -12,7 +12,8 @@ LEAD, GLOW, PAPER, GOLD = "minecraft:flint", "minecraft:glowstone_dust", "minecr
 
 # what a batch of 16 of the plain round costs
 COST = {"5.56x45": {COPPER: 2, POWDER: 2, NUGGET: 4}, "7.62x39": {IRON: 1, COPPER: 1, POWDER: 3}, "9x19": {COPPER: 2, POWDER: 1, NUGGET: 3}, "7.62x51": {COPPER: 3, POWDER: 4, NUGGET: 5},
-        ".357 Magnum": {COPPER: 2, POWDER: 3, NUGGET: 4}, "12 gauge": {COPPER: 1, POWDER: 3, PAPER: 2, NUGGET: 6}}
+        ".357 Magnum": {COPPER: 2, POWDER: 3, NUGGET: 4},
+        "5.8x42": {COPPER: 2, POWDER: 2, IRON: 1}, "5.8x21": {COPPER: 2, POWDER: 1, NUGGET: 4}, "12 gauge": {COPPER: 1, POWDER: 3, PAPER: 2, NUGGET: 6}}
 # on top of that, by kind
 MORE = {"ap": {IRON: 1, LEAD: 1}, "jhp": {COPPER: 1}, "subsonic": {NUGGET: 2}, "tracer": {GLOW: 1}, "match": {GOLD: 2}, "hot": {POWDER: 2}, "light": {}, "shot": {NUGGET: 3},
         "buck4": {NUGGET: 1}, "bird": {}, "slug": {LEAD: 1}, "apslug": {IRON: 1, LEAD: 1}, "flechette": {IRON: 1}}
@@ -23,11 +24,24 @@ LOOK = {"fmj": ("pointed", "copper"), "ap": ("pointed", "copper", "black"), "jhp
 # the stripe on the box
 STRIPE = {"fmj": "brass", "ap": "black", "jhp": "green", "subsonic": "blue", "tracer": "red", "match": "white", "hot": "orange", "light": "cyan", "shot": "purple"}
 # the box of a caliber: its template and the color of the card
-CARTON = {"5.56x45": ("slender", "olive"), "7.62x39": ("short", "kraft"), "9x19": ("pistol", "white"), "7.62x51": ("big", "navy"), ".357 Magnum": ("revolver", "slate"), "12 gauge": ("shell", "cream")}
+CARTON = {"5.56x45": ("slender", "olive"), "7.62x39": ("short", "kraft"), "9x19": ("pistol", "white"), "7.62x51": ("big", "navy"), ".357 Magnum": ("revolver", "slate"), "12 gauge": ("shell", "cream"),
+          "5.8x42": ("slender", "kraft"), "5.8x21": ("pistol", "olive")}
 
 # caliber: the start of its ids, its title, and by kind: title, numbers. speed is the speed the damage is meant for, in m/s; the rest are
 # explained in Round.java. The first kind is the plain one
 CALIBERS = {
+    "5.8x42": ("58", "5.8x42mm", {
+        "fmj": ("FMJ", dict(damage=8.5, speed=930, penetration=.42, pierce=3, drag=.0012)),
+        "ap": ("AP", dict(damage=7.5, speed=930, penetration=.83, pierce=4, drag=.0011, velocity=1.04, recoil=1.08, heat=1.35, wear=1.35)),
+        "jhp": ("JHP", dict(damage=12, speed=930, penetration=.06, pierce=2, drag=.0015)),
+        "subsonic": ("Subsonic", dict(damage=10, speed=930, penetration=.27, pierce=2, drag=.0009, velocity=.68, recoil=.8, noise=.38)),
+        "tracer": ("Tracer", dict(damage=8.5, speed=930, penetration=.42, pierce=3, drag=.0012, heat=1.1, tracer="#6CFF4A"))}),
+    "5.8x21": ("58x21", "5.8x21mm", {
+        "fmj": ("FMJ", dict(damage=5.5, speed=480, penetration=.45, pierce=3, drag=.0015)),
+        "jhp": ("JHP", dict(damage=8, speed=480, penetration=.1, pierce=1, drag=.0018, velocity=.98)),
+        "ap": ("AP", dict(damage=4.5, speed=480, penetration=.8, pierce=4, drag=.0013, velocity=1.08, recoil=1.1, heat=1.3, wear=1.3)),
+        "subsonic": ("Subsonic", dict(damage=7, speed=480, penetration=.22, pierce=1, drag=.0013, velocity=.68, recoil=.8, noise=.45)),
+        "tracer": ("Tracer", dict(damage=5.5, speed=480, penetration=.45, pierce=3, drag=.0015, heat=1.1, tracer="#FF7A30"))}),
     "5.56x45": ("556", "5.56x45mm", {
         "fmj": ("FMJ", dict(damage=8, speed=880, penetration=.35, pierce=3, drag=.0011)),
         "ap": ("AP", dict(damage=7, speed=880, penetration=.8, pierce=4, drag=.0010, velocity=1.05, recoil=1.08, heat=1.35, wear=1.35)),

@@ -23,7 +23,7 @@ FRONT, BACK, SIDE, FLAT = (0, 180, 0), (-90, 180, 0), (0, -90, 90), (0, 0, 90)  
 UPRIGHT = {"holo_sight", "scope", "tube_dot", "prism_scope", "long_scope", "magnifier", "micro_dot", "rear_sight", "front_sight", "iw4_handle", "rail_section_short", "rail_section_long", "g12_top_rail", "r6_cylinder", "r6_cylinder_heavy"}
 STANDING = {"side_plates_steel", "side_plates_ceramic", "neck_guard", "ear_protection", "visor", "night_vision", "headlamp", "neck_flap"}  # add-ons that stand on their own
 TURNS = {"bipod": BACK, "iw4_drum": BACK, "zk47_drum": BACK, "grenade_heavy": FLAT, "guide_book": (0, 90, 90)}
-LENGTH = {"5.56x45": 5.7, "7.62x39": 5.6, "9x19": 3.0, "7.62x51": 7.1, ".357 Magnum": 4.0, "12 gauge": 7.0}  # of a round, in centimeters
+LENGTH = {"5.8x42": 5.8, "5.8x21": 3.4, "5.56x45": 5.7, "7.62x39": 5.6, "9x19": 3.0, "7.62x51": 7.1, ".357 Magnum": 4.0, "12 gauge": 7.0}  # of a round, in centimeters
 
 
 def rotation(rx, ry, rz):
