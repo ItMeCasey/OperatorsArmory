@@ -25,6 +25,11 @@ class OaApiTest {
     private final List<String> cleared = new ArrayList<>();
     private final OaApi.Game game = new OaApi.Game() {
         @Override
+        public boolean affect(String player, String name, com.itmecasey.oa.gun.Effort effort, int ticks) {
+            return false;
+        }
+
+        @Override
         public Map<String, Object> heldGun(String player) {
             return null;
         }

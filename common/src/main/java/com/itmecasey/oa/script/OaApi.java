@@ -5,6 +5,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonNull;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonPrimitive;
+import com.itmecasey.oa.gun.Effort;
 import com.itmecasey.oa.gun.GunPart;
 import com.itmecasey.oa.gun.Grenade;
 import com.itmecasey.oa.gun.GunParts;
@@ -13,6 +14,7 @@ import com.itmecasey.oa.gun.Melee;
 import com.itmecasey.oa.gun.PartTree;
 import com.itmecasey.oa.gun.Round;
 import com.itmecasey.oa.gun.Patterns;
+import com.itmecasey.oa.gun.Weights;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -41,7 +43,10 @@ public final class OaApi {
         /** How a player stands and how tired they are. Null when the player is not there. */
         Map<String, Object> stance(String player);
 
-        /** A part's or round's file as it is now, or null. {@code folder} is {@code gun_part}, {@code round}, {@code grenade} or {@code melee}. */
+        /** False when the player is not there. {@code ticks} 0 ends it. */
+        boolean affect(String player, String name, Effort effort, int ticks);
+
+        /** A part's or round's file as it is now, or null. {@code folder} is {@code gun_part}, {@code round}, {@code grenade}, {@code melee} or {@code item_weight}. */
         JsonObject file(String folder, String id);
 
         /** Null takes the owner's change back. */
@@ -54,6 +59,7 @@ public final class OaApi {
     private static final String ROUND = "round";
     private static final String GRENADE = "grenade";
     private static final String MELEE = "melee";
+    private static final String WEIGHT = "item_weight";
     private static volatile Game game;
 
     /** Which scripts this object was handed to; what they registered and changed is dropped together on reload. */
@@ -178,6 +184,42 @@ public final class OaApi {
 
     public void resetMelee(String id) {
         needed().change(owner, MELEE, id, null);
+    }
+
+    /** What one of an item that is not the mod's own weighs in kilograms, 0 without a weight. */
+    public double weight(String item) {
+        return Weights.of(item);
+    }
+
+    public void changeWeight(String item, double kilograms) {
+        needed().change(owner, WEIGHT, item, json(Map.of("weight", kilograms)).toString());
+    }
+
+    public void resetWeight(String item) {
+        needed().change(owner, WEIGHT, item, null);
+    }
+
+    /**
+     * Changes how a player tires, for this many ticks. {@code legs} and {@code arms} multiply what effort costs, {@code back} how fast strength returns, {@code sway} how far
+     * tired arms move the sights, and {@code shake}, from 0 to 1, moves the sights of rested arms too; what is left out does not change. The same name again
+     * replaces what it did before. False when the player is not there.
+     */
+    public boolean affect(String player, String name, Map<?, ?> effect, double ticks) {
+        effect.keySet().forEach(key -> {
+            if (!List.of("legs", "arms", "back", "sway", "shake").contains(String.valueOf(key))) {
+                throw new IllegalArgumentException("OperatorsArmory: unknown effect " + key + ", use legs, arms, back, sway or shake");
+            }
+        });
+        return needed().affect(player, name, new Effort(number(effect, "legs", 1), number(effect, "arms", 1), number(effect, "back", 1), number(effect, "sway", 1), number(effect, "shake", 0)), (int) ticks);
+    }
+
+    /** Ends it early. */
+    public boolean endEffect(String player, String name) {
+        return needed().affect(player, name, Effort.NONE, 0);
+    }
+
+    private static float number(Map<?, ?> map, String key, float without) {
+        return map.get(key) instanceof Number number ? number.floatValue() : without;
     }
 
     /** The names of the complete pieces of armor, such as {@code plate_carrier}. */

@@ -91,6 +91,11 @@ Spend: PixelLab subscription (item pictures), ElevenLabs credits (sound takes)
 - [x] Clothing worn under the armor, looks only: ten pieces in five slots, ten colors and camouflage for clothing and armor, self tested and seen in the client (w:4)
 - [x] Rigs, armored rigs, backpacks and secure containers with their own pockets, places on the body, drop rules and a server option that locks the inventory, self tested and seen in the client (w:5)
 
+## Calls for other mods
+- [x] Change stamina use, stamina return and sway for a time; who was hit, where and whether it went through; weights for other mods' items. Unit, server self and ModJS tests passed (w:3)
+- [x] Departures theme for Core's screens, shipped in the mod and seen in the client (w:1)
+- [ ] `oa-api` on the Maven, with the first release (w:1)
+
 ## Branding and listing
 - [ ] Icon picked, banners, description and listing (w:2)
 - [ ] CurseForge project created and id recorded (w:1)

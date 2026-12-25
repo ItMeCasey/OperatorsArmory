@@ -63,6 +63,20 @@ public final class Armor {
         return height >= .43 ? Zone.GROIN : height >= .2 ? Zone.THIGHS : Zone.SHINS;
     }
 
+    /**
+     * The part of the body a place belongs to, for what keeps health by limb: {@code head}, {@code chest}, {@code stomach}, {@code arms} or {@code legs}. The sides
+     * are where the arms hang, and the groin is the lower belly.
+     */
+    public static String part(Zone zone) {
+        return switch (zone) {
+            case HEAD, FACE, NECK -> "head";
+            case CHEST, BACK -> "chest";
+            case GROIN -> "stomach";
+            case SIDES -> "arms";
+            case THIGHS, SHINS -> "legs";
+        };
+    }
+
     /** What is left of a part's level: one less below half of its durability, two below a quarter, nothing at the end. */
     public static int level(GunPart.Guard guard, double wear) {
         return wear >= 1 ? 0 : Math.max(0, guard.level() - (wear > .75 ? 2 : wear > .5 ? 1 : 0));

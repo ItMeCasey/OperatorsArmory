@@ -2,8 +2,10 @@ package com.itmecasey.oa.gun;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.google.gson.JsonParser;
 import org.junit.jupiter.api.Test;
 
 class StaminaTest {
@@ -53,6 +55,32 @@ class StaminaTest {
         assertTrue(held.arms() < .2F && Stamina.shake(held.arms()) > 0);
         assertEquals(1, rested.arms());
         assertEquals(0, Stamina.shake(1));
+    }
+
+    @Test
+    void medicineChangesHowSomebodyTires() {
+        Effort pen = new Effort(1, .5F, 2, .4F, 0);
+        Stamina plain = new Stamina();
+        Stamina helped = new Stamina();
+        for (int i = 0; i < 100; i++) {
+            plain.tick(false, 1, 0);
+            helped.tick(false, 1, 0, pen);
+        }
+        assertEquals((1 - plain.arms()) / 2, 1 - helped.arms(), 1e-4F);
+        assertEquals(.6F, pen.and(new Effort(1, 1, 1, 1.5F, 0)).sway(), 1e-5F);
+        assertEquals(.2F, Effort.shake(.5F, .4F, 0), 1e-5F);
+        assertEquals(.3F, Effort.shake(0, 1, .3F), 1e-5F);
+        assertThrows(IllegalArgumentException.class, () -> new Effort(Float.NaN, 1, 1, 1, 0));
+    }
+
+    @Test
+    void wrongWeightsAreToldAndLeftOut() {
+        var wrong = Weights.change(java.util.Map.of("a:b", JsonParser.parseString("{\"weight\": 0.3}").getAsJsonObject(), "a:c", JsonParser.parseString("{\"weight\": -2}").getAsJsonObject(),
+                "a:d", JsonParser.parseString("{}").getAsJsonObject()));
+        assertEquals(java.util.Set.of("a:c", "a:d"), wrong.keySet());
+        assertEquals(.3F, Weights.of("a:b"));
+        assertEquals(0, Weights.of("a:c"));
+        Weights.change(java.util.Map.of());
     }
 
     @Test

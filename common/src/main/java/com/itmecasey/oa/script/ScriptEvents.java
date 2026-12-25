@@ -22,9 +22,15 @@ public final class ScriptEvents {
      * {@code armor} is the armor part a bullet hit, {@code zone} the place on the body such as {@code chest}, {@code level} the level the part had, and {@code stopped}
      * whether it held; they are for armor_hit and plate_broken, which are otherwise like hit, with {@code value} the damage that got through.
      * On target_hit {@code target} is the block, {@code value} what the bullet would have done to a body and {@code zone} the place on the figure, empty beside it.
+     * Hit and kill have {@code armor}, {@code zone}, {@code level} and {@code stopped} too, and {@code victim}, the name of the player who was hit or empty.
      */
     public record Event(String name, String player, String dimension, double x, double y, double z, String gun, String round, String target, double value, double distance,
-            boolean headshot, String armor, String zone, int level, boolean stopped) {
+            boolean headshot, String armor, String zone, int level, boolean stopped, String victim) {
+        public Event(String name, String player, String dimension, double x, double y, double z, String gun, String round, String target, double value, double distance, boolean headshot,
+                String armor, String zone, int level, boolean stopped) {
+            this(name, player, dimension, x, y, z, gun, round, target, value, distance, headshot, armor, zone, level, stopped, "");
+        }
+
         public Event(String name, String player, String dimension, double x, double y, double z, String gun, String round, String target, double value, double distance, boolean headshot) {
             this(name, player, dimension, x, y, z, gun, round, target, value, distance, headshot, "", "", 0, false);
         }

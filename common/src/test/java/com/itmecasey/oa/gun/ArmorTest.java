@@ -138,4 +138,13 @@ class ArmorTest {
         assertEquals(1, Armor.blast(0, 0));
         assertTrue(Armor.blast(5, 3) < Armor.blast(2, 2) && Armor.blast(2, 2) < 1);
     }
+
+    @Test
+    void everyZoneBelongsToAPartOfTheBody() {
+        for (Armor.Zone zone : Armor.Zone.values()) {
+            assertTrue(java.util.List.of("head", "chest", "stomach", "arms", "legs").contains(Armor.part(zone)), zone.name());
+        }
+        assertEquals("arms", Armor.part(Armor.zone(false, .65, 0, 0)));
+        assertEquals("stomach", Armor.part(Armor.zone(false, .5, -1, 0)));
+    }
 }

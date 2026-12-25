@@ -6,7 +6,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 FOLDER = ROOT / "neoforge-26.3"
-JAR = max((ROOT.parent / "ModJS/neoforge-26.3/build/libs").glob("modjs-*.jar"), key=lambda p: p.stat().st_mtime)
+JAR = max((Path(os.environ.get("MODJS", ROOT.parent / "ModJS")) / "neoforge-26.3/build/libs").glob("modjs-*.jar"), key=lambda p: p.stat().st_mtime)
 SCRIPT = FOLDER / "run/modjs/server_scripts/oa_test.js"
 SCRIPT.parent.mkdir(parents=True, exist_ok=True)
 SCRIPT.write_text("""// written by scripts/script_test.py: uses every call and every event
@@ -22,7 +22,16 @@ must('statsFor a name', OA.statsFor('iw4').get('weight') > 0)
 must('statsFor a map', OA.statsFor({ part: 'oa:zk47_receiver', parts: { barrel: 'oa:zk47_barrel' } }).get('weight') < OA.statsFor('zk47').get('weight'))
 must('a player who is not there', OA.heldGun('Nobody') == null && OA.wornArmor('Nobody') == null && OA.wornClothing('Nobody') == null && OA.carried('Nobody') == null && OA.stance('Nobody') == null)
 
+must('affect a player who is not there', OA.affect('Nobody', 'mypack:pen', { legs: 0.5, sway: 0.4 }, 200) == false && OA.endEffect('Nobody', 'mypack:pen') == false)
+let wrongEffect = false
+try { OA.affect('Nobody', 'mypack:pen', { leg: 0.5 }, 200) } catch (e) { wrongEffect = true }
+must('an effect that does not exist', wrongEffect)
+
 // changes, and back
+OA.changeWeight('minecraft:anvil', 40)
+must('changeWeight', OA.weight('minecraft:anvil') == 40)
+OA.resetWeight('minecraft:anvil')
+must('resetWeight', OA.weight('minecraft:anvil') == 0)
 OA.changeRound('oa:round_9_fmj', { drag: 0.5 })
 must('changeRound', OA.round('oa:round_9_fmj').get('drag') == 0.5)
 OA.resetRound('oa:round_9_fmj')
@@ -62,6 +71,7 @@ names.forEach(name => {
     OA.on(name, event => {
         must('the name of ' + name, event.name() == name && event.dimension() == 'minecraft:overworld' && event.y() > 0)
         if (name == 'armor_hit' || name == 'plate_broken') must(name, event.armor() != '' && event.zone() != '' && event.level() >= 0 && typeof event.stopped() == 'boolean')
+        if (name == 'hit') must('hit ' + event.target() + ' [' + event.zone() + '] [' + event.victim() + ']', (event.gun() == '' || event.zone() != '') && typeof event.stopped() == 'boolean' && event.victim() == '')
         if (name == 'target_hit') must(name, String(event.target()).endsWith('_target') && event.distance() > 0 && event.gun() != '' && event.round() != '')
         if (name == 'jam') must(name, event.target() != '')
         if (name == 'throw' || name == 'explode') must(name, event.gun() == '' && event.round() != '')
