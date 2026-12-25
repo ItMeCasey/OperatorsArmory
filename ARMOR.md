@@ -69,6 +69,7 @@ Night vision goggles flip down with a key and show green, brighter in the dark. 
 ## Keys and rules as built, 2026-12-24
 - K opens the worn gear, N swings the goggles, J turns the headlamp on. All can be changed.
 - The armor repair kit takes half of the wear off every part, at the workbench.
+- Every pouch and rig pocket takes anything but bags with something in them.
 - A grenade pouch fills the empty hand after a throw. A pouch keeps what is in it when it or the vest comes off.
 - Reloading from a pouch takes 80% of the time, and the old magazine goes back into the same pouch.
 - Ear protection leaves 35% of gunfire and of a flashbang's ringing. A visor or face shield leaves 60% of the blinding.
@@ -112,7 +113,9 @@ Chosen by Casey: normal slots, no grid; the 27-slot inventory stays, with a serv
 - Reloading and grenades take from rig pockets as they do from pouches. Never from a backpack or secure container.
 - Something picked up with a full inventory goes into the backpack.
 - On death the rig and backpack drop with what is in them. The secure container stays with its owner, with what is in it. Operator's Theater uses this one instead of its own secure pouches.
-- `lockInventory` (off) shuts the 27 slots: nothing goes in, what is already there can be taken out. Creative players are not locked.
+- `lockInventory` (off) takes the 27 slots away: the inventory key opens Worn Gear, and chests, bodies and other storage open beside it, on the full height of the right side. More than 55 slots scroll. Nothing goes into the 27 slots; what is already there is shown until it is taken out. Creative players are not locked.
+- Other mods show a container that has to be searched there with `GearMenu.open(player, name, menu, known, total, percent)`, when `GearMenu.shows` or `Carry.locked(player)` says so.
+- Weight and armor levels are in a window behind the Stats button.
 - Others see the rig and backpack, never what is in them. The secure container is not seen.
 
 ## For add-on mods

@@ -15,10 +15,13 @@ BASH = r"C:\Program Files\Git\usr\bin\bash.exe"
 
 
 def built(folder):
-    jars = [p for p in (ROOT.parent / folder / "build/libs").glob("*.jar") if not any(w in p.name for w in ("sources", "api", "dev"))]
+    # beside the repository itself, also when this runs from a worktree of it
+    common = subprocess.run(["git", "rev-parse", "--path-format=absolute", "--git-common-dir"], cwd=ROOT, capture_output=True, text=True, check=True).stdout.strip()
+    jars = [p for p in (Path(common).parent.parent / folder / "build/libs").glob("*.jar") if not any(w in p.name for w in ("sources", "api", "dev"))]
     return str(max(jars, key=lambda p: p.stat().st_mtime))
 
 
+os.environ["IMC_LOCAL_CLIENT"] = "1"  # played on this PC, so the world stays here
 jars = ";".join(built(folder) for folder in ("BEI/versions/mc26.3/neoforge", "SMWTI/versions/mc26.3/neoforge"))
 subprocess.run([sys.executable, str(TOOLS / "showcase-options.py"), str(FOLDER / "run/play")], check=True)
 gradle = [(TOOLS / "gradle-slot.sh").as_posix(), "./gradlew", "runClient", "-PdevTools", f"-PdevJars={jars}", "--no-daemon"]

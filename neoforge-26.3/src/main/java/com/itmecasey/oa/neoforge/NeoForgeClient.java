@@ -20,6 +20,7 @@ import java.util.List;
 import java.util.stream.Stream;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.ClientAvatarEntity;
+import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.player.LocalPlayer;
@@ -49,6 +50,7 @@ import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent; // core-byp
 import net.neoforged.neoforge.client.event.RenderArmEvent; // core-bypass: Core has no hook for the arm in front of the camera
 import net.neoforged.neoforge.client.event.RenderGuiLayerEvent; // core-bypass: Core has no hook for it
 import net.neoforged.neoforge.client.event.RenderPlayerEvent; // core-bypass: Core has no hook for how players are drawn
+import net.neoforged.neoforge.client.event.ScreenEvent; // core-bypass: Core has no hook for a screen that is about to open
 import net.neoforged.neoforge.client.event.SubmitCustomGeometryEvent; // core-bypass: Core has no hook for drawing in the world
 import net.neoforged.neoforge.client.event.ViewportEvent; // core-bypass: Core has no hook for it
 import net.neoforged.neoforge.client.renderstate.AvatarRenderStateModifier; // core-bypass: Core has no hook for what a drawn player carries
@@ -65,6 +67,12 @@ final class NeoForgeClient {
 
     static void init(IEventBus bus) {
         OaClient.init();
+        // core-bypass: Core has no hook for a screen that is about to open
+        NeoForge.EVENT_BUS.addListener(ScreenEvent.Opening.class, event -> {
+            if (event.getNewScreen() instanceof InventoryScreen && OaClient.gearForInventory()) {
+                event.setCanceled(true);
+            }
+        });
         // core-bypass: Core registers keys but not their category
         bus.addListener(RegisterKeyMappingsEvent.class, event -> event.registerCategory(OaClient.KEYS));
         // core-bypass: Core has no hook for item model types

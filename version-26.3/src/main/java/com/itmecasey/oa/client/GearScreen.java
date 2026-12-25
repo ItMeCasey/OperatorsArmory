@@ -1,90 +1,338 @@
 package com.itmecasey.oa.client;
 
+import com.itmecasey.oa.GunItem;
+import com.itmecasey.oa.gun.Armor;
+import java.util.Locale;
+import net.minecraft.resources.Identifier;
+import java.util.function.IntSupplier;
+import net.minecraft.client.renderer.RenderPipelines;
 import com.itmecasey.oa.ModInfo;
 import com.itmecasey.barelycore.api.gui.Glyph;
 import com.itmecasey.barelycore.api.client.Canvas;
 import com.itmecasey.barelycore.api.client.Panels;
 import com.itmecasey.barelycore.api.client.screen.CoreContainerScreen;
+import com.itmecasey.barelycore.api.client.widget.GlyphButton;
+import com.itmecasey.barelycore.api.client.widget.ScrollBar;
+import com.itmecasey.barelycore.api.client.widget.Scroller;
 import com.itmecasey.barelycore.api.theme.Theme.Color;
 import com.itmecasey.oa.bench.GearMenu;
+import com.itmecasey.oa.gun.GunPart;
+import com.itmecasey.oa.item.ArmorItem;
 import com.itmecasey.oa.item.Pouches;
-import com.itmecasey.oa.item.Rounds;
 import java.util.List;
-import java.util.Map;
+import java.util.function.Predicate;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.ItemStack;
+import org.joml.Quaternionf;
 
-/** The player with what they wear, the plates and pouches beside them. */
+/** The player with what they wear and their weapons, what the rig, backpack and secure container hold, and beside it the container that is open or the inventory. */
 public final class GearScreen extends CoreContainerScreen<GearMenu> {
     /** What the empty slots for clothing show, in the order of {@link com.itmecasey.oa.item.Wardrobe#SLOTS}. */
     private static final List<Glyph> CLOTHES = List.of(Glyph.HELMET, Glyph.EYE, Glyph.PERSON, Glyph.SHIRT, new Glyph(ModInfo.ID, "glove"));
     /** The same for the rig, the backpack and the secure container. */
     private static final List<Glyph> CARRY = List.of(new Glyph(ModInfo.ID, "rig"), Glyph.BACKPACK, Glyph.LOCK);
     /** The item that stands over the pockets of a rig that are made for one kind of thing. */
-    private static final Map<Pouches.Kind, String> KINDS = Map.of(Pouches.Kind.MAGAZINES, "oa:magazine_pouch", Pouches.Kind.ROUNDS, "oa:shell_pouch", Pouches.Kind.GRENADES, "oa:grenade_pouch");
-    private static final int WIDTH = 423;
-    private static final int HEIGHT = 198;
-    private static final int VIEW_X = 28;
-    private static final int VIEW_W = 52;
-    private static final int VIEW_H = 73;
+    /** A gun seen from its side. */
+    private static final Quaternionf SIDE = GunView.rotation(-90, 0);
+    /** What the empty places are called, in the order of {@link com.itmecasey.oa.item.ArmorItem#SLOTS} and then {@link com.itmecasey.oa.item.Wardrobe#SLOTS}. */
+    private static final List<String> PLACES = List.of("helmet", "vest", "trousers", "boots", "hat", "eyes", "face", "top", "hands");
+    private static final List<String> BAGS = List.of("rig", "backpack", "secure");
+    private static final int WIDTH = 464;
+    private static final int HEIGHT = 268;
+    /** The line of current stats, under the slots of the hotbar. */
+    private static final int STATS_Y = GearMenu.QUICK_Y + 22;
+    private static final int VIEW_X = GearMenu.LEFT + GearMenu.NEXT;
+    private static final int VIEW_W = GearMenu.CLOTHES_X - 2 - VIEW_X;
+    private static final int VIEW_H = 4 * GearMenu.NEXT + GearMenu.CELL;
+    private static final int CARRY_W = 203;
+    private static final int INVENTORY_W = GearMenu.COLUMNS * 18;
+    private static final int LIT = 0x40FFFFFF;
+    private static final Identifier FOOD = Identifier.withDefaultNamespace("hud/food_full");
+    /** The player's hydration from 0 to 100, for Operator's Infirmary to give; below 0 while nothing does. */
+    public static IntSupplier hydration = () -> -1;
 
     private final Inventory inventory;
+    private Scroller scroller;
+    private Scroller groups;
+    /** The height of the slots of an opened container that are seen. */
+    private int list = 11 * 18;
+    private int content;
+    private int asked;
 
     public GearScreen(GearMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title, WIDTH, HEIGHT);
         this.inventory = inventory;
     }
 
+    private int rows() {
+        return (menu.size() + GearMenu.COLUMNS - 1) / GearMenu.COLUMNS;
+    }
+
+    /** As high as the gear and the opened container need, up to what the window has; beyond that they scroll. */
+    private int needed() {
+        int gear = GearMenu.TOP + menu.arrange(0, Integer.MAX_VALUE) + 4;
+        int loot = GearMenu.TOP + GearMenu.TITLE + rows() * 18 + 6;
+        return Math.min(Math.max(HEIGHT, minecraft.getWindow().getGuiScaledHeight() - 16), Math.max(HEIGHT, Math.max(gear, loot)));
+    }
+
+    @Override
+    protected void init() {
+        imageHeight = needed();
+        super.init();
+    }
+
+    private int bottom() {
+        return imageHeight - 4;
+    }
+
     @Override
     protected void initWidgets() {
+        int rows = (bottom() - GearMenu.TOP - GearMenu.TITLE - 2) / 18;
+        menu.show(rows);
+        list = rows * 18;
+        int at = scroller == null ? 0 : scroller.value();
+        scroller = new Scroller(() -> rows() * 18, list, 18);
+        scroller.to(at);
+        groups = new Scroller(() -> content, bottom() - GearMenu.TOP, 18);
+        addRenderableWidget(new ScrollBar(panelLeft() + GearMenu.INVENTORY_X + INVENTORY_W, panelTop() + GearMenu.TOP + GearMenu.TITLE, list, scroller));
+        addRenderableWidget(new ScrollBar(panelLeft() + GearMenu.CARRY_X + CARRY_W + 1, panelTop() + GearMenu.TOP, bottom() - GearMenu.TOP, groups));
+        content = menu.arrange(0, bottom());
+        StatsWindow stats = addRenderableWidget(new StatsWindow(menu, inventory.player));
+        addRenderableWidget(GlyphButton.plain(panelLeft() + GearMenu.LEFT, panelTop() + GearMenu.TOP + 4 * GearMenu.NEXT, GearMenu.CELL, Glyph.INFO, () -> false, stats::open, text("stats")));
+    }
+
+    @Override
+    protected void updateWidgets() {
+        if (needed() != imageHeight) { // a bag went on or came off, or the container's size arrived
+            rebuildWidgets();
+        }
+        content = menu.arrange(Math.round(groups.value() / 18F) * 18, bottom());
+        int row = Math.round(scroller.value() / 18F);
+        if (row != asked) {
+            asked = row;
+            sendButton(row);
+        }
+    }
+
+    /** The wheel works over all of the opened container, not only over the bar. */
+    @Override
+    public boolean mouseScrolled(double x, double y, double scrollX, double scrollY) {
+        if (super.mouseScrolled(x, y, scrollX, scrollY)) {
+            return true;
+        }
+        if (scroller.overflow() > 0 && x >= panelLeft() + GearMenu.INVENTORY_X && x < panelLeft() + GearMenu.INVENTORY_X + INVENTORY_W) {
+            scroller.wheel(scrollY);
+            return true;
+        }
+        if (groups.overflow() > 0 && x >= panelLeft() + GearMenu.CARRY_X && x < panelLeft() + GearMenu.CARRY_X + CARRY_W) {
+            groups.wheel(scrollY);
+            return true;
+        }
+        return false;
+    }
+
+    private static Component text(String key) {
+        return Component.translatable("gui.oa." + key);
     }
 
     @Override
     protected void drawBackground(Canvas canvas, int mouseX, int mouseY, float partialTick) {
         int x = panelLeft();
         int y = panelTop();
-        Panels.panel(canvas, x, y, WIDTH, HEIGHT);
+        Panels.panel(canvas, x, y, WIDTH, imageHeight);
+        Panels.field(canvas, x + VIEW_X, y + GearMenu.TOP, VIEW_W, VIEW_H);
+        InventoryScreen.extractEntityInInventoryFollowsMouse(canvas.raw(), x + VIEW_X + 1, y + GearMenu.TOP + 1, x + VIEW_X + VIEW_W - 1, y + GearMenu.TOP + VIEW_H - 1, 58, .0625F, mouseX, mouseY, inventory.player);
         for (Slot slot : menu.slots) {
-            if (slot.isActive()) {
+            GearMenu.Cell cell = menu.cell(slot.index);
+            if (menu.away(slot.index)) {
+                continue;
+            }
+            if (cell != null) {
+                cell(canvas, slot, cell, x + cell.x(), y + cell.y());
+            } else if (slot.isActive()) {
                 Panels.slot(canvas, x + slot.x - 1, y + slot.y - 1);
-                if (slot instanceof GearMenu.Own own && own.clothing() >= 0 && !slot.hasItem()) {
-                    canvas.glyphIn(CLOTHES.get(own.clothing()), x + slot.x + 2, y + slot.y + 2, 12, 12, canvas.color(Color.TEXT_MUTED));
-                }
-                if (slot instanceof GearMenu.Own own && own.carrying() >= 0 && !slot.hasItem()) {
-                    canvas.glyphIn(CARRY.get(own.carrying()), x + slot.x + 2, y + slot.y + 2, 12, 12, canvas.color(Color.TEXT_MUTED));
-                }
-            } else if (slot instanceof GearMenu.Own own && own.inBag()) {
-                canvas.outline(x + slot.x, y + slot.y, 16, 16, canvas.color(Color.SLOT));
             }
         }
-        int left = x + VIEW_X;
-        int top = y + GearMenu.TOP - 1;
-        canvas.fill(left, top, left + VIEW_W, top + VIEW_H, canvas.color(Color.SLOT));
-        InventoryScreen.extractEntityInInventoryFollowsMouse(canvas.raw(), left, top, left + VIEW_W, top + VIEW_H, 30, .0625F, mouseX, mouseY, inventory.player);
-        List<Pouches.Pouch> pouches = menu.pouches();
-        for (int i = 0; i < pouches.size(); i++) {
-            Pouches.Pouch pouch = pouches.get(i);
-            Pouches.Kind kind = pouch.part().worn() == null ? null : pouch.kinds().iterator().next();
-            int at = x + GearMenu.POUCH_X + i * 18;
-            if (kind == Pouches.Kind.ANYTHING) {
-                canvas.glyphIn(Glyph.CHEST, at + 2, y + GearMenu.SLOTS_Y + 2, 12, 12, canvas.color(Color.TEXT_MUTED));
-            } else {
-                canvas.fakeItem(Rounds.stack(kind == null ? pouch.part().id() : KINDS.get(kind), 1), at, y + GearMenu.SLOTS_Y);
+        if (menu.name() == null && !menu.showsInventory()) {
+            Panels.field(canvas, x + GearMenu.INVENTORY_X - 1, y + GearMenu.TOP, INVENTORY_W, list + GearMenu.TITLE);
+        }
+    }
+
+    private void cell(Canvas canvas, Slot slot, GearMenu.Cell cell, int x, int y) {
+        Panels.field(canvas, x, y, cell.width(), cell.height());
+        if (slot.hasItem()) {
+            if (GearMenu.hotbar(slot.index) >= 0 && GunItem.isGun(slot.getItem())) {
+                GunBox box = GunBox.of(GunItem.tree(slot.getItem()));
+                float scale = 16 * Math.min((cell.width() - 6) / box.length(), (cell.height() - 18) / box.height());
+                GunView.model(canvas, slot.getItem(), box, scale, SIDE, x + 1, y + 6, cell.width() - 2, cell.height() - 12);
+            }
+        } else if (slot instanceof GearMenu.Own own) {
+            Glyph glyph = own.clothing() >= 0 ? CLOTHES.get(own.clothing()) : CARRY.get(own.carrying());
+            int size = cell.width() > GearMenu.CELL ? 16 : 12;
+            canvas.glyphIn(glyph, x + (cell.width() - size) / 2, y + (cell.height() - size) / 2, size, size, canvas.color(Color.TEXT_MUTED));
+        }
+    }
+
+    /** Things in the large places are drawn as large as the place. */
+    @Override
+    protected void extractSlot(GuiGraphicsExtractor graphics, Slot slot, int mouseX, int mouseY) {
+        GearMenu.Cell cell = menu.cell(slot.index);
+        if (cell == null) {
+            super.extractSlot(graphics, slot, mouseX, mouseY);
+            return;
+        }
+        boolean weapon = GearMenu.hotbar(slot.index) >= 0;
+        if (!weapon || !GunItem.isGun(slot.getItem())) {
+            float scale = !slot.hasItem() ? 1 : cell.width() == GearMenu.CELL ? 1.375F : 2;
+            graphics.pose().pushMatrix();
+            graphics.pose().translate(slot.x + 8, slot.y + 8);
+            graphics.pose().scale(scale, scale);
+            graphics.pose().translate(-slot.x - 8, -slot.y - 8);
+            super.extractSlot(graphics, slot, mouseX, mouseY);
+            graphics.pose().popMatrix();
+        }
+        if (isHovering(slot.x, slot.y, 16, 16, mouseX, mouseY)) {
+            graphics.fill(cell.x() + 1, cell.y() + 1, cell.x() + cell.width() - 1, cell.y() + cell.height() - 1, LIT);
+        }
+    }
+
+    /** The whole frame of a large place takes clicks, not only the slot in its middle. */
+    @Override
+    protected boolean isHovering(int left, int top, int w, int h, double mouseX, double mouseY) {
+        for (Slot slot : menu.slots) {
+            GearMenu.Cell cell = slot.x == left && slot.y == top && w == 16 && h == 16 && slot.isActive() ? menu.cell(slot.index) : null;
+            if (cell != null) {
+                return super.isHovering(cell.x() + 1, cell.y() + 1, cell.width() - 2, cell.height() - 2, mouseX, mouseY);
             }
         }
+        return super.isHovering(left, top, w, h, mouseX, mouseY);
+    }
+
+    /** The title of a group, with something at its right end. */
+    private static void title(Canvas canvas, Component name, Component value, int x, int y, int width) {
+        canvas.fill(x, y, x + width, y + GearMenu.TITLE - 2, canvas.color(Color.SLOT));
+        canvas.fill(x, y, x + 2, y + GearMenu.TITLE - 2, canvas.color(Color.ACCENT));
+        canvas.text(name, x + 5, y + 1, canvas.color(Color.TEXT));
+        canvas.text(value, x + width - 3 - canvas.textWidth(value), y + 1, canvas.color(Color.TEXT_MUTED));
+    }
+
+    /** How many of these slots have something in them, of those that are there. */
+    private Component used(Predicate<GearMenu.Own> which) {
+        List<GearMenu.Own> there = menu.slots.stream().filter(s -> s instanceof GearMenu.Own own && which.test(own) && own.there()).map(s -> (GearMenu.Own) s).toList();
+        return there.isEmpty() ? Component.empty() : Component.literal(there.stream().filter(Slot::hasItem).count() + "/" + there.size());
+    }
+
+    /** Half as large, from its top left corner and without a shadow, which light looks would smear. */
+    private static void small(Canvas canvas, Component text, int x, int y, int color) {
+        small(canvas, text, x, y, 0, color);
+    }
+
+    private static void small(Canvas canvas, Component text, int x, int y, int shift, int color) {
+        canvas.raw().pose().pushMatrix();
+        canvas.raw().pose().translate(x, y);
+        canvas.raw().pose().scale(.5F, .5F);
+        canvas.text(text, shift, 0, color);
+        canvas.raw().pose().popMatrix();
+    }
+
+    /** The same from its top right corner. */
+    private static void smallRight(Canvas canvas, Component text, int x, int y, int color) {
+        small(canvas, text, x, y, -canvas.textWidth(text), color);
     }
 
     @Override
     protected void drawOver(Canvas canvas, int mouseX, int mouseY) {
+        int muted = canvas.color(Color.TEXT_MUTED);
+        int color = canvas.color(Color.TEXT);
+        for (Slot slot : menu.slots) {
+            GearMenu.Cell cell = menu.cell(slot.index);
+            int key = GearMenu.hotbar(slot.index);
+            if (key >= 0) {
+                if (cell == null) {
+                    small(canvas, Component.literal(String.valueOf(key + 1)), slot.x, slot.y, muted);
+                } else {
+                    weapon(canvas, slot, cell, key);
+                }
+            } else if (slot instanceof GearMenu.Own own && own.carrying() >= 0) {
+                int place = own.carrying();
+                // without a rig the pockets there are those of the armor
+                ItemStack from = place > 0 || slot.hasItem() || menu.pouches().isEmpty() ? slot.getItem() : inventory.player.getItemBySlot(ArmorItem.SLOTS.get(menu.pouches().getFirst().on()));
+                if (menu.top(place) < GearMenu.TOP || menu.top(place) + GearMenu.TITLE > bottom()) {
+                    continue;
+                }
+                title(canvas, from.isEmpty() ? text(BAGS.get(place)) : from.getHoverName(), used(o -> o.group() == place), GearMenu.CARRY_X, menu.top(place), CARRY_W);
+            } else if (cell != null && !slot.hasItem()) {
+                small(canvas, text(PLACES.get(slot instanceof GearMenu.Own own ? 4 + own.clothing() : slot.index)), cell.x() + 2, cell.y() + 2, muted);
+            }
+        }
+        stats(canvas);
+        needs(canvas);
         if (menu.hasPlates()) {
-            canvas.text(Component.translatable("gui.oa.plates"), GearMenu.PLATE_X - 1, GearMenu.TOP - 1, canvas.color(Color.TEXT));
+            if (menu.top(0) >= GearMenu.TOP) {
+                small(canvas, text("plates"), GearMenu.PLATE_X, menu.top(0) + GearMenu.POUCH_Y - GearMenu.TOP - 6, muted);
+            }
         }
-        if (!menu.pouches().isEmpty()) {
-            canvas.text(Component.translatable(menu.pouches().getFirst().part().worn() == null ? "gui.oa.pouches" : "gui.oa.pockets"), GearMenu.POUCH_X + 17, GearMenu.TOP - 1, canvas.color(Color.TEXT));
+        if (menu.name() != null) {
+            title(canvas, menu.name(), Component.empty(), GearMenu.INVENTORY_X - 1, GearMenu.TOP, INVENTORY_W);
+        } else if (menu.showsInventory()) {
+            title(canvas, text("inventory"), Component.empty(), GearMenu.INVENTORY_X - 1, GearMenu.TOP, INVENTORY_W);
         }
-        canvas.text(Component.translatable("gui.oa.backpack"), GearMenu.BAG_X - 1, GearMenu.TOP - 1, canvas.color(Color.TEXT));
-        canvas.text(Component.translatable("gui.oa.secure"), GearMenu.BAG_X - 1, GearMenu.SAFE_Y - 12, canvas.color(Color.TEXT));
+        for (Slot slot : menu.slots) {
+            if (slot instanceof GearMenu.Seen seen && seen.isActive() && menu.hidden(seen.number())) {
+                boolean now = seen.number() == menu.next();
+                canvas.fill(slot.x, slot.y, slot.x + 16, slot.y + 16, canvas.color(Color.BUTTON));
+                canvas.glyphIn(now ? Glyph.SEARCH : Glyph.QUESTION, slot.x, slot.y, 16, 16, now ? color : muted);
+                if (now) {
+                    canvas.fill(slot.x, slot.y + 14, slot.x + 16 * menu.percent() / 100, slot.y + 16, canvas.color(Color.ACCENT));
+                }
+            }
+        }
+    }
+
+    /** Weight, and the armor level of head, chest and legs, each behind its glyph. */
+    private void stats(Canvas canvas) {
+        int x = GearMenu.LEFT;
+        x = stat(canvas, Glyph.BALANCE, Component.translatable("gui.oa.weight", String.format(Locale.ROOT, "%.1f", menu.weight())), x, 58);
+        Glyph[] glyphs = {Glyph.HELMET, Glyph.SHIRT, Glyph.LEGGINGS};
+        Armor.Zone[] zones = {Armor.Zone.HEAD, Armor.Zone.CHEST, Armor.Zone.THIGHS};
+        for (int i = 0; i < zones.length; i++) {
+            int level = StatsWindow.level(inventory.player, zones[i]);
+            x = stat(canvas, glyphs[i], Component.literal(level == 0 ? "-" : String.valueOf(level)), x, 28);
+        }
+    }
+
+    /** Food and hydration, on the line under the armor. */
+    private void needs(Canvas canvas) {
+        int y = STATS_Y + 12;
+        canvas.raw().blitSprite(RenderPipelines.GUI_TEXTURED, FOOD, GearMenu.LEFT, y, 8, 8);
+        canvas.text(Component.literal(inventory.player.getFoodData().getFoodLevel() + "/20"), GearMenu.LEFT + 11, y, canvas.color(Color.TEXT));
+        int water = hydration.getAsInt();
+        canvas.glyphIn(Glyph.FLUID, GearMenu.LEFT + 58, y, 8, 8, canvas.color(Color.TEXT_MUTED));
+        canvas.text(Component.literal(water < 0 ? "-" : water + "%"), GearMenu.LEFT + 69, y, canvas.color(Color.TEXT));
+    }
+
+    private static int stat(Canvas canvas, Glyph glyph, Component value, int x, int width) {
+        canvas.glyphIn(glyph, x, STATS_Y, 8, 8, canvas.color(Color.TEXT_MUTED));
+        canvas.text(value, x + 11, STATS_Y, canvas.color(Color.TEXT));
+        return x + width;
+    }
+
+    private static void weapon(Canvas canvas, Slot slot, GearMenu.Cell cell, int key) {
+        int muted = canvas.color(Color.TEXT_MUTED);
+        small(canvas, Component.literal(String.valueOf(key + 1)), cell.x() + 2, cell.y() + 2, muted);
+        if (!slot.hasItem()) {
+            return;
+        }
+        ItemStack stack = slot.getItem();
+        String name = canvas.font().plainSubstrByWidth(stack.getHoverName().getString(), 2 * (cell.width() - 12));
+        smallRight(canvas, Component.literal(name), cell.x() + cell.width() - 2, cell.y() + 2, canvas.color(Color.TEXT));
+        GunPart magazine = GunItem.isGun(stack) ? GunItem.magazine(GunItem.tree(stack)) : null;
+        if (magazine != null) {
+            smallRight(canvas, Component.literal(GunItem.state(stack).rounds().size() + "/" + magazine.capacity()), cell.x() + cell.width() - 2, cell.y() + cell.height() - 6, muted);
+        }
     }
 }

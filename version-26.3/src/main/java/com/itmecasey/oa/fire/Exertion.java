@@ -152,7 +152,7 @@ public final class Exertion {
     }
 
     /** The guns in the hands, the armor that is worn and what is carried. */
-    static double kilograms(ServerPlayer player) {
+    public static double kilograms(ServerPlayer player) {
         double all = Carry.weight(player) + Load.weight(player);
         for (EquipmentSlot slot : CARRIED) {
             ItemStack stack = player.getItemBySlot(slot);

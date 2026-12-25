@@ -48,6 +48,8 @@ public final class Play {
                 return;
             }
             opened = true;
+            // the way the pack plays: no inventory, and containers open beside the worn gear
+            com.itmecasey.oa.OaConfig.lockInventory = () -> true;
             idle = 0;
             if (minecraft.getLevelSource().levelExists(WORLD)) {
                 built = true;
@@ -142,9 +144,17 @@ public final class Play {
         chests(level, new BlockPos(chests(level, new BlockPos(-8, g, -7), parts), g, -7), magazines);
         GunPart magazine = GunParts.all().get("oa:iw4_magazine");
         player.getInventory().setItem(0, GunItem.loaded(GunParts.builds().get("iw4")));
-        for (int i = 9; i < 13; i++) {
+        player.getInventory().setItem(1, GunItem.loaded(GunParts.builds().get("m9c")));
+        for (int i = 2; i < 5; i++) {
             player.getInventory().setItem(i, Rounds.full(magazine.id(), Rounds.plain(magazine.caliber())));
         }
+        com.itmecasey.oa.item.Carry.set(player, com.itmecasey.oa.item.Carry.RIG, new ItemStack(ModContent.items().get("assault_rig")));
+        com.itmecasey.oa.item.Carry.set(player, com.itmecasey.oa.item.Carry.BACK, new ItemStack(ModContent.items().get("assault_pack")));
+        List<ItemStack> gear = new ArrayList<>();
+        GunParts.armor().values().forEach(tree -> gear.add(com.itmecasey.oa.item.ArmorItem.stack(tree)));
+        ModContent.items().values().stream().filter(item -> item instanceof com.itmecasey.oa.item.CarryItem || item instanceof com.itmecasey.oa.item.GrenadeItem
+                || item instanceof com.itmecasey.oa.item.MeleeItem || item instanceof com.itmecasey.oa.item.ClothingItem).forEach(item -> gear.add(new ItemStack(item)));
+        chests(level, new BlockPos(-8, g, -9), gear);
         run(player, "setworldspawn 0 " + g + " 2");
         run(player, "spawnpoint @a 0 " + g + " 2");
         run(player, "tp @a 0.5 " + g + " 2.5 0 0");
