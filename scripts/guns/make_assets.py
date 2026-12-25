@@ -99,7 +99,7 @@ PISTOLS = ("m9c", "r6")
 
 def display(name):
     """How the item sits in each view. The root's own values are used for the whole gun."""
-    gun, front = PARTS.get(name, {}).get("gun"), 0 if name in cartons.BOXES else 180 if "worn" in PARTS[name] else -90
+    gun, front = PARTS.get(name, {}).get("gun"), 180 if name in cartons.BOXES or "worn" in PARTS[name] else -90
 
     def at(rot, scale, point, shift=(0, 0, 0)):
         t = -(rotation(*rot) @ (np.array(point, float) * scale)) + np.array(shift)
@@ -116,7 +116,7 @@ def display(name):
             views = {"thirdperson": at(across, third, (0, 0, 0), (0, 0, .4)), "firstperson": at(turn, first, (0, 0, 0), (0, 2.2, 0)), "ground": at((0, 0, 90), min(.5, 12 / (hi - lo).max()), mid, (0, 1, 0)),
                      "fixed": at((45, -90, 0), min(1.2, 19 / (hi - lo).max()), mid), "gui": at((25, -50, 0), k, mid)}
             return {("firstperson_righthand" if v == "firstperson" else "thirdperson_righthand" if v == "thirdperson" else v): q for v, q in views.items()}
-        views = {"thirdperson": at((0, 0, 0), min(k, .4), mid, (0, 2, 0)), "firstperson": at((0, -20, 0), min(k, .6), mid, (0, 3, 0)), "ground": at((0, 0, 0), min(k, .4), mid, (0, 1, 0)),
+        views = {"thirdperson": at((0, 0, 0), min(k, .4), mid, (0, 2, 0)), "firstperson": at((0, -20, 0), min(k, 4.2 / (hi - lo).max() if name in cartons.BOXES else .6), mid, (0, 3, 0)), "ground": at((0, 0, 0), min(k, .4), mid, (0, 1, 0)),
                  "fixed": at((0, front, 0), min(1.2, 16 / (hi - lo).max()), mid), "gui": at((25, -50, 0), k, mid)}
     return {("firstperson_righthand" if k == "firstperson" else "thirdperson_righthand" if k == "thirdperson" else k): v for k, v in views.items()}
 

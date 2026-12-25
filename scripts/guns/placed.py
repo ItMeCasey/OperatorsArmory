@@ -21,7 +21,7 @@ SMALLER = {"combat_shirt": .55, "field_jacket": .55, "tactical_gloves": .6, "sho
 
 FRONT, BACK, SIDE, FLAT = (0, 180, 0), (-90, 180, 0), (0, -90, 90), (0, 0, 90)  # facing the viewer; on its back; a gun on its left side, muzzle to the right; a blade on its side
 UPRIGHT = {"holo_sight", "scope", "tube_dot", "prism_scope", "long_scope", "magnifier", "micro_dot", "rear_sight", "front_sight", "iw4_handle", "rail_section_short", "rail_section_long", "g12_top_rail", "r6_cylinder", "r6_cylinder_heavy"}
-LYING = {"side_plates_steel", "side_plates_ceramic", "neck_guard", "ear_protection", "visor", "night_vision", "headlamp", "neck_flap"}  # worn things that stand on their own
+STANDING = {"side_plates_steel", "side_plates_ceramic", "neck_guard", "ear_protection", "visor", "night_vision", "headlamp", "neck_flap"}  # add-ons that stand on their own
 TURNS = {"bipod": BACK, "iw4_drum": BACK, "zk47_drum": BACK, "grenade_heavy": FLAT, "guide_book": (0, 90, 90)}
 LENGTH = {"5.56x45": 5.7, "7.62x39": 5.6, "9x19": 3.0, "7.62x51": 7.1, ".357 Magnum": 4.0, "12 gauge": 7.0}  # of a round, in centimeters
 
@@ -43,8 +43,8 @@ def turn(n):
     if n in TURNS:
         return TURNS[n]
     if "armor" in p:
-        head = p.get("worn") == "head" or n in LYING or n == "combat_boots"
-        return FRONT if head else BACK
+        upright = p.get("worn") in ("head", "hat", "face", "eyes", "feet") or n in STANDING
+        return FRONT if upright else BACK
     if p["slot"] == "item":
         size = np.ptp(CORNERS[n], 0)
         return FLAT if size[1] > 2.2 * size[0] and size[1] > 10 else FRONT
