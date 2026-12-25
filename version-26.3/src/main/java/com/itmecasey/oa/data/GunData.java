@@ -9,6 +9,7 @@ import com.itmecasey.oa.gun.Grenade;
 import com.itmecasey.oa.gun.GunParts;
 import com.itmecasey.oa.gun.Melee;
 import com.itmecasey.oa.gun.Round;
+import com.itmecasey.oa.gun.Weights;
 import java.io.IOException;
 import java.io.Reader;
 import java.util.HashMap;
@@ -30,7 +31,7 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * The numbers of parts, rounds, grenades and melee weapons, from {@code data/<namespace>/gun_part}, {@code round}, {@code grenade} and {@code melee} in
- * every datapack, with what scripts set on top. Clients get what differs from the mod's own files.
+ * every datapack, and what items of other mods weigh, from {@code item_weight}, with what scripts set on top. Clients get what differs from the mod's own files.
  */
 public final class GunData extends SimplePreparableReloadListener<Map<String, Map<String, String>>> {
     private static final Logger LOG = Logger.getLogger("oa");
@@ -38,7 +39,9 @@ public final class GunData extends SimplePreparableReloadListener<Map<String, Ma
     private static final String ROUNDS = "round";
     private static final String GRENADES = "grenade";
     private static final String MELEE = "melee";
-    private static final String[] FOLDERS = {PARTS, ROUNDS, GRENADES, MELEE};
+    /** Only the server weighs, so clients are not sent these. */
+    private static final String WEIGHTS = "item_weight";
+    private static final String[] FOLDERS = {PARTS, ROUNDS, GRENADES, MELEE, WEIGHTS};
     private static final Map<String, Map<String, String>> FROM_PACKS = new HashMap<>();
     /** By script owner, then folder, then id. */
     private static final Map<String, Map<String, Map<String, String>>> FROM_SCRIPTS = new LinkedHashMap<>();
@@ -128,6 +131,7 @@ public final class GunData extends SimplePreparableReloadListener<Map<String, Ma
         now = all;
         unsent = true;
         use(all.get(PARTS), all.get(ROUNDS), all.get(GRENADES), all.get(MELEE));
+        Weights.change(read(all.get(WEIGHTS))).forEach((id, why) -> LOG.warning("Operator's Armory: the weight of " + id + " is wrong: " + why));
     }
 
     public static void use(Map<String, String> parts, Map<String, String> rounds, Map<String, String> grenades, Map<String, String> melee) {

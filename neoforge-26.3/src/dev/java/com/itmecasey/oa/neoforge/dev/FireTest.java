@@ -11,6 +11,7 @@ import com.itmecasey.oa.bench.RefitPayload;
 import com.itmecasey.oa.data.GunData;
 import com.itmecasey.oa.data.ScriptGame;
 import com.itmecasey.oa.fire.Bullets;
+import com.itmecasey.oa.api.Armory;
 import com.itmecasey.oa.fire.Exertion;
 import com.itmecasey.oa.fire.Gear;
 import com.itmecasey.oa.fire.GearPayload;
@@ -36,6 +37,7 @@ import com.itmecasey.oa.OaConfig;
 import com.itmecasey.oa.item.ArmorItem;
 import com.itmecasey.oa.item.Wardrobe;
 import com.itmecasey.oa.item.Carry;
+import com.itmecasey.oa.item.Load;
 import com.itmecasey.oa.item.CarryItem;
 import com.itmecasey.oa.item.ClothingItem;
 import com.itmecasey.oa.item.Magazines;
@@ -188,6 +190,7 @@ final class FireTest {
         jams();
         bench();
         data();
+        others();
         loot();
         player.getInventory().clearContent();
         Shooters.leave(player);
@@ -1586,6 +1589,107 @@ final class FireTest {
         check.accept("a broken part file changes nothing", GunParts.all().get("oa:suppressor").has("suppressor"));
         GunData.script("TEST", "gun_part", "oa:suppressor", null);
     }
+
+    /** What other mods call. */
+    private void others() {
+        hold("iw4");
+        player.setGameMode(GameType.SURVIVAL);
+        Exertion.leave(player);
+
+        // tiring
+        java.util.function.IntFunction<Float> run = n -> {
+            Exertion.of(player);
+            float before = Exertion.of(player).legs();
+            for (int i = 0; i < n; i++) {
+                player.setSprinting(true);
+                Exertion.tick(player);
+            }
+            player.setSprinting(false);
+            return before - Exertion.of(player).legs();
+        };
+        float plain = run.apply(40);
+        Armory.affect(player, "test:pen", .5F, 1, 1, 1, 0, 30);
+        float half = run.apply(30);
+        check.accept("medicine halves what a sprint costs: " + plain + " " + half, Math.abs(half / 30 - plain / 40 / 2) < 1e-4);
+        float after = run.apply(41) / 41;
+        check.accept("and ends by itself: " + after, Math.abs(after - plain / 40) < 1e-4);
+        java.util.function.IntFunction<Float> rest = n -> {
+            for (int i = 0; i < 25; i++) {
+                Exertion.tick(player);
+            }
+            float before = Exertion.of(player).legs();
+            for (int i = 0; i < n; i++) {
+                Exertion.tick(player);
+            }
+            return Exertion.of(player).legs() - before;
+        };
+        float slow = rest.apply(10);
+        run.apply(80);
+        Armory.affect(player, "test:pen", 1, 1, 2, 1, 0, 100);
+        float quick = rest.apply(10);
+        check.accept("strength returns twice as fast: " + slow + " " + quick, slow > 0 && Math.abs(quick - slow * 2) < 1e-3);
+        Armory.affect(player, "test:pen", 1, 1, 1, .4F, 0, 100);
+        Armory.affect(player, "test:wound", 1, 1, 1, 1.5F, .3F, 100);
+        Exertion.tick(player);
+        check.accept("two of them work together, and the client is told: " + Exertion.now(player), Math.abs(Exertion.now(player).sway() - .6F) < 1e-4 && Exertion.now(player).shake() == .3F);
+        Armory.endEffect(player, "test:pen");
+        check.accept("one is ended early", Exertion.now(player).sway() == 1.5F);
+        boolean refused = false;
+        try {
+            Armory.affect(player, "test:pen", -1, 1, 1, 1, 0, 100);
+        } catch (IllegalArgumentException e) {
+            refused = true;
+        }
+        check.accept("a number that makes no sense is refused", refused);
+        Exertion.respawn(player);
+        check.accept("death ends all of it", Exertion.effort(player).equals(com.itmecasey.oa.gun.Effort.NONE));
+
+        // weight
+        player.getInventory().setItem(20, new ItemStack(Items.IRON_INGOT, 10));
+        Carry.set(player, Carry.BACK, item("day_pack", 1));
+        ItemStack ingots = new ItemStack(Items.IRON_INGOT, 5);
+        Carry.stow(player, ingots);
+        ticks(10);
+        check.accept("items weigh nothing by themselves", Load.weight(player) == 0 && Armory.weight(new ItemStack(Items.IRON_INGOT, 4)) == 0);
+        GunData.script("TEST", "item_weight", "minecraft:iron_ingot", "{\"weight\": 0.5}");
+        ticks(10);
+        check.accept("with a weight those in the backpack count too: " + Load.weight(player), Load.weight(player) == 7.5 && Armory.weight(new ItemStack(Items.IRON_INGOT, 4)) == 2);
+        Exertion.leave(player);
+        float loaded = run.apply(40);
+        check.accept("and tire: " + plain + " " + loaded, loaded > plain * 1.2);
+        GunData.script("TEST", "item_weight", "minecraft:iron_ingot", "{\"weight\": -1}");
+        check.accept("a wrong weight is none", Armory.weight(new ItemStack(Items.IRON_INGOT)) == 0);
+        GunData.script("TEST", "item_weight", "minecraft:iron_ingot", null);
+        Carry.set(player, Carry.BACK, ItemStack.EMPTY);
+        player.getInventory().setItem(20, ItemStack.EMPTY);
+        Exertion.leave(player);
+
+        // hits
+        Mannequin body = EntityTypes.MANNEQUIN.create(level, EntitySpawnReason.COMMAND);
+        body.setNoGravity(true);
+        body.setPos(player.getX(), player.getY(), player.getZ() + 12);
+        level.addFreshEntity(body);
+        List<ScriptEvents.Event> told = new ArrayList<>();
+        TestScript.api("TEST").on("hit", told::add);
+        HITS.clear();
+        Armory.onHit(HITS::add);
+        took(body, FMJ, 1.1, false);
+        Armory.Hit bare = HITS.isEmpty() ? null : HITS.getLast();
+        check.accept("another mod hears who was hit and where: " + HITS, HITS.size() == 1 && bare.target() == body && bare.shooter() == player && bare.zone().equals("chest") && bare.through()
+                && bare.armor().isEmpty() && bare.damage() > 5 && bare.round().equals(FMJ));
+        body.setItemSlot(EquipmentSlot.CHEST, ArmorItem.stack(GunParts.armor().get("plate_carrier")));
+        took(body, FMJ, 1.1, false);
+        check.accept("and that a plate stopped it", HITS.size() == 2 && !HITS.getLast().through() && HITS.getLast().armor().equals("oa:plate_ceramic"));
+        took(body, FMJ, .5, false);
+        check.accept("and that legs beside the plate were hit", HITS.size() == 3 && HITS.getLast().through() && HITS.getLast().zone().equals("thighs"));
+        check.accept("scripts hear the same: " + told, told.size() == 3 && told.get(0).zone().equals("chest") && !told.get(0).stopped() && told.get(1).stopped() && told.get(1).armor().equals("oa:plate_ceramic")
+                && told.get(0).victim().isEmpty());
+        ScriptEvents.clear("TEST");
+        body.discard();
+        player.getInventory().clearContent();
+    }
+
+    private static final List<Armory.Hit> HITS = new ArrayList<>();
 
     private void loot() {
         LootParams params = new LootParams.Builder(level).withParameter(LootContextParams.ORIGIN, player.position()).create(LootContextParamSets.CHEST);

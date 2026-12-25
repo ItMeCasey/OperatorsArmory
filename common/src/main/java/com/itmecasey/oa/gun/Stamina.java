@@ -34,29 +34,41 @@ public final class Stamina {
         return winded;
     }
 
-    /** {@code held} is the share of the full effort that aiming takes: 0 when not aiming or when something else carries the gun. {@code kilograms} is all that is carried. */
     public void tick(boolean sprinting, double held, double kilograms) {
+        tick(sprinting, held, kilograms, Effort.NONE);
+    }
+
+    /** {@code held} is the share of the full effort that aiming takes: 0 when not aiming or when something else carries the gun. {@code kilograms} is all that is carried. */
+    public void tick(boolean sprinting, double held, double kilograms, Effort effort) {
         if (sprinting && !winded) {
-            legs(SPRINT * load(kilograms));
+            legs(SPRINT * load(kilograms) * effort.legs());
         } else if (--legsWait < 0) {
-            legs = Math.min(1, legs + LEGS_BACK);
+            legs = Math.min(1, legs + LEGS_BACK * effort.back());
             winded &= legs < RESTED;
         }
         if (held > 0) {
-            arms((float) (AIM * held * load(kilograms)));
+            arms((float) (AIM * held * load(kilograms) * effort.arms()));
         } else if (--armsWait < 0) {
-            arms = Math.min(1, arms + ARMS_BACK);
+            arms = Math.min(1, arms + ARMS_BACK * effort.back());
         }
     }
 
     public void jump(double kilograms) {
-        legs(JUMP * load(kilograms));
+        jump(kilograms, Effort.NONE);
+    }
+
+    public void jump(double kilograms, Effort effort) {
+        legs(JUMP * load(kilograms) * effort.legs());
     }
 
     /** Takes a blow out of the arms. The share of its strength that is left for it: half when there was nothing in them. */
     public float strike(float cost) {
+        return strike(cost, Effort.NONE);
+    }
+
+    public float strike(float cost, Effort effort) {
         float share = cost <= 0 ? 1 : .5F + .5F * Math.min(1, arms / cost);
-        arms(cost);
+        arms(cost * effort.arms());
         return share;
     }
 

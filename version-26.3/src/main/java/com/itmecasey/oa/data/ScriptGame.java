@@ -7,6 +7,7 @@ import com.itmecasey.oa.ModContent;
 import com.google.gson.JsonObject;
 import com.itmecasey.oa.GunItem;
 import com.itmecasey.oa.gun.Armor;
+import com.itmecasey.oa.gun.Effort;
 import com.itmecasey.oa.gun.GunPart;
 import com.itmecasey.oa.gun.GunState;
 import com.itmecasey.oa.gun.PartTree;
@@ -160,6 +161,15 @@ public final class ScriptGame implements OaApi.Game {
             }
         }
         return out;
+    }
+
+    @Override
+    public boolean affect(String name, String effect, Effort effort, int ticks) {
+        ServerPlayer player = server == null ? null : server.getPlayerList().getPlayerByName(name);
+        if (player != null) {
+            Exertion.affect(player, effect, effort, ticks);
+        }
+        return player != null;
     }
 
     @Override

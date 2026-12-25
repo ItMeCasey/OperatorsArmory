@@ -152,6 +152,16 @@ Chosen by Casey (2026-12-24) from a list for the extraction series. Mobs with gu
 - Limb damage, which would be a separate medical mod. Kitted slots for slings or rigs.
 - Ports to other versions and loaders, 26.4 first.
 
+## Calls for other mods
+From the series plan, 2026-12-25. Operator's Infirmary, Exchange and Theater need these; players notice nothing without them.
+
+- `com.itmecasey.oa.api.Armory` is what other mods call. Its names and arguments stay as they are, and become `oa-api` with the first release.
+- **Tiring:** a named effect changes for a time what effort costs legs and arms, how fast strength returns, and how the sights sway. Death and leaving the game end it; whoever wants it back gives it again.
+- **Hits:** who was hit, by whom, the place on the body, whether the bullet went through, and the damage.
+- **Weight:** `data/<namespace>/item_weight/<item>.json` gives any item a weight. It counts in the inventory, pockets, backpack and secure container, for speed and for tiring.
+- Names other mods look up and that stay unchanged until `oa-api`: `MobGuns`, `GunItem.isGun`, `Shooters.Doing`, `Carry`, `client.ArmorLayer`.
+- Setting items down in the world is not built here. Several mods need it, so it is proposed for Barely Core; Armory keeps its sizes in `placed.json`.
+
 ## Dependencies
 - Required: Barely Core, Arc Effects (muzzle flash, tracers, recoil, impacts).
 - Optional: BEI, JEI, REI, EMI, SMWTI, Jade, ModJS, KubeJS.

@@ -5,6 +5,7 @@ import com.itmecasey.arceffects.api.ScreenEffects;
 import com.itmecasey.barelycore.api.event.BarelyCorePermissions;
 import com.itmecasey.oa.ModContent;
 import com.itmecasey.oa.OaConfig;
+import com.itmecasey.oa.api.Armory;
 import com.itmecasey.oa.gun.Armor;
 import com.itmecasey.oa.gun.Flight;
 import com.itmecasey.oa.gun.Round;
@@ -254,7 +255,8 @@ public final class Bullets {
         double damage = Flight.damage(b.round, metersPerSecond) * OaConfig.damage.get() * (head ? OaConfig.headshot.get() : 1);
         DamageSource source = new DamageSource(b.level.registryAccess().lookupOrThrow(Registries.DAMAGE_TYPE).getOrThrow(ModContent.BULLET), b.owner);
         float dealt = (float) damage;
-        Worn.Hit armor = body == null ? null : Worn.hit(body, zone(body, at, b.going), pierce(b, metersPerSecond), damage);
+        Armor.Zone zone = body == null ? null : zone(body, at, b.going);
+        Worn.Hit armor = body == null ? null : Worn.hit(body, zone, pierce(b, metersPerSecond), damage);
         double normal = body == null ? 0 : body.getArmorValue() - Worn.points(body);
         if (armor != null) {
             dealt *= (float) armor.outcome().share();
@@ -266,7 +268,16 @@ public final class Bullets {
         float before = body == null ? 0 : body.getHealth() + body.getAbsorptionAmount();
         boolean blocking = body != null && body.isBlocking();
         ScreenEffects.Surface surface = armor == null ? surface(body) : armor.cover() == null ? ScreenEffects.Surface.FLESH : ScreenEffects.Surface.METAL;
-        if (!target.hurtServer(b.level, source, dealt)) {
+        // damage events can ask what is hitting; a hit can cause another, so what was there comes back
+        Armory.Hit outer = Armory.dealing(body == null ? null : new Armory.Hit(body, b.owner, zone.name().toLowerCase(Locale.ROOT), armor == null || !armor.outcome().stopped(),
+                armor == null || armor.cover() == null ? "" : armor.cover().part().id(), dealt, b.gun, b.round.id(), at));
+        boolean hurt;
+        try {
+            hurt = target.hurtServer(b.level, source, dealt);
+        } finally {
+            Armory.dealing(outer);
+        }
+        if (!hurt) {
             if (blocking) {
                 ScreenEffects.hitMarker(b.owner, 0xFFFFFF, ScreenEffects.Surface.SHIELD);
             }
@@ -302,9 +313,13 @@ public final class Bullets {
             ScreenEffects.hitMarker(b.owner, killed ? 0xD0463C : head ? 0xFFC040 : 0xFFFFFF, surface);
         }
         double took = body == null ? dealt : Math.max(0, before - Math.max(0, body.getHealth() + body.getAbsorptionAmount()));
-        script(b, "hit", target, at, took, head);
+        struck(b, "hit", target, body, zone, armor, at, took, head);
+        if (body != null) {
+            Armory.tell(new Armory.Hit(body, b.owner, zone.name().toLowerCase(Locale.ROOT), armor == null || !armor.outcome().stopped(), armor == null || armor.cover() == null ? "" : armor.cover().part().id(),
+                    took, b.gun, b.round.id(), at));
+        }
         if (killed) {
-            script(b, "kill", target, at, took, head);
+            struck(b, "kill", target, body, zone, armor, at, took, head);
         }
     }
 
@@ -336,6 +351,20 @@ public final class Bullets {
             ScriptEvents.fire(new ScriptEvents.Event(event, b.owner.getGameProfile().name(), b.level.dimension().identifier().toString(), at.x, at.y, at.z, b.gun, b.round.id(),
                     BuiltInRegistries.ENTITY_TYPE.getKey(target.getType()).toString(), damage, b.flown, head, hit.cover().part().id(), hit.zone().name().toLowerCase(Locale.ROOT), hit.cover().level(), hit.outcome().stopped()));
         }
+    }
+
+    private static void struck(Bullet b, String event, Entity target, @Nullable LivingEntity body, Armor.@Nullable Zone zone, Worn.@Nullable Hit hit, Vec3 at, double damage, boolean head) {
+        if (ScriptEvents.heard(event)) {
+            Armor.Cover cover = hit == null ? null : hit.cover();
+            ScriptEvents.fire(new ScriptEvents.Event(event, name(b.owner), b.level.dimension().identifier().toString(), at.x, at.y, at.z, b.gun, b.round.id(),
+                    BuiltInRegistries.ENTITY_TYPE.getKey(target.getType()).toString(), damage, b.flown, head, cover == null ? "" : cover.part().id(), zone == null ? "" : zone.name().toLowerCase(Locale.ROOT),
+                    cover == null ? 0 : cover.level(), hit != null && hit.outcome().stopped(), name(body)));
+        }
+    }
+
+    /** Empty for everybody who is not a player. */
+    private static String name(@Nullable LivingEntity body) {
+        return body instanceof Player player ? player.getGameProfile().name() : "";
     }
 
     /** A stretch is shorter than a chunk, so these four are all it can touch. */

@@ -3,10 +3,12 @@ package com.itmecasey.oa.fire;
 import com.itmecasey.barelycore.api.network.BarelyCorePayloads;
 import com.itmecasey.oa.GunItem;
 import com.itmecasey.oa.OaConfig;
+import com.itmecasey.oa.gun.Effort;
 import com.itmecasey.oa.gun.GunParts;
 import com.itmecasey.oa.gun.Stamina;
 import com.itmecasey.oa.item.ArmorItem;
 import com.itmecasey.oa.item.Carry;
+import com.itmecasey.oa.item.Load;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -17,7 +19,7 @@ import net.minecraft.world.item.ItemStack;
 
 /** The stamina of every player. */
 public final class Exertion {
-    private static final StaminaPayload FULL = new StaminaPayload(1, 1, false);
+    private static final StaminaPayload FULL = StaminaPayload.FULL;
     private static final EquipmentSlot[] CARRIED = {EquipmentSlot.MAINHAND, EquipmentSlot.OFFHAND, EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
 
     private static final class Entry {
@@ -25,27 +27,72 @@ public final class Exertion {
         StaminaPayload sent = FULL;
     }
 
+    private static final class Lasting {
+        final Effort effort;
+        int ticks;
+
+        Lasting(Effort effort, int ticks) {
+            this.effort = effort;
+            this.ticks = ticks;
+        }
+    }
+
     private static final Map<UUID, Entry> ALL = new HashMap<>();
+    /** By player, then by the name of what changes it. */
+    private static final Map<UUID, Map<String, Lasting>> EFFORTS = new HashMap<>();
 
     private Exertion() {
     }
 
     public static void clear() {
         ALL.clear();
+        Load.clear();
+        EFFORTS.clear();
     }
 
     public static void leave(ServerPlayer player) {
+        Load.leave(player);
+        EFFORTS.remove(player.getUUID());
         ALL.remove(player.getUUID());
     }
 
     /** Somebody who comes back from the dead is fresh again. */
     public static void respawn(ServerPlayer player) {
+        EFFORTS.remove(player.getUUID());
         ALL.remove(player.getUUID());
         BarelyCorePayloads.sendToPlayer(player, FULL);
     }
 
+    /** For this many ticks. The same name again replaces what it did before; 0 ticks end it. */
+    public static void affect(ServerPlayer player, String name, Effort effort, int ticks) {
+        if (ticks > 0) {
+            EFFORTS.computeIfAbsent(player.getUUID(), id -> new HashMap<>()).put(name, new Lasting(effort, ticks));
+        } else if (EFFORTS.containsKey(player.getUUID())) {
+            EFFORTS.get(player.getUUID()).remove(name);
+        }
+    }
+
+    /** Everything that changes it now, together. */
+    public static Effort effort(ServerPlayer player) {
+        return EFFORTS.getOrDefault(player.getUUID(), Map.of()).values().stream().map(lasting -> lasting.effort).reduce(Effort.NONE, Effort::and);
+    }
+
+    private static void pass(ServerPlayer player) {
+        Map<String, Lasting> lasting = EFFORTS.get(player.getUUID());
+        if (lasting != null) {
+            lasting.values().removeIf(one -> --one.ticks < 0);
+            if (lasting.isEmpty()) {
+                EFFORTS.remove(player.getUUID());
+            }
+        }
+    }
+
     private static boolean counts(ServerPlayer player) {
-        return OaConfig.stamina.get() && player.isAlive() && !player.hasInfiniteMaterials() && !player.isSpectator();
+        return OaConfig.stamina.get() && mortal(player);
+    }
+
+    private static boolean mortal(ServerPlayer player) {
+        return player.isAlive() && !player.hasInfiniteMaterials() && !player.isSpectator();
     }
 
     public static Stamina of(ServerPlayer player) {
@@ -55,7 +102,11 @@ public final class Exertion {
     /** What is left right now; whoever does not tire has everything. */
     public static StaminaPayload now(ServerPlayer player) {
         Entry entry = counts(player) ? ALL.get(player.getUUID()) : null;
-        return entry == null ? FULL : new StaminaPayload(entry.stamina.legs(), entry.stamina.arms(), entry.stamina.winded());
+        return entry == null ? FULL : payload(entry.stamina, effort(player));
+    }
+
+    private static StaminaPayload payload(Stamina stamina, Effort effort) {
+        return new StaminaPayload(stamina.legs(), stamina.arms(), stamina.winded(), effort.sway(), effort.shake());
     }
 
     public static void tick(MinecraftServer server) {
@@ -63,7 +114,8 @@ public final class Exertion {
     }
 
     public static void tick(ServerPlayer player) {
-        if (!counts(player)) {
+        pass(player);
+        if (!mortal(player)) {
             if (ALL.remove(player.getUUID()) != null) {
                 BarelyCorePayloads.sendToPlayer(player, FULL);
             }
@@ -71,14 +123,20 @@ public final class Exertion {
         }
         Entry entry = ALL.computeIfAbsent(player.getUUID(), id -> new Entry());
         Stamina stamina = entry.stamina;
-        stamina.tick(player.isSprinting() && !player.isPassenger(), held(player), kilograms(player));
+        Effort effort = effort(player);
+        // without stamina nobody tires, and the sights can still be made to move
+        if (OaConfig.stamina.get()) {
+            stamina.tick(player.isSprinting() && !player.isPassenger(), held(player), kilograms(player), effort);
+        } else {
+            stamina = new Stamina();
+        }
         if (stamina.winded() && player.isSprinting() && !player.isPassenger()) {
             player.setSprinting(false);
         }
-        StaminaPayload now = new StaminaPayload(stamina.legs(), stamina.arms(), stamina.winded());
+        StaminaPayload now = payload(stamina, effort);
         StaminaPayload sent = entry.sent;
         // the last step to full or empty always, the ones between when they can be seen
-        if (now.winded() != sent.winded() || changed(now.legs(), sent.legs()) || changed(now.arms(), sent.arms())) {
+        if (now.winded() != sent.winded() || now.sway() != sent.sway() || now.shake() != sent.shake() || changed(now.legs(), sent.legs()) || changed(now.arms(), sent.arms())) {
             entry.sent = now;
             BarelyCorePayloads.sendToPlayer(player, now);
         }
@@ -93,9 +151,9 @@ public final class Exertion {
         return !Shooters.aiming(player) || !GunItem.isGun(player.getMainHandItem()) || Shooters.rested(player) ? 0 : player.isCrouching() ? .6 : 1;
     }
 
-    /** The guns in the hands and the armor that is worn. */
-    private static double kilograms(ServerPlayer player) {
-        double all = Carry.weight(player);
+    /** The guns in the hands, the armor that is worn and what is carried. */
+    static double kilograms(ServerPlayer player) {
+        double all = Carry.weight(player) + Load.weight(player);
         for (EquipmentSlot slot : CARRIED) {
             ItemStack stack = player.getItemBySlot(slot);
             if (GunItem.isGun(stack)) {
@@ -109,12 +167,12 @@ public final class Exertion {
 
     public static void jumped(ServerPlayer player) {
         if (counts(player)) {
-            of(player).jump(kilograms(player));
+            of(player).jump(kilograms(player), effort(player));
         }
     }
 
     /** The share of its strength a blow that takes this much out of the arms has. */
     static float strike(ServerPlayer player, float cost) {
-        return counts(player) ? of(player).strike(cost) : 1;
+        return counts(player) ? of(player).strike(cost, effort(player)) : 1;
     }
 }

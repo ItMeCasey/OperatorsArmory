@@ -4,6 +4,7 @@ import com.itmecasey.barelycore.api.client.Canvas;
 import com.itmecasey.oa.fire.LeanPayload;
 import com.itmecasey.oa.fire.StaminaPayload;
 import com.itmecasey.oa.fire.Stances;
+import com.itmecasey.oa.gun.Effort;
 import com.itmecasey.oa.gun.Stamina;
 import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.HashMap;
@@ -32,7 +33,7 @@ public final class Body {
 
     private static final Map<Integer, Lean> LEANS = new HashMap<>();
     private static final Lean MINE = new Lean();
-    private static StaminaPayload stamina = new StaminaPayload(1, 1, false);
+    private static StaminaPayload stamina = StaminaPayload.FULL;
     private static float legs = 1;
     private static float arms = 1;
     private static boolean rested;
@@ -44,7 +45,7 @@ public final class Body {
         LEANS.clear();
         MINE.wanted = 0;
         MINE.now = MINE.before = 0;
-        stamina = new StaminaPayload(1, 1, false);
+        stamina = StaminaPayload.FULL;
         legs = arms = 1;
         rested = false;
     }
@@ -100,7 +101,7 @@ public final class Body {
 
     /** How much the arms shake, 0 to 1. */
     static float shake() {
-        return rested ? 0 : Stamina.shake(arms);
+        return rested ? 0 : Effort.shake(Stamina.shake(arms), stamina.sway(), stamina.shake());
     }
 
     private static float smooth(Lean lean, float partialTick) {

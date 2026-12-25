@@ -126,6 +126,46 @@ OperatorsArmory.on('target_hit', event => {
 })
 ```
 
+`hit` and `kill` have `zone()`, `armor()`, `level()` and `stopped()` too, when a bullet did it: `armor()` is empty where the mod's armor covers nothing, and `stopped()` is false when the
+bullet went through. `victim()` is the name of the player who was hit, and empty for a mob.
+
+## Tiring
+
+`OperatorsArmory.affect(playerName, name, effect, ticks)` changes how a player tires for a time, for medicine, food or an injury.
+
+```js
+OperatorsArmory.affect(player, 'mypack:pen', { legs: 0.5, arms: 0.5, back: 2 }, 1200)
+OperatorsArmory.affect(player, 'mypack:broken_arm', { sway: 2, shake: 0.3 }, 6000)
+OperatorsArmory.endEffect(player, 'mypack:broken_arm')
+```
+
+| Field | Meaning |
+|---|---|
+| `legs`, `arms` | multiply what sprinting and jumping, and aiming and heavy hits, cost |
+| `back` | multiplies how fast strength returns |
+| `sway` | multiplies how far tired arms move the sights |
+| `shake` | 0 to 1, moves the sights of rested arms too |
+
+What is left out does not change. Effects with different names work together; the same name again replaces the one before. Both calls give false when the player is not there. Death and leaving the
+game end every effect.
+
+## Weight
+
+What a player carries slows them and tires them faster. The mod's parts have their `weight` in `stats`. Any other item gets one, in kilograms for one of it, from
+`data/<namespace>/item_weight/<item>.json`:
+
+```json
+{ "weight": 0.3 }
+```
+
+It counts in the inventory, in the pockets of armor and rigs, in the backpack and in the secure container. Scripts use `changeWeight('minecraft:anvil', 40)`, `resetWeight('minecraft:anvil')` and
+`weight('minecraft:anvil')`.
+
+## For other mods
+
+`com.itmecasey.oa.api.Armory` has the same for Java: `onHit(listener)` with who was hit, by whom, the place on the body, whether the bullet went through and the damage; `affect` and `endEffect`;
+and `weight(stack)`. Its names and arguments stay as they are.
+
 ## Reads
 
 | Call | Gives |
