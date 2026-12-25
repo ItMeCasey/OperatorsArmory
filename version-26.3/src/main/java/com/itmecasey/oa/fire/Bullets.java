@@ -296,7 +296,7 @@ public final class Bullets {
         boolean killed = alive && body != null && !body.isAlive();
         boolean first = b.volley.mark(b.level.getGameTime());
         if (first) {
-            b.level.playSound(null, at.x, at.y, at.z, ModContent.sound("hit"), SoundSource.PLAYERS, .8F, .95F + b.level.getRandom().nextFloat() * .1F);
+            b.level.playSound(null, at.x, at.y, at.z, ModContent.sound(armor == null || armor.cover() == null ? "hit" : armor.outcome().stopped() ? "armor_stop" : "armor_pierce"), SoundSource.PLAYERS, .8F, .95F + b.level.getRandom().nextFloat() * .1F);
         }
         if (first || killed) {
             ScreenEffects.hitMarker(b.owner, killed ? 0xD0463C : head ? 0xFFC040 : 0xFFFFFF, surface);

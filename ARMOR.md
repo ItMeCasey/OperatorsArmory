@@ -107,4 +107,4 @@ Looks only: no protection, no weight. It has its own five slots on the worn gear
 4. The other vests, helmets, trousers and boots.
 5. Protection add-ons, pouches, electronics.
 6. Guide pages, BEI, JEI, REI, EMI, Jade, SMWTI, ModJS, KubeJS.
-7. Sounds: plate stopped, plate went through, putting on, goggles. Real CC0 recordings first.
+7. Sounds: plate stopped, plate went through, putting on, goggles. Generated takes, picked by Casey.

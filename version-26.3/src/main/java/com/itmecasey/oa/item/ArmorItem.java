@@ -12,6 +12,7 @@ import java.util.Map;
 import java.util.TreeMap;
 import java.util.function.Consumer;
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.core.component.DataComponentType;
@@ -19,6 +20,7 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityTypes;
@@ -55,8 +57,13 @@ public final class ArmorItem extends Item {
             return properties;
         }
         // the asset has no layer for people, so the game draws nothing itself. Monsters never wear it
-        return properties.attributes(attributes(new PartTree(part.id()))).component(DataComponents.EQUIPPABLE, Equippable.builder(slot(part.worn())).setDamageOnHurt(false)
+        return properties.attributes(attributes(new PartTree(part.id()))).component(DataComponents.EQUIPPABLE, Equippable.builder(slot(part.worn())).setDamageOnHurt(false).setEquipSound(sound(slot(part.worn())))
                 .setAllowedEntities(EntityTypes.PLAYER, EntityTypes.MANNEQUIN, EntityTypes.ARMOR_STAND).setAsset(ResourceKey.create(EquipmentAssets.ROOT_ID, ModContent.id("worn"))).build());
+    }
+
+    /** Vests and helmets have buckles, trousers and boots are cloth. */
+    private static Holder<SoundEvent> sound(EquipmentSlot slot) {
+        return Holder.direct(ModContent.sound(slot == EquipmentSlot.LEGS || slot == EquipmentSlot.FEET ? "clothes_on" : "armor_on"));
     }
 
     public static EquipmentSlot slot(GunPart.Slot slot) {

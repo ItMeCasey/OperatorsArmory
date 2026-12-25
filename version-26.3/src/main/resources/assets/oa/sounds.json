@@ -131,10 +131,7 @@
     "subtitle": "subtitles.oa.dry",
     "sounds": [
       {
-        "name": "minecraft:block.dispenser.fail",
-        "type": "event",
-        "volume": 0.7,
-        "pitch": 1.7
+        "name": "oa:dry"
       }
     ]
   },
@@ -326,10 +323,7 @@
     "subtitle": "subtitles.oa.load_round",
     "sounds": [
       {
-        "name": "minecraft:block.chain.place",
-        "type": "event",
-        "volume": 0.6,
-        "pitch": 1.7
+        "name": "oa:load_round"
       }
     ]
   },
@@ -361,10 +355,7 @@
     "subtitle": "subtitles.oa.mode",
     "sounds": [
       {
-        "name": "minecraft:block.lever.click",
-        "type": "event",
-        "volume": 0.6,
-        "pitch": 1.7
+        "name": "oa:mode"
       }
     ]
   },
@@ -372,10 +363,7 @@
     "subtitle": "subtitles.oa.hit",
     "sounds": [
       {
-        "name": "minecraft:entity.arrow.hit",
-        "type": "event",
-        "volume": 0.7,
-        "pitch": 1.3
+        "name": "oa:hit"
       }
     ]
   },
@@ -383,10 +371,7 @@
     "subtitle": "subtitles.oa.bench_mount",
     "sounds": [
       {
-        "name": "minecraft:item.armor.equip_iron",
-        "type": "event",
-        "volume": 0.9,
-        "pitch": 1.2
+        "name": "oa:bench_mount"
       }
     ]
   },
@@ -394,10 +379,7 @@
     "subtitle": "subtitles.oa.bench_remove",
     "sounds": [
       {
-        "name": "minecraft:item.armor.equip_chain",
-        "type": "event",
-        "volume": 0.9,
-        "pitch": 1.1
+        "name": "oa:bench_remove"
       }
     ]
   },
@@ -581,14 +563,51 @@
       }
     ]
   },
+  "armor_stop": {
+    "subtitle": "subtitles.oa.armor_stop",
+    "sounds": [
+      {
+        "name": "oa:armor_stop"
+      }
+    ]
+  },
+  "armor_pierce": {
+    "subtitle": "subtitles.oa.armor_pierce",
+    "sounds": [
+      {
+        "name": "oa:armor_pierce"
+      }
+    ]
+  },
+  "armor_on": {
+    "subtitle": "subtitles.oa.armor_on",
+    "sounds": [
+      {
+        "name": "oa:armor_on"
+      }
+    ]
+  },
+  "clothes_on": {
+    "subtitle": "subtitles.oa.clothes_on",
+    "sounds": [
+      {
+        "name": "oa:clothes_on"
+      }
+    ]
+  },
+  "goggles": {
+    "subtitle": "subtitles.oa.goggles",
+    "sounds": [
+      {
+        "name": "oa:goggles"
+      }
+    ]
+  },
   "bench_make": {
     "subtitle": "subtitles.oa.bench_make",
     "sounds": [
       {
-        "name": "minecraft:block.smithing_table.use",
-        "type": "event",
-        "volume": 0.8,
-        "pitch": 1.1
+        "name": "oa:bench_make"
       }
     ]
   },
@@ -596,10 +615,7 @@
     "subtitle": "subtitles.oa.clean",
     "sounds": [
       {
-        "name": "minecraft:item.brush.brushing.generic",
-        "type": "event",
-        "volume": 1,
-        "pitch": 1
+        "name": "oa:clean"
       }
     ]
   }

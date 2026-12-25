@@ -1,11 +1,11 @@
 package com.itmecasey.oa.item;
 
+import com.itmecasey.oa.ModContent;
 import com.itmecasey.oa.gun.GunPart;
 import com.itmecasey.oa.gun.GunParts;
 import java.util.function.Consumer;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -44,7 +44,7 @@ public final class ClothingItem extends Item {
             ItemStack before = Wardrobe.get(player, slot).copy();
             Wardrobe.set(player, slot, held.copy());
             player.setItemInHand(hand, before);
-            level.playSound(null, player, SoundEvents.ARMOR_EQUIP_LEATHER.value(), SoundSource.PLAYERS, 1, 1);
+            level.playSound(null, player, ModContent.sound("clothes_on"), SoundSource.PLAYERS, 1, 1);
         }
         return InteractionResult.SUCCESS;
     }

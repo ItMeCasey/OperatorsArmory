@@ -83,20 +83,20 @@ public final class Gear {
         return on(player, "headlamp", ModContent.HEADLAMP);
     }
 
-    static void toggle(ServerPlayer player, String tag, net.minecraft.core.component.DataComponentType<Boolean> state) {
+    static void toggle(ServerPlayer player, String tag, net.minecraft.core.component.DataComponentType<Boolean> state, String sound) {
         EquipmentSlot slot = player.isAlive() && !player.isSpectator() ? find(player, tag) : null;
         if (slot != null) {
             ItemStack worn = player.getItemBySlot(slot);
             boolean now = !worn.getOrDefault(state, false);
             worn.set(state, now);
-            player.level().playSound(null, player, ModContent.sound("mode"), SoundSource.PLAYERS, .5F, now ? 1.2F : 1);
+            player.level().playSound(null, player, ModContent.sound(sound), SoundSource.PLAYERS, .5F, now ? 1.2F : 1);
         }
     }
 
     public static void input(GearPayload input, ServerPlayer player) {
         switch (input.act()) {
-            case GearPayload.GOGGLES -> toggle(player, "goggles", ModContent.GOGGLES);
-            case GearPayload.HEADLAMP -> toggle(player, "headlamp", ModContent.HEADLAMP);
+            case GearPayload.GOGGLES -> toggle(player, "goggles", ModContent.GOGGLES, "goggles");
+            case GearPayload.HEADLAMP -> toggle(player, "headlamp", ModContent.HEADLAMP, "mode");
             case GearPayload.OPEN -> com.itmecasey.oa.bench.GearMenu.open(player);
             default -> {
             }
