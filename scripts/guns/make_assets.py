@@ -22,6 +22,7 @@ import flat
 import grenades
 import guide
 import melee
+import placed
 import rounds
 import sounds
 from draw_colors import PATTERNS
@@ -426,6 +427,7 @@ def main():
         picture(ASSETS / f"textures/item/flat/{n}.png", image)
         put(ASSETS / f"models/item/flat/{n}.json", {"parent": "minecraft:item/generated", "textures": {"layer0": f"oa:item/flat/{n}"}, "display": held(.7 if n.startswith("box_") else .5)})
         put(ASSETS / f"items/{n}.json", {"model": {"type": "minecraft:select", "property": "minecraft:display_context", "cases": [{"when": "gui", "model": slot}], "fallback": {"type": "minecraft:model", "model": f"oa:item/flat/{n}"}}})
+    put(DATA.parent / "placed.json", {"items": {oa(n): v for n, v in placed.placed().items()}})
     put(DATA.parent / "gun_parts.json", {"parts": [oa(n) for n in PARTS if PARTS[n]["slot"] != "item"], "touch": CLIP})
     def saved(t):
         return {"part": oa(t[0]), **({"parts": {k: saved(c) for k, c in t[1].items()}} if t[1] else {})}
