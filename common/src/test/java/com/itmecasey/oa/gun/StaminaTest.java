@@ -9,6 +9,13 @@ import com.google.gson.JsonParser;
 import org.junit.jupiter.api.Test;
 
 class StaminaTest {
+    @org.junit.jupiter.api.Test
+    void shakeAndSwayPullAMobsAimAstray() {
+        org.junit.jupiter.api.Assertions.assertEquals(0, Effort.NONE.astray());
+        org.junit.jupiter.api.Assertions.assertEquals(.5F, new Effort(1, 1, 1, 2, 0).astray());
+        org.junit.jupiter.api.Assertions.assertEquals(1, new Effort(1, 1, 1, 3, .5F).astray());
+    }
+
     private static int sprint(double kilograms) {
         Stamina stamina = new Stamina();
         int ticks = 0;

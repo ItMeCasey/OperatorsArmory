@@ -1,6 +1,7 @@
 package com.itmecasey.oa.api;
 
 import com.itmecasey.oa.fire.Exertion;
+import com.itmecasey.oa.fire.MobGuns;
 import com.itmecasey.oa.gun.Armor;
 import com.itmecasey.oa.gun.Effort;
 import com.itmecasey.oa.item.Load;
@@ -11,6 +12,7 @@ import java.util.function.Consumer;
 import java.util.logging.Logger;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
@@ -64,6 +66,17 @@ public final class Armory {
      */
     public static void affect(ServerPlayer player, String name, float legs, float arms, float back, float sway, float shake, int ticks) {
         Exertion.affect(player, name, new Effort(legs, arms, back, sway, shake), ticks);
+    }
+
+    /**
+     * The same for a mob that shoots through {@code MobGuns}: {@code sway} above 1 and {@code shake}, 0 to 1, pull its shots off where it aims, for this many ticks.
+     */
+    public static void affectMob(Mob mob, String name, float sway, float shake, int ticks) {
+        MobGuns.affect(mob, name, sway, shake, ticks);
+    }
+
+    public static void endMobEffect(Mob mob, String name) {
+        MobGuns.affect(mob, name, 1, 0, 0);
     }
 
     /** Ends it early. */

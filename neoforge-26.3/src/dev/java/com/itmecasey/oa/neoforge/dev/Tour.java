@@ -221,6 +221,18 @@ public final class Tour {
         if (only.equals("gear")) {
             gearPlan();
         }
+        if (only.equals("final")) {
+            gearPlan();
+            then(5, () -> {
+                Minecraft.getInstance().player.closeContainer();
+                com.itmecasey.oa.OaConfig.lockInventory = () -> false;
+            });
+            unseenPlan();
+            roundsPlan();
+        }
+        if (only.equals("retake")) {
+            unseenPlan();
+        }
         if (only.equals("theme")) {
             themePlan();
         }
@@ -1061,6 +1073,85 @@ public final class Tour {
         if (!now.equals(item.isEmpty() ? "" : "oa:" + item)) {
             throw new IllegalStateException("a click on a large place gave " + now + " and not " + item);
         }
+    }
+
+    private static String left() {
+        return "left " + GunItem.state(Minecraft.getInstance().player.getMainHandItem()).rounds().size();
+    }
+
+    /** What was never seen in a client: burst fire, a magnifier flipped, a bipod at rest and a mob shooting. */
+    private static void unseenPlan() {
+        if (!"retake".equals(System.getenv("OA_TOUR"))) {
+        then(40, () -> {
+            hold(loaded("m9k"));
+            command("fill -12 " + g + " 9 12 " + (g + 9) + " 9 minecraft:air");
+            command("fill -8 " + g + " 24 8 " + (g + 5) + " 24 minecraft:spruce_planks");
+            command("tp @s 0.5 " + g + " 0.5 0 2");
+        });
+        // one short press in each fire mode: the burst takes three rounds
+        for (int mode = 0; mode < 3; mode++) {
+            int number = mode;
+            then(20, () -> System.out.println("OA-TOUR mode " + number + " before " + left()));
+            then(2, () -> attack(true));
+            shot(2, "unseen_fire_" + mode);
+            then(1, () -> attack(false));
+            then(20, () -> System.out.println("OA-TOUR mode " + number + " after " + left()));
+            then(2, () -> act(InputPayload.Act.MODE));
+        }
+        }
+        PartTree iw4 = GunParts.builds().get("iw4");
+        then(100, () -> {
+            java.util.Map<String, PartTree> upper = new java.util.HashMap<>(iw4.parts().get("upper").parts());
+            upper.keySet().removeIf(mount -> mount.startsWith("top") || mount.equals("handle"));
+            upper.put("top@4", new PartTree("oa:holo_sight", java.util.Map.of()));
+            upper.put("top@6", new PartTree("oa:magnifier", java.util.Map.of()));
+            java.util.Map<String, PartTree> parts = new java.util.HashMap<>(iw4.parts());
+            parts.put("upper", new PartTree(iw4.parts().get("upper").part(), upper));
+            hold(GunItem.loaded(new PartTree(iw4.part(), parts)));
+        });
+        then(20, () -> use(true));
+        shot(30, "unseen_magnifier_in");
+        then(2, () -> com.itmecasey.oa.client.GunHands.onScroll(-1));
+        shot(20, "unseen_magnifier_aside");
+        then(2, () -> com.itmecasey.oa.client.GunHands.onScroll(1));
+        shot(20, "unseen_magnifier_back");
+        then(2, () -> use(false));
+        if (!"retake".equals(System.getenv("OA_TOUR"))) {
+        then(10, () -> {
+            hold(loaded("iw4_marksman"));
+            command("fill 0 " + g + " 2 0 " + g + " 2 minecraft:stone");
+            command("tp @s 0.5 " + g + " 1.3 0 0");
+            Minecraft.getInstance().options.keyShift.setDown(true);
+        });
+        then(30, () -> onServer(player -> System.out.println("OA-TOUR bipod rested " + com.itmecasey.oa.fire.Shooters.rested(player))));
+        shot(5, "unseen_bipod_first");
+        then(2, () -> Minecraft.getInstance().options.setCameraType(CameraType.THIRD_PERSON_FRONT));
+        shot(20, "unseen_bipod_third");
+        then(2, () -> {
+            Minecraft.getInstance().options.setCameraType(CameraType.FIRST_PERSON);
+            Minecraft.getInstance().options.keyShift.setDown(false);
+            command("fill 0 " + g + " 2 0 " + g + " 2 minecraft:air");
+        });
+        }
+        then(10, () -> {
+            hold(ItemStack.EMPTY);
+            command("tp @s 6.5 " + g + " 6.5 90 5");
+            command("difficulty easy");
+            command("summon zombie 1.5 " + g + " 6.5 {NoAI:1b,PersistenceRequired:1b,Rotation:[-90f,0f],equipment:{mainhand:" + snbt(iw4) + "}}");
+        });
+        then(20, () -> onServer(player -> player.level().getEntitiesOfClass(net.minecraft.world.entity.monster.zombie.Zombie.class, player.getBoundingBox().inflate(12))
+                .forEach(zombie -> GunItem.setState(zombie.getMainHandItem(), GunItem.state(loaded("iw4"))))));
+        for (int i = 0; i < 30; i++) {
+            then(1, () -> onServer(player -> player.level().getEntitiesOfClass(net.minecraft.world.entity.monster.zombie.Zombie.class, player.getBoundingBox().inflate(12))
+                    .forEach(zombie -> com.itmecasey.oa.fire.MobGuns.pull(zombie, new net.minecraft.world.phys.Vec3(9, g + 1.5, 3), true))));
+            if (i % 5 == 2) {
+                shot(0, "unseen_mob_" + i / 5);
+            }
+        }
+        then(10, () -> onServer(player -> player.level().getEntitiesOfClass(net.minecraft.world.entity.monster.zombie.Zombie.class, player.getBoundingBox().inflate(12)).forEach(zombie -> {
+            System.out.println("OA-TOUR mob rounds left " + GunItem.state(zombie.getMainHandItem()).rounds().size());
+            zombie.discard();
+        })));
     }
 
     /** Only the worn gear screen, for a quick look: with a little gear, and beside a container without an inventory. */

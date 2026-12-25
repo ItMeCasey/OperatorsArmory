@@ -2,6 +2,7 @@ package com.itmecasey.oa.fire;
 
 import com.itmecasey.oa.GunItem;
 import com.itmecasey.oa.fire.Shooters.Doing;
+import com.itmecasey.oa.gun.Effort;
 import com.itmecasey.oa.gun.Feed;
 import com.itmecasey.oa.gun.GunBuild;
 import com.itmecasey.oa.gun.GunPart;
@@ -14,6 +15,7 @@ import com.itmecasey.oa.gun.Round;
 import com.itmecasey.oa.item.Magazines;
 import com.itmecasey.oa.item.Rounds;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.Collections;
 import java.util.Map;
 import java.util.WeakHashMap;
@@ -37,6 +39,13 @@ public final class MobGuns {
     /** Ticks before a mob tries again with a gun that did nothing. */
     private static final int AGAIN = 20;
     private static final Map<Mob, Holder> ALL = new WeakHashMap<>();
+    /** What other mods do to a mob's aim, by their names for it. */
+    private static final Map<Mob, Map<String, Aim>> AFFECTED = new WeakHashMap<>();
+    /** Degrees a mob is off at the worst. */
+    private static final double ASTRAY = 4;
+
+    private record Aim(Effort effort, long until) {
+    }
 
     private static final class Holder {
         @Nullable Vec3 at;
@@ -55,6 +64,32 @@ public final class MobGuns {
 
     public static void clear() {
         ALL.clear();
+        AFFECTED.clear();
+    }
+
+    /** For {@link com.itmecasey.oa.api.Armory#affectMob}; no ticks ends it. */
+    public static void affect(Mob mob, String name, float sway, float shake, int ticks) {
+        Effort effort = new Effort(1, 1, 1, sway, shake);
+        if (ticks > 0) {
+            AFFECTED.computeIfAbsent(mob, m -> new HashMap<>()).put(name, new Aim(effort, mob.level().getGameTime() + ticks));
+        } else if (AFFECTED.containsKey(mob)) {
+            AFFECTED.get(mob).remove(name);
+        }
+    }
+
+    private static Vec3 astray(Mob mob, Vec3 way, long now) {
+        Map<String, Aim> aims = AFFECTED.get(mob);
+        if (aims == null) {
+            return way;
+        }
+        aims.values().removeIf(aim -> aim.until() <= now);
+        float far = aims.values().stream().map(Aim::effort).reduce(Effort.NONE, Effort::and).astray();
+        if (far == 0) {
+            return way;
+        }
+        double by = Math.tan(Math.toRadians(ASTRAY * far));
+        var random = mob.getRandom();
+        return way.add((random.nextDouble() * 2 - 1) * by, (random.nextDouble() * 2 - 1) * by, (random.nextDouble() * 2 - 1) * by).normalize();
     }
 
     /**
@@ -149,7 +184,7 @@ public final class MobGuns {
             holder.next = Math.max(holder.next, now) + interval;
             Vec3 eye = mob.getEyePosition();
             Vec3 way = holder.at.subtract(eye);
-            if (!Shooters.shoot(mob, gun, tree, stats, eye, way.lengthSqr() < 1e-6 ? Muzzle.look(mob) : way.normalize(), holder.aiming, false, false, now)) {
+            if (!Shooters.shoot(mob, gun, tree, stats, eye, astray(mob, way.lengthSqr() < 1e-6 ? Muzzle.look(mob) : way.normalize(), now), holder.aiming, false, false, now)) {
                 holder.burst = 0;
                 holder.next = now + AGAIN;
                 return;

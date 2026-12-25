@@ -18,6 +18,11 @@ public record Effort(float legs, float arms, float back, float sway, float shake
         return value >= 0 && value <= most;
     }
 
+    /** How far off a mob aims under this, 0 to 1: its arms never tire, so what would widen a tired player's sway counts for itself. */
+    public float astray() {
+        return Math.min(1, shake + Math.max(0, sway - 1) * .5F);
+    }
+
     /** Both at once. */
     public Effort and(Effort other) {
         return new Effort(Math.min(MOST, legs * other.legs), Math.min(MOST, arms * other.arms), Math.min(MOST, back * other.back), Math.min(MOST, sway * other.sway),
