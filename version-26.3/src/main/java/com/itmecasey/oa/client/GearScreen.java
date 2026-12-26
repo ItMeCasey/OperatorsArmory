@@ -54,7 +54,7 @@ public final class GearScreen extends CoreContainerScreen<GearMenu> {
     /** What the empty places are called, in the order of {@link com.itmecasey.oa.item.ArmorItem#SLOTS} and then {@link com.itmecasey.oa.item.Wardrobe#SLOTS}. */
     private static final List<String> PLACES = List.of("helmet", "vest", "trousers", "boots", "hat", "eyes", "face", "top", "hands");
     private static final List<String> BAGS = List.of("rig", "backpack", "secure");
-    private static final int WIDTH = 464;
+    private static final int WIDTH = 536;
     private static final int HEIGHT = 268;
     /** The line of current stats, under the slots of the hotbar. */
     private static final int STATS_Y = GearMenu.QUICK_Y + 22;
@@ -324,7 +324,7 @@ public final class GearScreen extends CoreContainerScreen<GearMenu> {
             }
         }
         if (menu.name() == null && !menu.showsInventory()) {
-            Panels.field(canvas, x + GearMenu.INVENTORY_X - 1, y + GearMenu.TOP, INVENTORY_W, list + GearMenu.TITLE);
+            Panels.field(canvas, x + GearMenu.INVENTORY_X - 1, y + GearMenu.TOP + GearMenu.TITLE, INVENTORY_W, list);
         }
     }
 
@@ -388,8 +388,13 @@ public final class GearScreen extends CoreContainerScreen<GearMenu> {
     private static void title(Canvas canvas, Component name, Component value, int x, int y, int width) {
         canvas.fill(x, y, x + width, y + GearMenu.TITLE - 2, canvas.color(Color.SLOT));
         canvas.fill(x, y, x + 2, y + GearMenu.TITLE - 2, canvas.color(Color.ACCENT));
-        canvas.text(name, x + 5, y + 1, canvas.color(Color.TEXT));
-        canvas.text(value, x + width - 3 - canvas.textWidth(value), y + 1, canvas.color(Color.TEXT_MUTED));
+        int valueW = canvas.textWidth(value);
+        int maxNameW = Math.max(0, width - 8 - (valueW > 0 ? valueW + 4 : 0));
+        String shown = canvas.font().plainSubstrByWidth(name.getString(), maxNameW);
+        canvas.text(Component.literal(shown), x + 5, y + 1, canvas.color(Color.TEXT));
+        if (valueW > 0) {
+            canvas.text(value, x + width - 3 - valueW, y + 1, canvas.color(Color.TEXT_MUTED));
+        }
     }
 
     /** How many of these slots have something in them, of those that are there. */
@@ -457,9 +462,12 @@ public final class GearScreen extends CoreContainerScreen<GearMenu> {
             }
         }
         if (menu.name() != null) {
-            title(canvas, menu.name(), Component.empty(), GearMenu.INVENTORY_X - 1, GearMenu.TOP, INVENTORY_W);
+            Component count = menu.size() > 0 ? Component.literal(menu.filled() + "/" + menu.size()) : Component.empty();
+            title(canvas, menu.name(), count, GearMenu.INVENTORY_X - 1, GearMenu.TOP, INVENTORY_W);
         } else if (menu.showsInventory()) {
             title(canvas, text("inventory"), Component.empty(), GearMenu.INVENTORY_X - 1, GearMenu.TOP, INVENTORY_W);
+        } else {
+            title(canvas, text("loot"), Component.empty(), GearMenu.INVENTORY_X - 1, GearMenu.TOP, INVENTORY_W);
         }
         for (Slot slot : menu.slots) {
             if (slot instanceof GearMenu.Seen seen && seen.isActive() && menu.hidden(seen.number())) {

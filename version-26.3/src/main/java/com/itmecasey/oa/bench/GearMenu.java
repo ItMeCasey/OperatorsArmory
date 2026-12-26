@@ -87,7 +87,7 @@ public class GearMenu extends AbstractContainerMenu {
     public static final int BAG_Y = 99;
     public static final int SAFE_Y = 188;
     public static final int INVENTORY_X = 363;
-    public static final int COLUMNS = 5;
+    public static final int COLUMNS = 9;
     /** The most slots of an opened container that can be seen at once; how many are depends on the height of the window. */
     public static final int SEEN = COLUMNS * 40;
     /** The columns of pouches that fit beside a rig before the next line of them starts, and the height of a line. */
@@ -151,6 +151,7 @@ public class GearMenu extends AbstractContainerMenu {
     private final @Nullable Beside other;
     private final List<Slot> found;
     private final DataSlot size = DataSlot.standalone();
+    private final DataSlot filled = DataSlot.standalone();
     /** The first row that is seen. */
     private final DataSlot row = DataSlot.standalone();
     private final DataSlot known = DataSlot.standalone();
@@ -287,7 +288,7 @@ public class GearMenu extends AbstractContainerMenu {
             addSlot(new Seen(seen, i, INVENTORY_X + i % COLUMNS * 18, TOP + TITLE + 1 + i / COLUMNS * 18));
         }
         size.set(found.size());
-        List.of(weight, size, row, known, total, percent).forEach(this::addDataSlot);
+        List.of(weight, size, filled, row, known, total, percent).forEach(this::addDataSlot);
     }
 
     @Override
@@ -301,6 +302,13 @@ public class GearMenu extends AbstractContainerMenu {
             known.set(other.known().getAsInt());
             total.set(other.total().getAsInt());
             percent.set(other.percent().getAsInt());
+            int count = 0;
+            for (int i = 0; i < found.size(); i++) {
+                if (!hidden(i) && found.get(i).hasItem()) {
+                    count++;
+                }
+            }
+            filled.set(count);
         }
         super.broadcastChanges();
     }
@@ -318,6 +326,11 @@ public class GearMenu extends AbstractContainerMenu {
     /** All of its slots, also those that are not seen. */
     public int size() {
         return size.get();
+    }
+
+    /** How many visible (found) slots of the opened container currently hold an item. */
+    public int filled() {
+        return filled.get();
     }
 
     public int row() {
