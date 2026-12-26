@@ -116,3 +116,39 @@ Ns 42.0
 d 1.0
 illum 2
 map_Kd oa:item/gun_obj/tex_amber_accent
+
+newmtl wood
+Ka 0.12 0.12 0.12
+Kd 0.450 0.270 0.130
+Ks 0.200 0.140 0.080
+Ns 18.0
+d 1.0
+illum 2
+map_Kd oa:item/gun_obj/tex_wood
+
+newmtl bakelite
+Ka 0.12 0.12 0.12
+Kd 0.560 0.240 0.090
+Ks 0.340 0.180 0.090
+Ns 34.0
+d 1.0
+illum 2
+map_Kd oa:item/gun_obj/tex_bakelite
+
+newmtl od_green
+Ka 0.12 0.12 0.12
+Kd 0.240 0.280 0.200
+Ks 0.120 0.130 0.100
+Ns 16.0
+d 1.0
+illum 2
+map_Kd oa:item/gun_obj/tex_od_green
+
+newmtl blued_steel
+Ka 0.12 0.12 0.12
+Kd 0.140 0.160 0.210
+Ks 0.520 0.560 0.660
+Ns 68.0
+d 1.0
+illum 2
+map_Kd oa:item/gun_obj/tex_blued_steel

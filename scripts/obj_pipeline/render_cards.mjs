@@ -158,6 +158,10 @@ async function preloadTextures() {
     light_lens: 'tex_light_lens.png',
     laser_lens: 'tex_laser_lens.png',
     amber: 'tex_amber_accent.png',
+    wood: 'tex_wood.png',
+    bakelite: 'tex_bakelite.png',
+    od_green: 'tex_od_green.png',
+    blued_steel: 'tex_blued_steel.png',
   };
   const loader = new THREE.TextureLoader();
   const out = {};
@@ -214,7 +218,10 @@ function loadGun() {
             } else if (name === 'amber') {
               metalness = 0.30; roughness = 0.32;
               emissive = new THREE.Color(0xf0a020); emissiveIntensity = 0.48;
-            }
+            } else if (name === 'wood') { metalness = 0.04; roughness = 0.72; }
+            else if (name === 'bakelite') { metalness = 0.08; roughness = 0.42; }
+            else if (name === 'od_green') { metalness = 0.04; roughness = 0.80; }
+            else if (name === 'blued_steel') { metalness = 0.78; roughness = 0.28; }
             return new THREE.MeshStandardMaterial({
               name, color: 0xffffff, map: tex, metalness, roughness,
               flatShading: true, emissive, emissiveMap, emissiveIntensity,
@@ -373,13 +380,19 @@ async function run() {
   drawBackdrop();
   drawHeader();
 
-  // 01 / HERO 3/4 VIEW
+  // 01 / HERO 3/4 VIEW (auto-framed to weapon bounding box)
   const heroGun = await loadGun();
+  const bbox = new THREE.Box3().setFromObject(heroGun);
+  const bCenter = bbox.getCenter(new THREE.Vector3());
+  const bSize = bbox.getSize(new THREE.Vector3());
+  const maxSpan = Math.max(bSize.x, bSize.y, bSize.z, 8.0);
+  const heroDist = Math.max(16.0, maxSpan * 1.15);
+
   const heroScene = makeStudioScene(heroGun, 'hero');
   const hw = 1076, hh = 492;
-  const heroCam = new THREE.PerspectiveCamera(28, hw / hh, 0.5, 220);
-  heroCam.position.set(38.0, 14.5, -39.0);
-  heroCam.lookAt(0.0, -3.2, -3.5);
+  const heroCam = new THREE.PerspectiveCamera(28, hw / hh, 0.5, Math.max(220, heroDist * 5));
+  heroCam.position.set(bCenter.x + heroDist * 0.72, bCenter.y + heroDist * 0.34, bCenter.z - heroDist * 0.72);
+  heroCam.lookAt(bCenter.x, bCenter.y - maxSpan * 0.02, bCenter.z);
   const heroImg = renderViewport(renderer, heroScene, heroCam, hw, hh, '#1c1f1c', '#101210');
   drawPanelFrame(32, 96, hw, hh, true);
   g.drawImage(heroImg, 32, 96);
@@ -388,102 +401,71 @@ async function run() {
   g.font = '13px "Share Tech Mono", monospace';
   g.fillStyle = 'rgba(14,16,14,0.82)'; g.fillRect(48, 548, 690, 26);
   g.fillStyle = '#c8c4ba'; g.textBaseline = 'middle';
-  g.fillText('8-SIDED BARREL / TUBE  \u2022  SLIM \u00b11.50 HANDGUARD  \u2022  LOWER-1/3 RISER  \u2022  256x256 DIFFUSE MAPS', 60, 561);
+  g.fillText('LOW-POLY BEVELED .OBJ  \u2022  NEOFORGE 26.3 NATIVE  \u2022  256x256 DIFFUSE MAPS', 60, 561);
   g.restore();
 
-  // 02 / SIDE PROFILE
+  // 02 / SIDE PROFILE (auto-framed orthographic)
   const sideGun = await loadGun();
   const sideScene = makeStudioScene(sideGun, 'side');
   const sw = 382, sh = 276;
-  const sideCam = new THREE.OrthographicCamera(-26.8, 26.8, 19.3, -19.3, 0.5, 120);
-  sideCam.position.set(42, -2.6, -3.5);
-  sideCam.lookAt(0, -2.6, -3.5);
+  const sideSpan = Math.max(bSize.z * 0.60, bSize.y * 0.78 * (sw / sh), 5.0);
+  const sideCam = new THREE.OrthographicCamera(-sideSpan, sideSpan, sideSpan * (sh / sw), -sideSpan * (sh / sw), 0.5, 220);
+  sideCam.position.set(bCenter.x + maxSpan * 1.4 + 20, bCenter.y, bCenter.z);
+  sideCam.lookAt(bCenter.x, bCenter.y, bCenter.z);
   const sideImg = renderViewport(renderer, sideScene, sideCam, sw, sh, '#181a18', '#111311');
   drawPanelFrame(32, 596, sw, sh, true);
   g.drawImage(sideImg, 32, 596);
   drawBadge(46, 610, '02 / SIDE PROFILE (RIGHT)');
   g.save(); g.font = '11px "Share Tech Mono", monospace'; g.fillStyle = '#8c928c';
-  g.fillText('BUTTPAD (+Z)', 46, 856);
+  g.fillText('REAR (+Z)', 46, 856);
   g.textAlign = 'right'; g.fillText('MUZZLE (-Z)', 32 + sw - 14, 856);
   g.restore();
 
-  // 03 / EXPLODED ATTACHMENTS
+  // 03 / EXPLODED ATTACHMENTS (auto-computed radial offsets relative to center)
   const expGun = await loadGun();
-  const explodeOffsets = {
-    micro_dot: [0, 5.4, 0.0],
-    iw4_magazine: [0, -5.8, -1.8],
-    iw4_grip: [0, -3.8, 2.4],
-    iw4_stock_adjustable: [0, 0.2, 6.2],
-    iw4_brake: [0, 0, -4.4],
-    iw4_handle: [0, 3.6, 3.8],
-    foregrip: [0, -5.2, -2.0],
-    laser: [-5.6, 2.8, -1.5],
-    weapon_light: [5.8, -1.0, -2.0],
-    rail_section_bottom: [0, -2.6, -1.0],
-    rail_section_left: [-3.0, 1.3, -0.8],
-    rail_section_right: [3.0, -0.4, -1.0],
-  };
   const partCenters = {};
   expGun.traverse((c) => {
     if (!c.isMesh) return;
-    const off = explodeOffsets[c.name];
-    if (off) c.position.set(off[0], off[1], off[2]);
-    c.updateMatrixWorld(true);
+    const cb = new THREE.Box3().setFromObject(c);
+    const cc = cb.getCenter(new THREE.Vector3());
+    const dx = cc.x - bCenter.x;
+    const dy = cc.y - bCenter.y;
+    const dz = cc.z - bCenter.z;
+    const isCore = c.name.includes('receiver') || c.name.includes('lower') || c.name.includes('action') || c.name.includes('frame') || c.name.includes('chassis');
+    if (!isCore) {
+      const push = 0.28;
+      c.position.set(dx * push * 1.6, dy * push * 2.2, dz * push * 1.3);
+      c.updateMatrixWorld(true);
+    }
     partCenters[c.name] = new THREE.Box3().setFromObject(c).getCenter(new THREE.Vector3());
   });
   addSubtleWireOverlay(expGun, 0.06);
   const expScene = makeStudioScene(expGun, 'exploded');
   const ew = 410, eh = 276;
-  const expCam = new THREE.PerspectiveCamera(34, ew / eh, 0.5, 220);
-  expCam.position.set(46, 19.5, -52);
-  expCam.lookAt(0, -2.4, -2.5);
+  const expDist = Math.max(18.0, maxSpan * 1.55);
+  const expCam = new THREE.PerspectiveCamera(34, ew / eh, 0.5, Math.max(220, expDist * 5));
+  expCam.position.set(bCenter.x + expDist * 0.68, bCenter.y + expDist * 0.30, bCenter.z - expDist * 0.72);
+  expCam.lookAt(bCenter.x, bCenter.y, bCenter.z);
   const expImg = renderViewport(renderer, expScene, expCam, ew, eh, '#181a18', '#111311');
   const ex = 422, ey = 596;
   drawPanelFrame(ex, ey, ew, eh, true);
   g.drawImage(expImg, ex, ey);
-  drawBadge(ex + 14, ey + 14, '03 / EXPLODED ATTACHMENTS');
+  drawBadge(ex + 14, ey + 14, '03 / EXPLODED PARTS (' + stats.parts.length + ')');
 
-  const labels = [
-    { key: 'iw4_stock_adjustable', text: 'STOCK', lx: ex + 14, ly: ey + 82, align: 'left' },
-    { key: 'iw4_handle', text: 'HANDLE', lx: ex + 14, ly: ey + 124, align: 'left' },
-    { key: 'iw4_grip', text: 'GRIP', lx: ex + 14, ly: ey + 190, align: 'left' },
-    { key: 'iw4_magazine', text: 'MAG', lx: ex + 14, ly: ey + 240, align: 'left' },
-    { key: 'micro_dot', text: 'OPTIC', lx: ex + ew - 14, ly: ey + 42, align: 'right' },
-    { key: 'laser', text: 'LASER', lx: ex + ew - 14, ly: ey + 92, align: 'right' },
-    { key: 'iw4_brake', text: 'BRAKE', lx: ex + ew - 14, ly: ey + 148, align: 'right' },
-    { key: 'weapon_light', text: 'LIGHT', lx: ex + ew - 14, ly: ey + 198, align: 'right' },
-    { key: 'foregrip', text: 'VFG', lx: ex + ew - 14, ly: ey + 244, align: 'right' },
-  ];
-  g.save(); g.font = '10.5px "Share Tech Mono", monospace'; g.textBaseline = 'middle';
-  for (const lb of labels) {
-    const pt = partCenters[lb.key]; if (!pt) continue;
-    const sp = projectPoint(pt, expCam, ew, eh);
-    const tx = ex + sp.x, ty = ey + sp.y;
-    const tw = g.measureText(lb.text).width;
-    const anchorX = lb.align === 'left' ? lb.lx + tw + 6 : lb.lx - tw - 6;
-    g.strokeStyle = 'rgba(240,160,32,0.58)'; g.lineWidth = 1;
-    g.beginPath(); g.moveTo(tx, ty); g.lineTo(anchorX, lb.ly); g.stroke();
-    g.fillStyle = '#f0a020'; g.beginPath(); g.arc(tx, ty, 2.2, 0, Math.PI * 2); g.fill();
-    const pillX = lb.align === 'left' ? lb.lx - 4 : lb.lx - tw - 4;
-    g.fillStyle = 'rgba(14,16,14,0.88)'; g.fillRect(pillX, lb.ly - 8, tw + 8, 16);
-    g.fillStyle = '#f0ece4'; g.textAlign = 'left'; g.fillText(lb.text, pillX + 4, lb.ly + 0.5);
-  }
-  g.restore();
-
-  // 04 / 1ST-PERSON REAR POV
+  // 04 / 1ST-PERSON REAR POV (auto-framed from rear of weapon)
   const adsGun = await loadGun();
   const adsScene = makeStudioScene(adsGun, 'ads');
   const aw = 268, ah = 276;
-  const adsCam = new THREE.PerspectiveCamera(36, aw / ah, 0.2, 120);
-  adsCam.position.set(1.35, 4.35, 11.4);
-  adsCam.lookAt(0.0, 3.05, -2.5);
+  const adsCam = new THREE.PerspectiveCamera(38, aw / ah, 0.2, 160);
+  adsCam.position.set(bCenter.x + 1.25, bbox.max.y + 0.55, bbox.max.z + Math.max(3.8, bSize.z * 0.14));
+  adsCam.lookAt(bCenter.x, bbox.max.y - bSize.y * 0.12, bbox.min.z + bSize.z * 0.25);
   const adsImg = renderViewport(renderer, adsScene, adsCam, aw, ah, '#1a1d1a', '#101210');
   const ax = 840, ay = 596;
   drawPanelFrame(ax, ay, aw, ah, true);
   g.drawImage(adsImg, ax, ay);
   drawBadge(ax + 12, ay + 14, '04 / 1ST-PERSON REAR POV');
   g.save(); g.font = '10px "Share Tech Mono", monospace'; g.fillStyle = '#c8c4ba';
-  g.fillText('2 MOA RED DOT + T-LATCHES', ax + 14, ay + ah - 18); g.restore();
+  g.fillText('REAR SIGHT LINE', ax + 14, ay + ah - 18); g.restore();
 
   drawRightPanel();
   window.__READY__ = true;

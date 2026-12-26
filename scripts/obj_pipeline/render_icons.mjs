@@ -75,7 +75,8 @@ const fileMap = {
   steel: 'tex_steel_accent.png', polymer_fde: 'tex_polymer_fde.png', polymer_tan: 'tex_polymer_tan.png',
   rubber: 'tex_rubber.png', brass: 'tex_brass.png', optic_front: 'tex_optic_front.png',
   optic_rear: 'tex_optic_rear.png', light_lens: 'tex_light_lens.png', laser_lens: 'tex_laser_lens.png',
-  amber: 'tex_amber_accent.png',
+  amber: 'tex_amber_accent.png', wood: 'tex_wood.png', bakelite: 'tex_bakelite.png',
+  od_green: 'tex_od_green.png', blued_steel: 'tex_blued_steel.png',
 };
 const texLoader = new THREE.TextureLoader();
 const TEX = {};
@@ -125,6 +126,10 @@ window.renderIcon = async (target) => {
       else if (n === 'light_lens') { metalness = 0.42; roughness = 0.14; emissive = new THREE.Color(0xfff4dc); emissiveMap = tex; emissiveIntensity = 0.35; }
       else if (n === 'laser_lens') { metalness = 0.22; roughness = 0.12; emissive = new THREE.Color(0xff2818); emissiveIntensity = 0.95; }
       else if (n === 'amber') { metalness = 0.30; roughness = 0.32; emissive = new THREE.Color(0xf0a020); emissiveIntensity = 0.48; }
+      else if (n === 'wood') { metalness = 0.04; roughness = 0.72; }
+      else if (n === 'bakelite') { metalness = 0.08; roughness = 0.42; }
+      else if (n === 'od_green') { metalness = 0.04; roughness = 0.80; }
+      else if (n === 'blued_steel') { metalness = 0.78; roughness = 0.28; }
       return new THREE.MeshStandardMaterial({
         name: n, color: 0xffffff, map: tex, metalness, roughness,
         flatShading: true, emissive, emissiveMap, emissiveIntensity,

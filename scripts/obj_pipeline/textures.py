@@ -31,6 +31,10 @@ MATERIAL_DEFS = [
     ("light_lens",  "tex_light_lens.png",   (0.90, 0.92, 0.94), (0.95, 0.96, 0.98), 96.0),
     ("laser_lens",  "tex_laser_lens.png",   (0.95, 0.25, 0.22), (0.85, 0.35, 0.30), 84.0),
     ("amber",       "tex_amber_accent.png", (0.88, 0.60, 0.13), (0.58, 0.44, 0.18), 42.0),
+    ("wood",        "tex_wood.png",         (0.45, 0.27, 0.13), (0.20, 0.14, 0.08), 18.0),
+    ("bakelite",    "tex_bakelite.png",     (0.56, 0.24, 0.09), (0.34, 0.18, 0.09), 34.0),
+    ("od_green",    "tex_od_green.png",     (0.24, 0.28, 0.20), (0.12, 0.13, 0.10), 16.0),
+    ("blued_steel", "tex_blued_steel.png",  (0.14, 0.16, 0.21), (0.52, 0.56, 0.66), 68.0),
 ]
 
 
@@ -184,6 +188,46 @@ def generate_textures(out_dir: pathlib.Path = DEFAULT_OUT, seed: int = 19) -> li
         img += rng.normal(0, 2.0, (SIZE, SIZE))[:, :, None]
         _save_rgb(out_dir, name, img)
 
+    def make_wood(name: str) -> None:
+        img = np.zeros((SIZE, SIZE, 3), dtype=np.float32)
+        img[:, :] = (114, 68, 34)
+        warp = np.sin(ux * 1.5 + np.cos(uy * 2.0) * 0.6) * 0.9
+        grain = np.sin(uy * 7.0 + warp * 2.4) * 14.0 + np.sin(uy * 19.0 + warp) * 5.0
+        fine = rng.normal(0, 2.2, (SIZE, SIZE))
+        img[:, :, 0] += grain * 1.05 + fine
+        img[:, :, 1] += grain * 0.68 + fine * 0.8
+        img[:, :, 2] += grain * 0.36 + fine * 0.6
+        _save_rgb(out_dir, name, img)
+
+    def make_bakelite(name: str) -> None:
+        img = np.zeros((SIZE, SIZE, 3), dtype=np.float32)
+        img[:, :] = (142, 62, 24)
+        swirl = (np.sin(ux * 2.0 + np.sin(uy * 3.0)) * 0.6 + np.cos(uy * 2.5 - ux) * 0.4) * 16.0
+        fine = rng.normal(0, 2.4, (SIZE, SIZE))
+        img[:, :, 0] += swirl * 1.15 + fine
+        img[:, :, 1] += swirl * 0.52 + fine * 0.7
+        img[:, :, 2] += swirl * 0.18 + fine * 0.5
+        _save_rgb(out_dir, name, img)
+
+    def make_od_green(name: str) -> None:
+        img = np.zeros((SIZE, SIZE, 3), dtype=np.float32)
+        img[:, :] = (62, 72, 52)
+        cloud = (np.sin(ux * 2.0) * np.cos(uy * 2.0) * 0.55 + np.sin(ux + uy) * 0.35) * 3.6
+        stipple = (np.sin((x + y) * 1.1) * np.sin((x - y) * 1.1)) * 1.8
+        fine = rng.normal(0, 2.0, (SIZE, SIZE))
+        img += (cloud + stipple + fine)[:, :, None]
+        _save_rgb(out_dir, name, img)
+
+    def make_blued_steel(name: str) -> None:
+        img = np.zeros((SIZE, SIZE, 3), dtype=np.float32)
+        img[:, :] = (36, 42, 54)
+        satin = (np.sin(ux) * 0.3 + np.cos(uy * 2.0) * 0.55) * 5.2
+        fine = rng.normal(0, 1.8, (SIZE, SIZE))
+        img[:, :, 0] += fine + satin * 0.85
+        img[:, :, 1] += fine + satin * 0.96
+        img[:, :, 2] += fine + satin * 1.25
+        _save_rgb(out_dir, name, img)
+
     make_anodized_gunmetal("tex_gunmetal.png", (62, 69, 80))
     make_phosphate_steel("tex_phosphate.png", (33, 36, 41))
     make_matte_cavity("tex_cavity.png")
@@ -197,6 +241,10 @@ def generate_textures(out_dir: pathlib.Path = DEFAULT_OUT, seed: int = 19) -> li
     make_light_lens("tex_light_lens.png")
     make_laser_lens("tex_laser_lens.png")
     make_amber_accent("tex_amber_accent.png")
+    make_wood("tex_wood.png")
+    make_bakelite("tex_bakelite.png")
+    make_od_green("tex_od_green.png")
+    make_blued_steel("tex_blued_steel.png")
 
     written = sorted(out_dir.glob("*.png"))
     return written
