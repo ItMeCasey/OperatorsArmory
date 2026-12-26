@@ -1,5 +1,5 @@
 {
-  "stage": "curseforge",
+  "stage": "ci",
   "id": "oa",
   "name": "Operator's Armory",
   "repo": "ItMeCasey/OperatorsArmory",
