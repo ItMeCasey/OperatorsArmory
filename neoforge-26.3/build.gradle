@@ -73,6 +73,7 @@ neoForge {
 
 tasks.register('addonJar', Jar) {
     archiveBaseName = 'oatest'
+    destinationDirectory = layout.buildDirectory.dir('test-addons')
     from sourceSets.addon.output
 }
 tasks.named('check') { dependsOn 'addonJar' }

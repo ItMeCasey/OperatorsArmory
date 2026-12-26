@@ -128,7 +128,7 @@ public final class OaConfig {
         weaponWear = b.comment("How fast guns wear out, as a factor.").define("weaponWear", 1.0, 0.0, 10.0);
         weightPenalty = b.comment("How much what is carried slows its carrier, as a factor.").define("weightPenalty", 1.0, 0.0, 10.0);
         b.pop();
-        b.push("weight");
+        b.push("encumbrance");
         weightScale = b.comment("Multiplier applied to all item, gun, ammo, and gear weights.").define("weightScale", 1.0, 0.0, 10.0);
         carryLightKg = b.comment("Weight in kg where light encumbrance begins (mild slowdown and higher stamina drain).").define("carryLightKg", 20.0, 1.0, 500.0);
         carryHeavyKg = b.comment("Weight in kg where heavy encumbrance begins (sprinting disabled, strong slowdown).").define("carryHeavyKg", 35.0, 1.0, 500.0);
