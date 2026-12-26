@@ -14,6 +14,7 @@ import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.phys.Vec3;
 
 /** What the player hears of steps and through headsets, their own heavy breathing, and bullets going past. */
 public final class Senses {
@@ -26,11 +27,17 @@ public final class Senses {
     private static float lastHealth = -1F;
     private static long punchFrameAt;
     private static long punchSeq;
-    private static final int MAX_RECENT_SOUNDS = 8;
-    private static final long SOUND_TTL_MS = 4000L;
-    private static final Deque<RecentSound> RECENT_SOUNDS = new ArrayDeque<>();
+    private static final int MAX_OWN_SOUNDS = 4;
+    private static final int MAX_WORLD_SOUNDS = 24;
+    private static final long OWN_SOUND_TTL_MS = 2500L;
+    private static final long WORLD_SOUND_TTL_MS = 3000L;
+    private static final Deque<OwnSound> OWN_SOUNDS = new ArrayDeque<>();
+    private static final Deque<WorldSound> WORLD_SOUNDS = new ArrayDeque<>();
 
-    private record RecentSound(String label, long atMs) {
+    private record OwnSound(String label, long atMs) {
+    }
+
+    private record WorldSound(String label, Vec3 pos, int color, long atMs) {
     }
 
     private Senses() {
@@ -45,8 +52,11 @@ public final class Senses {
         lastHealth = -1F;
         punchFrameAt = 0;
         PUNCH.reset();
-        synchronized (RECENT_SOUNDS) {
-            RECENT_SOUNDS.clear();
+        synchronized (OWN_SOUNDS) {
+            OWN_SOUNDS.clear();
+        }
+        synchronized (WORLD_SOUNDS) {
+            WORLD_SOUNDS.clear();
         }
     }
 
@@ -141,12 +151,24 @@ public final class Senses {
             long nowMs = System.currentTimeMillis();
             double dist = Math.sqrt(player.distanceToSqr(sound.getX(), sound.getY(), sound.getZ()));
             String id = sound.getIdentifier().toString();
-            String label = String.format(Locale.ROOT, "%s  v=%.2f p=%.2f %.1fm", id, sound.getVolume() * by, sound.getPitch(), dist);
-            synchronized (RECENT_SOUNDS) {
-                while (RECENT_SOUNDS.size() >= MAX_RECENT_SOUNDS) {
-                    RECENT_SOUNDS.removeFirst();
+            float effVol = sound.getVolume() * by;
+            if (dist < 1.6) {
+                String label = String.format(Locale.ROOT, "%s  v=%.2f p=%.2f", id, effVol, sound.getPitch());
+                synchronized (OWN_SOUNDS) {
+                    while (OWN_SOUNDS.size() >= MAX_OWN_SOUNDS) {
+                        OWN_SOUNDS.removeFirst();
+                    }
+                    OWN_SOUNDS.addLast(new OwnSound(label, nowMs));
                 }
-                RECENT_SOUNDS.addLast(new RecentSound(label, nowMs));
+            } else {
+                String label = String.format(Locale.ROOT, "%s  v=%.2f %.0fm", id, effVol, dist);
+                int color = step ? 0xFF66E0FF : path.startsWith("voice.") ? 0xFFF0A020 : 0xFFE0DCD4;
+                synchronized (WORLD_SOUNDS) {
+                    while (WORLD_SOUNDS.size() >= MAX_WORLD_SOUNDS) {
+                        WORLD_SOUNDS.removeFirst();
+                    }
+                    WORLD_SOUNDS.addLast(new WorldSound(label, new Vec3(sound.getX(), sound.getY() + 0.5, sound.getZ()), color, nowMs));
+                }
             }
         }
         return by;
@@ -201,22 +223,49 @@ public final class Senses {
         }
         if (OaConfig.soundDebug.get()) {
             long nowMs = System.currentTimeMillis();
-            java.util.List<String> lines = new java.util.ArrayList<>();
-            synchronized (RECENT_SOUNDS) {
-                RECENT_SOUNDS.removeIf(entry -> nowMs - entry.atMs() > SOUND_TTL_MS);
-                for (RecentSound entry : RECENT_SOUNDS) {
-                    lines.add(entry.label());
+            // 1. Player's own sounds stacked cleanly just above the hotbar/taskbar
+            java.util.List<String> ownLines = new java.util.ArrayList<>();
+            synchronized (OWN_SOUNDS) {
+                OWN_SOUNDS.removeIf(entry -> nowMs - entry.atMs() > OWN_SOUND_TTL_MS);
+                for (OwnSound entry : OWN_SOUNDS) {
+                    ownLines.add(entry.label());
                 }
             }
-            if (!lines.isEmpty()) {
-                int y = 6;
-                for (int i = lines.size() - 1; i >= 0; i--) {
-                    String text = lines.get(i);
+            if (!ownLines.isEmpty()) {
+                int y = height - 48;
+                for (int i = ownLines.size() - 1; i >= 0; i--) {
+                    String text = ownLines.get(i);
                     int tw = canvas.font().width(text);
-                    int x = width - tw - 8;
-                    canvas.fill(x - 3, y - 1, width - 5, y + 9, 0x99101210);
-                    canvas.text(Component.literal(text), x, y, i == lines.size() - 1 ? 0xFFF0A020 : 0xFFE0DCD4);
-                    y += 11;
+                    int x = (width - tw) / 2;
+                    canvas.fill(x - 3, y - 1, x + tw + 3, y + 9, 0xAA101210);
+                    canvas.text(Component.literal(text), x, y, i == ownLines.size() - 1 ? 0xFFF0A020 : 0xFFE0DCD4);
+                    y -= 11;
+                }
+            }
+            // 2. NPC / world sounds projected in 3D right where they occurred (visible through walls)
+            Minecraft minecraft = Minecraft.getInstance();
+            if (minecraft.player != null) {
+                java.util.List<WorldSound> worldList = new java.util.ArrayList<>();
+                synchronized (WORLD_SOUNDS) {
+                    WORLD_SOUNDS.removeIf(entry -> nowMs - entry.atMs() > WORLD_SOUND_TTL_MS);
+                    worldList.addAll(WORLD_SOUNDS);
+                }
+                Vec3 eye = minecraft.player.getEyePosition(partialTick);
+                Vec3 view = minecraft.player.getViewVector(partialTick);
+                for (WorldSound ws : worldList) {
+                    if (ws.pos().subtract(eye).dot(view) <= 0) {
+                        continue;
+                    }
+                    Vec3 screen = minecraft.gameRenderer.projectPointToScreen(ws.pos());
+                    int sx = (int) ((screen.x + 1) / 2 * width);
+                    int sy = (int) ((1 - screen.y) / 2 * height);
+                    String text = ws.label();
+                    int tw = canvas.font().width(text);
+                    int drawX = Math.max(4, Math.min(width - tw - 4, sx - tw / 2));
+                    int drawY = Math.max(4, Math.min(height - 12, sy - 6));
+                    canvas.fill(sx - 2, sy - 2, sx + 2, sy + 2, ws.color());
+                    canvas.fill(drawX - 2, drawY - 1, drawX + tw + 2, drawY + 9, 0xAA101210);
+                    canvas.text(Component.literal(text), drawX, drawY, ws.color());
                 }
             }
         }
