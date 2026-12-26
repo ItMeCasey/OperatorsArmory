@@ -236,13 +236,14 @@ public final class Body {
     }
 
     /**
-     * Tarkov mouse-wheel variable walk speed adjustment.
-     * Active only in Raid worlds / Carry.locked, with no screen open, not zooming a scope, and not cycling OT's interact menu.
+     * Tarkov Shift+mouse-wheel variable walk speed adjustment.
+     * Active only while holding Shift in Raid worlds / Carry.locked, with no screen open, not zooming a scope, and not cycling OT's interact menu.
+     * Plain scroll passes through to vanilla hotbar slot selection.
      */
     public static boolean onScroll(double deltaY) {
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer player = mc.player;
-        if (player == null || mc.gui.screen() != null || player.isSpectator() || deltaY == 0.0) {
+        if (player == null || mc.gui.screen() != null || !mc.hasShiftDown() || player.isSpectator() || deltaY == 0.0) {
             return false;
         }
         if (!OaClient.raidMode() || OaClient.raidInteractMenuOpen()) {
