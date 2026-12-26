@@ -1,6 +1,6 @@
 # Project Status
 <!-- status-format: 1 -->
-Updated: 2026-12-25
+Updated: 2026-12-26
 Summary: Build modular firearms part by part, with real ballistics, magazines and handling.
 Spend: PixelLab subscription (item pictures), ElevenLabs credits (sound takes)
 
@@ -108,7 +108,7 @@ Spend: PixelLab subscription (item pictures), ElevenLabs credits (sound takes)
 - [ ] `oa-api` on the Maven, with the first release (w:1)
 
 ## Branding and listing
-- [ ] Icon picked, banners, description and listing (w:2)
+- [x] Icon picked, banners, description and listing (w:2)
 - [ ] CurseForge project created and id recorded (w:1)
 - [ ] Wiki built (w:2)
 - [ ] Wiki live (w:1)

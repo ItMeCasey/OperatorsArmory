@@ -1,0 +1,42 @@
+{
+  "curseforgeProject": null,
+  "mediaPage": null,
+  "images": [
+    {
+      "file": "rifles.png",
+      "title": "Rifles",
+      "description": "Every gun is built from parts, and every part shows.",
+      "uploaded": null
+    },
+    {
+      "file": "other_guns.png",
+      "title": "Pistols, shotguns and more",
+      "description": "Pistols, a revolver, shotguns, submachine guns and machine guns.",
+      "uploaded": null
+    },
+    {
+      "file": "builds.png",
+      "title": "One rifle, many builds",
+      "description": "Barrels, handguards, stocks, optics and attachments change how a gun looks and shoots.",
+      "uploaded": null
+    },
+    {
+      "file": "armor.png",
+      "title": "Armor and helmets",
+      "description": "Each piece protects only what it covers.",
+      "uploaded": null
+    },
+    {
+      "file": "melee.png",
+      "title": "Melee weapons",
+      "description": "A quick hit and a heavy hit; some open doors.",
+      "uploaded": null
+    },
+    {
+      "file": "grenades.png",
+      "title": "Grenades",
+      "description": "Frags, a flashbang and colored smoke.",
+      "uploaded": null
+    }
+  ]
+}
