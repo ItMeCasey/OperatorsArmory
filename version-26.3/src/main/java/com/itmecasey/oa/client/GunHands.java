@@ -53,7 +53,7 @@ import org.jspecify.annotations.Nullable;
 public final class GunHands {
     private static final float[] ZOOMS = {2, 3, 4, 6, 8, 10, 12, 16};
     /** How much closer everything looks when aiming without a scope. */
-    private static final float PLAIN_ZOOM = 1.2F;
+    private static final float PLAIN_ZOOM = 1.0F;
     /** The share of a shot's climb that comes back down by itself. */
     private static final float RETURNS = .45F;
     /** How long the rounds left are shown after a look at them, in ticks. */
@@ -406,14 +406,19 @@ public final class GunHands {
         return !holding(Minecraft.getInstance().player) || aim == 0 ? slider : ((slider * .6 + .2) * Math.cbrt(1 / zoomNow(1)) - .2) / .6;
     }
 
-    /** Carrying a gun slows the player down, which the game would show by zooming in. */
+    /** Carrying a gun or adjusting walk speed would make vanilla zoom the camera; keep Raid FOV locked and compensate elsewhere. */
     public static float walkingFov(float modifier) {
         LocalPlayer player = Minecraft.getInstance().player;
-        if (!holding(player)) {
+        if (player == null) {
             return modifier;
         }
-        double slow = Handling.slowdown(GunItem.stats(player.getMainHandItem()), (sent & InputPayload.AIM) != 0, OaConfig.weight.get());
-        return (float) (((modifier * 2 - 1) / (1 - slow) + 1) / 2);
+        if (com.itmecasey.oa.item.Carry.locked(player)) {
+            return 1.0F;
+        }
+        double slow = holding(player) ? Handling.slowdown(GunItem.stats(player.getMainHandItem()), (sent & InputPayload.AIM) != 0, OaConfig.weight.get()) : 0.0;
+        double walk = Math.max(0.05, com.itmecasey.oa.fire.Stances.walkSpeed(player));
+        double factor = (1.0 - slow) * walk;
+        return (float) (((modifier * 2 - 1) / factor + 1) / 2);
     }
 
     /** How far back the gun is moved to get it out of the picture while looking through a scope, in blocks. */
