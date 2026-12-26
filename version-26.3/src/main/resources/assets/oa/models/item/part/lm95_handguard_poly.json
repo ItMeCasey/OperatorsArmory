@@ -9,7 +9,8 @@
   "textures": {
     "particle": "oa:item/gun_obj/tex_cavity",
     "oa:item/gun_obj/tex_cavity": "oa:item/gun_obj/tex_cavity",
-    "oa:item/gun_obj/tex_od_green": "oa:item/gun_obj/tex_od_green"
+    "oa:item/gun_obj/tex_od_green": "oa:item/gun_obj/tex_od_green",
+    "oa:item/gun_obj/tex_phosphate": "oa:item/gun_obj/tex_phosphate"
   },
   "display": {
     "thirdperson_righthand": {
