@@ -69,35 +69,67 @@ def build_prism_scope() -> MeshPart:
 
 
 def build_scope() -> MeshPart:
-    """1-6x / 3-9x LPVO tactical variable scope with dual ring mount."""
+    """1-6x / 3-9x LPVO tactical variable scope with sleek 16-sided tube, rings & turrets."""
     p = MeshPart("scope")
-    # Cantilever ring mount base
-    p.add_beveled_box_z(-1.05, 0.0, -4.20, 1.05, 0.72, 4.20, 0.14, "phosphate")
-    p.add_box(-1.12, 0.65, -3.40, 1.12, 2.15, -1.80, "phosphate")
-    p.add_box(-1.12, 0.65, 1.80, 1.12, 2.15, 3.40, "phosphate")
-    # Main tube + flared objective & ocular bells
-    p.add_oct_cyl_z(0.0, 2.02, -4.10, 3.80, 0.88, 0.88, "gunmetal", segs=10, cap0=False, cap1=False)
-    p.add_oct_cyl_z(0.0, 2.02, -7.52, -4.10, 1.32, 0.88, "gunmetal", segs=10, cap0=True, cap1=False, lens_cap0="optic_front")
-    p.add_oct_cyl_z(0.0, 2.02, 3.80, 6.62, 0.96, 1.18, "gunmetal", segs=10, cap0=False, cap1=True, lens_cap1="optic_rear")
-    # Oversized target turrets
-    p.add_oct_cyl_y(0.0, 0.0, 2.75, 3.38, 0.48, 0.48, "phosphate", segs=8, cap0=False, cap1=True)
-    p.add_box(0.85, 1.65, -0.46, 1.85, 2.40, 0.46, "phosphate")
+    # Machined cantilever rail base with recoil clamp bolts
+    p.add_beveled_box_z(-1.02, 0.0, -4.35, 1.02, 0.58, 4.35, 0.14, "phosphate")
+    for z_bolt in (-2.9, 2.9):
+        p.add_box(-1.14, 0.14, z_bolt - 0.22, 1.14, 0.46, z_bolt + 0.22, "steel")
+    # Dual sculpted scope mount rings with chamfered top straps & cross-bolts
+    for z0, z1 in ((-3.55, -1.95), (1.95, 3.55)):
+        p.add_beveled_box_z(-1.04, 0.52, z0, 1.04, 1.56, z1, 0.18, "phosphate")
+        p.add_oct_cyl_z(0.0, 2.02, z0, z1, 1.10, 1.10, "phosphate", segs=16, cap0=True, cap1=True)
+        # Side steel ring clamping screws
+        p.add_box(-1.18, 1.88, (z0 + z1) * 0.5 - 0.16, 1.18, 2.16, (z0 + z1) * 0.5 + 0.16, "steel")
+    # Smooth 16-sided main tube + flared objective & ocular bells
+    p.add_oct_cyl_z(0.0, 2.02, -4.20, 3.90, 0.88, 0.88, "gunmetal", segs=16, cap0=False, cap1=False)
+    p.add_oct_cyl_z(0.0, 2.02, -7.52, -4.20, 1.32, 0.88, "gunmetal", segs=16, cap0=True, cap1=False, lens_cap0="optic_front")
+    # Subtle objective lens bevel ring
+    p.add_oct_cyl_z(0.0, 2.02, -7.60, -7.28, 1.36, 1.36, "phosphate", segs=16, cap0=False, cap1=True)
+    # Flared ocular bell + magnification zoom ring & throw lever
+    p.add_oct_cyl_z(0.0, 2.02, 3.90, 6.62, 0.96, 1.18, "gunmetal", segs=16, cap0=False, cap1=True, lens_cap1="optic_rear")
+    p.add_oct_cyl_z(0.0, 2.02, 3.55, 4.18, 1.08, 1.08, "rubber", segs=16, cap0=True, cap1=True)
+    p.add_box(-0.14, 2.98, 3.68, 0.14, 3.48, 4.02, "steel")  # throw lever
+    # Knurled target elevation & windage turrets + brass/steel caps
+    p.add_oct_cyl_y(0.0, 0.0, 2.75, 3.42, 0.50, 0.50, "phosphate", segs=12, cap0=False, cap1=True)
+    p.add_oct_cyl_y(0.0, 0.0, 3.40, 3.50, 0.42, 0.42, "steel", segs=12, cap0=False, cap1=True)
+    p.add_beveled_box_z(0.84, 1.62, -0.44, 1.78, 2.42, 0.44, 0.12, "phosphate")
+    p.add_box(1.74, 1.78, -0.28, 1.88, 2.26, 0.28, "steel")
     return p
 
 
 def build_long_scope() -> MeshPart:
-    """High-magnification long-range precision sniper scope (5-25x56)."""
+    """High-magnification 5-25x56 long-range precision sniper scope with heavy rings & turrets."""
     p = MeshPart("long_scope")
-    p.add_beveled_box_z(-1.18, 0.0, -5.20, 1.18, 0.85, 4.80, 0.16, "phosphate")
-    p.add_box(-1.26, 0.78, -4.20, 1.26, 2.45, -2.40, "phosphate")
-    p.add_box(-1.26, 0.78, 2.20, 1.26, 2.45, 4.00, "phosphate")
-    p.add_oct_cyl_z(0.0, 2.38, -5.20, 4.40, 1.04, 1.04, "gunmetal", segs=10, cap0=False, cap1=False)
-    p.add_oct_cyl_z(0.0, 2.38, -11.62, -5.20, 1.88, 1.04, "gunmetal", segs=12, cap0=True, cap1=False, lens_cap0="optic_front")
-    p.add_oct_cyl_z(0.0, 2.38, 4.40, 8.92, 1.14, 1.38, "gunmetal", segs=10, cap0=False, cap1=True, lens_cap1="optic_rear")
-    # Tall ballistic elevation & parallax turrets
-    p.add_oct_cyl_y(0.0, 0.0, 3.25, 4.28, 0.62, 0.62, "phosphate", segs=8, cap0=False, cap1=True)
-    p.add_box(1.00, 1.92, -0.58, 2.02, 2.84, 0.58, "phosphate")
-    p.add_box(-1.82, 2.02, -0.45, -1.00, 2.74, 0.45, "phosphate")
+    # Heavy one-piece tactical unimount base with 3 steel cross-bolts
+    p.add_beveled_box_z(-1.14, 0.0, -5.25, 1.14, 0.68, 4.85, 0.16, "phosphate")
+    for z_bolt in (-3.6, -0.2, 3.2):
+        p.add_box(-1.26, 0.18, z_bolt - 0.24, 1.26, 0.52, z_bolt + 0.24, "steel")
+    # Heavy dual 34mm scope rings with side hex bolts
+    for z0, z1 in ((-4.35, -2.35), (2.15, 4.15)):
+        p.add_beveled_box_z(-1.20, 0.62, z0, 1.20, 1.82, z1, 0.20, "phosphate")
+        p.add_oct_cyl_z(0.0, 2.38, z0, z1, 1.30, 1.30, "phosphate", segs=16, cap0=True, cap1=True)
+        p.add_box(-1.38, 2.22, (z0 + z1) * 0.5 - 0.20, 1.38, 2.54, (z0 + z1) * 0.5 + 0.20, "steel")
+    # Smooth 16-sided 34mm main tube
+    p.add_oct_cyl_z(0.0, 2.38, -5.20, 4.45, 1.04, 1.04, "gunmetal", segs=16, cap0=False, cap1=False)
+    # Huge flared 56mm objective bell + sunshade rim ring
+    p.add_oct_cyl_z(0.0, 2.38, -11.62, -5.20, 1.88, 1.04, "gunmetal", segs=16, cap0=True, cap1=False, lens_cap0="optic_front")
+    p.add_oct_cyl_z(0.0, 2.38, -11.72, -11.15, 1.94, 1.94, "phosphate", segs=16, cap0=False, cap1=True)
+    # Ocular bell + ribbed diopter/zoom ring & throw lever
+    p.add_oct_cyl_z(0.0, 2.38, 4.45, 8.92, 1.14, 1.38, "gunmetal", segs=16, cap0=False, cap1=True, lens_cap1="optic_rear")
+    p.add_oct_cyl_z(0.0, 2.38, 4.35, 5.15, 1.24, 1.24, "rubber", segs=16, cap0=True, cap1=True)
+    p.add_box(-0.16, 3.52, 4.55, 0.16, 4.08, 4.92, "steel")
+    # Saddle block housing
+    p.add_beveled_box_z(-1.14, 1.32, -1.08, 1.14, 3.42, 1.08, 0.16, "gunmetal")
+    # Tall knurled ballistic elevation turret with bright zero-stop steel ring
+    p.add_oct_cyl_y(0.0, 0.0, 3.35, 4.38, 0.64, 0.64, "phosphate", segs=14, cap0=False, cap1=True)
+    p.add_oct_cyl_y(0.0, 0.0, 3.35, 3.56, 0.69, 0.69, "steel", segs=14, cap0=False, cap1=True)
+    p.add_oct_cyl_y(0.0, 0.0, 4.34, 4.48, 0.48, 0.48, "steel", segs=12, cap0=False, cap1=True)
+    # Right windage turret + left parallax dial
+    p.add_beveled_box_z(0.98, 1.88, -0.58, 2.04, 2.88, 0.58, 0.14, "phosphate")
+    p.add_box(1.98, 2.08, -0.34, 2.14, 2.68, 0.34, "steel")
+    p.add_beveled_box_z(-1.90, 1.98, -0.50, -0.98, 2.78, 0.50, 0.14, "phosphate")
+    p.add_box(-2.00, 2.14, -0.30, -1.84, 2.62, 0.30, "steel")
     return p
 
 
@@ -233,13 +265,46 @@ def build_hand_stop() -> MeshPart:
 
 
 def build_bipod() -> MeshPart:
+    """Harris-style tactical bipod: pivot cradle, steel lock knob, external coil springs,
+    telescoping cylindrical legs, detent collars & rubberized foot pads."""
+    import math
     p = MeshPart("bipod")
-    p.add_beveled_box_z(-1.55, -1.35, -1.18, 1.55, 0.05, 1.18, 0.22, "phosphate")
-    # Deployed splayed legs
-    p.add_prism_z([(-1.25, -1.10), (-0.65, -1.10), (-3.15, -9.60), (-3.75, -9.60)], -0.45, 0.45, "blued_steel")
-    p.add_prism_z([(0.65, -1.10), (1.25, -1.10), (3.75, -9.60), (3.15, -9.60)], -0.45, 0.45, "blued_steel")
-    p.add_beveled_box_z(-3.84, -9.80, -0.72, -3.05, -9.15, 0.72, 0.16, "rubber")
-    p.add_beveled_box_z(3.05, -9.80, -0.72, 3.84, -9.15, 0.72, 0.16, "rubber")
+    # Rail/swivel clamp base + angled cradle saddle
+    p.add_beveled_box_z(-1.42, -0.78, -1.16, 1.42, 0.08, 1.16, 0.20, "phosphate")
+    p.add_beveled_box_z(-1.10, -1.48, -0.92, 1.10, -0.72, 0.92, 0.16, "gunmetal")
+    # Cross-bolt rail clamp & knurled cant lock lever at rear
+    p.add_box(-1.58, -0.52, -0.22, 1.58, -0.18, 0.22, "steel")
+    p.add_oct_cyl_z(0.0, -1.10, 0.88, 1.48, 0.30, 0.30, "steel", segs=10, cap0=True, cap1=True)
+    # Pivot hinge ears & steel cross-axle
+    for sx in (-1.18, 1.18):
+        p.add_box(sx - 0.18, -1.68, -0.62, sx + 0.18, -0.82, 0.62, "phosphate")
+    # Deployed splayed legs (upper outer tube + telescoping lower tube + coil springs + feet)
+    for side in (-1.0, 1.0):
+        # Upper fixed strut from pivot (x=±1.02, y=-1.30) to collar (x=±2.48, y=-5.95)
+        x_top = side * 1.02
+        x_mid = side * 2.48
+        x_bot = side * 3.55
+        p.add_prism_z([
+            (x_top - 0.32, -1.24), (x_top + 0.32, -1.24),
+            (x_mid + 0.30, -5.95), (x_mid - 0.30, -5.95),
+        ], -0.34, 0.34, "blued_steel")
+        # Mid detent locking collar & spring release button
+        p.add_beveled_box_z(x_mid - 0.44, -6.32, -0.44, x_mid + 0.44, -5.62, 0.44, 0.12, "phosphate")
+        p.add_box(x_mid + side * 0.38, -6.12, -0.18, x_mid + side * 0.56, -5.80, 0.18, "steel")
+        # Lower telescoping inner stainless-accent leg down to foot
+        p.add_prism_z([
+            (x_mid - 0.22, -6.20), (x_mid + 0.22, -6.20),
+            (x_bot + 0.20, -9.28), (x_bot - 0.20, -9.28),
+        ], -0.24, 0.24, "steel")
+        # External return coil spring (6 crisp steel coil rings parallel to upper leg)
+        for k in range(6):
+            t = 0.14 + k * 0.12
+            sx_c = x_top + (x_mid - x_top) * t - side * 0.46
+            sy_c = -1.28 + (-5.95 + 1.28) * t
+            p.add_beveled_box_z(sx_c - 0.18, sy_c - 0.10, -0.18, sx_c + 0.18, sy_c + 0.10, 0.18, 0.04, "steel")
+        # Canted heavy ribbed rubber foot pad
+        p.add_beveled_box_z(x_bot - 0.48, -9.82, -0.78, x_bot + 0.48, -9.18, 0.78, 0.18, "rubber")
+        p.add_beveled_box_z(x_bot - 0.38, -9.90, -0.62, x_bot + 0.38, -9.76, 0.62, 0.10, "phosphate")
     return p
 
 

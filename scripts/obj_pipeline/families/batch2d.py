@@ -11,150 +11,315 @@ from ..mesh import MeshPart
 
 
 # =============================================================================
-# APEX AP-30 / AP-50 & NORDVIK SR-338 (Precision bolt-action rifles)
+# APEX AP-30 / AP-50 & NORDVIK SR-338 (Precision bolt-action rifles — Hero Pass)
 # =============================================================================
 
+def _add_precision_pic_rail(p: MeshPart, x_hw: float, y_base: float, y_top: float,
+                            z0: float, z1: float, n_teeth: int,
+                            base_mat: str = "phosphate", tooth_mat: str = "gunmetal") -> None:
+    """Slotted Picatinny rail with crisp machined recoil teeth."""
+    p.add_beveled_box_z(-x_hw, y_base, z0, x_hw, y_base + (y_top - y_base) * 0.48, z1, 0.08, base_mat)
+    span = z1 - z0 - 0.30
+    step = span / max(n_teeth, 1)
+    tw = step * 0.56
+    for i in range(n_teeth):
+        tz = z0 + 0.15 + i * step
+        p.add_box(-x_hw - 0.05, y_base + (y_top - y_base) * 0.44, tz,
+                  x_hw + 0.05, y_top, tz + tw, tooth_mat)
+
+
 def build_ap30_action() -> MeshPart:
+    """APEX AP-30 (7.62x51mm) sleek cylindrical machined bolt-action receiver."""
     p = MeshPart("ap30_action")
-    # Cylindrical machined steel receiver ring
-    p.add_oct_cyl_z(0.0, 0.25, -5.58, 6.02, 1.38, 1.38, "blued_steel", segs=10, cap0=True, cap1=True)
-    # Full-length top Picatinny scope rail
-    p.add_beveled_box_z(-1.02, 1.38, -5.35, 1.02, 1.84, 5.85, 0.14, "phosphate")
-    # Right-side open loading/ejection port
-    p.add_box(1.18, -0.25, -3.55, 1.44, 0.85, 1.20, "cavity", skip=("nx",))
-    # Integrated lower recoil lug & trigger housing
-    p.add_beveled_box_z(-1.26, -2.05, -4.95, 1.26, -0.35, 4.90, 0.20, "phosphate")
-    p.add_prism_x([
-        (1.65, -3.72), (4.65, -3.72), (5.25, -3.05), (5.25, -1.95),
-        (4.92, -1.95), (4.92, -2.95), (4.50, -3.40), (1.65, -3.40)
-    ], -0.34, 0.34, "phosphate")
-    p.add_prism_x([(3.10, -3.15), (3.42, -3.08), (3.50, -2.05), (3.20, -2.05)], -0.16, 0.16, "steel")
+    # Smooth 16-sided cylindrical machined blued-steel receiver ring
+    p.add_oct_cyl_z(0.0, 0.25, -5.58, 6.02, 1.24, 1.24, "blued_steel", segs=16, cap0=True, cap1=True)
+    # Front barrel nut collar & machined recoil lug flange sealing flush to barrel
+    p.add_oct_cyl_z(0.0, 0.25, -5.85, -5.20, 1.32, 1.32, "phosphate", segs=16, cap0=True, cap1=True)
+    p.add_beveled_box_z(-1.30, -1.65, -5.55, 1.30, 0.90, -4.90, 0.16, "phosphate")
+    # Full-length top Picatinny scope rail with 11 real recoil slots
+    _add_precision_pic_rail(p, x_hw=0.98, y_base=1.32, y_top=1.78, z0=-5.35, z1=5.75, n_teeth=11,
+                            base_mat="phosphate", tooth_mat="gunmetal")
+    # Right-side recessed loading/ejection port with chamfered lip & visible bolt raceway
+    p.add_box(1.10, -0.25, -3.55, 1.28, 0.85, 1.20, "cavity", skip=("nx",))
+    p.add_box(1.16, 0.82, -3.62, 1.32, 0.98, 1.28, "gunmetal")
+    p.add_box(1.16, -0.40, -3.62, 1.32, -0.24, 1.28, "gunmetal")
+    # Exposed gleaming stainless steel bolt body inside the open port
+    p.add_oct_cyl_z(0.48, 0.28, -3.35, 1.05, 0.62, 0.62, "steel", segs=12, cap0=True, cap1=True)
+    # Left-side bolt release tab + rear safety selector lever with bright red indicator dot
+    p.add_beveled_box_z(-1.38, -0.15, 2.35, -1.16, 0.42, 3.45, 0.06, "steel")
+    p.add_beveled_box_z(1.06, 0.35, 4.35, 1.36, 0.82, 5.15, 0.06, "steel")
+    p.add_box(1.30, 0.48, 4.55, 1.40, 0.68, 4.82, "laser_lens")
+    # Sleek lower action bed & trigger housing
+    p.add_beveled_box_z(-1.14, -2.02, -4.95, 1.14, -0.40, 4.90, 0.18, "phosphate")
+    # Action bedding cross-pins
+    for z_pin in (-4.10, 4.05):
+        p.add_box(-1.20, -1.55, z_pin - 0.16, 1.20, -1.23, z_pin + 0.16, "steel")
+    # Magazine release paddle ahead of trigger guard
+    p.add_beveled_box_z(-0.28, -3.28, 0.55, 0.28, -2.00, 0.96, 0.06, "steel")
+    # TRUE OPEN hollow trigger guard loop + curved machined steel trigger shoe
+    _add_open_loop_x(p, [
+        (1.60, -1.96),
+        (1.75, -3.42),
+        (2.18, -3.76),
+        (4.65, -3.76),
+        (5.16, -3.22),
+        (5.26, -1.96),
+    ], -0.34, 0.34, "phosphate", half_w=0.18)
+    _add_open_loop_x(p, [
+        (3.30, -1.96),
+        (3.16, -2.74),
+        (3.42, -3.32),
+    ], -0.15, 0.15, "steel", half_w=0.12)
     return p
 
 
 def build_ap50_action() -> MeshPart:
+    """APEX AP-50 (12.7x99mm) heavy anti-materiel reinforced bolt-action receiver."""
     p = build_ap30_action()
     p.name = "ap50_action"
-    p.add_beveled_box_z(-1.58, -1.25, -5.55, 1.58, 1.35, -3.20, 0.28, "phosphate")
+    # Heavy reinforced .50 BMG front trunnion jacket & cooling collar
+    p.add_beveled_box_z(-1.52, -1.35, -7.25, 1.52, 1.48, -3.20, 0.30, "phosphate")
+    p.add_oct_cyl_z(0.0, 0.25, -8.35, -7.05, 1.26, 1.38, "gunmetal", segs=16, cap0=True, cap1=True)
+    # Heavy side stiffening rails & oversized steel cross-bolts
+    for side in (-1.0, 1.0):
+        x0, x1 = min(side * 1.18, side * 1.42), max(side * 1.18, side * 1.42)
+        p.add_beveled_box_z(x0, -0.82, -6.95, x1, 0.92, -3.55, 0.10, "gunmetal")
+    for z_b in (-6.25, -4.65):
+        p.add_box(-1.60, -0.32, z_b - 0.18, 1.60, 0.04, z_b + 0.18, "steel")
+    # Reinforced heavy scope rail extension
+    _add_precision_pic_rail(p, x_hw=1.06, y_base=1.42, y_top=1.80, z0=-7.10, z1=-5.25, n_teeth=2,
+                            base_mat="phosphate", tooth_mat="steel")
     return p
 
 
 def build_sr338_action() -> MeshPart:
+    """NORDVIK SR-338 (.338 Lapua) sleek faceted Nordic magnum precision action."""
     p = build_ap30_action()
     p.name = "sr338_action"
+    # Brushed steel machined Nordic side-shoulder accents & recoil lug
+    p.add_beveled_box_z(-1.32, -0.45, -5.85, 1.32, 0.95, -4.75, 0.18, "steel")
+    for side in (-1.0, 1.0):
+        x0, x1 = min(side * 1.16, side * 1.30), max(side * 1.16, side * 1.30)
+        p.add_beveled_box_z(x0, 0.42, -4.65, x1, 0.98, 4.95, 0.10, "gunmetal")
     return p
 
 
 def build_ap30_bolt() -> MeshPart:
-    """Machined stainless steel bolt body with swept tactical handle knob."""
+    """Machined 16-sided stainless steel bolt body with flutes, shroud, swept handle & knurled knob."""
     p = MeshPart("ap30_bolt")
-    p.add_oct_cyl_z(0.0, 0.0, -1.45, 2.25, 0.72, 0.72, "steel", segs=8, cap0=True, cap1=True)
-    # Swept downward bolt handle shaft
-    p.add_prism_x([(-0.45, -0.15), (0.65, -0.15), (1.45, -2.25), (0.85, -2.25)], 0.55, 2.35, "steel")
-    # Oversized knurled tactical bolt knob
-    p.add_oct_cyl_z(2.25, -2.25, 0.70, 1.65, 0.44, 0.44, "phosphate", segs=8, cap0=True, cap1=True)
+    # Smooth 16-sided cylindrical stainless steel bolt body
+    p.add_oct_cyl_z(0.0, 0.0, -1.65, 2.35, 0.68, 0.68, "steel", segs=16, cap0=True, cap1=True)
+    # Recessed longitudinal bolt raceway flutes (4 crisp grooves)
+    for ang_deg in (45, 135, 225, 315):
+        import math
+        rad = math.radians(ang_deg)
+        fx, fy = math.cos(rad) * 0.64, math.sin(rad) * 0.64
+        p.add_box(fx - 0.08, fy - 0.08, -1.35, fx + 0.08, fy + 0.08, 1.85, "gunmetal")
+    # Rear machined bolt shroud & cocking piece indicator pin
+    p.add_oct_cyl_z(0.0, 0.0, 2.25, 2.88, 0.78, 0.70, "phosphate", segs=14, cap0=True, cap1=True)
+    p.add_oct_cyl_z(0.0, 0.12, 2.80, 3.16, 0.22, 0.22, "steel", segs=10, cap0=False, cap1=True)
+    # Collar base where handle joins bolt body
+    p.add_oct_cyl_z(0.0, 0.0, 0.45, 1.25, 0.78, 0.78, "steel", segs=14, cap0=True, cap1=True)
+    # Swept tactical bolt handle arm (smooth angled convex segment)
+    p.add_prism_x([
+        (0.55, 0.05), (1.18, 0.05), (1.72, -1.85), (1.18, -1.98),
+    ], 0.56, 2.38, "steel")
+    # Oversized knurled cylindrical tactical bolt knob (3 stepped grip rings)
+    p.add_oct_cyl_z(2.42, -1.96, 0.96, 1.98, 0.44, 0.46, "phosphate", segs=14, cap0=True, cap1=True)
+    for z_ring in (1.14, 1.46, 1.78):
+        p.add_oct_cyl_z(2.42, -1.96, z_ring - 0.09, z_ring + 0.09, 0.52, 0.52, "gunmetal", segs=14, cap0=True, cap1=True)
+    # Endcap bevel accent
+    p.add_oct_cyl_z(2.42, -1.96, 1.96, 2.04, 0.32, 0.32, "steel", segs=10, cap0=False, cap1=True)
+    return p
+
+
+def _build_fluted_precision_barrel(name: str, length: float) -> MeshPart:
+    """16-sided heavy fluted precision barrel with chamber collar, longitudinal flutes,
+    and chamfered multi-port precision muzzle brake with recessed dark bore."""
+    import math
+    p = MeshPart(name)
+    # Heavy chamber cylinder -> gradual precision taper (16-sided)
+    p.add_oct_cyl_z(0.0, 0.0, -6.40, 0.15, 0.90, 0.96, "blued_steel", segs=16, cap0=False, cap1=False)
+    p.add_oct_cyl_z(0.0, 0.0, -length + 2.85, -6.40, 0.66, 0.86, "blued_steel", segs=16, cap0=False, cap1=False)
+    # 6 crisp longitudinal barrel flutes along the free-floated span
+    z_flute0 = -length + 4.40
+    z_flute1 = -8.20
+    for i in range(6):
+        ang = math.radians(i * 60.0 + 30.0)
+        fx, fy = math.cos(ang) * 0.69, math.sin(ang) * 0.69
+        p.add_box(fx - 0.11, fy - 0.11, z_flute0, fx + 0.11, fy + 0.11, z_flute1, "cavity")
+    # Threaded muzzle shoulder collar
+    z_m0 = -length + 2.85
+    p.add_oct_cyl_z(0.0, 0.0, z_m0 - 0.35, z_m0 + 0.15, 0.78, 0.72, "phosphate", segs=16, cap0=True, cap1=True)
+    # Sleek chamfered dual-baffle precision muzzle brake (tank-style angled ports!)
+    zb = z_m0 - 0.35
+    p.add_beveled_box_z(-0.88, -0.76, zb - 2.35, 0.88, 0.76, zb, 0.22, "phosphate")
+    # Dual side expansion baffle chambers (real recessed dark cavities)
+    for z_port in (zb - 0.85, zb - 1.78):
+        p.add_box(0.45, -0.52, z_port, 0.92, 0.52, z_port + 0.54, "cavity", skip=("nx",))
+        p.add_box(-0.92, -0.52, z_port, -0.45, 0.52, z_port + 0.54, "cavity", skip=("px",))
+    # Machined steel muzzle crown ring & deep dark recessed bore
+    p.add_oct_cyl_z(0.0, 0.0, zb - 2.52, zb - 2.30, 0.62, 0.66, "steel", segs=16, cap0=True, cap1=False, lens_cap0="cavity")
+    p.add_oct_cyl_z(0.0, 0.0, zb - 2.53, zb - 2.40, 0.38, 0.38, "cavity", segs=12, cap0=True, cap1=False)
     return p
 
 
 def build_ap30_barrel_long() -> MeshPart:
-    p = MeshPart("ap30_barrel_long")
-    p.add_oct_cyl_z(0.0, 0.0, -6.5, 0.1, 0.90, 0.94, "blued_steel", segs=10, cap0=False, cap1=False)
-    p.add_oct_cyl_z(0.0, 0.0, -31.8, -6.5, 0.64, 0.84, "blued_steel", segs=10, cap0=False, cap1=False)
-    p.add_oct_cyl_z(0.0, 0.0, -32.51, -31.8, 0.70, 0.70, "steel", segs=10, cap0=True, cap1=False)
-    return p
+    return _build_fluted_precision_barrel("ap30_barrel_long", 32.50)
 
 
 def build_ap30_barrel_short() -> MeshPart:
-    p = MeshPart("ap30_barrel_short")
-    p.add_oct_cyl_z(0.0, 0.0, -6.0, 0.1, 0.90, 0.94, "blued_steel", segs=10, cap0=False, cap1=False)
-    p.add_oct_cyl_z(0.0, 0.0, -26.4, -6.0, 0.64, 0.84, "blued_steel", segs=10, cap0=False, cap1=False)
-    p.add_oct_cyl_z(0.0, 0.0, -27.09, -26.4, 0.70, 0.70, "steel", segs=10, cap0=True, cap1=False)
+    return _build_fluted_precision_barrel("ap30_barrel_short", 27.08)
+
+
+def _build_precision_chassis(name: str, body_mat: str, accent_mat: str = "gunmetal",
+                             heavy_forend: bool = False) -> MeshPart:
+    """Sleek CNC aluminum precision chassis with M-LOK slots, ARCA rail, flared magwell & hinge block."""
+    p = MeshPart(name)
+    xh = 1.46 if heavy_forend else 1.38
+    # Main beveled chassis bed & free-floated forend
+    p.add_beveled_box_z(-xh, -1.58, -17.35, xh, 0.82, 8.38, 0.32, body_mat)
+    # Tapered front chamfered forend nose cap
+    p.add_beveled_box_z(-xh + 0.14, -1.42, -17.85, xh - 0.14, 0.68, -17.25, 0.24, accent_mat)
+    # Crisp bottom ARCA / Picatinny bipod rail strip with slots
+    p.add_beveled_box_z(-0.92, -1.86, -16.85, 0.92, -1.52, -6.45, 0.12, accent_mat)
+    for z_slot in (-15.8, -13.6, -11.4, -9.2, -7.2):
+        p.add_box(-0.76, -1.94, z_slot, 0.76, -1.78, z_slot + 1.05, "cavity")
+    # Sculpted flared magazine well + front barricade stop teeth
+    p.add_beveled_box_z(-xh - 0.08, -3.22, -5.85, xh + 0.08, -0.95, 0.25, 0.26, "phosphate")
+    p.add_beveled_box_z(-xh - 0.12, -3.40, -5.92, xh + 0.12, -3.14, 0.32, 0.20, accent_mat)
+    for y_t in (-2.95, -2.35, -1.75):
+        p.add_box(-0.96, y_t, -6.08, 0.96, y_t + 0.24, -5.80, "steel")  # barricade stop
+    # Vented M-LOK / weight-reduction slots along both forend sides
+    for z in (-16.1, -13.3, -10.5, -7.7):
+        p.add_box(xh - 0.06, -0.82, z, xh + 0.05, 0.04, z + 1.85, "cavity", skip=("nx",))
+        p.add_box(-xh - 0.05, -0.82, z, -xh + 0.06, 0.04, z + 1.85, "cavity", skip=("px",))
+    # Optional heavy anti-materiel side rail panels on AP-50
+    if heavy_forend:
+        for side in (-1.0, 1.0):
+            x0, x1 = min(side * xh, side * (xh + 0.24)), max(side * xh, side * (xh + 0.24))
+            p.add_beveled_box_z(x0, -0.68, -15.9, x1, 0.14, -7.2, 0.08, "phosphate")
+            p.add_beveled_box_z(x0, 0.62, -16.8, x1, 1.15, -5.6, 0.10, "gunmetal")
+    # Action bedding bolts on chassis sides
+    for z_bolt in (-4.4, 3.8):
+        p.add_box(-xh - 0.06, -0.45, z_bolt - 0.20, xh + 0.06, -0.05, z_bolt + 0.20, "steel")
+    # Rear raised bedding shoulders + QD sling cups + folding hinge interface block
+    p.add_beveled_box_z(-xh + 0.04, 0.52, 5.20, xh - 0.04, 1.32, 8.42, 0.22, accent_mat)
+    p.add_oct_cyl_z(-xh + 0.02, -0.25, 6.65, 7.25, 0.28, 0.28, "steel", segs=10, cap0=True, cap1=True)
+    p.add_oct_cyl_z(xh - 0.02, -0.25, 6.65, 7.25, 0.28, 0.28, "steel", segs=10, cap0=True, cap1=True)
     return p
 
 
 def build_ap30_chassis() -> MeshPart:
-    """Modern CNC aluminum sniper chassis with vented forend."""
-    p = MeshPart("ap30_chassis")
-    p.add_beveled_box_z(-1.46, -1.65, -17.35, 1.46, 0.85, 8.35, 0.34, "od_green")
-    p.add_beveled_box_z(-1.54, -3.25, -5.80, 1.54, -0.95, 0.20, 0.26, "phosphate")
-    # Vented M-LOK style forend slots
-    for z in (-15.8, -13.0, -10.2, -7.4):
-        p.add_box(1.40, -0.85, z, 1.50, -0.05, z + 1.55, "cavity", skip=("nx",))
-        p.add_box(-1.50, -0.85, z, -1.40, -0.05, z + 1.55, "cavity", skip=("px",))
-    # Rear raised bedding shoulders
-    p.add_beveled_box_z(-1.44, 0.55, 5.20, 1.44, 1.32, 8.35, 0.24, "gunmetal")
-    return p
+    return _build_precision_chassis("ap30_chassis", "od_green", accent_mat="gunmetal", heavy_forend=False)
 
 
 def build_ap50_chassis() -> MeshPart:
-    p = build_ap30_chassis()
-    p.name = "ap50_chassis"
-    return p
+    return _build_precision_chassis("ap50_chassis", "gunmetal", accent_mat="phosphate", heavy_forend=True)
 
 
 def build_sr338_chassis() -> MeshPart:
-    p = build_ap30_chassis()
-    p.name = "sr338_chassis"
-    return p
+    return _build_precision_chassis("sr338_chassis", "od_green", accent_mat="phosphate", heavy_forend=False)
 
 
 def build_ap30_chassis_walnut() -> MeshPart:
-    """Classic full-length carved walnut hunting rifle stock."""
+    """Classic full-length carved walnut hunting rifle stock with Monte Carlo cheek swell."""
     p = MeshPart("ap30_chassis_walnut")
-    # Forend & action bed
-    p.add_beveled_box_z(-1.42, -1.85, -17.35, 1.42, 0.48, 5.40, 0.46, "wood")
+    p.add_beveled_box_z(-1.38, -1.82, -17.35, 1.38, 0.52, 5.45, 0.44, "wood")
+    # Dark schnabel forend tip accent
+    p.add_beveled_box_z(-1.26, -1.68, -18.05, 1.26, 0.44, -17.25, 0.36, "phosphate")
+    # Brass front sling swivel stud
+    p.add_oct_cyl_y(0.0, -15.6, -2.18, -1.75, 0.16, 0.16, "brass", segs=10, cap0=True, cap1=False)
     # Pistol grip wrist flowing into Monte Carlo buttstock
     p.add_prism_x([
         (3.80, -2.55), (7.20, -4.95), (9.60, -2.85), (20.80, -5.45),
         (20.80, 0.45), (10.50, 0.35), (6.50, -0.45), (3.80, 0.35)
-    ], -1.36, 1.36, "wood")
-    p.add_beveled_box_z(-1.40, -5.58, 20.75, 1.40, 0.50, 21.68, 0.30, "rubber")
+    ], -1.32, 1.32, "wood")
+    # Raised Monte Carlo cheek swell
+    p.add_beveled_box_z(-1.40, -1.45, 10.6, 1.40, 0.48, 17.8, 0.36, "wood")
+    # Textured rubber recoil pad with horizontal traction ribs
+    p.add_beveled_box_z(-1.36, -5.58, 20.72, 1.36, 0.50, 21.68, 0.30, "rubber")
+    for y_r in (-4.9, -3.9, -2.9, -1.9, -0.9, 0.0):
+        p.add_box(-1.20, y_r, 21.62, 1.20, y_r + 0.24, 21.74, "phosphate")
+    p.add_oct_cyl_y(0.0, 18.4, -5.32, -4.75, 0.16, 0.16, "brass", segs=10, cap0=True, cap1=False)
+    return p
+
+
+def _build_precision_box_mag(name: str, y_bot: float, z_hw: float, x_hw: float,
+                             n_ribs: int = 2, cal_r: float = 0.28, body_mat: str = "phosphate") -> MeshPart:
+    """Sculpted ribbed detachable steel box magazine with flared floorplate & visible brass round."""
+    p = MeshPart(name)
+    # Beveled main mag body
+    p.add_beveled_box_z(-x_hw, y_bot, -z_hw, x_hw, 1.54, z_hw, 0.20, body_mat)
+    # Recessed vertical stamped stiffening ribs on both sides
+    for i in range(n_ribs):
+        z_r = -z_hw * 0.45 + (i * (z_hw * 0.90) / max(n_ribs - 1, 1)) if n_ribs > 1 else 0.0
+        p.add_box(-x_hw - 0.08, y_bot + 0.45, z_r - 0.28, x_hw + 0.08, 0.85, z_r + 0.28, "gunmetal")
+    # Front/rear steel locking lips / ribs
+    p.add_box(-0.56, 0.45, -z_hw - 0.10, 0.56, 1.15, -z_hw + 0.04, "steel")
+    p.add_box(-0.56, 0.25, z_hw - 0.04, 0.56, 1.15, z_hw + 0.10, "steel")
+    # Flared rubberized/steel baseplate floorplate bumper
+    p.add_beveled_box_z(-x_hw - 0.10, y_bot - 0.34, -z_hw - 0.12, x_hw + 0.10, y_bot + 0.10, z_hw + 0.12, 0.14, "rubber")
+    p.add_box(-x_hw * 0.72, y_bot - 0.38, -z_hw * 0.76, x_hw * 0.72, y_bot - 0.30, z_hw * 0.76, "steel")
+    # Top visible brass cartridge + pointed copper/amber bullet peeking inside feed lips
+    p.add_oct_cyl_z(0.0, 1.48, -z_hw * 0.18, z_hw * 0.80, cal_r, cal_r, "brass", segs=12, cap0=True, cap1=True)
+    p.add_oct_cyl_z(0.0, 1.48, -z_hw * 0.78, -z_hw * 0.18, cal_r * 0.24, cal_r * 0.82, "amber", segs=10, cap0=True, cap1=False)
     return p
 
 
 def build_ap30_magazine() -> MeshPart:
-    p = MeshPart("ap30_magazine")
-    p.add_beveled_box_z(-1.12, -4.15, -2.22, 1.12, 1.52, 2.22, 0.22, "phosphate")
-    p.add_beveled_box_z(-1.18, -4.45, -2.28, 1.18, -4.05, 2.28, 0.16, "rubber")
-    return p
+    return _build_precision_box_mag("ap30_magazine", y_bot=-4.15, z_hw=2.18, x_hw=1.06, n_ribs=2, cal_r=0.26)
 
 
 def build_ap30_magazine_short() -> MeshPart:
-    p = MeshPart("ap30_magazine_short")
-    p.add_beveled_box_z(-1.12, -1.85, -2.22, 1.12, 1.52, 2.22, 0.22, "phosphate")
-    p.add_beveled_box_z(-1.18, -2.15, -2.28, 1.18, -1.75, 2.28, 0.16, "rubber")
-    return p
+    return _build_precision_box_mag("ap30_magazine_short", y_bot=-1.92, z_hw=2.18, x_hw=1.06, n_ribs=2, cal_r=0.26)
 
 
 def build_sr338_magazine() -> MeshPart:
-    p = build_ap30_magazine_short()
-    p.name = "sr338_magazine"
-    return p
+    return _build_precision_box_mag("sr338_magazine", y_bot=-2.65, z_hw=2.34, x_hw=1.10, n_ribs=2, cal_r=0.31)
 
 
 def build_ap50_magazine() -> MeshPart:
-    p = build_ap30_magazine()
-    p.name = "ap50_magazine"
-    return p
+    return _build_precision_box_mag("ap50_magazine", y_bot=-4.65, z_hw=2.52, x_hw=1.24, n_ribs=3, cal_r=0.38, body_mat="gunmetal")
 
 
 def build_ap30_stock() -> MeshPart:
-    """Folding precision sniper buttstock with raised cheek riser & recoil pad."""
+    """Folding precision sniper buttstock: hinge knuckle, skeletonized frame cutout,
+    adjustable cheek riser on twin steel posts, knurled wheels & ribbed rubber buttpad."""
     p = MeshPart("ap30_stock")
-    p.add_beveled_box_z(-1.26, -1.25, -0.05, 1.38, 1.18, 1.85, 0.24, "phosphate")
+    # Folding hinge knuckle block with steel vertical pivot pin (zero gap to chassis!)
+    p.add_beveled_box_z(-1.26, -1.25, -0.18, 1.32, 1.18, 1.95, 0.24, "phosphate")
+    p.add_oct_cyl_y(1.24, 0.72, -1.32, 1.24, 0.28, 0.28, "steel", segs=12, cap0=True, cap1=True)
+    # Upper cheek-rail beam & lower angled bag-rider strut forming an OPEN skeletonized frame!
+    p.add_beveled_box_z(-1.06, -0.35, 1.70, 1.06, 0.92, 13.38, 0.24, "od_green")
     p.add_prism_x([
-        (1.65, -0.85), (13.35, -0.85), (13.35, -4.55), (10.50, -4.55), (6.50, -2.35), (1.65, -1.15)
-    ], -1.12, 1.12, "od_green")
-    # Adjustable cheek riser
-    p.add_beveled_box_z(-1.18, 0.85, 3.80, 1.18, 2.18, 11.40, 0.30, "rubber")
-    # Thick rubber buttpad
-    p.add_beveled_box_z(-1.32, -4.78, 13.30, 1.32, 1.25, 14.26, 0.28, "rubber")
+        (1.68, -1.15), (6.50, -2.55), (10.50, -4.52), (13.36, -4.52),
+        (13.36, -3.38), (10.30, -3.38), (6.30, -1.45), (1.68, -0.25),
+    ], -0.98, 0.98, "od_green")
+    # Rear vertical buttplate spine closing the open triangle frame
+    p.add_beveled_box_z(-1.10, -4.65, 12.15, 1.10, 1.06, 13.38, 0.20, "od_green")
+    # Twin steel vertical guide posts holding the adjustable cheek riser
+    for z_post in (5.60, 9.60):
+        p.add_oct_cyl_y(0.0, z_post, 0.65, 1.50, 0.24, 0.24, "steel", segs=10, cap0=False, cap1=False)
+    # Knurled cheek-riser locking thumbwheel on right side
+    p.add_oct_cyl_z(1.16, 0.35, 7.20, 7.98, 0.42, 0.42, "steel", segs=12, cap0=True, cap1=True)
+    # Contoured adjustable rubberized cheek riser
+    p.add_beveled_box_z(-1.14, 1.18, 3.85, 1.14, 2.24, 11.45, 0.34, "rubber")
+    # Steel buttpad adjustment plate + thick ribbed rubber recoil pad
+    p.add_beveled_box_z(-1.24, -4.72, 13.28, 1.24, 1.18, 13.56, 0.20, "phosphate")
+    p.add_beveled_box_z(-1.30, -4.82, 13.54, 1.30, 1.24, 14.34, 0.28, "rubber")
+    for y_r in (-4.2, -3.2, -2.2, -1.2, -0.2, 0.6):
+        p.add_box(-1.12, y_r, 14.28, 1.12, y_r + 0.24, 14.42, "phosphate")
+    # Bottom monopod / bag-rider hook & QD sling cup
+    p.add_beveled_box_z(-0.56, -4.96, 10.65, 0.56, -4.45, 12.25, 0.10, "phosphate")
+    p.add_oct_cyl_z(-1.04, -3.95, 12.38, 12.96, 0.26, 0.26, "steel", segs=10, cap0=True, cap1=True)
     return p
 
 
 def build_ap30_stock_adapter() -> MeshPart:
     p = MeshPart("ap30_stock_adapter")
-    p.add_beveled_box_z(-1.40, -0.40, 0.0, 1.40, 0.84, 1.18, 0.24, "phosphate")
+    p.add_beveled_box_z(-1.32, -0.45, -0.05, 1.32, 0.88, 1.22, 0.22, "phosphate")
+    p.add_oct_cyl_y(1.22, 0.62, -0.52, 0.94, 0.26, 0.26, "steel", segs=12, cap0=True, cap1=True)
     return p
 
 

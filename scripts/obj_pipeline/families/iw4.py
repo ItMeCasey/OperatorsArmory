@@ -275,11 +275,11 @@ def build_iw4_stock_adjustable() -> MeshPart:
 
 def build_iw4_stock_fixed() -> MeshPart:
     p = MeshPart("iw4_stock_fixed")
-    # Classic A2 rifle fixed polymer stock
+    # Classic A2 rifle fixed polymer stock (both side caps closed for hero +X view)
     p.add_prism_x([
         (-1.20, -1.10), (10.75, -5.35), (10.75, 1.05), (-1.20, 1.00)
-    ], -1.26, 1.26, "phosphate", cap0=True, cap1=False)
-    p.add_beveled_box_z(-1.32, -5.45, 10.70, 1.32, 1.10, 11.65, 0.28, "rubber", cap0=False, cap1=True)
+    ], -1.26, 1.26, "phosphate", cap0=True, cap1=True)
+    p.add_beveled_box_z(-1.32, -5.45, 10.70, 1.32, 1.10, 11.65, 0.28, "rubber", cap0=True, cap1=True)
     p.add_box(-0.42, -3.55, 7.90, 0.42, -2.85, 8.45, "steel")
     return p
 

@@ -427,156 +427,357 @@ def build_sg8_drum() -> MeshPart:
 
 
 # =============================================================================
-# IRONWORKS IW-60 (5.56x45mm SAW / LMG)
+# IRONWORKS IW-60 (5.56x45mm SAW / LMG — Hero Quality Pass)
 # =============================================================================
 
+def _add_slotted_pic_rail_lmg(p: MeshPart, x_hw: float, y_base: float, y_top: float,
+                              z0: float, z1: float, n_teeth: int,
+                              base_mat: str = "phosphate", tooth_mat: str = "gunmetal") -> None:
+    """Slotted Picatinny rail with real machined recoil teeth."""
+    p.add_beveled_box_z(-x_hw, y_base, z0, x_hw, y_base + (y_top - y_base) * 0.48, z1, 0.08, base_mat)
+    span = z1 - z0 - 0.30
+    step = span / max(n_teeth, 1)
+    tw = step * 0.56
+    for i in range(n_teeth):
+        tz = z0 + 0.15 + i * step
+        p.add_box(-x_hw - 0.05, y_base + (y_top - y_base) * 0.44, tz,
+                  x_hw + 0.05, y_top, tz + tw, tooth_mat)
+
+
+def _add_brass_ammo_belt(p: MeshPart, x_base: float, y_bot: float, y_top: float,
+                         z_center: float, n_rounds: int = 6,
+                         round_r: float = 0.19, round_len: float = 2.05,
+                         x_curve: float = 0.42) -> None:
+    """Draped curved linked brass cartridge ammo belt with pointed bullets & steel links."""
+    import math
+    z0 = z_center + round_len * 0.5
+    z1 = z_center - round_len * 0.32
+    z_tip = z_center - round_len * 0.62
+    for i in range(n_rounds):
+        t = i / max(n_rounds - 1, 1)
+        yy = y_bot + (y_top - y_bot) * t
+        # Smooth outward bow mid-drape curving inward toward feed tray
+        xx = x_base - math.sin(t * math.pi) * x_curve + t * 0.28
+        # Brass cartridge case (10-sided)
+        p.add_oct_cyl_z(xx, yy, z1, z0, round_r, round_r, "brass", segs=10, cap0=False, cap1=True)
+        # Pointed copper/amber spitzer bullet tip
+        p.add_oct_cyl_z(xx, yy, z_tip, z1, round_r * 0.24, round_r * 0.88, "amber", segs=10, cap0=True, cap1=False)
+        # Dark steel disintegrating belt link clamping center of cartridge
+        p.add_beveled_box_z(xx - round_r * 1.18, yy - round_r * 1.05, z_center - 0.30,
+                            xx + round_r * 1.18, yy + round_r * 1.05, z_center + 0.30, 0.05, "gunmetal")
+
+
 def build_iw60_receiver() -> MeshPart:
+    """IRONWORKS IW-60 (5.56x45mm SAW) heavy stamped-steel belt-fed receiver."""
     p = MeshPart("iw60_receiver")
-    p.add_beveled_box_z(-1.92, -2.85, -8.55, 1.92, 1.38, 9.68, 0.34, "gunmetal")
-    # Heavy stamped side rails & ejection chute
-    p.add_box(1.88, -0.75, -5.20, 2.18, 0.65, -0.35, "cavity", skip=("nx",))
-    # Visible brass ammo belt links entering left feed tray!
-    p.add_beveled_box_z(-2.05, 0.10, -5.20, -1.75, 0.95, -2.05, 0.10, "brass")
-    # Trigger housing
-    p.add_prism_x([
-        (1.60, -4.35), (5.20, -4.35), (5.95, -3.60), (5.95, -2.70),
-        (5.55, -2.70), (5.55, -3.45), (5.05, -4.00), (1.60, -4.00)
-    ], -0.44, 0.44, "phosphate")
-    # Heavy rear buffer plate
-    p.add_beveled_box_z(-1.82, -2.55, 8.95, 1.82, 1.48, 9.72, 0.28, "phosphate")
-    # Charging handle on right side
-    p.add_box(1.90, -0.25, 2.15, 2.75, 0.45, 3.35, "steel")
+    # Sleek chamfered heavy stamped receiver body
+    p.add_beveled_box_z(-1.74, -2.72, -8.55, 1.74, 1.32, 9.68, 0.32, "gunmetal")
+    # Stamped side stiffening ribs & rivet rows (left & right)
+    for z_rib in (-6.8, -1.8, 4.4):
+        p.add_box(-1.82, -2.35, z_rib, -1.68, 0.95, z_rib + 0.42, "phosphate")
+        p.add_box(1.68, -2.35, z_rib, 1.82, 0.95, z_rib + 0.42, "phosphate")
+    for z_riv, y_riv in ((-7.8, 0.45), (-7.8, -0.85), (-7.8, -1.95), (7.6, 0.45), (7.6, -0.85), (7.6, -1.95)):
+        p.add_box(-1.82, y_riv - 0.14, z_riv - 0.14, -1.70, y_riv + 0.14, z_riv + 0.14, "steel")
+        p.add_box(1.70, y_riv - 0.14, z_riv - 0.14, 1.82, y_riv + 0.14, z_riv + 0.14, "steel")
+    # Right-side recessed ejection port with chamfered frame & hinged dust cover
+    p.add_box(1.66, -0.78, -5.25, 1.84, 0.65, -0.35, "cavity", skip=("nx",))
+    p.add_box(1.72, 0.62, -5.32, 1.88, 0.78, -0.28, "phosphate")
+    p.add_box(1.72, -0.92, -5.32, 1.88, -0.76, -0.28, "phosphate")
+    p.add_beveled_box_z(1.76, -1.68, -5.18, 1.90, -0.88, -0.42, 0.05, "phosphate")  # dropped dust cover
+    # Exposed steel bolt carrier inside ejection port
+    p.add_beveled_box_z(1.58, -0.62, -4.95, 1.78, 0.48, -1.25, 0.06, "steel")
+    # Left-side open feed tray channel + machined steel feed tray pawls
+    p.add_box(-1.84, 0.05, -5.45, -1.62, 1.12, -1.65, "cavity", skip=("px",))
+    for z_pawl in (-4.8, -3.55, -2.3):
+        p.add_box(-1.88, 0.85, z_pawl - 0.18, -1.58, 1.18, z_pawl + 0.18, "steel")
+    # Linked 5.56 brass cartridges seated horizontally in feed tray
+    for i in range(4):
+        zz = -4.9 + i * 0.88
+        p.add_oct_cyl_z(-1.76, 0.52, zz - 0.20, zz + 0.20, 0.20, 0.20, "brass", segs=8, cap0=True, cap1=True)
+    # Right-side swept reciprocating charging handle + knurled knob
+    p.add_box(1.72, -0.32, 2.35, 2.68, 0.34, 2.95, "steel")
+    p.add_oct_cyl_z(2.68, 0.02, 2.15, 3.25, 0.36, 0.36, "phosphate", segs=12, cap0=True, cap1=True)
+    # Cross-bolt safety button with amber/red indicator
+    p.add_box(-1.84, -2.42, 4.95, 1.84, -1.96, 5.42, "steel")
+    p.add_box(1.78, -2.36, 5.02, 1.88, -2.02, 5.36, "laser_lens")
+    # Heavy rear buffer backplate & collar meeting iw4_tube
+    p.add_beveled_box_z(-1.78, -2.55, 8.92, 1.78, 1.42, 9.72, 0.26, "phosphate")
+    p.add_oct_cyl_z(0.0, 0.0, 9.52, 9.86, 1.04, 1.04, "steel", segs=12, cap0=False, cap1=True)
+    # Lower trigger housing + TRUE OPEN hollow trigger guard + curved steel trigger
+    p.add_beveled_box_z(-0.88, -2.92, 0.85, 0.88, -2.62, 6.25, 0.14, "phosphate")
+    _add_hollow_trigger_guard_x(p, z_front=1.55, z_rear=5.65, y_top=-2.65, y_bot=-4.42, xh=0.38, thick=0.30, mat="phosphate")
+    _add_curved_trigger_x(p, z_base=3.45, y_top=-2.75, y_bot=-3.92, xh=0.16, mat="steel")
     return p
 
 
 def build_iw60_cover() -> MeshPart:
+    """Hinged stamped-steel SAW top feed cover with hinge knuckle, dual latches & rear drum sight."""
     p = MeshPart("iw60_cover")
-    p.add_beveled_box_z(-1.68, -0.05, -12.88, 1.68, 1.38, 0.28, 0.32, "phosphate")
-    p.add_beveled_box_z(-0.88, 1.34, -2.40, 0.88, 2.28, -0.20, 0.16, "steel")
+    # Main contoured hinged feed cover
+    p.add_beveled_box_z(-1.58, -0.05, -12.88, 1.58, 1.24, 0.30, 0.30, "phosphate")
+    # Stamped cover stiffening ribs
+    for z_r in (-10.8, -7.8, -4.8):
+        p.add_box(-1.38, 1.18, z_r, 1.38, 1.34, z_r + 0.56, "gunmetal")
+    # Front hinge knuckle & gleaming steel pivot pin
+    p.add_beveled_box_z(-1.12, -0.18, -13.35, 1.12, 0.92, -12.65, 0.16, "gunmetal")
+    p.add_oct_cyl_y(0.0, -13.05, -0.22, 0.96, 0.24, 0.24, "steel", segs=10) if False else None
+    p.add_box(-1.26, 0.22, -13.22, 1.26, 0.58, -12.86, "steel")
+    # Rear dual spring-loaded cover latch tabs
+    p.add_beveled_box_z(-1.66, 0.24, -0.45, -1.28, 0.92, 0.42, 0.08, "steel")
+    p.add_beveled_box_z(1.28, 0.24, -0.45, 1.66, 0.92, 0.42, 0.08, "steel")
+    # Adjustable rear aperture sight with protective ears
+    p.add_beveled_box_z(-0.86, 1.20, -2.55, 0.86, 1.78, -0.25, 0.14, "gunmetal")
+    p.add_box(-0.78, 1.72, -1.95, -0.34, 2.38, -0.75, "phosphate")
+    p.add_box(0.34, 1.72, -1.95, 0.78, 2.38, -0.75, "phosphate")
+    p.add_box(-0.34, 1.88, -1.65, 0.34, 2.18, -1.15, "steel")
     return p
 
 
 def build_iw60_cover_rail() -> MeshPart:
+    """Hinged SAW top feed cover with full-length slotted Picatinny rail."""
     p = MeshPart("iw60_cover_rail")
-    p.add_beveled_box_z(-1.68, -0.05, -12.88, 1.68, 1.24, 0.28, 0.28, "gunmetal")
-    p.add_beveled_box_z(-1.14, 1.20, -12.50, 1.14, 1.58, -0.20, 0.14, "phosphate")
+    p.add_beveled_box_z(-1.58, -0.05, -12.88, 1.58, 1.16, 0.30, 0.28, "gunmetal")
+    p.add_box(-1.26, 0.22, -13.22, 1.26, 0.58, -12.86, "steel")
+    p.add_beveled_box_z(-1.66, 0.24, -0.45, -1.28, 0.92, 0.42, 0.08, "steel")
+    p.add_beveled_box_z(1.28, 0.24, -0.45, 1.66, 0.92, 0.42, 0.08, "steel")
+    _add_slotted_pic_rail_lmg(p, x_hw=1.06, y_base=1.10, y_top=1.62, z0=-12.50, z1=-0.20, n_teeth=10,
+                              base_mat="phosphate", tooth_mat="gunmetal")
+    return p
+
+
+def _build_iw60_barrel(name: str, length: float, gas_len: float, sight_z: float, handle_z: float) -> MeshPart:
+    """16-sided heavy fluted SAW barrel with quick-change collar, gas regulator, sight tower & carry handle."""
+    import math
+    p = MeshPart(name)
+    # Quick-change barrel collar & locking latch lever at rear
+    p.add_oct_cyl_z(0.0, 0.0, -2.40, 0.20, 1.12, 1.12, "gunmetal", segs=16, cap0=True, cap1=False)
+    p.add_box(-1.38, -0.18, -1.75, -1.04, 0.24, -0.45, "steel")  # QCB release latch
+    # Smooth 16-sided heavy barrel tube
+    p.add_oct_cyl_z(0.0, 0.0, -length + 0.78, -2.35, 0.86, 0.94, "phosphate", segs=16, cap0=False, cap1=False)
+    # 6 longitudinal cooling flutes ahead of gas block
+    for i in range(6):
+        ang = math.radians(i * 60.0 + 30.0)
+        fx, fy = math.cos(ang) * 0.88, math.sin(ang) * 0.88
+        p.add_box(fx - 0.10, fy - 0.10, -length + 1.8, fx + 0.10, fy + 0.10, sight_z + 1.4, "cavity")
+    # Threaded muzzle collar & steel crown with dark bore
+    p.add_oct_cyl_z(0.0, 0.0, -length, -length + 0.82, 0.94, 0.94, "steel", segs=16, cap0=True, cap1=False, lens_cap0="cavity")
+    # Heavy 12-sided gas regulator cylinder underneath + numbered adjuster knob
+    p.add_oct_cyl_z(0.0, -1.35, -gas_len, -1.0, 0.54, 0.54, "blued_steel", segs=12, cap0=True, cap1=False)
+    p.add_oct_cyl_z(0.0, -1.35, -gas_len - 0.55, -gas_len, 0.62, 0.62, "steel", segs=12, cap0=True, cap1=True)
+    # Open-ear triangular front sight tower + bright amber fiber-optic post
+    p.add_beveled_box_z(-0.74, -1.65, sight_z - 0.85, 0.74, 0.92, sight_z + 0.95, 0.16, "phosphate")
+    p.add_prism_x([
+        (sight_z - 0.75, 0.78), (sight_z + 0.85, 0.78),
+        (sight_z + 0.52, 2.75), (sight_z - 0.48, 2.75),
+    ], -0.64, -0.34, "phosphate")
+    p.add_prism_x([
+        (sight_z - 0.75, 0.78), (sight_z + 0.85, 0.78),
+        (sight_z + 0.52, 2.75), (sight_z - 0.48, 2.75),
+    ], 0.34, 0.64, "phosphate")
+    p.add_box(-0.14, 1.05, sight_z - 0.14, 0.14, 2.38, sight_z + 0.14, "amber")
+    # Angled folding carry handle with steel yoke & ribbed polymer grip sleeve
+    p.add_box(-0.24, 0.95, handle_z - 0.38, 0.24, 2.52, handle_z + 0.38, "steel")
+    p.add_oct_cyl_z(0.0, 2.48, handle_z + 0.15, handle_z + 4.35, 0.48, 0.48, "polymer_fde", segs=12, cap0=True, cap1=True)
+    for z_g in (handle_z + 0.85, handle_z + 1.85, handle_z + 2.85, handle_z + 3.85):
+        p.add_oct_cyl_z(0.0, 2.48, z_g - 0.12, z_g + 0.12, 0.53, 0.53, "gunmetal", segs=12, cap0=True, cap1=True)
     return p
 
 
 def build_iw60_barrel_long() -> MeshPart:
-    p = MeshPart("iw60_barrel_long")
-    p.add_oct_cyl_z(0.0, 0.0, -23.6, 0.1, 0.92, 0.98, "phosphate", segs=8, cap0=False, cap1=False)
-    p.add_oct_cyl_z(0.0, 0.0, -24.38, -23.6, 0.98, 0.98, "steel", segs=8, cap0=True, cap1=False)
-    # Heavy gas regulator tube underneath
-    p.add_oct_cyl_z(0.0, -1.35, -15.6, -1.0, 0.54, 0.54, "blued_steel", segs=6, cap0=True, cap1=False)
-    # Front sight tower
-    p.add_prism_x([(-16.2, 0.5), (-14.5, 0.5), (-14.8, 2.68), (-15.8, 2.68)], -0.68, 0.68, "phosphate")
-    # Angled carry handle
-    p.add_box(-0.42, 1.05, -6.4, 0.42, 2.45, -5.6, "steel")
-    p.add_oct_cyl_z(0.0, 2.38, -5.8, -1.8, 0.44, 0.44, "polymer_fde", segs=6, cap0=True, cap1=True)
-    return p
+    return _build_iw60_barrel("iw60_barrel_long", length=24.38, gas_len=15.6, sight_z=-15.35, handle_z=-6.2)
 
 
 def build_iw60_barrel_short() -> MeshPart:
-    p = MeshPart("iw60_barrel_short")
-    p.add_oct_cyl_z(0.0, 0.0, -18.2, 0.1, 0.92, 0.98, "phosphate", segs=8, cap0=False, cap1=False)
-    p.add_oct_cyl_z(0.0, 0.0, -18.96, -18.2, 0.98, 0.98, "steel", segs=8, cap0=True, cap1=False)
-    p.add_oct_cyl_z(0.0, -1.35, -13.2, -1.0, 0.54, 0.54, "blued_steel", segs=6, cap0=True, cap1=False)
-    p.add_prism_x([(-13.8, 0.5), (-12.1, 0.5), (-12.4, 2.68), (-13.4, 2.68)], -0.68, 0.68, "phosphate")
-    p.add_box(-0.42, 1.05, -5.8, 0.42, 2.45, -5.0, "steel")
-    p.add_oct_cyl_z(0.0, 2.38, -5.2, -1.4, 0.44, 0.44, "polymer_fde", segs=6, cap0=True, cap1=True)
-    return p
+    return _build_iw60_barrel("iw60_barrel_short", length=18.96, gas_len=13.2, sight_z=-12.95, handle_z=-5.6)
 
 
 def build_iw60_handguard_poly() -> MeshPart:
+    """Contoured ventilated SAW barrel shroud / heatshield with steel bands & bipod lug."""
     p = MeshPart("iw60_handguard_poly")
-    p.add_beveled_box_z(-1.84, -3.08, -11.45, 1.84, 0.72, 0.02, 0.42, "phosphate")
-    for z in (-10.2, -7.8, -5.4, -3.0):
-        p.add_box(1.78, -1.55, z, 1.87, -0.45, z + 1.05, "cavity", skip=("nx",))
-        p.add_box(-1.87, -1.55, z, -1.78, -0.45, z + 1.05, "cavity", skip=("px",))
+    p.add_beveled_box_z(-1.72, -3.02, -11.45, 1.72, 0.72, 0.08, 0.38, "phosphate")
+    # Front & rear steel retaining ferrules
+    p.add_beveled_box_z(-1.78, -3.08, -11.62, 1.78, 0.78, -11.12, 0.36, "gunmetal")
+    p.add_beveled_box_z(-1.78, -3.08, -0.45, 1.78, 0.78, 0.08, 0.36, "gunmetal")
+    # 4 crisp recessed ventilation cooling slots per side
+    for z in (-10.3, -7.8, -5.3, -2.8):
+        p.add_box(1.66, -1.65, z, 1.76, -0.35, z + 1.45, "cavity", skip=("nx",))
+        p.add_box(-1.76, -1.65, z, -1.66, -0.35, z + 1.45, "cavity", skip=("px",))
+    # Molded lower grip ribs + steel bipod mounting lug underneath
+    for z in (-9.6, -7.6, -5.6, -3.6, -1.6):
+        p.add_box(-1.26, -3.14, z, 1.26, -2.98, z + 0.56, "rubber")
+    p.add_beveled_box_z(-0.88, -3.32, -8.35, 0.88, -2.96, -6.85, 0.14, "steel")
     return p
 
 
 def build_iw60_handguard_rail() -> MeshPart:
+    """Tactical SAW handguard with slotted side & bottom Picatinny rails."""
     p = build_iw60_handguard_poly()
     p.name = "iw60_handguard_rail"
-    p.add_beveled_box_z(1.78, -1.85, -11.2, 2.18, -0.15, -0.4, 0.14, "gunmetal")
-    p.add_beveled_box_z(-2.18, -1.85, -11.2, -1.78, -0.15, -0.4, 0.14, "gunmetal")
+    # Slotted bottom Picatinny rail
+    _add_slotted_pic_rail_lmg(p, x_hw=0.92, y_base=-3.42, y_top=-3.00, z0=-10.9, z1=-1.2, n_teeth=7,
+                              base_mat="gunmetal", tooth_mat="phosphate")
+    # Left & right side rail strips with recoil lugs
+    for side in (-1.0, 1.0):
+        x0, x1 = min(side * 1.70, side * 2.10), max(side * 1.70, side * 2.10)
+        p.add_beveled_box_z(x0, -1.55, -10.8, x1, -0.45, -1.2, 0.12, "gunmetal")
+    return p
+
+
+def _build_lmg_ammo_box(name: str, y_bot: float, z_hw: float, belt_top: float,
+                        n_rounds: int = 6, round_r: float = 0.20, round_len: float = 2.05) -> MeshPart:
+    """Robust ribbed OD-green ammo box with chamfered lid, steel latch clasp & draped linked brass belt."""
+    p = MeshPart(name)
+    xh = 2.02
+    # Main stamped OD-green box body
+    p.add_beveled_box_z(-xh, y_bot, -z_hw, xh, -0.25, z_hw, 0.28, "od_green")
+    # Chamfered reinforced top rim/lid lip
+    p.add_beveled_box_z(-xh - 0.10, -0.78, -z_hw - 0.10, xh + 0.10, -0.20, z_hw + 0.10, 0.20, "phosphate")
+    # 3 vertical stamped stiffening ribs on left & right box walls
+    for z_r in (-z_hw * 0.55, 0.0, z_hw * 0.55):
+        p.add_box(-xh - 0.08, y_bot + 0.55, z_r - 0.24, xh + 0.08, -0.82, z_r + 0.24, "od_green")
+    # Steel front/rear hinged latch clasps
+    p.add_box(-0.68, -1.35, -z_hw - 0.16, 0.68, -0.32, -z_hw + 0.06, "steel")
+    p.add_box(-0.68, -1.35, z_hw - 0.06, 0.68, -0.32, z_hw + 0.16, "steel")
+    # Bottom skid strip
+    p.add_beveled_box_z(-xh + 0.18, y_bot - 0.16, -z_hw + 0.18, xh - 0.18, y_bot + 0.04, z_hw - 0.18, 0.10, "gunmetal")
+    # Feed chute throat collar on left side
+    p.add_beveled_box_z(-xh - 0.26, -0.62, -1.35, -xh + 0.10, 0.12, 1.35, 0.10, "gunmetal")
+    # Draped curved linked brass cartridge ammo belt rising cleanly into receiver feed tray!
+    _add_brass_ammo_belt(p, x_base=-xh - 0.12, y_bot=-0.10, y_top=belt_top,
+                         z_center=0.0, n_rounds=n_rounds, round_r=round_r, round_len=round_len,
+                         x_curve=0.40)
     return p
 
 
 def build_iw60_box() -> MeshPart:
-    p = MeshPart("iw60_box")
-    p.add_beveled_box_z(-2.22, -5.52, -2.95, 2.05, -0.25, 2.75, 0.32, "od_green")
-    # Brass cartridge belt rising to feed tray
-    p.add_beveled_box_z(-2.42, -0.40, -1.65, -1.85, 2.75, 1.35, 0.12, "brass")
-    return p
+    return _build_lmg_ammo_box("iw60_box", y_bot=-5.45, z_hw=2.82, belt_top=2.85,
+                               n_rounds=6, round_r=0.19, round_len=2.05)
 
 
 def build_iw60_box_large() -> MeshPart:
-    p = MeshPart("iw60_box_large")
-    p.add_beveled_box_z(-2.25, -7.52, -3.35, 2.08, -0.25, 3.15, 0.34, "od_green")
-    p.add_beveled_box_z(-2.42, -0.40, -1.85, -1.85, 2.75, 1.55, 0.12, "brass")
-    return p
+    return _build_lmg_ammo_box("iw60_box_large", y_bot=-7.35, z_hw=3.25, belt_top=2.85,
+                               n_rounds=6, round_r=0.19, round_len=2.05)
 
 
 # =============================================================================
-# NORDVIK MG-51 (7.62x51mm GPMG) & LONGMEN HMG-12 (12.7x99mm HMG)
+# NORDVIK MG-51 (7.62x51mm GPMG) & LONGMEN HMG-12 (12.7x99mm HMG — Hero Pass)
 # =============================================================================
 
 def build_mg51_receiver() -> MeshPart:
+    """NORDVIK MG-51 (7.62x51mm GPMG) heavy belt-fed receiver with hinged cover, rail & heatshield."""
     p = MeshPart("mg51_receiver")
-    p.add_beveled_box_z(-2.15, -2.85, -12.55, 2.15, 1.75, 8.55, 0.38, "blued_steel")
-    p.add_beveled_box_z(-1.18, 1.65, -10.80, 1.18, 1.94, 5.20, 0.14, "phosphate")
-    p.add_box(2.08, -0.55, -5.60, 2.42, 0.95, -0.80, "cavity", skip=("nx",))
-    p.add_beveled_box_z(-2.26, 0.25, -5.20, -1.90, 1.15, -1.80, 0.12, "brass")
-    p.add_prism_x([
-        (1.40, -4.25), (4.80, -4.25), (5.50, -3.55), (5.50, -2.75),
-        (5.15, -2.75), (5.15, -3.45), (4.65, -3.92), (1.40, -3.92)
-    ], -0.44, 0.44, "phosphate")
+    # Heavy chamfered blued-steel GPMG receiver body
+    p.add_beveled_box_z(-1.92, -2.72, -12.55, 1.92, 1.48, 8.62, 0.34, "blued_steel")
+    # Forward ventilated barrel shroud/heatshield section with real recessed cooling slots
+    for z_s in (-11.6, -9.6, -7.6):
+        p.add_box(1.84, -1.15, z_s, 1.98, 0.55, z_s + 1.25, "cavity", skip=("nx",))
+        p.add_box(-1.98, -1.15, z_s, -1.84, 0.55, z_s + 1.25, "cavity", skip=("px",))
+    # Hinged top feed cover with front hinge knuckle & rear dual latch buttons
+    p.add_beveled_box_z(-1.68, 1.38, -11.40, 1.68, 1.88, 5.80, 0.20, "phosphate")
+    p.add_box(-1.35, 1.48, -11.65, 1.35, 1.82, -11.25, "steel")
+    p.add_beveled_box_z(-1.78, 1.25, 5.15, -1.35, 1.78, 5.90, 0.08, "steel")
+    p.add_beveled_box_z(1.35, 1.25, 5.15, 1.78, 1.78, 5.90, 0.08, "steel")
+    # Full-length slotted Picatinny rail on top of feed cover (11 recoil teeth!)
+    _add_slotted_pic_rail_lmg(p, x_hw=1.08, y_base=1.82, y_top=2.24, z0=-10.80, z1=5.20, n_teeth=11,
+                              base_mat="phosphate", tooth_mat="gunmetal")
+    # Right-side recessed ejection port + steel bolt carrier + dust lip
+    p.add_box(1.84, -0.58, -5.60, 2.02, 0.92, -0.80, "cavity", skip=("nx",))
+    p.add_box(1.88, 0.88, -5.68, 2.06, 1.04, -0.72, "phosphate")
+    p.add_box(1.88, -0.72, -5.68, 2.06, -0.56, -0.72, "phosphate")
+    p.add_beveled_box_z(1.76, -0.45, -5.25, 1.96, 0.78, -1.45, 0.06, "steel")
+    # Swept charging handle on right side + knurled steel knob
+    p.add_box(1.90, -0.22, 1.45, 2.86, 0.36, 2.05, "steel")
+    p.add_oct_cyl_z(2.86, 0.08, 1.25, 2.28, 0.38, 0.38, "phosphate", segs=12, cap0=True, cap1=True)
+    # Left-side feed tray pawls + seated 7.62 linked brass rounds
+    for z_pawl in (-4.8, -3.4, -2.0):
+        p.add_box(-2.06, 0.95, z_pawl - 0.18, -1.78, 1.28, z_pawl + 0.18, "steel")
+    for i in range(4):
+        zz = -4.9 + i * 0.92
+        p.add_oct_cyl_z(-1.94, 0.62, zz - 0.22, zz + 0.22, 0.22, 0.22, "brass", segs=8, cap0=True, cap1=True)
+    # Stamped steel trunnion & rear rivets
+    for z_riv, y_riv in ((-11.8, 0.85), (-11.8, -1.35), (-6.3, 0.65), (-6.3, -1.45), (7.4, 0.65), (7.4, -1.45)):
+        p.add_box(-2.00, y_riv - 0.15, z_riv - 0.15, -1.86, y_riv + 0.15, z_riv + 0.15, "steel")
+        p.add_box(1.86, y_riv - 0.15, z_riv - 0.15, 2.00, y_riv + 0.15, z_riv + 0.15, "steel")
+    # Heavy rear buffer plate + collar mating cleanly with iw4_tube (y=-0.4, z=8.6)
+    p.add_beveled_box_z(-1.86, -2.55, 7.95, 1.86, 1.48, 8.70, 0.26, "phosphate")
+    p.add_oct_cyl_z(0.0, -0.40, 8.48, 8.90, 1.08, 1.08, "steel", segs=12, cap0=False, cap1=True)
+    # TRUE OPEN hollow trigger guard + curved steel trigger shoe
+    p.add_beveled_box_z(-0.88, -2.88, 0.80, 0.88, -2.60, 5.75, 0.14, "phosphate")
+    _add_hollow_trigger_guard_x(p, z_front=1.40, z_rear=5.25, y_top=-2.62, y_bot=-4.32, xh=0.38, thick=0.30, mat="phosphate")
+    _add_curved_trigger_x(p, z_base=3.20, y_top=-2.72, y_bot=-3.82, xh=0.16, mat="steel")
     return p
 
 
 def build_hmg12_receiver() -> MeshPart:
+    """LONGMEN HMG-12 (12.7x99mm) massive reinforced .50 cal HMG receiver."""
     p = build_mg51_receiver()
     p.name = "hmg12_receiver"
-    # Beefed-up .50 cal top spade/trunnion reinforcement ribs
-    p.add_beveled_box_z(-2.28, 0.85, -12.40, 2.28, 1.95, -6.20, 0.28, "phosphate")
+    # Beefed-up .50 cal trunnion reinforcement jacket & steel cross-bolts
+    p.add_beveled_box_z(-2.22, -1.65, -12.60, 2.22, 1.85, -6.10, 0.30, "phosphate")
+    for z_b in (-11.6, -9.2, -6.8):
+        p.add_box(-2.30, -0.35, z_b - 0.20, 2.30, 0.05, z_b + 0.20, "steel")
+    # Heavy-duty top carry handle arching over the forward trunnion
+    p.add_box(-0.26, 1.80, -10.8, 0.26, 3.05, -10.1, "steel")
+    p.add_box(-0.26, 1.80, -6.8, 0.26, 3.05, -6.1, "steel")
+    p.add_oct_cyl_z(0.0, 3.05, -10.65, -6.25, 0.44, 0.44, "rubber", segs=12, cap0=True, cap1=True)
+    # Oversized .50 cal charging handle knob
+    p.add_oct_cyl_z(2.86, 0.08, 1.05, 2.50, 0.48, 0.48, "steel", segs=12, cap0=True, cap1=True)
+    return p
+
+
+def _build_mg51_barrel(name: str, length: float, sight_z: float) -> MeshPart:
+    """16-sided heavy fluted GPMG/HMG barrel with quick-change collar, gas block & front sight tower."""
+    import math
+    p = MeshPart(name)
+    # Heavy quick-change barrel collar & locking handle
+    p.add_oct_cyl_z(0.0, 0.0, -2.50, 0.25, 1.24, 1.24, "phosphate", segs=16, cap0=True, cap1=False)
+    p.add_box(-1.58, -0.22, -1.85, -1.16, 0.26, -0.55, "steel")
+    # Smooth 16-sided heavy cylindrical barrel
+    p.add_oct_cyl_z(0.0, 0.0, -length + 0.72, -2.45, 0.94, 1.02, "blued_steel", segs=16, cap0=False, cap1=False)
+    # 6 longitudinal cooling flutes
+    for i in range(6):
+        ang = math.radians(i * 60.0 + 30.0)
+        fx, fy = math.cos(ang) * 0.96, math.sin(ang) * 0.96
+        p.add_box(fx - 0.12, fy - 0.12, -length + 1.4, fx + 0.12, fy + 0.12, -3.2, "cavity")
+    # Threaded muzzle collar & dark recessed bore
+    p.add_oct_cyl_z(0.0, 0.0, -length, -length + 0.76, 1.00, 1.00, "steel", segs=16, cap0=True, cap1=False, lens_cap0="cavity")
+    # Heavy gas regulator cylinder underneath
+    p.add_oct_cyl_z(0.0, -1.32, sight_z - 0.4, -2.2, 0.56, 0.56, "phosphate", segs=12, cap0=True, cap1=False)
+    # Open-ear front sight tower + bright amber fiber-optic post
+    p.add_beveled_box_z(-0.78, -1.62, sight_z - 0.85, 0.78, 1.02, sight_z + 0.90, 0.16, "phosphate")
+    p.add_prism_x([
+        (sight_z - 0.70, 0.92), (sight_z + 0.80, 0.92),
+        (sight_z + 0.50, 2.48), (sight_z - 0.45, 2.48),
+    ], -0.68, -0.36, "phosphate")
+    p.add_prism_x([
+        (sight_z - 0.70, 0.92), (sight_z + 0.80, 0.92),
+        (sight_z + 0.50, 2.48), (sight_z - 0.45, 2.48),
+    ], 0.36, 0.68, "phosphate")
+    p.add_box(-0.15, 1.15, sight_z - 0.15, 0.15, 2.18, sight_z + 0.15, "amber")
     return p
 
 
 def build_mg51_barrel_long() -> MeshPart:
-    p = MeshPart("mg51_barrel_long")
-    p.add_oct_cyl_z(0.0, 0.0, -20.10, 0.1, 0.96, 0.96, "blued_steel", segs=10, cap0=True, cap1=False, lens_cap0="cavity")
-    p.add_prism_x([(-16.5, 0.65), (-14.8, 0.65), (-15.2, 2.08), (-16.1, 2.08)], -0.58, 0.58, "phosphate")
-    return p
+    return _build_mg51_barrel("mg51_barrel_long", length=20.10, sight_z=-15.6)
 
 
 def build_mg51_barrel_short() -> MeshPart:
-    p = MeshPart("mg51_barrel_short")
-    p.add_oct_cyl_z(0.0, 0.0, -14.10, 0.1, 0.96, 0.96, "blued_steel", segs=10, cap0=True, cap1=False, lens_cap0="cavity")
-    p.add_prism_x([(-11.5, 0.65), (-9.8, 0.65), (-10.2, 2.08), (-11.1, 2.08)], -0.58, 0.58, "phosphate")
-    return p
+    return _build_mg51_barrel("mg51_barrel_short", length=14.10, sight_z=-10.6)
 
 
 def build_mg51_box() -> MeshPart:
-    p = MeshPart("mg51_box")
-    p.add_beveled_box_z(-2.18, -4.32, -2.65, 2.04, -0.15, 2.45, 0.30, "od_green")
-    p.add_beveled_box_z(-2.38, -0.35, -1.55, -1.85, 2.24, 1.35, 0.12, "brass")
-    return p
+    return _build_lmg_ammo_box("mg51_box", y_bot=-4.32, z_hw=2.55, belt_top=2.45,
+                               n_rounds=6, round_r=0.22, round_len=2.25)
 
 
 def build_mg51_box_large() -> MeshPart:
-    p = MeshPart("mg51_box_large")
-    p.add_beveled_box_z(-2.22, -5.92, -3.45, 2.06, -0.15, 3.25, 0.32, "od_green")
-    p.add_beveled_box_z(-2.38, -0.35, -1.85, -1.85, 2.24, 1.55, 0.12, "brass")
-    return p
+    return _build_lmg_ammo_box("mg51_box_large", y_bot=-5.92, z_hw=3.35, belt_top=2.45,
+                               n_rounds=6, round_r=0.22, round_len=2.25)
 
 
 def build_hmg12_box() -> MeshPart:
-    p = build_mg51_box()
-    p.name = "hmg12_box"
-    return p
+    return _build_lmg_ammo_box("hmg12_box", y_bot=-4.55, z_hw=2.85, belt_top=2.55,
+                               n_rounds=5, round_r=0.30, round_len=2.75)
 
 
 PARTS = {
