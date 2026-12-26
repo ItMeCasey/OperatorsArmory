@@ -168,6 +168,7 @@ public final class OperatorsArmory {
         });
         BarelyCoreEvents.playerLeave(Shooters::leave);
         BarelyCoreEvents.playerLeave(Exertion::leave);
+        BarelyCoreEvents.playerLeave(Gear::leave);
         BarelyCoreEvents.playerLeave(com.itmecasey.oa.fire.Stances::leave);
         BarelyCoreEvents.playerRespawn((player, alive) -> {
             Exertion.respawn(player);

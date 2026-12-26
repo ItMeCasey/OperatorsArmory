@@ -11,10 +11,12 @@ import com.itmecasey.oa.gun.GunParts;
 import com.itmecasey.oa.item.ArmorItem;
 import com.itmecasey.oa.item.Carry;
 import com.itmecasey.oa.item.Load;
+import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.WeakHashMap;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.protocol.game.ClientboundSoundPacket;
 import net.minecraft.resources.Identifier;
@@ -114,8 +116,23 @@ public final class Gear {
         return worn;
     }
 
+    private static final Map<NightGear.View, Identifier> PICTURES = new EnumMap<>(NightGear.View.class);
+
+    static {
+        for (NightGear.View view : NightGear.View.values()) {
+            PICTURES.put(view, Ids.id(view.picture));
+        }
+    }
+
     /** What each player has lowered, and since when. */
-    private static final java.util.Map<ServerPlayer, java.util.Map.Entry<NightGear.View, Long>> LOWERED = new java.util.WeakHashMap<>();
+    private static final Map<ServerPlayer, Map.Entry<NightGear.View, Long>> LOWERED = new WeakHashMap<>();
+    /** The active post-effect view last applied to each player. */
+    private static final Map<ServerPlayer, NightGear.View> APPLIED = new WeakHashMap<>();
+
+    public static void leave(ServerPlayer player) {
+        LOWERED.remove(player);
+        APPLIED.remove(player);
+    }
 
     /** Whether it has had its time to come on. */
     private static boolean started(ServerPlayer player, NightGear.@Nullable View view) {
@@ -126,7 +143,7 @@ public final class Gear {
         long now = player.level().getGameTime();
         var since = LOWERED.get(player);
         if (since == null || since.getKey() != view) {
-            since = java.util.Map.entry(view, now);
+            since = Map.entry(view, now);
             LOWERED.put(player, since);
         }
         return now - since.getValue() >= view.starts * OaConfig.nightStartTime.get();
@@ -134,18 +151,25 @@ public final class Gear {
 
     private static void night(ServerPlayer player, NightGear.@Nullable View view) {
         boolean on = started(player, view);
-        Identifier picture = on ? Ids.id(view.picture) : null;
-        for (NightGear.View other : NightGear.View.values()) {
-            Identifier one = Ids.id(other.picture);
-            if (!one.equals(picture)) {
-                player.removePostEffect(one);
+        NightGear.View active = on ? view : null;
+        NightGear.View previous = APPLIED.get(player);
+        if (active != previous) {
+            if (active == null) {
+                APPLIED.remove(player);
+            } else {
+                APPLIED.put(player, active);
+            }
+            if (previous != null) {
+                player.removePostEffect(PICTURES.get(previous));
+            }
+            if (active != null) {
+                player.addPostEffect(PICTURES.get(active));
             }
         }
         MobEffectInstance now = player.getEffect(MobEffects.NIGHT_VISION);
         // the one from the goggles shows nowhere, so it is never mistaken for a potion
         boolean ours = now != null && now.isAmbient() && !now.isVisible() && !now.showIcon();
         if (on) {
-            player.addPostEffect(picture);
             if (now == null || ours && now.getDuration() < RENEW) {
                 player.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, LASTS, 0, true, false, false));
             }

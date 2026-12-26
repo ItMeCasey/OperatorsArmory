@@ -25,6 +25,8 @@ public final class Exertion {
     private static final class Entry {
         final Stamina stamina = new Stamina();
         StaminaPayload sent = FULL;
+        long kgTick = Long.MIN_VALUE;
+        double kg;
     }
 
     private static final class Lasting {
@@ -163,6 +165,11 @@ public final class Exertion {
         if (!OaConfig.weight.get()) {
             return 0;
         }
+        long now = player.level().getGameTime();
+        Entry entry = ALL.get(player.getUUID());
+        if (entry != null && entry.kgTick == now) {
+            return entry.kg;
+        }
         double scale = OaConfig.weightScale.get();
         double all = Carry.weight(player) * scale + Load.weight(player);
         for (EquipmentSlot slot : CARRIED) {
@@ -172,6 +179,10 @@ public final class Exertion {
             } else if (ArmorItem.isWorn(stack)) {
                 all += GunParts.place(GunItem.tree(stack)).stream().mapToDouble(placed -> GunParts.known(placed.part()).stat("weight")).sum() * scale;
             }
+        }
+        if (entry != null) {
+            entry.kgTick = now;
+            entry.kg = all;
         }
         return all;
     }

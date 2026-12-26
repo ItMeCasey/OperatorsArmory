@@ -42,6 +42,8 @@ public final class Lamps {
     /** How wide a flashlight's cone is: half its angle, as a slope. */
     private static final double SPREAD = .36;
     private static final double GOLDEN = Math.PI * (3 - Math.sqrt(5));
+    private static final double MOVE_SQR = 0.3 * 0.3;
+    private static final double TURN_DOT = 0.996;
     /** Replaced as a whole, so the threads that draw chunks can read it at any time. */
     private static volatile Long2ByteOpenHashMap lit = new Long2ByteOpenHashMap();
     private static ClientLevel where;
@@ -71,7 +73,7 @@ public final class Lamps {
         }
         List<Light> lights = find(level, minecraft.player.getEyePosition());
         // walls change too, so look again every second even if nothing moved
-        if (lights.equals(before) && ticks % 20 != 0) {
+        if (same(lights, before) && ticks % 20 != 0) {
             return;
         }
         before = lights;
@@ -82,6 +84,30 @@ public final class Lamps {
         Long2ByteOpenHashMap old = lit;
         lit = now;
         redraw(level, old, now);
+    }
+
+    private static boolean same(List<Light> a, List<Light> b) {
+        if (a.size() != b.size()) {
+            return false;
+        }
+        for (int i = 0; i < a.size(); i++) {
+            Light x = a.get(i);
+            Light y = b.get(i);
+            if (x.infrared() != y.infrared() || Math.abs(x.range() - y.range()) > 0.01F || x.from().distanceToSqr(y.from()) > MOVE_SQR) {
+                return false;
+            }
+            if ((x.way() == null) != (y.way() == null)) {
+                return false;
+            }
+            if (x.way() != null) {
+                double lx = x.way().lengthSqr();
+                double ly = y.way().lengthSqr();
+                if (lx == 0 || ly == 0 ? lx != ly : x.way().dot(y.way()) <= TURN_DOT * Math.sqrt(lx * ly)) {
+                    return false;
+                }
+            }
+        }
+        return true;
     }
 
     private static List<Light> find(ClientLevel level, Vec3 eye) {
@@ -148,7 +174,7 @@ public final class Lamps {
 
     private static void cast(ClientLevel level, Entity viewer, Light light, double share, Long2ByteOpenHashMap into) {
         boolean around = light.way() == null;
-        int rays = (int) ((around ? 420 : 260) * share);
+        int rays = (int) ((around ? 240 : 160) * share);
         Vec3 way = around ? null : light.way().normalize();
         Vec3 side = around ? null : (Math.abs(way.y) > .99 ? new Vec3(1, 0, 0) : new Vec3(0, 1, 0)).cross(way).normalize();
         Vec3 up = around ? null : way.cross(side);
@@ -196,7 +222,9 @@ public final class Lamps {
     private static void changed(Long2ByteOpenHashMap from, Long2ByteOpenHashMap to, LongOpenHashSet sections) {
         for (var entry : from.long2ByteEntrySet()) {
             long key = entry.getLongKey();
-            if (to.get(key) != entry.getByteValue()) {
+            byte a = entry.getByteValue();
+            byte b = to.get(key);
+            if (a != b && (a == 0 || b == 0 || Math.abs(a - b) >= 2)) {
                 int x = BlockPos.getX(key);
                 int y = BlockPos.getY(key);
                 int z = BlockPos.getZ(key);
