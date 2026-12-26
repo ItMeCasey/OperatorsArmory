@@ -73,7 +73,7 @@
   "gui.oa.menu.reset": "Reset",
   "gui.oa.menu.delete_title": "Delete Item",
   "gui.oa.menu.delete_confirm": "Delete %s?",
-  "gui.oa.menu.viewer_hint": "Drag to rotate, scroll to zoom",
+  "gui.oa.menu.viewer_hint": "Drag: rotate · Wheel: zoom",
   "gui.oa.menu.mod": "Mod",
   "gui.oa.menu.count": "Count",
   "gui.oa.menu.rounds": "Rounds",

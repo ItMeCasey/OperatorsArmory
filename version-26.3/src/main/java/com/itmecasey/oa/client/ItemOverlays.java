@@ -507,7 +507,9 @@ final class ItemOverlays {
         }
         canvas.nextLayer();
         Component hint = Component.translatable("gui.oa.menu.viewer_hint");
-        canvas.text(hint, v.viewX + 5, v.viewY + v.viewH - 12, canvas.color(Color.TEXT_MUTED));
+        int maxHintW = Math.max(0, v.resetX - (v.viewX + 5) - 4);
+        String hintText = canvas.font().plainSubstrByWidth(hint.getString(), maxHintW);
+        canvas.text(Component.literal(hintText), v.viewX + 5, v.viewY + v.viewH - 12, canvas.color(Color.TEXT_MUTED));
         boolean overReset = v.onReset(mouseX, mouseY);
         canvas.fill(v.resetX, v.resetY, v.resetX + v.resetW, v.resetY + v.resetH, canvas.color(overReset ? Color.ACCENT : Color.BUTTON));
         Component resetLabel = Component.translatable("gui.oa.menu.reset");
