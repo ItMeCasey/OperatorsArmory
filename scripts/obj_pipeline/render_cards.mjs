@@ -386,7 +386,7 @@ async function run() {
   const bCenter = bbox.getCenter(new THREE.Vector3());
   const bSize = bbox.getSize(new THREE.Vector3());
   const maxSpan = Math.max(bSize.x, bSize.y, bSize.z, 8.0);
-  const heroDist = Math.max(16.0, maxSpan * 1.15);
+  const heroDist = Math.max(24.0, maxSpan * 1.42);
 
   const heroScene = makeStudioScene(heroGun, 'hero');
   const hw = 1076, hh = 492;
@@ -408,7 +408,7 @@ async function run() {
   const sideGun = await loadGun();
   const sideScene = makeStudioScene(sideGun, 'side');
   const sw = 382, sh = 276;
-  const sideSpan = Math.max(bSize.z * 0.60, bSize.y * 0.78 * (sw / sh), 5.0);
+  const sideSpan = Math.max(bSize.z * 0.72, bSize.y * 0.88 * (sw / sh), 6.5);
   const sideCam = new THREE.OrthographicCamera(-sideSpan, sideSpan, sideSpan * (sh / sw), -sideSpan * (sh / sw), 0.5, 220);
   sideCam.position.set(bCenter.x + maxSpan * 1.4 + 20, bCenter.y, bCenter.z);
   sideCam.lookAt(bCenter.x, bCenter.y, bCenter.z);
