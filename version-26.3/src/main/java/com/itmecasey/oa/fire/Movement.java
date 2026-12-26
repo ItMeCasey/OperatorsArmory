@@ -56,7 +56,9 @@ public final class Movement {
 
     private static void step(ServerPlayer player) {
         ServerLevel level = player.level();
-        float speed = player.isCrouching() ? .3F : player.isSprinting() ? 1.8F : 1;
+        com.itmecasey.oa.gun.Stance stance = Stances.stance(player);
+        float walkSpeed = Stances.walkSpeed(player);
+        float speed = player.isCrouching() ? .3F : player.isSprinting() ? 1.8F : stance.combinedNoise(walkSpeed);
         double kilograms = ArmorItem.weight(player) + Carry.weight(player) + Load.weight(player);
         float loud = speed;
         if (kilograms > 8 && OaConfig.gearRattle.get()) {

@@ -185,6 +185,21 @@ public final class Armory {
         return Load.of(stack);
     }
 
+    /** Current Tarkov-style stance ({@code STAND}, {@code CROUCH}, {@code PRONE}) of a player on either side. */
+    public static com.itmecasey.oa.gun.Stance stance(net.minecraft.world.entity.player.Player player) {
+        return com.itmecasey.oa.fire.Stances.stance(player);
+    }
+
+    /** Current stance ID ({@code 0}=STAND, {@code 1}=CROUCH, {@code 2}=PRONE) of a player on either side. */
+    public static int stanceIndex(net.minecraft.world.entity.player.Player player) {
+        return com.itmecasey.oa.fire.Stances.stance(player).id();
+    }
+
+    /** Current variable walk speed ({@code 0.25}–{@code 1.0}) of a player on either side. */
+    public static float walkSpeed(net.minecraft.world.entity.player.Player player) {
+        return com.itmecasey.oa.fire.Stances.walkSpeed(player);
+    }
+
     /** For the mod itself. */
     public static void tell(Hit hit) {
         for (Consumer<Hit> listener : HITS) {

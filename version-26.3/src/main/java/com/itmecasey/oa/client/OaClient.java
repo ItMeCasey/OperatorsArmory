@@ -27,10 +27,16 @@ public final class OaClient {
     /** Tab, which is also the game's player list: the list stays away while the two share a key. */
     // core-bypass: the key that BarelyCoreClient.keyMapping takes
     public static final KeyMapping GEAR = new KeyMapping("key.oa.gear", InputConstants.KEY_TAB, KEYS);
-    // core-bypass: the key that BarelyCoreClient.keyMapping takes
-    static final KeyMapping LEAN_LEFT = new KeyMapping("key.oa.lean_left", InputConstants.KEY_Z, KEYS);
     // core-bypass: the keys that BarelyCoreClient.keyMapping takes
-    static final KeyMapping LEAN_RIGHT = new KeyMapping("key.oa.lean_right", InputConstants.KEY_C, KEYS);
+    static final KeyMapping LEAN_LEFT = new KeyMapping("key.oa.lean_left", InputConstants.KEY_COMMA, KEYS);
+    // core-bypass: the keys that BarelyCoreClient.keyMapping takes
+    static final KeyMapping LEAN_RIGHT = new KeyMapping("key.oa.lean_right", InputConstants.KEY_PERIOD, KEYS);
+    // core-bypass: the keys that BarelyCoreClient.keyMapping takes
+    static final KeyMapping CROUCH = new KeyMapping("key.oa.crouch", InputConstants.KEY_C, KEYS);
+    // core-bypass: the keys that BarelyCoreClient.keyMapping takes
+    static final KeyMapping PRONE = new KeyMapping("key.oa.prone", InputConstants.KEY_Z, KEYS);
+    // core-bypass: the keys that BarelyCoreClient.keyMapping takes
+    static final KeyMapping WALK_SLOW = new KeyMapping("key.oa.walk_slow", InputConstants.KEY_X, KEYS);
 
     private OaClient() {
     }
@@ -54,8 +60,11 @@ public final class OaClient {
         OperatorsArmory.ON_WIND = wind -> Night.wind(wind.x(), wind.z());
         key("field_strip", InputConstants.KEY_B, minecraft -> BarelyCorePayloads.sendToServer(FieldStripPayload.INSTANCE));
         key("check", InputConstants.KEY_Y, minecraft -> GunHands.check());
-        key("grenade", InputConstants.KEY_X, minecraft -> Quick.press(minecraft, Quick::isGrenade));
+        key("grenade", InputConstants.KEY_K, minecraft -> Quick.press(minecraft, Quick::isGrenade));
         key("melee", InputConstants.KEY_LALT, minecraft -> Quick.press(minecraft, Quick::isMelee));
+        BarelyCoreClient.keyMapping(CROUCH, minecraft -> Body.toggleStance(com.itmecasey.oa.gun.Stance.CROUCH));
+        BarelyCoreClient.keyMapping(PRONE, minecraft -> Body.toggleStance(com.itmecasey.oa.gun.Stance.PRONE));
+        BarelyCoreClient.keyMapping(WALK_SLOW, minecraft -> Body.toggleSlowWalk());
         BarelyCoreClient.keyMapping(LEAN_LEFT, minecraft -> {
         });
         BarelyCoreClient.keyMapping(LEAN_RIGHT, minecraft -> {
@@ -70,6 +79,7 @@ public final class OaClient {
         BarelyCoreClient.clientLeave(Quick::reset);
         BarelyCoreClient.hudLayer(Ids.id("stamina"), Body::draw);
         OperatorsArmory.ON_LEAN = Body::lean;
+        OperatorsArmory.ON_STANCE = Body::stance;
         OperatorsArmory.ON_STAMINA = Body::stamina;
         OperatorsArmory.ON_NEAR_MISS = miss -> Senses.nearMiss(miss.closeness());
         BarelyCoreClient.tick(Senses::tick);
@@ -118,6 +128,37 @@ public final class OaClient {
         } catch (Throwable e) {
             return false;
         }
+    }
+
+    /** Operator's Theater's RaidInteract.actions field, inspected by reflection so we yield scroll when 2+ options are open. */
+    private static final java.lang.reflect.Field RAID_INTERACT_ACTIONS = raidInteractActionsField();
+
+    private static java.lang.reflect.Field raidInteractActionsField() {
+        try {
+            var field = Class.forName("com.itmecasey.ot.client.RaidInteract").getDeclaredField("actions");
+            field.setAccessible(true);
+            return field;
+        } catch (ReflectiveOperationException e) {
+            return null;
+        }
+    }
+
+    static boolean raidInteractMenuOpen() {
+        if (RAID_INTERACT_ACTIONS == null) {
+            return false;
+        }
+        try {
+            var list = RAID_INTERACT_ACTIONS.get(null);
+            return list instanceof java.util.List<?> actions && actions.size() >= 2;
+        } catch (Throwable e) {
+            return false;
+        }
+    }
+
+    /** True when the player is in a Raid world or Carry-locked mode (creative excluded). */
+    public static boolean raidMode() {
+        var player = net.minecraft.client.Minecraft.getInstance().player;
+        return player != null && !player.hasInfiniteMaterials() && (raidWorld() || com.itmecasey.oa.item.Carry.locked(player));
     }
 
     /** Opens Worn Gear in place of the inventory, in a Raid world or where players have none. */

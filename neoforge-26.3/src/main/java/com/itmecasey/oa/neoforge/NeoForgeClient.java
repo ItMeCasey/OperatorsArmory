@@ -59,8 +59,10 @@ import net.neoforged.neoforge.client.gui.VanillaGuiLayers; // core-bypass: Core 
 import net.neoforged.neoforge.common.NeoForge; // core-bypass: Core has no hooks for clicks, zoom or the crosshair
 import org.jspecify.annotations.Nullable;
 
-final class NeoForgeClient {
+public final class NeoForgeClient {
     private static final ContextKey<List<ItemStack>> CLOTHES = new ContextKey<>(Ids.id("clothes"));
+    public static final ContextKey<com.itmecasey.oa.gun.Stance> STANCE = new ContextKey<>(Ids.id("stance"));
+    public static final ContextKey<Body.HoldPose> HOLD_POSE = new ContextKey<>(Ids.id("hold_pose"));
 
     private NeoForgeClient() {
     }
@@ -111,6 +113,8 @@ final class NeoForgeClient {
             @Override
             public <T extends Avatar & ClientAvatarEntity> void accept(T avatar, AvatarRenderState state) {
                 state.setRenderData(CLOTHES, Stream.concat(Wardrobe.all(avatar).stream(), Carry.seen(avatar).stream()).toList());
+                state.setRenderData(STANCE, Body.renderStance(avatar.getId()));
+                state.setRenderData(HOLD_POSE, Body.holdPose(avatar.getMainHandItem()));
             }
         }));
         // core-bypass: Core has no hook for the arm in front of the camera
@@ -252,7 +256,7 @@ final class NeoForgeClient {
             }
         });
         game.addListener(InputEvent.MouseScrollingEvent.class, event -> { // core-bypass: Core has no hook for the wheel
-            if (GunHands.onScroll(event.getScrollDeltaY())) {
+            if (GunHands.onScroll(event.getScrollDeltaY()) || Body.onScroll(event.getScrollDeltaY())) {
                 event.setCanceled(true);
             }
         });

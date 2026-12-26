@@ -119,6 +119,7 @@ public final class OperatorsArmory {
         BarelyCorePayloads.playToServer(CraftPayload.TYPE, CraftPayload.CODEC, GunsmithMenu::make);
         BarelyCorePayloads.playToServer(RefitPayload.TYPE, RefitPayload.CODEC, GunsmithMenu::refit);
         BarelyCorePayloads.playToServer(InputPayload.TYPE, InputPayload.CODEC, Shooters::input);
+        BarelyCorePayloads.playToServer(com.itmecasey.oa.fire.StanceInputPayload.TYPE, com.itmecasey.oa.fire.StanceInputPayload.CODEC, com.itmecasey.oa.fire.Stances::input);
         GearMenu.TYPE = BarelyCoreMenu.register(ModInfo.ID, "gear", ComponentSerialization.TRUSTED_OPTIONAL_STREAM_CODEC, GearMenu::new);
         BarelyCorePayloads.playToServer(GearActionPayload.TYPE, GearActionPayload.CODEC, GearMenu::action);
         BarelyCorePayloads.playToServer(GearPayload.TYPE, GearPayload.CODEC, Gear::input);
@@ -126,6 +127,7 @@ public final class OperatorsArmory {
         BarelyCorePayloads.playToServer(SwingPayload.TYPE, SwingPayload.CODEC, Strikers::input);
         BarelyCorePayloads.playToClient(FlashPayload.TYPE, FlashPayload.CODEC, (payload, player) -> ON_FLASH.accept(payload));
         BarelyCorePayloads.playToClient(LeanPayload.TYPE, LeanPayload.CODEC, (payload, player) -> ON_LEAN.accept(payload));
+        BarelyCorePayloads.playToClient(com.itmecasey.oa.fire.StancePayload.TYPE, com.itmecasey.oa.fire.StancePayload.CODEC, (payload, player) -> ON_STANCE.accept(payload));
         BarelyCorePayloads.playToClient(com.itmecasey.oa.fire.NearMissPayload.TYPE, com.itmecasey.oa.fire.NearMissPayload.CODEC, (payload, player) -> ON_NEAR_MISS.accept(payload));
         BarelyCorePayloads.playToClient(StaminaPayload.TYPE, StaminaPayload.CODEC, (payload, player) -> ON_STAMINA.accept(payload));
         BarelyCorePayloads.playToClient(ShotPayload.TYPE, ShotPayload.CODEC, (payload, player) -> ON_SHOT.accept(payload));
@@ -148,6 +150,7 @@ public final class OperatorsArmory {
             Strikers.tick(server);
             Bullets.tick();
             com.itmecasey.oa.fire.Wind.tick(server);
+            com.itmecasey.oa.fire.Stances.tick(server);
             com.itmecasey.oa.fire.Movement.tick(server);
             GunData.tick(server);
         });
@@ -160,14 +163,20 @@ public final class OperatorsArmory {
             Throwers.clear();
             Strikers.clear();
             Bullets.clear();
+            com.itmecasey.oa.fire.Stances.clear();
             ScriptGame.server(null);
         });
         BarelyCoreEvents.playerLeave(Shooters::leave);
         BarelyCoreEvents.playerLeave(Exertion::leave);
-        BarelyCoreEvents.playerRespawn((player, alive) -> Exertion.respawn(player));
+        BarelyCoreEvents.playerLeave(com.itmecasey.oa.fire.Stances::leave);
+        BarelyCoreEvents.playerRespawn((player, alive) -> {
+            Exertion.respawn(player);
+            com.itmecasey.oa.fire.Stances.respawn(player);
+        });
         BarelyCoreEvents.playerLeave(Throwers::leave);
         BarelyCoreEvents.playerLeave(Strikers::leave);
         BarelyCoreEvents.playerJoin(OperatorsArmory::firstBook);
+        BarelyCoreEvents.playerJoin(com.itmecasey.oa.fire.Stances::join);
 
         scripts();
 
@@ -204,6 +213,8 @@ public final class OperatorsArmory {
     public static Consumer<ShotPayload> ON_SHOT = shot -> {
     };
     public static Consumer<LeanPayload> ON_LEAN = lean -> {
+    };
+    public static Consumer<com.itmecasey.oa.fire.StancePayload> ON_STANCE = stance -> {
     };
     public static Consumer<com.itmecasey.oa.fire.NearMissPayload> ON_NEAR_MISS = miss -> {
     };

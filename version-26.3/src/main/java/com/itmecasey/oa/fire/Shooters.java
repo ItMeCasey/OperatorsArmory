@@ -444,9 +444,11 @@ public final class Shooters {
             return false;
         }
         double moving = player.getKnownMovement().horizontalDistance() / .28;
-        Handling.Stance stance = new Handling.Stance(aiming, player.isCrouching(), !player.onGround() && !player.isPassenger() && !player.isInWater(), (float) moving, GunStats.has(tree, "bipod"), rested);
+        com.itmecasey.oa.gun.Stance oaStance = player instanceof ServerPlayer holder ? Stances.stance(holder) : com.itmecasey.oa.gun.Stance.STAND;
+        boolean low = player.isCrouching() || oaStance != com.itmecasey.oa.gun.Stance.STAND;
+        Handling.Stance stance = new Handling.Stance(aiming, low, !player.onGround() && !player.isPassenger() && !player.isInWater(), (float) moving, GunStats.has(tree, "bipod"), rested);
         boolean laser = state.lamp() && GunStats.has(tree, "laser");
-        double stray = Math.toRadians(Handling.spread(stats, stance, laser, heat, OaConfig.wear.get() ? state.wear() : 0, round.accuracy()) * OaConfig.spread.get()) / 2;
+        double stray = Math.toRadians(Handling.spread(stats, stance, laser, heat, OaConfig.wear.get() ? state.wear() : 0, round.accuracy()) * OaConfig.spread.get() * oaStance.swayMultiplier()) / 2;
         Vec3 side = Math.abs(look.y) > .99 ? new Vec3(1, 0, 0) : look.cross(new Vec3(0, 1, 0)).normalize();
         Vec3 up = side.cross(look);
         double speed = Flight.perTick(stats.velocity() * round.velocity() * OaConfig.bulletSpeed.get());
@@ -470,8 +472,8 @@ public final class Shooters {
             eject(player, tree, round.caliber(), 1, 0);
         }
 
-        float up1 = (float) (Handling.climb(stats, stance) * round.recoil() * (.85 + random.nextFloat() * .3) * OaConfig.recoil.get());
-        float side1 = (float) (Handling.sway(stats, stance) * round.recoil() * (random.nextFloat() * 2 - 1) * OaConfig.recoil.get());
+        float up1 = (float) (Handling.climb(stats, stance) * round.recoil() * (.85 + random.nextFloat() * .3) * OaConfig.recoil.get() * oaStance.recoilMultiplier());
+        float side1 = (float) (Handling.sway(stats, stance) * round.recoil() * (random.nextFloat() * 2 - 1) * OaConfig.recoil.get() * oaStance.swayMultiplier());
         if (player instanceof ServerPlayer holder) {
             BarelyCorePayloads.sendToPlayer(holder, new ShotPayload(up1, side1));
         }
