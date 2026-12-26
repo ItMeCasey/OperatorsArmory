@@ -1,0 +1,118 @@
+# OperatorsArmory shared low-poly beveled weapon materials (NeoForge 26.3)
+
+newmtl gunmetal
+Ka 0.12 0.12 0.12
+Kd 0.240 0.270 0.310
+Ks 0.360 0.390 0.440
+Ns 48.0
+d 1.0
+illum 2
+map_Kd oa:item/gun_obj/tex_gunmetal
+
+newmtl phosphate
+Ka 0.12 0.12 0.12
+Kd 0.130 0.140 0.160
+Ks 0.220 0.240 0.270
+Ns 28.0
+d 1.0
+illum 2
+map_Kd oa:item/gun_obj/tex_phosphate
+
+newmtl cavity
+Ka 0.12 0.12 0.12
+Kd 0.040 0.050 0.060
+Ks 0.030 0.030 0.040
+Ns 8.0
+d 1.0
+illum 2
+map_Kd oa:item/gun_obj/tex_cavity
+
+newmtl steel
+Ka 0.12 0.12 0.12
+Kd 0.500 0.530 0.580
+Ks 0.720 0.750 0.800
+Ns 74.0
+d 1.0
+illum 2
+map_Kd oa:item/gun_obj/tex_steel_accent
+
+newmtl polymer_fde
+Ka 0.12 0.12 0.12
+Kd 0.370 0.330 0.250
+Ks 0.120 0.110 0.090
+Ns 14.0
+d 1.0
+illum 2
+map_Kd oa:item/gun_obj/tex_polymer_fde
+
+newmtl polymer_tan
+Ka 0.12 0.12 0.12
+Kd 0.320 0.290 0.220
+Ks 0.120 0.110 0.090
+Ns 14.0
+d 1.0
+illum 2
+map_Kd oa:item/gun_obj/tex_polymer_tan
+
+newmtl rubber
+Ka 0.12 0.12 0.12
+Kd 0.100 0.110 0.120
+Ks 0.060 0.060 0.070
+Ns 10.0
+d 1.0
+illum 2
+map_Kd oa:item/gun_obj/tex_rubber
+
+newmtl brass
+Ka 0.12 0.12 0.12
+Kd 0.710 0.570 0.280
+Ks 0.820 0.700 0.400
+Ns 76.0
+d 1.0
+illum 2
+map_Kd oa:item/gun_obj/tex_brass
+
+newmtl optic_front
+Ka 0.12 0.12 0.12
+Kd 0.850 0.940 1.000
+Ks 0.950 0.980 1.000
+Ns 96.0
+d 1.0
+illum 2
+map_Kd oa:item/gun_obj/tex_optic_front
+
+newmtl optic_rear
+Ka 0.12 0.12 0.12
+Kd 0.900 0.940 1.000
+Ks 0.950 0.980 1.000
+Ns 96.0
+d 1.0
+illum 2
+map_Kd oa:item/gun_obj/tex_optic_rear
+
+newmtl light_lens
+Ka 0.12 0.12 0.12
+Kd 0.900 0.920 0.940
+Ks 0.950 0.960 0.980
+Ns 96.0
+d 1.0
+illum 2
+map_Kd oa:item/gun_obj/tex_light_lens
+
+newmtl laser_lens
+Ka 0.12 0.12 0.12
+Kd 0.950 0.250 0.220
+Ks 0.850 0.350 0.300
+Ns 84.0
+d 1.0
+illum 2
+map_Kd oa:item/gun_obj/tex_laser_lens
+
+newmtl amber
+Ka 0.12 0.12 0.12
+Kd 0.880 0.600 0.130
+Ks 0.580 0.440 0.180
+Ns 42.0
+d 1.0
+illum 2
+map_Kd oa:item/gun_obj/tex_amber_accent
