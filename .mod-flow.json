@@ -1,5 +1,5 @@
 {
-  "stage": "tested",
+  "stage": "played",
   "id": "oa",
   "name": "Operator's Armory",
   "repo": "ItMeCasey/OperatorsArmory",
@@ -8,5 +8,9 @@
   "module": "neoforge-26.3",
   "core": true,
   "tested_commit": "922679f695432632380b413586ead04b8072bc10",
-  "smoked_commit": "922679f695432632380b413586ead04b8072bc10"
+  "smoked_commit": "922679f695432632380b413586ead04b8072bc10",
+  "played": {
+    "date": "2026-12-26",
+    "quote": "I've already played them"
+  }
 }
