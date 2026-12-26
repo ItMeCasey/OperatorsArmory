@@ -240,13 +240,64 @@ def held(size):
     return {"ground": at([0, 0, 0], [0, 2, 0], .5), "thirdperson_righthand": at([0, 0, 0], [0, 3, 1], .55), "firstperson_righthand": at([0, -90, 25], [1.13, 3.2, 1.13], .68)}
 
 
+_REPARENT = {
+    "tactical_gloves": {"right_arm": "right_forearm", "left_arm": "left_forearm"},
+    "combat_boots": {"right_leg": "right_shin", "left_leg": "left_shin"},
+    "knee_guards": {"right_leg": "right_shin", "left_leg": "left_shin"},
+}
+_SPLIT_CUT = {
+    "combat_shirt": ("arm", "forearm", 18),
+    "field_jacket": ("arm", "forearm", 18),
+    "combat_trousers": ("leg", "shin", 6),
+    "juggernaut_trousers": ("leg", "shin", 6),
+}
+
+
+def split_limbs(name, elements):
+    """Returns worn limb-bone elements with elbow (y=18) / knee (y=6) splits and clean reparenting."""
+    whole = name.removesuffix("_live")
+    if whole in _REPARENT:
+        remap = _REPARENT[whole]
+        return [dict(x, bone=remap.get(x["bone"], x["bone"])) if "bone" in x else x for x in elements]
+    if whole not in _SPLIT_CUT:
+        return elements
+    upper, lower, abs_cut = _SPLIT_CUT[whole]
+    cut = abs_cut - armor.MIDDLE.get(PARTS[whole].get("worn", ""), 0)
+    out = []
+    for x in elements:
+        bone = x.get("bone", "")
+        if not bone.endswith("_" + upper):
+            out.append(x)
+            continue
+        side = bone[: -len(upper)]
+        y0, y1 = x["a"][1], x["b"][1]
+        if y1 <= cut:
+            out.append(dict(x, bone=side + lower))
+        elif y0 >= cut:
+            out.append(x)
+        else:
+            out.append(dict(x, a=(x["a"][0], cut, x["a"][2]), bone=side + upper))
+            out.append(dict(x, b=(x["b"][0], cut, x["b"][2]), bone=side + lower))
+    return out
+
+
+def limb_bones(name):
+    raw = PARTS.get(name, {"boxes": ()})["boxes"]
+    split = split_limbs(name, raw)
+    return list(dict.fromkeys(x["bone"] for x in split if "bone" in x))
+
+
 def models():
     """One model per part. Guns are painted into one texture, the boxes of rounds into another, armor and clothing into a third that also comes in every pattern. Returns where each part's seam is inside its model."""
     boxes = {**{n: grown(n) for n in PARTS}, **{f"{n}_live": grown(e) for n, e in grenades.LIVE.items()}}
+    worn_split = {n: split_limbs(n, e) for n, e in boxes.items() if "armor" in PARTS.get(n, {})}
     seams = {}
     for texture, mine_ in (("parts", {n: e for n, e in boxes.items() if "armor" not in PARTS.get(n, {})}), ("cloth", {n: e for n, e in boxes.items() if "armor" in PARTS.get(n, {})}), ("cartons", {n: grown(e) for n, e in cartons.BOXES.items()})):
         painted = {n: e for n, e in mine_.items() if mine(n.removesuffix("_live"))}
-        patches = {(x["m"], *size(x, f)): None for e in painted.values() for x in e for f in FACES} or {("gun", 1, 1): None}
+        all_boxes = [x for e in painted.values() for x in e]
+        if texture == "cloth":
+            all_boxes += [x for n in painted for x in worn_split[n] if "bone" in x]
+        patches = {(x["m"], *size(x, f)): None for x in all_boxes for f in FACES} or {("gun", 1, 1): None}
         side, spots = pack({k: k[1:] for k in patches})
         for colors in (None, *(PATTERNS if texture == "cloth" else ())):
             sheet = np.zeros((side, side, 4), np.uint8)
@@ -262,8 +313,9 @@ def models():
             if name not in painted:
                 continue
             out = [element(x, seam, spots, unit, "#parts") for x in e]
-            for bone in dict.fromkeys(x["bone"] for x in e if "bone" in x):  # armor on limbs is worn in pieces
-                put(ASSETS / f"models/item/part/{name}_{bone}.json", {"textures": skin, "elements": [element(dict(x, rot=None) if "clothes" in PARTS[whole] and bone.endswith("_arm") else x, seam, spots, unit, "#parts") for x in e if x.get("bone") == bone]})
+            bone_e = worn_split[name] if texture == "cloth" else e
+            for bone in dict.fromkeys(x["bone"] for x in bone_e if "bone" in x):  # armor on limbs is worn in pieces
+                put(ASSETS / f"models/item/part/{name}_{bone}.json", {"textures": skin, "elements": [element(dict(x, rot=None) if "clothes" in PARTS[whole] and bone.endswith(("_arm", "_forearm")) else x, seam, spots, unit, "#parts") for x in bone_e if x.get("bone") == bone]})
             put(ASSETS / f"models/item/part/{name}.json", {"textures": skin, "display": display(whole), "elements": out})
     return seams
 
@@ -500,7 +552,7 @@ def main():
         done = sorted((f.result() for f in drawing if f.result()[2] is not None), key=lambda d: (d[1], [*guns, "loose", "clothes"].index(d[0])))
         rails = dict(zip(SAMPLES, [f.result() for f in rails]))
     def model(n):
-        bones = dict.fromkeys(x["bone"] for x in PARTS.get(n, {"boxes": ()})["boxes"] if "bone" in x)
+        bones = limb_bones(n)
         return {"model": f"oa:item/part/{n}", "seam": seams[n], **({"bones": {k: f"oa:item/part/{n}_{k}" for k in bones}} if bones else {})}
     for gun, px, image, elements, _, _ in done:
         picture(ASSETS / f"textures/item/icon/{gun}_{px}.png", image)

@@ -4,6 +4,6 @@
   "package": "com.itmecasey.oa.neoforge.mixin",
   "compatibilityLevel": "JAVA_25",
   "mixins": ["InventoryMixin", "PlayerMixin", "ServerPlayerMixin", "SlotMixin"],
-  "client": ["AbstractContainerScreenMixin", "CameraMixin", "EffectManagerMixin", "EntityRendererMixin", "LightCoordsMixin", "LevelExtractorMixin", "LocalPlayerMixin", "MinecraftMixin", "PlayerModelMixin"],
+  "client": ["AbstractContainerScreenMixin", "CameraMixin", "EffectManagerMixin", "EntityRendererMixin", "LightCoordsMixin", "LevelExtractorMixin", "LocalPlayerMixin", "MinecraftMixin", "ModelPartAccessor", "PlayerModelMixin"],
   "injectors": { "defaultRequire": 1 }
 }

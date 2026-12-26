@@ -151,16 +151,27 @@ public final class ArmorLayer<S extends HumanoidRenderState, M extends HumanoidM
     }
 
     private void sleeves(PoseStack pose, SubmitNodeCollector collector, int light, int outline, ItemStack stack, M model, int middle) {
-        draw(pose, collector, light, outline, stack, "right_arm", model.rightArm, middle, slim(slim ? 1 : 0));
-        draw(pose, collector, light, outline, stack, "left_arm", model.leftArm, middle, slim(slim ? -1 : 0));
+        boolean seg = SegmentedLimbs.enabled();
+        Fit rFit = slim(slim ? 1 : 0);
+        Fit lFit = slim(slim ? -1 : 0);
+        ModelPart rForearm = seg ? SegmentedLimbs.child(model.rightArm, SegmentedLimbs.RIGHT_FOREARM) : null;
+        ModelPart lForearm = seg ? SegmentedLimbs.child(model.leftArm, SegmentedLimbs.LEFT_FOREARM) : null;
+        draw(pose, collector, light, outline, stack, "right_arm", model.rightArm, null, middle, rFit);
+        draw(pose, collector, light, outline, stack, "right_forearm", model.rightArm, rForearm, middle, rFit);
+        draw(pose, collector, light, outline, stack, "left_arm", model.leftArm, null, middle, lFit);
+        draw(pose, collector, light, outline, stack, "left_forearm", model.leftArm, lForearm, middle, lFit);
     }
 
     /** The sleeves and gloves on the arm the holder sees. */
     public static void arm(PoseStack pose, SubmitNodeCollector collector, int light, List<ItemStack> worn, ModelPart arm, boolean right, boolean slim) {
+        String side = right ? "right" : "left";
         for (GunPart.Slot slot : List.of(GunPart.Slot.TOP, GunPart.Slot.HANDS)) {
             int at = Wardrobe.SLOTS.indexOf(slot);
             if (at < worn.size() && !worn.get(at).isEmpty()) {
-                draw(pose, collector, light, 0, worn.get(at), right ? "right_arm" : "left_arm", arm, slot == GunPart.Slot.TOP ? 18 : 13, slim(!slim ? 0 : right ? 1 : -1));
+                int mid = slot == GunPart.Slot.TOP ? 18 : 13;
+                Fit fit = slim(!slim ? 0 : right ? 1 : -1);
+                draw(pose, collector, light, 0, worn.get(at), side + "_arm", arm, null, mid, fit);
+                draw(pose, collector, light, 0, worn.get(at), side + "_forearm", arm, null, mid, fit);
             }
         }
     }
@@ -168,12 +179,26 @@ public final class ArmorLayer<S extends HumanoidRenderState, M extends HumanoidM
     private void limbs(PoseStack pose, SubmitNodeCollector collector, int light, S state, ItemStack stack, String limb, ModelPart right, ModelPart left, int middle) {
         piece(pose, collector, light, state, stack, "right_" + limb, right, middle);
         piece(pose, collector, light, state, stack, "left_" + limb, left, middle);
+        String lower = limb.equals("arm") ? "forearm" : limb.equals("leg") ? "shin" : null;
+        if (lower != null) {
+            boolean seg = SegmentedLimbs.enabled();
+            String rChildName = limb.equals("arm") ? SegmentedLimbs.RIGHT_FOREARM : SegmentedLimbs.RIGHT_SHIN;
+            String lChildName = limb.equals("arm") ? SegmentedLimbs.LEFT_FOREARM : SegmentedLimbs.LEFT_SHIN;
+            ModelPart rChild = seg ? SegmentedLimbs.child(right, rChildName) : null;
+            ModelPart lChild = seg ? SegmentedLimbs.child(left, lChildName) : null;
+            piece(pose, collector, light, state, stack, "right_" + lower, right, rChild, middle);
+            piece(pose, collector, light, state, stack, "left_" + lower, left, lChild, middle);
+        }
     }
 
     /** {@code only}: the part of the body to draw, or empty for everything that is on no limb. {@code middle}: how high above the feet the origin of the piece is, in pixels; armor.py has the same numbers. */
     private void piece(PoseStack pose, SubmitNodeCollector collector, int light, S state, ItemStack stack, String only, ModelPart bone, int middle) {
+        piece(pose, collector, light, state, stack, only, bone, null, middle);
+    }
+
+    private void piece(PoseStack pose, SubmitNodeCollector collector, int light, S state, ItemStack stack, String only, ModelPart bone, ModelPart child, int middle) {
         if (ArmorItem.isWorn(stack) || stack.getItem() instanceof ClothingItem) {
-            draw(pose, collector, light, state.outlineColor, stack, only, bone, middle, Fit.NONE);
+            draw(pose, collector, light, state.outlineColor, stack, only, bone, child, middle, Fit.NONE);
         }
     }
 
@@ -183,6 +208,10 @@ public final class ArmorLayer<S extends HumanoidRenderState, M extends HumanoidM
     }
 
     private static void draw(PoseStack pose, SubmitNodeCollector collector, int light, int outline, ItemStack stack, String only, ModelPart bone, int middle, Fit fit) {
+        draw(pose, collector, light, outline, stack, only, bone, null, middle, fit);
+    }
+
+    private static void draw(PoseStack pose, SubmitNodeCollector collector, int light, int outline, ItemStack stack, String only, ModelPart bone, ModelPart child, int middle, Fit fit) {
         ItemStackRenderState model = new ItemStackRenderState();
         AssembledModel.onlyOn(only, () -> Minecraft.getInstance().getItemModelResolver().updateForTopItem(model, stack, ItemDisplayContext.HEAD, null, null, 0));
         if (model.isEmpty()) {
@@ -190,8 +219,17 @@ public final class ArmorLayer<S extends HumanoidRenderState, M extends HumanoidM
         }
         pose.pushPose();
         bone.translateAndRotate(pose);
+        float ix = bone.getInitialPose().x();
+        float iy = bone.getInitialPose().y();
+        float iz = bone.getInitialPose().z();
+        if (child != null) {
+            child.translateAndRotate(pose);
+            ix += child.getInitialPose().x();
+            iy += child.getInitialPose().y();
+            iz += child.getInitialPose().z();
+        }
         // limbs turn around their own joint, the parts are measured from the middle of the body
-        pose.translate(-bone.getInitialPose().x() / 16, -bone.getInitialPose().y() / 16, -bone.getInitialPose().z() / 16);
+        pose.translate(-ix / 16, -iy / 16, -iz / 16);
         // the parts are measured upward, the game's models down from the neck, which is 24 pixels high
         pose.translate(0, (24 - middle) / 16F, 0);
         pose.rotateDegrees(Axis.ZP, 180);

@@ -85,6 +85,7 @@ public final class OaConfig {
     public static Supplier<Double> clipReach = () -> 64.0;
     public static Supplier<Double> scopeReach = () -> 128.0;
     public static Supplier<Double> ringing = () -> 1.0;
+    public static Supplier<Boolean> segmentedLimbs = () -> true;
 
     private OaConfig() {
     }
@@ -201,6 +202,7 @@ public final class OaConfig {
         suppressionEdges = b.comment("The view darkens and narrows while bullets crack past.").define("suppressionEdges", true);
         b.pop();
         ringing = b.comment("How loud ears ring after a blast, as a factor. 0 turns the ringing off.").define("ringingVolume", 1.0, 0.0, 2.0);
+        segmentedLimbs = b.comment("Bend player elbows and knees as segmented joints in third person.").define("segmentedLimbs", true);
         b.register();
     }
 }
