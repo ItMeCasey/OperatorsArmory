@@ -5,9 +5,13 @@ import com.itmecasey.oa.ModContent;
 import com.itmecasey.oa.OaConfig;
 import com.itmecasey.oa.fire.Hearing;
 import com.itmecasey.oa.gun.AimPunch;
+import java.util.ArrayDeque;
+import java.util.Deque;
+import java.util.Locale;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.resources.sounds.SoundInstance;
+import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.player.Player;
 
@@ -22,6 +26,12 @@ public final class Senses {
     private static float lastHealth = -1F;
     private static long punchFrameAt;
     private static long punchSeq;
+    private static final int MAX_RECENT_SOUNDS = 8;
+    private static final long SOUND_TTL_MS = 4000L;
+    private static final Deque<RecentSound> RECENT_SOUNDS = new ArrayDeque<>();
+
+    private record RecentSound(String label, long atMs) {
+    }
 
     private Senses() {
     }
@@ -35,6 +45,9 @@ public final class Senses {
         lastHealth = -1F;
         punchFrameAt = 0;
         PUNCH.reset();
+        synchronized (RECENT_SOUNDS) {
+            RECENT_SOUNDS.clear();
+        }
     }
 
     static void nearMiss(float closeness) {
@@ -124,6 +137,18 @@ public final class Senses {
                 by *= boost;
             }
         }
+        if (OaConfig.soundDebug.get()) {
+            long nowMs = System.currentTimeMillis();
+            double dist = Math.sqrt(player.distanceToSqr(sound.getX(), sound.getY(), sound.getZ()));
+            String id = sound.getIdentifier().toString();
+            String label = String.format(Locale.ROOT, "%s  v=%.2f p=%.2f %.1fm", id, sound.getVolume() * by, sound.getPitch(), dist);
+            synchronized (RECENT_SOUNDS) {
+                while (RECENT_SOUNDS.size() >= MAX_RECENT_SOUNDS) {
+                    RECENT_SOUNDS.removeFirst();
+                }
+                RECENT_SOUNDS.addLast(new RecentSound(label, nowMs));
+            }
+        }
         return by;
     }
 
@@ -153,27 +178,47 @@ public final class Senses {
         return PUNCH.offsets();
     }
 
-    /** Dark edges: out of breath, or under fire. */
+    /** Dark edges: out of breath, or under fire. Plus optional live sound ID debug overlay. */
     static void draw(Canvas canvas, float partialTick) {
+        int width = canvas.raw().guiWidth();
+        int height = canvas.raw().guiHeight();
         float dark = OaConfig.suppressionEdges.get() ? pressedBy * Math.min(1, pressed / 10F) : 0;
         if (Body.winded() && OaConfig.panting.get()) {
             dark = Math.max(dark, .6F);
         }
-        if (dark <= 0) {
-            return;
+        if (dark > 0) {
+            int deep = height / 4;
+            // thin frames, darkest at the rim
+            for (int i = 0; i < 12; i++) {
+                int in = i * deep / 12;
+                int next = (i + 1) * deep / 12;
+                int shade = (int) (200 * dark * (1 - i / 12F) * (1 - i / 12F)) << 24;
+                canvas.fill(in, in, width - in, next, shade);
+                canvas.fill(in, height - next, width - in, height - in, shade);
+                canvas.fill(in, next, next, height - next, shade);
+                canvas.fill(width - next, next, width - in, height - next, shade);
+            }
         }
-        int width = canvas.raw().guiWidth();
-        int height = canvas.raw().guiHeight();
-        int deep = height / 4;
-        // thin frames, darkest at the rim
-        for (int i = 0; i < 12; i++) {
-            int in = i * deep / 12;
-            int next = (i + 1) * deep / 12;
-            int shade = (int) (200 * dark * (1 - i / 12F) * (1 - i / 12F)) << 24;
-            canvas.fill(in, in, width - in, next, shade);
-            canvas.fill(in, height - next, width - in, height - in, shade);
-            canvas.fill(in, next, next, height - next, shade);
-            canvas.fill(width - next, next, width - in, height - next, shade);
+        if (OaConfig.soundDebug.get()) {
+            long nowMs = System.currentTimeMillis();
+            java.util.List<String> lines = new java.util.ArrayList<>();
+            synchronized (RECENT_SOUNDS) {
+                RECENT_SOUNDS.removeIf(entry -> nowMs - entry.atMs() > SOUND_TTL_MS);
+                for (RecentSound entry : RECENT_SOUNDS) {
+                    lines.add(entry.label());
+                }
+            }
+            if (!lines.isEmpty()) {
+                int y = 6;
+                for (int i = lines.size() - 1; i >= 0; i--) {
+                    String text = lines.get(i);
+                    int tw = canvas.font().width(text);
+                    int x = width - tw - 8;
+                    canvas.fill(x - 3, y - 1, width - 5, y + 9, 0x99101210);
+                    canvas.text(Component.literal(text), x, y, i == lines.size() - 1 ? 0xFFF0A020 : 0xFFE0DCD4);
+                    y += 11;
+                }
+            }
         }
     }
 }

@@ -82,6 +82,7 @@ public final class OaConfig {
     public static Supplier<Double> flinch = () -> 1.0;
     public static Supplier<Boolean> panting = () -> true;
     public static Supplier<Boolean> suppressionEdges = () -> true;
+    public static Supplier<Boolean> soundDebug = () -> false;
     public static Supplier<Double> nightStartTime = () -> 1.0;
     public static Supplier<Double> thermalReach = () -> 72.0;
     public static Supplier<Double> fusedReach = () -> 40.0;
@@ -212,6 +213,7 @@ public final class OaConfig {
         flinch = b.comment("How far a bullet going past jerks the view, in degrees.").define("flinch", 1.0, 0.0, 5.0);
         panting = b.comment("Heavy breathing and dark edges when out of stamina.").define("outOfBreath", true);
         suppressionEdges = b.comment("The view darkens and narrows while bullets crack past.").define("suppressionEdges", true);
+        soundDebug = b.comment("Show recent sound IDs on screen for debugging audio.").define("soundDebug", false);
         b.pop();
         ringing = b.comment("How loud ears ring after a blast, as a factor. 0 turns the ringing off.").define("ringingVolume", 1.0, 0.0, 2.0);
         movementSway = b.comment("How much the held weapon sways and bobs with breathing and movement. 0 turns it off.").define("movementSway", 0.35, 0.0, 2.0);
