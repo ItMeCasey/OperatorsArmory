@@ -6,6 +6,7 @@ Preserves all explicit neoforge:obj texture slots + particle, validates UV bound
 from __future__ import annotations
 
 import json
+import math
 import pathlib
 import shutil
 import subprocess
@@ -122,6 +123,60 @@ def audit_obj(obj_path: pathlib.Path) -> tuple[int, float, int, int]:
     return tris, signed_vol, bad_wind, bad_uv
 
 
+def _scale_mesh(part, sx: float, sy: float = 1.0, sz: float = 1.0) -> None:
+    """Scale a MeshPart in-place and re-normalize face normals accurately."""
+    new_tris = []
+    for (a, b, c, uv0, uv1, uv2, n, mat) in part.tris:
+        na = (a[0] * sx, a[1] * sy, a[2] * sz)
+        nb = (b[0] * sx, b[1] * sy, b[2] * sz)
+        nc = (c[0] * sx, c[1] * sy, c[2] * sz)
+        nnx, nny, nnz = n[0] / sx, n[1] / sy, n[2] / sz
+        ln = math.sqrt(nnx * nnx + nny * nny + nnz * nnz) or 1.0
+        nn = (nnx / ln, nny / ln, nnz / ln)
+        new_tris.append((na, nb, nc, uv0, uv1, uv2, nn, mat))
+    part.tris = new_tris
+
+
+def _slim_sidearm_part(pid: str, part) -> None:
+    """Proportion-slimming pass (~22-24% narrower X) keeping barrels & cylinder 100% circular."""
+    # Pistols: sleek ~0.76x X width on frames, slides, grips, magazines; circular 0.86x barrels
+    if pid in (
+        "m9c_frame", "m9c_slide", "m9c_magazine", "m9c_magazine_long",
+        "m45_frame", "m45_magazine",
+        "lm92_frame", "lm92_slide", "lm92_magazine", "lm92_magazine_long",
+    ):
+        _scale_mesh(part, sx=0.76, sy=1.0, sz=1.0)
+    elif pid in ("m9c_barrel", "lm92_barrel"):
+        _scale_mesh(part, sx=0.86, sy=0.86, sz=1.0)
+    # Revolver: sleek 0.78x frame, 0.76x grips, circular 0.82x cylinder & barrels
+    elif pid == "r6_frame":
+        # Keep the circular forcing cone collar circular at 0.82x while slimming frame walls to 0.78x
+        new_tris = []
+        for (a, b, c, uv0, uv1, uv2, n, mat) in part.tris:
+            is_cone = (
+                mat == "blued_steel"
+                and (min(a[2], b[2], c[2]) <= -1.10 or max(a[2], b[2], c[2]) >= 0.10)
+                and max(a[2], b[2], c[2]) <= 0.16
+                and min(a[2], b[2], c[2]) >= -1.18
+                and max(math.hypot(pt[0], pt[1]) for pt in (a, b, c)) <= 1.02
+            )
+            sx = 0.82 if is_cone else 0.78
+            sy = 0.82 if is_cone else 1.0
+            na = (a[0] * sx, a[1] * sy, a[2])
+            nb = (b[0] * sx, b[1] * sy, b[2])
+            nc = (c[0] * sx, c[1] * sy, c[2])
+            nnx, nny, nnz = n[0] / sx, n[1] / sy, n[2]
+            ln = math.sqrt(nnx * nnx + nny * nny + nnz * nnz) or 1.0
+            new_tris.append((na, nb, nc, uv0, uv1, uv2, (nnx / ln, nny / ln, nnz / ln), mat))
+        part.tris = new_tris
+    elif pid in ("r6_cylinder", "r6_cylinder_heavy"):
+        _scale_mesh(part, sx=0.82, sy=0.82, sz=1.0)
+    elif pid in ("r6_barrel_short", "r6_barrel_medium", "r6_barrel_long"):
+        _scale_mesh(part, sx=0.82, sy=0.82, sz=1.0)
+    elif pid in ("r6_grip_wood", "r6_grip_rubber"):
+        _scale_mesh(part, sx=0.76, sy=1.0, sz=1.0)
+
+
 def main() -> None:
     viewer_tex_dir = BUILD_DIR / "textures"
     viewer_parts_dir = BUILD_DIR / "parts"
@@ -146,6 +201,7 @@ def main() -> None:
     print("[1/3] Exporting & auditing 20 sidearm parts...")
     for pid in SIDEARM_PARTS:
         part = batch2d.PARTS[pid]()
+        _slim_sidearm_part(pid, part)
         mesh_cache[pid] = part
         seam = load_seam(pid)
         mc_obj = MC_OBJ_DIR / f"{pid}.obj"
