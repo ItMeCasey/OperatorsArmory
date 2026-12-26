@@ -1,1 +1,96 @@
-{"textures":{"parts":"oa:item/part/cloth","particle":"oa:item/part/cloth"},"display":{"thirdperson_righthand":{"rotation":[0,0,0],"translation":[0.0,2.02,0.0],"scale":[0.4,0.4,0.4]},"firstperson_righthand":{"rotation":[0,-20,0],"translation":[0.0,3.03,0.0],"scale":[0.6,0.6,0.6]},"ground":{"rotation":[0,0,0],"translation":[0.0,1.02,0.0],"scale":[0.4,0.4,0.4]},"fixed":{"rotation":[0,-90,0],"translation":[0.0,0.06,0.0],"scale":[1.2,1.2,1.2]},"gui":{"rotation":[25,-50,0],"translation":[0.0,0.036,0.017],"scale":[0.8,0.8,0.8]}},"elements":[{"from":[7.16,6.35,7.4],"to":[8.84,9.05,8.6],"faces":{"south":{"uv":[9.0625,3.82812,9.17188,4.0],"texture":"#parts"},"north":{"uv":[9.0625,3.82812,9.17188,4.0],"texture":"#parts"},"east":{"uv":[9.45312,3.82812,9.53125,4.0],"texture":"#parts"},"west":{"uv":[9.45312,3.82812,9.53125,4.0],"texture":"#parts"},"up":{"uv":[14.48438,4.625,14.59375,4.70312],"texture":"#parts"},"down":{"uv":[14.48438,4.625,14.59375,4.70312],"texture":"#parts"}}},{"from":[7.117,6.247,7.337],"to":[8.883,6.604,8.663],"faces":{"south":{"uv":[13.8125,5.3125,13.92188,5.32812],"texture":"#parts"},"north":{"uv":[13.8125,5.3125,13.92188,5.32812],"texture":"#parts"},"east":{"uv":[0.17188,5.32812,0.25,5.34375],"texture":"#parts"},"west":{"uv":[0.17188,5.32812,0.25,5.34375],"texture":"#parts"},"up":{"uv":[14.59375,4.625,14.70312,4.70312],"texture":"#parts"},"down":{"uv":[14.59375,4.625,14.70312,4.70312],"texture":"#parts"}}},{"from":[7.233,7.843,7.233],"to":[7.687,9.357,8.767],"faces":{"south":{"uv":[9.04688,4.53125,9.07812,4.625],"texture":"#parts"},"north":{"uv":[9.04688,4.53125,9.07812,4.625],"texture":"#parts"},"east":{"uv":[7.26562,4.53125,7.35938,4.625],"texture":"#parts"},"west":{"uv":[7.26562,4.53125,7.35938,4.625],"texture":"#parts"},"up":{"uv":[9.04688,4.53125,9.07812,4.625],"texture":"#parts"},"down":{"uv":[9.04688,4.53125,9.07812,4.625],"texture":"#parts"}}},{"from":[7.769,7.84,7.229],"to":[8.23,9.361,8.771],"faces":{"south":{"uv":[9.04688,4.53125,9.07812,4.625],"texture":"#parts"},"north":{"uv":[9.04688,4.53125,9.07812,4.625],"texture":"#parts"},"east":{"uv":[7.26562,4.53125,7.35938,4.625],"texture":"#parts"},"west":{"uv":[7.26562,4.53125,7.35938,4.625],"texture":"#parts"},"up":{"uv":[9.04688,4.53125,9.07812,4.625],"texture":"#parts"},"down":{"uv":[9.04688,4.53125,9.07812,4.625],"texture":"#parts"}}},{"from":[8.306,7.836,7.226],"to":[8.774,9.364,8.774],"faces":{"south":{"uv":[9.04688,4.53125,9.07812,4.625],"texture":"#parts"},"north":{"uv":[9.04688,4.53125,9.07812,4.625],"texture":"#parts"},"east":{"uv":[7.26562,4.53125,7.35938,4.625],"texture":"#parts"},"west":{"uv":[7.26562,4.53125,7.35938,4.625],"texture":"#parts"},"up":{"uv":[9.04688,4.53125,9.07812,4.625],"texture":"#parts"},"down":{"uv":[9.04688,4.53125,9.07812,4.625],"texture":"#parts"}}},{"from":[7.192,9.232,7.202],"to":[7.728,9.768,8.797],"faces":{"south":{"uv":[10.78125,5.26562,10.8125,5.29688],"texture":"#parts"},"north":{"uv":[10.78125,5.26562,10.8125,5.29688],"texture":"#parts"},"east":{"uv":[5.875,5.26562,5.96875,5.29688],"texture":"#parts"},"west":{"uv":[5.875,5.26562,5.96875,5.29688],"texture":"#parts"},"up":{"uv":[8.67188,4.53125,8.70312,4.625],"texture":"#parts"},"down":{"uv":[8.67188,4.53125,8.70312,4.625],"texture":"#parts"}}},{"from":[7.729,9.229,7.199],"to":[8.271,9.771,8.801],"faces":{"south":{"uv":[10.78125,5.26562,10.8125,5.29688],"texture":"#parts"},"north":{"uv":[10.78125,5.26562,10.8125,5.29688],"texture":"#parts"},"east":{"uv":[5.875,5.26562,5.96875,5.29688],"texture":"#parts"},"west":{"uv":[5.875,5.26562,5.96875,5.29688],"texture":"#parts"},"up":{"uv":[8.67188,4.53125,8.70312,4.625],"texture":"#parts"},"down":{"uv":[8.67188,4.53125,8.70312,4.625],"texture":"#parts"}}},{"from":[8.265,9.226,7.196],"to":[8.815,9.774,8.805],"faces":{"south":{"uv":[10.78125,5.26562,10.8125,5.29688],"texture":"#parts"},"north":{"uv":[10.78125,5.26562,10.8125,5.29688],"texture":"#parts"},"east":{"uv":[5.875,5.26562,5.96875,5.29688],"texture":"#parts"},"west":{"uv":[5.875,5.26562,5.96875,5.29688],"texture":"#parts"},"up":{"uv":[8.67188,4.53125,8.70312,4.625],"texture":"#parts"},"down":{"uv":[8.67188,4.53125,8.70312,4.625],"texture":"#parts"}}},{"from":[7.092,8.322,7.112],"to":[8.908,8.828,8.888],"faces":{"south":{"uv":[4.14062,5.26562,4.25,5.29688],"texture":"#parts"},"north":{"uv":[4.14062,5.26562,4.25,5.29688],"texture":"#parts"},"east":{"uv":[4.14062,5.26562,4.25,5.29688],"texture":"#parts"},"west":{"uv":[4.14062,5.26562,4.25,5.29688],"texture":"#parts"},"up":{"uv":[1.73438,4.42188,1.84375,4.53125],"texture":"#parts"},"down":{"uv":[1.73438,4.42188,1.84375,4.53125],"texture":"#parts"}}},{"from":[7.088,7.119,7.288],"to":[8.912,7.582,8.712],"faces":{"south":{"uv":[4.03125,5.26562,4.14062,5.29688],"texture":"#parts"},"north":{"uv":[4.03125,5.26562,4.14062,5.29688],"texture":"#parts"},"east":{"uv":[6.0625,5.26562,6.15625,5.29688],"texture":"#parts"},"west":{"uv":[6.0625,5.26562,6.15625,5.29688],"texture":"#parts"},"up":{"uv":[5.34375,4.53125,5.45312,4.625],"texture":"#parts"},"down":{"uv":[5.34375,4.53125,5.45312,4.625],"texture":"#parts"}}}]}
+{
+  "loader": "neoforge:obj",
+  "model": "oa:models/item/gear_obj/shell_pouch.obj",
+  "mtl_override": "oa:models/item/gear_obj/gear_obj.mtl",
+  "flip_v": true,
+  "automatic_culling": false,
+  "shade_quads": true,
+  "emissive_ambient": true,
+  "display": {
+    "thirdperson_righthand": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        0.0,
+        2.02,
+        0.0
+      ],
+      "scale": [
+        0.4,
+        0.4,
+        0.4
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        -20,
+        0
+      ],
+      "translation": [
+        0.0,
+        3.03,
+        0.0
+      ],
+      "scale": [
+        0.6,
+        0.6,
+        0.6
+      ]
+    },
+    "ground": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        0.0,
+        1.02,
+        0.0
+      ],
+      "scale": [
+        0.4,
+        0.4,
+        0.4
+      ]
+    },
+    "fixed": {
+      "rotation": [
+        0,
+        -90,
+        0
+      ],
+      "translation": [
+        0.0,
+        0.06,
+        0.0
+      ],
+      "scale": [
+        1.2,
+        1.2,
+        1.2
+      ]
+    },
+    "gui": {
+      "rotation": [
+        25,
+        -50,
+        0
+      ],
+      "translation": [
+        0.0,
+        0.036,
+        0.017
+      ],
+      "scale": [
+        0.8,
+        0.8,
+        0.8
+      ]
+    }
+  }
+}

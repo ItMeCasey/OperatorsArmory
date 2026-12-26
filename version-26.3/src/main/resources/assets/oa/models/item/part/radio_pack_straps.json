@@ -1,1 +1,96 @@
-{"textures":{"parts":"oa:item/part/cloth","particle":"oa:item/part/cloth"},"elements":[{"from":[10.662,10.812,3.842],"to":[11.838,11.248,9.098],"faces":{"south":{"uv":[8.67188,5.26562,8.75,5.29688],"texture":"#parts"},"north":{"uv":[8.67188,5.26562,8.75,5.29688],"texture":"#parts"},"east":{"uv":[15.32812,5.20312,15.65625,5.23438],"texture":"#parts"},"west":{"uv":[15.32812,5.20312,15.65625,5.23438],"texture":"#parts"},"up":{"uv":[7.625,2.65625,7.70312,2.98438],"texture":"#parts"},"down":{"uv":[7.625,2.65625,7.70312,2.98438],"texture":"#parts"}}},{"from":[4.159,10.808,3.839],"to":[5.341,11.252,9.101],"faces":{"south":{"uv":[8.67188,5.26562,8.75,5.29688],"texture":"#parts"},"north":{"uv":[8.67188,5.26562,8.75,5.29688],"texture":"#parts"},"east":{"uv":[15.32812,5.20312,15.65625,5.23438],"texture":"#parts"},"west":{"uv":[15.32812,5.20312,15.65625,5.23438],"texture":"#parts"},"up":{"uv":[7.625,2.65625,7.70312,2.98438],"texture":"#parts"},"down":{"uv":[7.625,2.65625,7.70312,2.98438],"texture":"#parts"}}},{"from":[12.085,0.765,3.735],"to":[12.515,1.635,9.105],"faces":{"south":{"uv":[0.21875,5.09375,0.25,5.14062],"texture":"#parts"},"north":{"uv":[0.21875,5.09375,0.25,5.14062],"texture":"#parts"},"east":{"uv":[13.15625,5.0,13.48438,5.04688],"texture":"#parts"},"west":{"uv":[13.15625,5.0,13.48438,5.04688],"texture":"#parts"},"up":{"uv":[8.20312,2.65625,8.23438,2.98438],"texture":"#parts"},"down":{"uv":[8.20312,2.65625,8.23438,2.98438],"texture":"#parts"}}},{"from":[3.482,0.761,3.732],"to":[3.918,1.638,9.108],"faces":{"south":{"uv":[13.73438,4.84375,13.76562,4.90625],"texture":"#parts"},"north":{"uv":[13.73438,4.84375,13.76562,4.90625],"texture":"#parts"},"east":{"uv":[7.125,4.78125,7.46875,4.84375],"texture":"#parts"},"west":{"uv":[7.125,4.78125,7.46875,4.84375],"texture":"#parts"},"up":{"uv":[3.57812,2.65625,3.60938,3.0],"texture":"#parts"},"down":{"uv":[3.57812,2.65625,3.60938,3.0],"texture":"#parts"}}}]}
+{
+  "loader": "neoforge:obj",
+  "model": "oa:models/item/gear_obj/radio_pack_straps.obj",
+  "mtl_override": "oa:models/item/gear_obj/gear_obj.mtl",
+  "flip_v": true,
+  "automatic_culling": false,
+  "shade_quads": true,
+  "emissive_ambient": true,
+  "display": {
+    "thirdperson_righthand": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        0.0,
+        0.64,
+        -0.652
+      ],
+      "scale": [
+        0.4,
+        0.4,
+        0.4
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        -20,
+        0
+      ],
+      "translation": [
+        0.19,
+        1.844,
+        -0.521
+      ],
+      "scale": [
+        0.34,
+        0.34,
+        0.34
+      ]
+    },
+    "ground": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        0.0,
+        -0.36,
+        -0.652
+      ],
+      "scale": [
+        0.4,
+        0.4,
+        0.4
+      ]
+    },
+    "fixed": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        0.0,
+        -3.579,
+        -1.716
+      ],
+      "scale": [
+        1.0526315789473684,
+        1.0526315789473684,
+        1.0526315789473684
+      ]
+    },
+    "gui": {
+      "rotation": [
+        25,
+        -50,
+        0
+      ],
+      "translation": [
+        0.821,
+        -1.736,
+        -1.57
+      ],
+      "scale": [
+        0.6578947368421053,
+        0.6578947368421053,
+        0.6578947368421053
+      ]
+    }
+  }
+}

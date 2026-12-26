@@ -1,1 +1,96 @@
-{"textures":{"parts":"oa:item/part/cloth","particle":"oa:item/part/cloth"},"display":{"thirdperson_righthand":{"rotation":[0,0,0],"translation":[-0.16,1.984,0.136],"scale":[0.4,0.4,0.4]},"firstperson_righthand":{"rotation":[0,-20,0],"translation":[-0.295,2.976,0.11],"scale":[0.6,0.6,0.6]},"ground":{"rotation":[0,0,0],"translation":[-0.16,0.984,0.136],"scale":[0.4,0.4,0.4]},"fixed":{"rotation":[0,-90,0],"translation":[-0.408,-0.048,-0.48],"scale":[1.2,1.2,1.2]},"gui":{"rotation":[25,-50,0],"translation":[-0.414,0.001,-0.077],"scale":[0.8,0.8,0.8]}},"elements":[{"from":[7.4,7.61,7.44],"to":[8.0,8.31,9.64],"faces":{"south":{"uv":[0.0,5.09375,0.03125,5.14062],"texture":"#parts"},"north":{"uv":[0.0,5.09375,0.03125,5.14062],"texture":"#parts"},"east":{"uv":[9.96875,5.04688,10.10938,5.09375],"texture":"#parts"},"west":{"uv":[9.96875,5.04688,10.10938,5.09375],"texture":"#parts"},"up":{"uv":[5.14062,4.17188,5.17188,4.3125],"texture":"#parts"},"down":{"uv":[5.14062,4.17188,5.17188,4.3125],"texture":"#parts"}}},{"from":[7.676,7.457,6.837],"to":[8.524,8.463,9.043],"faces":{"south":{"uv":[12.6875,4.84375,12.73438,4.90625],"texture":"#parts"},"north":{"uv":[12.6875,4.84375,12.73438,4.90625],"texture":"#parts"},"east":{"uv":[7.92188,4.84375,8.0625,4.90625],"texture":"#parts"},"west":{"uv":[7.92188,4.84375,8.0625,4.90625],"texture":"#parts"},"up":{"uv":[4.75,4.17188,4.79688,4.3125],"texture":"#parts"},"down":{"uv":[4.75,4.17188,4.79688,4.3125],"texture":"#parts"}}},{"from":[7.593,7.373,6.433],"to":[8.607,8.547,6.947],"faces":{"south":{"uv":[1.40625,4.70312,1.46875,4.78125],"texture":"#parts"},"north":{"uv":[1.40625,4.70312,1.46875,4.78125],"texture":"#parts"},"east":{"uv":[2.57812,4.70312,2.60938,4.78125],"texture":"#parts"},"west":{"uv":[2.57812,4.70312,2.60938,4.78125],"texture":"#parts"},"up":{"uv":[8.90625,5.26562,8.96875,5.29688],"texture":"#parts"},"down":{"uv":[8.90625,5.26562,8.96875,5.29688],"texture":"#parts"}}},{"from":[7.729,7.529,6.349],"to":[8.47,8.39,6.55],"faces":{"south":{"uv":[15.375,5.04688,15.42188,5.09375],"texture":"#parts"},"north":{"uv":[15.375,5.04688,15.42188,5.09375],"texture":"#parts"},"east":{"uv":[0.53125,5.09375,0.54688,5.14062],"texture":"#parts"},"west":{"uv":[0.53125,5.09375,0.54688,5.14062],"texture":"#parts"},"up":{"uv":[2.14062,5.32812,2.1875,5.34375],"texture":"#parts"},"down":{"uv":[2.14062,5.32812,2.1875,5.34375],"texture":"#parts"}}},{"from":[7.726,7.546,8.926],"to":[8.474,8.374,9.354],"faces":{"south":{"uv":[14.90625,5.04688,14.95312,5.09375],"texture":"#parts"},"north":{"uv":[14.90625,5.04688,14.95312,5.09375],"texture":"#parts"},"east":{"uv":[15.84375,5.04688,15.875,5.09375],"texture":"#parts"},"west":{"uv":[15.84375,5.04688,15.875,5.09375],"texture":"#parts"},"up":{"uv":[10.03125,5.26562,10.07812,5.29688],"texture":"#parts"},"down":{"uv":[10.03125,5.26562,10.07812,5.29688],"texture":"#parts"}}},{"from":[7.942,8.342,7.723],"to":[8.258,8.637,8.557],"faces":{"south":{"uv":[3.0,5.32812,3.01562,5.34375],"texture":"#parts"},"north":{"uv":[3.0,5.32812,3.01562,5.34375],"texture":"#parts"},"east":{"uv":[2.42188,5.32812,2.46875,5.34375],"texture":"#parts"},"west":{"uv":[2.42188,5.32812,2.46875,5.34375],"texture":"#parts"},"up":{"uv":[0.64062,5.09375,0.65625,5.14062],"texture":"#parts"},"down":{"uv":[0.64062,5.09375,0.65625,5.14062],"texture":"#parts"}}}]}
+{
+  "loader": "neoforge:obj",
+  "model": "oa:models/item/gear_obj/headlamp.obj",
+  "mtl_override": "oa:models/item/gear_obj/gear_obj.mtl",
+  "flip_v": true,
+  "automatic_culling": false,
+  "shade_quads": true,
+  "emissive_ambient": true,
+  "display": {
+    "thirdperson_righthand": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        -0.16,
+        1.984,
+        0.136
+      ],
+      "scale": [
+        0.4,
+        0.4,
+        0.4
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        -20,
+        0
+      ],
+      "translation": [
+        -0.295,
+        2.976,
+        0.11
+      ],
+      "scale": [
+        0.6,
+        0.6,
+        0.6
+      ]
+    },
+    "ground": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        -0.16,
+        0.984,
+        0.136
+      ],
+      "scale": [
+        0.4,
+        0.4,
+        0.4
+      ]
+    },
+    "fixed": {
+      "rotation": [
+        0,
+        -90,
+        0
+      ],
+      "translation": [
+        -0.408,
+        -0.048,
+        -0.48
+      ],
+      "scale": [
+        1.2,
+        1.2,
+        1.2
+      ]
+    },
+    "gui": {
+      "rotation": [
+        25,
+        -50,
+        0
+      ],
+      "translation": [
+        -0.414,
+        0.001,
+        -0.077
+      ],
+      "scale": [
+        0.8,
+        0.8,
+        0.8
+      ]
+    }
+  }
+}

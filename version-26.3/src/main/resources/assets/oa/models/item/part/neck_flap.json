@@ -1,1 +1,96 @@
-{"textures":{"parts":"oa:item/part/cloth","particle":"oa:item/part/cloth"},"display":{"thirdperson_righthand":{"rotation":[0,0,0],"translation":[0.0,2.7,0.484],"scale":[0.4,0.4,0.4]},"firstperson_righthand":{"rotation":[0,-20,0],"translation":[-0.248,4.05,0.682],"scale":[0.6,0.6,0.6]},"ground":{"rotation":[0,0,0],"translation":[0.0,1.7,0.484],"scale":[0.4,0.4,0.4]},"fixed":{"rotation":[0,-90,0],"translation":[-1.452,2.1,0.0],"scale":[1.2,1.2,1.2]},"gui":{"rotation":[25,-50,0],"translation":[-0.742,1.006,1.156],"scale":[0.8,0.8,0.8]}},"elements":[{"from":[3.4,7.25,8.96],"to":[12.6,9.95,9.51],"faces":{"south":{"uv":[2.375,3.82812,2.95312,4.0],"texture":"#parts"},"north":{"uv":[2.375,3.82812,2.95312,4.0],"texture":"#parts"},"east":{"uv":[10.17188,3.82812,10.20312,4.0],"texture":"#parts"},"west":{"uv":[10.17188,3.82812,10.20312,4.0],"texture":"#parts"},"up":{"uv":[12.96875,5.09375,13.54688,5.125],"texture":"#parts"},"down":{"uv":[12.96875,5.09375,13.54688,5.125],"texture":"#parts"}}},{"from":[3.997,6.146,9.007],"to":[12.003,7.454,9.494],"faces":{"south":{"uv":[1.0625,4.625,1.5625,4.70312],"texture":"#parts"},"north":{"uv":[1.0625,4.625,1.5625,4.70312],"texture":"#parts"},"east":{"uv":[2.60938,4.70312,2.64062,4.78125],"texture":"#parts"},"west":{"uv":[2.60938,4.70312,2.64062,4.78125],"texture":"#parts"},"up":{"uv":[10.76562,5.14062,11.26562,5.17188],"texture":"#parts"},"down":{"uv":[10.76562,5.14062,11.26562,5.17188],"texture":"#parts"}}},{"from":[3.943,5.943,8.943],"to":[12.057,6.357,9.557],"faces":{"south":{"uv":[11.26562,5.14062,11.76562,5.17188],"texture":"#parts"},"north":{"uv":[11.26562,5.14062,11.76562,5.17188],"texture":"#parts"},"east":{"uv":[10.84375,5.26562,10.875,5.29688],"texture":"#parts"},"west":{"uv":[10.84375,5.26562,10.875,5.29688],"texture":"#parts"},"up":{"uv":[11.26562,5.14062,11.76562,5.17188],"texture":"#parts"},"down":{"uv":[11.26562,5.14062,11.76562,5.17188],"texture":"#parts"}}},{"from":[3.339,9.54,8.9],"to":[12.661,10.06,9.581],"faces":{"south":{"uv":[13.54688,5.09375,14.125,5.125],"texture":"#parts"},"north":{"uv":[13.54688,5.09375,14.125,5.125],"texture":"#parts"},"east":{"uv":[10.125,5.26562,10.17188,5.29688],"texture":"#parts"},"west":{"uv":[10.125,5.26562,10.17188,5.29688],"texture":"#parts"},"up":{"uv":[7.96875,4.90625,8.54688,4.95312],"texture":"#parts"},"down":{"uv":[7.96875,4.90625,8.54688,4.95312],"texture":"#parts"}}},{"from":[12.536,7.436,6.296],"to":[12.964,9.964,9.324],"faces":{"south":{"uv":[5.46875,4.01562,5.5,4.17188],"texture":"#parts"},"north":{"uv":[5.46875,4.01562,5.5,4.17188],"texture":"#parts"},"east":{"uv":[1.45312,4.01562,1.64062,4.17188],"texture":"#parts"},"west":{"uv":[1.45312,4.01562,1.64062,4.17188],"texture":"#parts"},"up":{"uv":[1.59375,3.82812,1.625,4.01562],"texture":"#parts"},"down":{"uv":[1.59375,3.82812,1.625,4.01562],"texture":"#parts"}}},{"from":[3.032,7.433,6.293],"to":[3.468,9.967,9.328],"faces":{"south":{"uv":[5.46875,4.01562,5.5,4.17188],"texture":"#parts"},"north":{"uv":[5.46875,4.01562,5.5,4.17188],"texture":"#parts"},"east":{"uv":[1.45312,4.01562,1.64062,4.17188],"texture":"#parts"},"west":{"uv":[1.45312,4.01562,1.64062,4.17188],"texture":"#parts"},"up":{"uv":[1.59375,3.82812,1.625,4.01562],"texture":"#parts"},"down":{"uv":[1.59375,3.82812,1.625,4.01562],"texture":"#parts"}}},{"from":[4.179,8.729,9.389],"to":[11.821,9.121,9.651],"faces":{"south":{"uv":[12.76562,5.14062,13.25,5.17188],"texture":"#parts"},"north":{"uv":[12.76562,5.14062,13.25,5.17188],"texture":"#parts"},"east":{"uv":[11.35938,5.26562,11.375,5.29688],"texture":"#parts"},"west":{"uv":[11.35938,5.26562,11.375,5.29688],"texture":"#parts"},"up":{"uv":[3.25,5.29688,3.73438,5.3125],"texture":"#parts"},"down":{"uv":[3.25,5.29688,3.73438,5.3125],"texture":"#parts"}}},{"from":[4.175,7.625,9.386],"to":[11.825,8.024,9.655],"faces":{"south":{"uv":[12.76562,5.14062,13.25,5.17188],"texture":"#parts"},"north":{"uv":[12.76562,5.14062,13.25,5.17188],"texture":"#parts"},"east":{"uv":[11.35938,5.26562,11.375,5.29688],"texture":"#parts"},"west":{"uv":[11.35938,5.26562,11.375,5.29688],"texture":"#parts"},"up":{"uv":[3.25,5.29688,3.73438,5.3125],"texture":"#parts"},"down":{"uv":[3.25,5.29688,3.73438,5.3125],"texture":"#parts"}}},{"from":[7.072,6.722,9.382],"to":[8.928,7.578,9.718],"faces":{"south":{"uv":[11.23438,5.04688,11.34375,5.09375],"texture":"#parts"},"north":{"uv":[11.23438,5.04688,11.34375,5.09375],"texture":"#parts"},"east":{"uv":[0.42188,5.09375,0.4375,5.14062],"texture":"#parts"},"west":{"uv":[0.42188,5.09375,0.4375,5.14062],"texture":"#parts"},"up":{"uv":[13.8125,5.3125,13.92188,5.32812],"texture":"#parts"},"down":{"uv":[13.8125,5.3125,13.92188,5.32812],"texture":"#parts"}}}]}
+{
+  "loader": "neoforge:obj",
+  "model": "oa:models/item/gear_obj/neck_flap.obj",
+  "mtl_override": "oa:models/item/gear_obj/gear_obj.mtl",
+  "flip_v": true,
+  "automatic_culling": false,
+  "shade_quads": true,
+  "emissive_ambient": true,
+  "display": {
+    "thirdperson_righthand": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        0.0,
+        2.7,
+        0.484
+      ],
+      "scale": [
+        0.4,
+        0.4,
+        0.4
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        -20,
+        0
+      ],
+      "translation": [
+        -0.248,
+        4.05,
+        0.682
+      ],
+      "scale": [
+        0.6,
+        0.6,
+        0.6
+      ]
+    },
+    "ground": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        0.0,
+        1.7,
+        0.484
+      ],
+      "scale": [
+        0.4,
+        0.4,
+        0.4
+      ]
+    },
+    "fixed": {
+      "rotation": [
+        0,
+        -90,
+        0
+      ],
+      "translation": [
+        -1.452,
+        2.1,
+        0.0
+      ],
+      "scale": [
+        1.2,
+        1.2,
+        1.2
+      ]
+    },
+    "gui": {
+      "rotation": [
+        25,
+        -50,
+        0
+      ],
+      "translation": [
+        -0.742,
+        1.006,
+        1.156
+      ],
+      "scale": [
+        0.8,
+        0.8,
+        0.8
+      ]
+    }
+  }
+}

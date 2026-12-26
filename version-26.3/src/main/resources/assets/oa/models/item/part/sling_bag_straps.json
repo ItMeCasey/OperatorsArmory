@@ -1,1 +1,96 @@
-{"textures":{"parts":"oa:item/part/cloth","particle":"oa:item/part/cloth"},"elements":[{"from":[3.913,13.013,4.043],"to":[5.167,13.387,9.357],"faces":{"south":{"uv":[0.25,5.32812,0.32812,5.34375],"texture":"#parts"},"north":{"uv":[0.25,5.32812,0.32812,5.34375],"texture":"#parts"},"east":{"uv":[2.4375,5.3125,2.76562,5.32812],"texture":"#parts"},"west":{"uv":[2.4375,5.3125,2.76562,5.32812],"texture":"#parts"},"up":{"uv":[7.3125,2.65625,7.39062,2.98438],"texture":"#parts"},"down":{"uv":[7.3125,2.65625,7.39062,2.98438],"texture":"#parts"}}},{"from":[12.05,2.809,4.04],"to":[12.431,4.03,9.361],"faces":{"south":{"uv":[2.73438,4.70312,2.76562,4.78125],"texture":"#parts"},"north":{"uv":[2.73438,4.70312,2.76562,4.78125],"texture":"#parts"},"east":{"uv":[6.73438,4.625,7.0625,4.70312],"texture":"#parts"},"west":{"uv":[6.73438,4.625,7.0625,4.70312],"texture":"#parts"},"up":{"uv":[8.07812,2.65625,8.10938,2.98438],"texture":"#parts"},"down":{"uv":[8.07812,2.65625,8.10938,2.98438],"texture":"#parts"}}}]}
+{
+  "loader": "neoforge:obj",
+  "model": "oa:models/item/gear_obj/sling_bag_straps.obj",
+  "mtl_override": "oa:models/item/gear_obj/gear_obj.mtl",
+  "flip_v": true,
+  "automatic_culling": false,
+  "shade_quads": true,
+  "emissive_ambient": true,
+  "display": {
+    "thirdperson_righthand": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        -0.023,
+        1.528,
+        -0.54
+      ],
+      "scale": [
+        0.4,
+        0.4,
+        0.4
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        -20,
+        0
+      ],
+      "translation": [
+        0.139,
+        2.599,
+        -0.438
+      ],
+      "scale": [
+        0.34,
+        0.34,
+        0.34
+      ]
+    },
+    "ground": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        -0.023,
+        0.528,
+        -0.54
+      ],
+      "scale": [
+        0.4,
+        0.4,
+        0.4
+      ]
+    },
+    "fixed": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        -0.068,
+        -1.416,
+        -1.62
+      ],
+      "scale": [
+        1.2,
+        1.2,
+        1.2
+      ]
+    },
+    "gui": {
+      "rotation": [
+        25,
+        -50,
+        0
+      ],
+      "translation": [
+        0.798,
+        -0.548,
+        -1.059
+      ],
+      "scale": [
+        0.8,
+        0.8,
+        0.8
+      ]
+    }
+  }
+}
