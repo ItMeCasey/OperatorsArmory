@@ -270,6 +270,23 @@ def _rotate_z(pt, deg: float):
     return (pt[0] * c - pt[1] * s, pt[0] * s + pt[1] * c, pt[2])
 
 
+def _normalize_tri_uvs(uv0, uv1, uv2, lo=0.004, hi=0.996):
+    span = hi - lo
+    def norm_axis(vals):
+        mn, mx = min(vals), max(vals)
+        if mx - mn > span:
+            s = span / (mx - mn)
+            return [lo + (v - mn) * s for v in vals]
+        if mn < lo:
+            return [v + (lo - mn) for v in vals]
+        if mx > hi:
+            return [v - (mx - hi) for v in vals]
+        return list(vals)
+    nu = norm_axis((uv0[0], uv1[0], uv2[0]))
+    nv = norm_axis((uv0[1], uv1[1], uv2[1]))
+    return (nu[0], nv[0]), (nu[1], nv[1]), (nu[2], nv[2])
+
+
 def write_part_obj(part: MeshPart, seam, out_path: pathlib.Path, mtl_name: str = "gun_obj.mtl") -> int:
     """Export one part as a NeoForge 26.3 .obj (1 unit = 1 MC block, shifted by seam/16)."""
     out_path.parent.mkdir(parents=True, exist_ok=True)
@@ -290,7 +307,8 @@ def write_part_obj(part: MeshPart, seam, out_path: pathlib.Path, mtl_name: str =
             cur_mat = mat
         for vx, vy, vz in (a, b, c):
             lines.append(f"v {(vx + sx) / 16.0:.5f} {(vy + sy) / 16.0:.5f} {(vz + sz) / 16.0:.5f}")
-        for u, v in (uv0, uv1, uv2):
+        nuv0, nuv1, nuv2 = _normalize_tri_uvs(uv0, uv1, uv2)
+        for u, v in (nuv0, nuv1, nuv2):
             lines.append(f"vt {u:.4f} {v:.4f}")
         lines.append(f"vn {n[0]:.4f} {n[1]:.4f} {n[2]:.4f}")
         lines.append(f"f {v_idx}/{vt_idx}/{vn_idx} {v_idx+1}/{vt_idx+1}/{vn_idx} {v_idx+2}/{vt_idx+2}/{vn_idx}")

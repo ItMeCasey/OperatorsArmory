@@ -112,7 +112,8 @@ function drawHeader() {
   g.fillText('BUILD: ' + stats.build, 1568, 36);
   g.font = '16px "Share Tech Mono", monospace';
   g.fillStyle = '#f0a020';
-  g.fillText(stats.total_obj_tris.toLocaleString() + ' TRIS  (-' + stats.reduction_pct + '% VS ' + stats.total_blocky_tris.toLocaleString() + ' BLOCKY JSON)', 1568, 62);
+  const deltaStr = stats.reduction_pct >= 0 ? ('-' + stats.reduction_pct + '%') : ('+' + Math.abs(stats.reduction_pct).toFixed(1) + '%');
+  g.fillText(stats.total_obj_tris.toLocaleString() + ' TRIS  (' + deltaStr + ' VS ' + stats.total_blocky_tris.toLocaleString() + ' BLOCKY JSON)', 1568, 62);
   g.restore();
 }
 
@@ -320,7 +321,8 @@ function drawRightPanel() {
   g.font = '12px "Share Tech Mono", monospace'; g.fillStyle = '#c8c4ba';
   g.fillText('BUDGET CAP: ' + cap.toLocaleString() + ' TRIS', px + 20, y);
   g.textAlign = 'right'; g.fillStyle = headroom >= 0 ? '#8bd46a' : '#f07050';
-  g.fillText(headroom + ' TRIS HEADROOM  (-' + stats.reduction_pct + '% VS JSON)', px + pw - 20, y);
+  const deltaStr2 = stats.reduction_pct >= 0 ? ('-' + stats.reduction_pct + '%') : ('+' + Math.abs(stats.reduction_pct).toFixed(1) + '%');
+  g.fillText(headroom + ' TRIS HEADROOM  (' + deltaStr2 + ' VS JSON)', px + pw - 20, y);
   g.textAlign = 'left'; y += 18;
   const barW = pw - 40;
   g.fillStyle = '#262925'; g.fillRect(px + 20, y, barW, 12);

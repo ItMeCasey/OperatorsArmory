@@ -159,214 +159,649 @@ def build_ap30_stock_adapter() -> MeshPart:
 
 
 # =============================================================================
-# MAREK M9C, M45 & LONGMEN LM-92 (Compact tactical semi-auto pistols)
+# MAREK M9C, M45 & LONGMEN LM-92 (Hero-quality tactical semi-auto pistols)
 # =============================================================================
 
-def build_m9c_frame() -> MeshPart:
-    p = MeshPart("m9c_frame")
-    # Lower dust cover rail frame
-    p.add_beveled_box_z(-1.22, -1.78, -7.45, 1.22, -0.35, 4.95, 0.20, "polymer_fde")
-    # Angled textured grip
-    p.add_swept_chamfer_x([
-        (0.55, 4.10, -0.40, 1.20),
-        (1.05, 4.45, -3.45, 1.24),
-        (1.65, 4.95, -6.58, 1.26),
-    ], "polymer_fde", ch=0.22)
-    # Squared tactical trigger guard
+def _add_bar_x(p: MeshPart, z0: float, y0: float, z1: float, y1: float,
+               x0: float, x1: float, mat: str, half_w: float = 0.22) -> None:
+    """Convex extruded strut segment along (z0, y0) -> (z1, y1) across [x0, x1]."""
+    import math
+    dz, dy = z1 - z0, y1 - y0
+    length = math.hypot(dz, dy)
+    if length < 1e-5:
+        return
+    nz, ny = -dy / length * half_w, dz / length * half_w
+    pts = [
+        (z0 + nz, y0 + ny),
+        (z1 + nz, y1 + ny),
+        (z1 - nz, y1 - ny),
+        (z0 - nz, y0 - ny),
+    ]
+    p.add_prism_x(pts, x0, x1, mat)
+
+
+def _add_open_loop_x(p: MeshPart, path_zy: list[tuple[float, float]],
+                     x0: float, x1: float, mat: str, half_w: float = 0.22) -> None:
+    """Build a TRUE hollow open loop (trigger guard, hammer ring, etc.) from convex struts."""
+    for i in range(len(path_zy) - 1):
+        z0, y0 = path_zy[i]
+        z1, y1 = path_zy[i + 1]
+        _add_bar_x(p, z0, y0, z1, y1, x0, x1, mat, half_w=half_w)
+
+
+def _add_notched_rear_sight(p: MeshPart, y_base: float, z0: float, z1: float,
+                            outer_hw: float, notch_hw: float, height: float,
+                            body_mat: str, dot_mat: str = "steel", dot_inset_y: float = 0.22) -> None:
+    """Crisp dovetail U-notch rear sight with left/right blades and bright rear dots."""
+    # Dovetail base bridge
+    p.add_beveled_box_z(-outer_hw - 0.08, y_base - 0.04, z0 - 0.06, outer_hw + 0.08, y_base + 0.14, z1 + 0.06, 0.06, body_mat)
+    # Left & right sight blades leaving real open center notch [-notch_hw, +notch_hw]
+    p.add_beveled_box_z(-outer_hw, y_base + 0.10, z0, -notch_hw, y_base + height, z1, 0.05, body_mat)
+    p.add_beveled_box_z(notch_hw, y_base + 0.10, z0, outer_hw, y_base + height, z1, 0.05, body_mat)
+    # Bright rear-facing sight dots on left & right blades (+Z face)
+    dcx = (outer_hw + notch_hw) * 0.5
+    dcy = y_base + height - dot_inset_y
+    p.add_box(-dcx - 0.09, dcy - 0.09, z1 - 0.02, -dcx + 0.09, dcy + 0.09, z1 + 0.04, dot_mat)
+    p.add_box(dcx - 0.09, dcy - 0.09, z1 - 0.02, dcx + 0.09, dcy + 0.09, z1 + 0.04, dot_mat)
+
+
+def _add_front_blade_sight(p: MeshPart, y_base: float, z0: float, z1: float,
+                           hw: float, height: float, body_mat: str, dot_mat: str = "amber") -> None:
+    """Crisp ramped front blade sight with shooter-facing bright dot (+Z face)."""
     p.add_prism_x([
-        (-2.90, -0.45), (-2.90, -3.45), (0.85, -3.45), (0.85, -3.05),
-        (-2.45, -3.05), (-2.45, -0.45)
-    ], -0.42, 0.42, "polymer_fde")
-    p.add_prism_x([(-0.95, -2.55), (-0.65, -2.50), (-0.55, -0.85), (-0.85, -0.85)], -0.18, 0.18, "steel")
-    # Flared magwell lip
-    p.add_beveled_box_z(-1.32, -6.68, 1.55, 1.32, -6.15, 5.01, 0.16, "phosphate")
+        (z0, y_base - 0.04),
+        (z1, y_base - 0.04),
+        (z1, y_base + height),
+        (z0 + (z1 - z0) * 0.35, y_base + height),
+    ], -hw, hw, body_mat)
+    dcy = y_base + height - 0.16
+    p.add_box(-hw * 0.62, dcy - 0.08, z1 - 0.02, hw * 0.62, dcy + 0.08, z1 + 0.04, dot_mat)
+
+
+def build_m9c_frame() -> MeshPart:
+    """MAREK M9C Glock-style beveled polymer duty frame with open trigger guard & controls."""
+    p = MeshPart("m9c_frame")
+    # Main upper polymer chassis & dust cover
+    p.add_beveled_box_z(-1.24, -1.56, -7.42, 1.24, -0.35, 4.92, 0.24, "polymer_fde")
+    # Exposed steel slide rail guide strips along frame top
+    for sx in (-1.27, 1.27):
+        x0, x1 = (sx - 0.08, sx + 0.08)
+        p.add_box(x0, -0.50, -5.60, x1, -0.33, -3.50, "steel")
+        p.add_box(x0, -0.50, 1.95, x1, -0.33, 3.85, "steel")
+    # Tapered underbarrel Picatinny rail spine + 3 cross-lugs with recessed grooves
+    p.add_beveled_box_z(-1.02, -1.78, -7.30, 1.02, -1.48, -3.55, 0.14, "polymer_fde")
+    for z_lug in (-6.85, -5.85, -4.85):
+        p.add_beveled_box_z(-0.98, -1.96, z_lug, 0.98, -1.74, z_lug + 0.56, 0.08, "polymer_fde")
+    for z_slot in (-6.28, -5.28):
+        p.add_box(-0.92, -1.84, z_slot, 0.92, -1.70, z_slot + 0.42, "cavity")
+    # Rear sculpted beavertail tang sweep
+    p.add_prism_x([
+        (3.60, -1.42), (5.05, -1.18), (5.42, -0.52), (4.65, -0.34), (3.60, -0.34)
+    ], -1.04, 1.04, "polymer_fde")
+    # Contoured ergonomic grip with palm swell (multi-station swept chamfer)
+    p.add_swept_chamfer_x([
+        (0.58, 4.18, -0.40, 1.18),
+        (0.88, 4.46, -1.75, 1.24),
+        (1.06, 4.60, -3.05, 1.30),
+        (1.22, 4.74, -4.35, 1.28),
+        (1.42, 4.86, -5.55, 1.24),
+        (1.62, 4.98, -6.54, 1.22),
+    ], "polymer_fde", ch=0.28)
+    # Recessed stippled dark rubber grip wrap panels (left & right palm swell)
+    for side in (-1.0, 1.0):
+        xs = (side * 1.18, side * 1.33)
+        x0, x1 = min(xs), max(xs)
+        p.add_prism_x([
+            (1.45, -1.55), (3.85, -1.55), (4.35, -5.65), (1.95, -5.65)
+        ], x0, x1, "rubber")
+    # Frontstrap finger groove humps
+    for fy, fz in ((-2.25, 0.72), (-3.55, 0.98), (-4.85, 1.24)):
+        p.add_beveled_box_z(-0.82, fy - 0.34, fz - 0.14, 0.82, fy + 0.34, fz + 0.24, 0.14, "polymer_fde")
+    # Dark rubber backstrap textured spine ribs
+    for ry, rz in ((-2.10, 4.46), (-3.10, 4.58), (-4.10, 4.70), (-5.10, 4.82)):
+        p.add_box(-0.78, ry - 0.16, rz - 0.08, 0.78, ry + 0.16, rz + 0.14, "rubber")
+    # Flared beveled magwell collar + dark hollow interior lip
+    p.add_beveled_box_z(-1.34, -6.68, 1.48, 1.34, -6.12, 5.04, 0.20, "phosphate")
+    p.add_box(-1.04, -6.70, 1.78, 1.04, -6.30, 4.74, "cavity")
+    # TRUE OPEN tactical trigger guard (hollow multi-segment loop)
+    _add_open_loop_x(p, [
+        (-3.28, -1.42),
+        (-3.18, -3.18),
+        (-2.82, -3.48),
+        (0.62, -3.48),
+        (0.96, -3.02),
+        (1.08, -1.62),
+    ], -0.44, 0.44, "polymer_fde", half_w=0.22)
+    # Trigger guard front grip checkering face
+    p.add_box(-0.40, -3.28, -3.42, 0.40, -1.66, -3.26, "phosphate")
+    # Curved trigger shoe + center Glock-style safety blade inside the open loop
+    _add_open_loop_x(p, [
+        (-0.82, -1.35),
+        (-0.72, -2.18),
+        (-0.98, -2.86),
+    ], -0.20, 0.20, "phosphate", half_w=0.14)
+    p.add_box(-0.07, -2.56, -0.96, 0.07, -1.80, -0.68, "steel")
+    # Takedown latch tabs (left & right), slide stop lever (left), mag release button (left)
+    p.add_box(-1.36, -1.16, -2.75, 1.36, -0.82, -2.20, "phosphate")
+    p.add_beveled_box_z(-1.42, -0.92, -0.35, -1.20, -0.52, 1.55, 0.06, "phosphate")
+    p.add_box(-1.44, -0.96, 0.65, -1.24, -0.48, 1.48, "steel")
+    p.add_beveled_box_z(-1.42, -2.55, 0.72, -1.16, -1.92, 1.58, 0.08, "phosphate")
+    # Frame locking cross-pins (steel)
+    for py, pz in ((-0.92, -1.55), (-0.98, 0.28), (-1.22, 3.68)):
+        p.add_box(-1.29, py - 0.12, pz - 0.12, 1.29, py + 0.12, pz + 0.12, "steel")
     return p
 
 
 def build_m45_frame() -> MeshPart:
-    p = build_m9c_frame()
-    p.name = "m45_frame"
+    """MAREK M45 Classic 1911 full-steel frame: beavertail, skeletonized hammer, thumb safety, wood grips."""
+    p = MeshPart("m45_frame")
+    # Full-length blued-steel frame & classic long dust cover
+    p.add_beveled_box_z(-1.20, -1.54, -7.42, 1.20, -0.35, 4.78, 0.22, "blued_steel")
+    # Brushed steel machined frame flats (left & right heritage contrast)
+    for side in (-1.0, 1.0):
+        x0, x1 = (side * 1.18, side * 1.24) if side > 0 else (side * 1.24, side * 1.18)
+        p.add_box(x0, -1.32, -5.25, x1, -0.54, 4.10, "steel")
+    # Tapered scalloped 1911 dust cover nose + light tactical rail notch
+    p.add_beveled_box_z(-0.98, -1.74, -7.30, 0.98, -1.46, -3.55, 0.16, "blued_steel")
+    for z_lug in (-6.65, -5.45):
+        p.add_beveled_box_z(-0.92, -1.90, z_lug, 0.92, -1.70, z_lug + 0.62, 0.08, "blued_steel")
+    # Iconic swept extended BEAVERTAIL grip safety (rear tang curve)
+    p.add_prism_x([
+        (3.80, -1.72), (5.55, -1.45), (6.32, -0.68), (5.85, -0.28), (4.20, -0.34), (3.80, -0.34)
+    ], -0.94, 0.94, "steel")
+    # Grip safety pivot & raised memory bump
+    p.add_beveled_box_z(-0.82, -2.55, 4.45, 0.82, -1.35, 5.20, 0.16, "steel")
+    # Exposed SKELETONIZED 1911 cocked hammer (true open ring loop + checkered spur)
+    _add_open_loop_x(p, [
+        (3.92, 0.12),
+        (4.85, 0.15),
+        (5.48, 0.82),
+        (5.05, 1.38),
+        (4.25, 1.10),
+        (3.92, 0.42),
+    ], -0.28, 0.28, "steel", half_w=0.14)
+    # Hammer spur checkering ribs
+    for hz, hy in ((5.18, 1.28), (5.42, 1.48), (5.64, 1.66)):
+        p.add_box(-0.30, hy - 0.10, hz - 0.10, 0.30, hy + 0.10, hz + 0.14, "phosphate")
+    # Ambidextrous extended 1911 thumb safety paddles (left + right)
+    for side in (-1.0, 1.0):
+        xs = (side * 1.12, side * 1.46)
+        x0, x1 = min(xs), max(xs)
+        p.add_beveled_box_z(x0, -0.86, 2.72, x1, -0.44, 4.38, 0.08, "steel")
+        p.add_box(x0, -0.68, 3.85, x1, -0.36, 4.42, "blued_steel")
+    # Straighter classic 1911 steel grip chassis
+    p.add_swept_chamfer_x([
+        (0.75, 4.30, -0.40, 1.14),
+        (1.05, 4.55, -2.50, 1.16),
+        (1.38, 4.78, -4.60, 1.16),
+        (1.66, 4.98, -6.54, 1.18),
+    ], "blued_steel", ch=0.20)
+    # Ribbed mainspring housing backstrap
+    for my, mz in ((-2.25, 4.58), (-3.05, 4.66), (-3.85, 4.74), (-4.65, 4.82), (-5.45, 4.90), (-6.15, 4.96)):
+        p.add_box(-0.76, my - 0.18, mz - 0.10, 0.76, my + 0.18, mz + 0.14, "phosphate")
+    # Classic chamfered ROSEWOOD/WALNUT grip panels + 4 brass/steel slotted grip screws
+    for side in (-1.0, 1.0):
+        in_x = side * 1.12
+        out_x = side * 1.38
+        x0, x1 = min(in_x, out_x), max(in_x, out_x)
+        p.add_prism_x([
+            (1.18, -1.25), (4.22, -1.25), (4.76, -6.02), (1.76, -6.02)
+        ], x0, x1, "wood")
+        # Beveled crown outer face on wood grip panel
+        cx0, cx1 = min(side * 1.34, side * 1.44), max(side * 1.34, side * 1.44)
+        p.add_prism_x([
+            (1.42, -1.55), (3.98, -1.55), (4.48, -5.72), (2.02, -5.72)
+        ], cx0, cx1, "wood")
+        # 2 machined brass grip screw bushings per side
+        sx0, sx1 = min(side * 1.40, side * 1.49), max(side * 1.40, side * 1.49)
+        for sy, sz in ((-2.28, 2.86), (-5.06, 3.24)):
+            p.add_box(sx0, sy - 0.24, sz - 0.24, sx1, sy + 0.24, sz + 0.24, "brass")
+            p.add_box(sx0, sy - 0.05, sz - 0.20, sx1, sy + 0.05, sz + 0.20, "cavity")
+    # Flared brushed-steel 1911 magwell funnel collar
+    p.add_beveled_box_z(-1.34, -6.68, 1.48, 1.34, -6.16, 5.04, 0.22, "steel")
+    p.add_box(-1.02, -6.70, 1.78, 1.02, -6.32, 4.74, "cavity")
+    # TRUE OPEN classic rounded 1911 trigger guard (hollow 6-segment loop)
+    _add_open_loop_x(p, [
+        (-3.20, -1.42),
+        (-3.16, -2.72),
+        (-2.60, -3.40),
+        (0.28, -3.46),
+        (0.92, -2.92),
+        (1.06, -1.55),
+    ], -0.40, 0.40, "blued_steel", half_w=0.20)
+    # Match skeletonized brushed-steel 1911 trigger shoe inside open loop
+    p.add_beveled_box_z(-0.22, -2.96, -1.08, 0.22, -1.36, -0.78, 0.05, "steel")
+    for ty in (-1.78, -2.26, -2.68):
+        p.add_box(-0.24, ty - 0.10, -1.02, 0.24, ty + 0.10, -0.84, "cavity")
+    # Long 1911 slide stop lever + round checkered mag release button + steel frame pins
+    p.add_beveled_box_z(-1.40, -0.98, -1.95, -1.16, -0.58, 1.25, 0.06, "steel")
+    p.add_box(-1.44, -1.02, 0.55, -1.20, -0.52, 1.18, "blued_steel")
+    p.add_beveled_box_z(-1.40, -2.52, 0.68, -1.14, -1.94, 1.30, 0.10, "steel")
+    for py, pz in ((-0.92, -1.35), (-0.98, 2.25), (-1.22, 3.85)):
+        p.add_box(-1.28, py - 0.11, pz - 0.11, 1.28, py + 0.11, pz + 0.11, "steel")
     return p
 
 
 def build_m9c_slide() -> MeshPart:
+    """Detailed chamfered bevel-top steel slide: front/rear serrations, ejection port, 3-dot sights."""
     p = MeshPart("m9c_slide")
-    p.add_beveled_box_z(-1.34, 0.0, -7.84, 1.34, 1.90, 3.58, 0.30, "blued_steel")
-    # Ejection port & stainless barrel hood glint
-    p.add_box(1.18, 0.72, -3.55, 1.36, 1.88, -0.35, "steel", skip=("nx",))
-    # Rear cocking serrations
-    for z in (1.45, 2.05, 2.65):
-        p.add_box(-1.36, 0.25, z, 1.36, 1.65, z + 0.24, "cavity")
-    # White-dot front & rear iron sights
-    p.add_box(-0.28, 1.86, -7.45, 0.28, 2.12, -6.85, "steel")
-    p.add_box(-0.72, 1.86, 2.75, 0.72, 2.12, 3.35, "phosphate")
+    # Main slide body (lower vertical walls + beveled upper chamfer deck)
+    p.add_beveled_box_z(-1.34, 0.0, -7.84, 1.34, 1.32, 3.58, 0.16, "blued_steel")
+    p.add_prism_z([
+        (-1.34, 1.20), (1.34, 1.20),
+        (1.06, 1.90), (-1.06, 1.90),
+    ], -7.84, 3.58, "blued_steel")
+    # Rear flat slide backplate (phosphate contrast)
+    p.add_beveled_box_z(-1.08, 0.18, 3.48, 1.08, 1.72, 3.62, 0.12, "phosphate")
+    # Front cocking serrations (4 crisp recessed grooves)
+    for z in (-6.52, -5.96, -5.40, -4.84):
+        p.add_box(-1.37, 0.22, z, -1.24, 1.24, z + 0.22, "cavity")
+        p.add_box(1.24, 0.22, z, 1.37, 1.24, z + 0.22, "cavity")
+    # Rear cocking serrations (6 crisp recessed grooves)
+    for z in (0.62, 1.08, 1.54, 2.00, 2.46, 2.92):
+        p.add_box(-1.37, 0.22, z, -1.24, 1.24, z + 0.20, "cavity")
+        p.add_box(1.24, 0.22, z, 1.37, 1.24, z + 0.20, "cavity")
+    # Lowered/recessed ejection port with thin dark frame & gleaming proud steel barrel hood
+    p.add_box(1.16, 0.78, -3.52, 1.36, 1.88, -0.34, "cavity")
+    p.add_beveled_box_z(-0.28, 0.92, -3.34, 1.38, 1.92, -0.52, 0.08, "steel")
+    # External extractor claw strip along right rear of ejection port
+    p.add_beveled_box_z(1.22, 0.94, -0.36, 1.39, 1.28, 1.10, 0.05, "steel")
+    p.add_box(1.28, 1.06, -0.32, 1.40, 1.16, 0.05, "cavity")
+    # Crisp U-notch 3-dot rear sight + front blade sight with bright amber dot
+    _add_notched_rear_sight(p, y_base=1.88, z0=2.58, z1=3.34, outer_hw=0.78, notch_hw=0.26,
+                            height=0.34, body_mat="phosphate", dot_mat="steel", dot_inset_y=0.14)
+    _add_front_blade_sight(p, y_base=1.88, z0=-7.52, z1=-6.82, hw=0.18, height=0.32,
+                           body_mat="phosphate", dot_mat="amber")
     return p
 
 
 def build_m9c_barrel() -> MeshPart:
     p = MeshPart("m9c_barrel")
-    p.add_oct_cyl_z(0.0, 0.0, -7.48, 0.85, 0.54, 0.54, "steel", segs=8, cap0=True, cap1=True)
+    # Chamber lug block seated under ejection port
+    p.add_beveled_box_z(-0.56, -0.48, -1.65, 0.56, 0.54, 0.88, 0.14, "steel")
+    # 16-sided machined steel barrel tube with dark recessed muzzle bore crown
+    p.add_oct_cyl_z(0.0, 0.0, -7.48, -1.60, 0.54, 0.54, "steel", segs=16, cap0=True, cap1=False, lens_cap0="cavity")
+    # Polished muzzle crown collar ring
+    p.add_oct_cyl_z(0.0, 0.0, -7.50, -7.24, 0.56, 0.56, "steel", segs=16, cap0=False, cap1=False)
     return p
 
 
 def build_m9c_magazine() -> MeshPart:
     p = MeshPart("m9c_magazine")
-    p.add_swept_rect_x([
-        (-1.45, 1.35, 5.00, 0.98),
-        (-2.15, 1.15, -0.55, 1.04),
-    ], "blued_steel")
-    p.add_swept_rect_x([(-2.34, 1.62, -0.65, 1.24), (-2.34, 1.62, -1.14, 1.24)], "rubber")
+    p.add_swept_chamfer_x([
+        (-1.42, 1.32, 4.98, 0.96),
+        (-2.12, 1.12, -0.52, 1.02),
+    ], "blued_steel", ch=0.16)
+    # Contoured extended polymer/rubber baseplate bumper
+    p.add_swept_chamfer_x([
+        (-2.36, 1.66, -0.52, 1.24),
+        (-2.36, 1.66, -1.14, 1.24),
+    ], "rubber", ch=0.18)
+    p.add_box(-0.78, -1.16, -2.02, 0.78, -1.06, 1.32, "phosphate")
     return p
 
 
 def build_m45_magazine() -> MeshPart:
-    p = build_m9c_magazine()
-    p.name = "m45_magazine"
+    p = MeshPart("m45_magazine")
+    p.add_swept_chamfer_x([
+        (-1.38, 1.28, 4.98, 0.88),
+        (-2.08, 1.08, -0.50, 0.94),
+    ], "steel", ch=0.14)
+    # Classic thick rubber slam-pad bumper baseplate
+    p.add_swept_chamfer_x([
+        (-2.34, 1.62, -0.50, 1.20),
+        (-2.34, 1.62, -1.14, 1.20),
+    ], "rubber", ch=0.18)
+    p.add_box(-0.72, -1.16, -1.94, 0.72, -1.04, 1.24, "brass")
     return p
 
 
 def build_m9c_magazine_long() -> MeshPart:
     p = MeshPart("m9c_magazine_long")
-    p.add_swept_rect_x([
-        (-1.45, 1.35, 5.00, 0.98),
-        (-2.30, 2.55, -4.85, 1.06),
-    ], "blued_steel")
-    p.add_swept_rect_x([(-2.34, 2.64, -4.80, 1.24), (-2.34, 2.64, -5.34, 1.24)], "rubber")
+    p.add_swept_chamfer_x([
+        (-1.42, 1.32, 4.98, 0.96),
+        (-2.30, 2.55, -4.82, 1.04),
+    ], "blued_steel", ch=0.16)
+    p.add_swept_chamfer_x([
+        (-2.36, 2.66, -4.80, 1.26),
+        (-2.36, 2.66, -5.34, 1.26),
+    ], "rubber", ch=0.18)
     return p
 
 
 def build_lm92_frame() -> MeshPart:
+    """LONGMEN LM-92 sleek modern tactical polymer service pistol frame."""
     p = MeshPart("lm92_frame")
-    p.add_beveled_box_z(-1.32, -1.95, -5.75, 1.32, -0.35, 5.35, 0.24, "phosphate")
-    p.add_swept_chamfer_x([
-        (0.80, 4.45, -0.45, 1.26),
-        (1.30, 4.85, -3.85, 1.30),
-        (1.90, 5.35, -7.35, 1.32),
-    ], "phosphate", ch=0.24)
+    # Sculpted angular polymer lower chassis + angled dust cover
+    p.add_beveled_box_z(-1.32, -1.68, -5.72, 1.32, -0.35, 5.32, 0.26, "phosphate")
+    # Front tapered underbarrel rail spine + 2 Picatinny cross-lugs
+    p.add_beveled_box_z(-1.08, -1.88, -5.58, 1.08, -1.58, -3.05, 0.14, "phosphate")
+    for z_lug in (-5.20, -4.18):
+        p.add_beveled_box_z(-1.02, -2.04, z_lug, 1.02, -1.84, z_lug + 0.56, 0.08, "gunmetal")
+    p.add_box(-0.96, -1.94, -4.60, 0.96, -1.80, -4.22, "cavity")
+    # Exposed steel slide rail inserts
+    for side in (-1.0, 1.0):
+        x0, x1 = min(side * 1.24, side * 1.36), max(side * 1.24, side * 1.36)
+        p.add_box(x0, -0.50, -4.20, x1, -0.34, -2.40, "steel")
+        p.add_box(x0, -0.50, 2.10, x1, -0.34, 4.10, "steel")
+    # Sculpted rear tang & thumb-rest index ledges
     p.add_prism_x([
-        (-2.65, -0.45), (-2.65, -3.55), (0.95, -3.55), (0.95, -3.15),
-        (-2.20, -3.15), (-2.20, -0.45)
-    ], -0.42, 0.42, "phosphate")
+        (4.10, -1.52), (5.52, -1.25), (5.76, -0.56), (5.05, -0.34), (4.10, -0.34)
+    ], -1.12, 1.12, "phosphate")
+    # Ergonomic swept polymer grip with subtle OD-green/rubber side panels
+    p.add_swept_chamfer_x([
+        (0.82, 4.46, -0.44, 1.24),
+        (1.06, 4.68, -2.10, 1.30),
+        (1.28, 4.86, -3.80, 1.34),
+        (1.52, 5.06, -5.50, 1.30),
+        (1.80, 5.32, -7.28, 1.28),
+    ], "phosphate", ch=0.28)
+    for side in (-1.0, 1.0):
+        xs = (side * 1.22, side * 1.37)
+        x0, x1 = min(xs), max(xs)
+        p.add_prism_x([
+            (1.62, -1.75), (4.22, -1.75), (4.76, -6.28), (2.22, -6.28)
+        ], x0, x1, "rubber")
+    # Frontstrap traction grooves + rear backstrap ribs
+    for fy, fz in ((-2.45, 1.02), (-3.85, 1.24), (-5.25, 1.46)):
+        p.add_beveled_box_z(-0.88, fy - 0.30, fz - 0.14, 0.88, fy + 0.30, fz + 0.20, 0.12, "gunmetal")
+    for ry, rz in ((-2.25, 4.70), (-3.25, 4.82), (-4.25, 4.94), (-5.25, 5.06), (-6.25, 5.18)):
+        p.add_box(-0.82, ry - 0.16, rz - 0.08, 0.82, ry + 0.16, rz + 0.14, "rubber")
+    # Flared gunmetal magwell collar
+    p.add_beveled_box_z(-1.42, -7.42, 1.66, 1.42, -6.92, 5.40, 0.22, "gunmetal")
+    p.add_box(-1.08, -7.44, 1.98, 1.08, -7.08, 5.10, "cavity")
+    # TRUE OPEN angled tactical trigger guard (hollow 5-segment loop)
+    _add_open_loop_x(p, [
+        (-2.88, -1.56),
+        (-2.72, -3.28),
+        (-2.22, -3.62),
+        (0.76, -3.62),
+        (1.18, -3.12),
+        (1.30, -1.68),
+    ], -0.46, 0.46, "phosphate", half_w=0.22)
+    # Curved steel trigger shoe inside open loop
+    _add_open_loop_x(p, [
+        (-0.62, -1.48),
+        (-0.48, -2.35),
+        (-0.78, -3.02),
+    ], -0.22, 0.22, "steel", half_w=0.14)
+    # Ambidextrous controls (takedown tabs, slide catch, safety/decocker, mag release)
+    p.add_box(-1.44, -1.24, -2.55, 1.44, -0.88, -1.98, "gunmetal")
+    for side in (-1.0, 1.0):
+        xs = (side * 1.24, side * 1.48)
+        x0, x1 = min(xs), max(xs)
+        p.add_beveled_box_z(x0, -0.96, -0.30, x1, -0.54, 1.45, 0.06, "steel")
+        p.add_beveled_box_z(x0, -0.98, 2.75, x1, -0.52, 4.10, 0.07, "gunmetal")
+    p.add_beveled_box_z(-1.46, -2.62, 0.90, -1.18, -1.98, 1.72, 0.08, "steel")
     return p
 
 
 def build_lm92_slide() -> MeshPart:
+    """Aggressive beveled gunmetal slide with lightening cuts, angled serrations & contrast sights."""
     p = MeshPart("lm92_slide")
-    p.add_beveled_box_z(-1.46, 0.0, -6.32, 1.46, 2.08, 3.88, 0.34, "gunmetal")
-    p.add_box(1.30, 0.80, -3.20, 1.48, 2.04, -0.25, "steel", skip=("nx",))
-    p.add_box(-0.28, 2.04, -6.00, 0.28, 2.34, -5.35, "steel")
-    p.add_box(-0.74, 2.04, 3.05, 0.74, 2.34, 3.65, "phosphate")
+    # Trapezoidal aggressive modern slide body
+    p.add_beveled_box_z(-1.46, 0.0, -6.32, 1.46, 1.38, 3.88, 0.20, "gunmetal")
+    p.add_prism_z([
+        (-1.46, 1.26), (1.46, 1.26),
+        (1.12, 2.08), (-1.12, 2.08),
+    ], -6.32, 3.88, "gunmetal")
+    # Forward slide lightening cuts exposing machined steel barrel flanks
+    for side in (-1.0, 1.0):
+        xs = (side * 1.44, side * 1.48)
+        x0, x1 = min(xs), max(xs)
+        p.add_box(x0, 0.44, -5.28, x1, 1.12, -3.65, "cavity")
+        ix0, ix1 = min(side * 1.46, side * 1.50), max(side * 1.46, side * 1.50)
+        p.add_box(ix0, 0.54, -5.12, ix1, 1.02, -3.82, "steel")
+    # Rear aggressive cocking serrations (5 deep grooves per side)
+    for z in (0.72, 1.24, 1.76, 2.28, 2.80):
+        p.add_box(-1.49, 0.24, z, -1.32, 1.34, z + 0.22, "cavity")
+        p.add_box(1.32, 0.24, z, 1.49, 1.34, z + 0.22, "cavity")
+    # Recessed ejection port + gleaming proud steel barrel hood + amber loaded-chamber indicator
+    p.add_box(1.20, 0.80, -3.18, 1.48, 2.04, -0.24, "cavity")
+    p.add_beveled_box_z(-0.34, 0.96, -3.00, 1.50, 2.10, -0.42, 0.08, "steel")
+    p.add_box(1.26, 1.02, -0.26, 1.50, 1.32, 0.92, "steel")
+    p.add_box(-0.22, 2.02, -0.28, 0.22, 2.16, 0.08, "amber")
+    # Subtle rear slide cap & bobbed hammer peak
+    p.add_beveled_box_z(-1.14, 0.20, 3.78, 1.14, 1.82, 3.92, 0.14, "phosphate")
+    p.add_box(-0.28, 0.55, 3.84, 0.28, 1.36, 4.18, "steel")
+    # Raised contrast U-notch rear sight + front amber dot blade sight
+    _add_notched_rear_sight(p, y_base=2.06, z0=2.94, z1=3.70, outer_hw=0.80, notch_hw=0.28,
+                            height=0.36, body_mat="phosphate", dot_mat="steel", dot_inset_y=0.14)
+    _add_front_blade_sight(p, y_base=2.06, z0=-6.06, z1=-5.32, hw=0.19, height=0.34,
+                           body_mat="phosphate", dot_mat="amber")
     return p
 
 
 def build_lm92_barrel() -> MeshPart:
     p = MeshPart("lm92_barrel")
-    p.add_oct_cyl_z(0.0, 0.0, -6.58, 0.85, 0.56, 0.56, "steel", segs=8, cap0=True, cap1=True)
+    p.add_beveled_box_z(-0.60, -0.52, -1.50, 0.60, 0.58, 0.88, 0.14, "steel")
+    p.add_oct_cyl_z(0.0, 0.0, -6.58, -1.45, 0.57, 0.57, "steel", segs=16, cap0=True, cap1=False, lens_cap0="cavity")
+    p.add_oct_cyl_z(0.0, 0.0, -6.60, -6.32, 0.60, 0.60, "steel", segs=16, cap0=False, cap1=False)
     return p
 
 
 def build_lm92_magazine() -> MeshPart:
     p = MeshPart("lm92_magazine")
-    p.add_swept_rect_x([(-1.45, 1.35, 5.38, 1.02), (-2.20, 1.80, -0.70, 1.08)], "phosphate")
-    p.add_swept_rect_x([(-2.28, 1.90, -0.70, 1.30), (-2.28, 1.90, -1.22, 1.30)], "rubber")
+    p.add_swept_chamfer_x([
+        (-1.42, 1.32, 5.36, 1.00),
+        (-2.18, 1.78, -0.68, 1.06),
+    ], "phosphate", ch=0.16)
+    p.add_swept_chamfer_x([
+        (-2.30, 1.94, -0.66, 1.30),
+        (-2.30, 1.94, -1.22, 1.30),
+    ], "rubber", ch=0.18)
+    p.add_box(-0.82, -1.24, -1.96, 0.82, -1.14, 1.62, "gunmetal")
     return p
 
 
 def build_lm92_magazine_long() -> MeshPart:
     p = MeshPart("lm92_magazine_long")
-    p.add_swept_rect_x([(-1.45, 1.35, 5.38, 1.02), (-2.25, 2.28, -2.55, 1.08)], "phosphate")
-    p.add_swept_rect_x([(-2.28, 2.36, -2.55, 1.30), (-2.28, 2.36, -3.06, 1.30)], "rubber")
+    p.add_swept_chamfer_x([
+        (-1.42, 1.32, 5.36, 1.00),
+        (-2.24, 2.26, -2.52, 1.06),
+    ], "phosphate", ch=0.16)
+    p.add_swept_chamfer_x([
+        (-2.32, 2.38, -2.50, 1.30),
+        (-2.32, 2.38, -3.06, 1.30),
+    ], "rubber", ch=0.18)
     return p
 
 
 # =============================================================================
-# MAREK R6 (.357 Magnum Revolver)
+# MAREK R6 (.357 Magnum Revolver — 0.000 barrel seam, deep-fluted cylinder, sculpted grip)
 # =============================================================================
 
 def build_r6_frame() -> MeshPart:
+    """Iconic revolver frame with continuous solid front bridge (0.000 barrel gap!),
+    crane hinge, standing breech, thumb latch, spur hammer, adjustable sights & open trigger guard."""
     p = MeshPart("r6_frame")
-    # Classic revolver top strap & rear sight bridge above cylinder window
-    p.add_beveled_box_z(-1.12, 1.15, -0.88, 1.12, 2.02, 4.95, 0.24, "blued_steel")
-    # Bottom frame strap beneath cylinder window
-    p.add_beveled_box_z(-1.12, -2.95, -0.88, 1.12, -2.20, 4.95, 0.20, "blued_steel")
-    # Standing breech / rear recoil shield
-    p.add_beveled_box_z(-1.48, -2.85, 3.85, 1.48, 1.75, 6.45, 0.36, "blued_steel")
-    # Exposed cocking hammer spur
-    p.add_prism_x([(5.20, 0.55), (6.50, 0.65), (7.95, 1.95), (7.10, 2.05)], -0.34, 0.34, "steel")
-    # Curved trigger guard
+    # Solid continuous TOP STRAP bridging front post to rear standing breech
+    p.add_beveled_box_z(-1.14, 1.06, -0.96, 1.14, 1.96, 4.98, 0.24, "blued_steel")
+    # Sight channel rib recess along top strap
+    p.add_box(-0.44, 1.88, -0.62, 0.44, 2.00, 3.82, "cavity")
+    # Solid continuous BOTTOM STRAP beneath cylinder window
+    p.add_beveled_box_z(-1.14, -2.88, -0.96, 1.14, -2.20, 4.98, 0.22, "blued_steel")
+    # *** SOLID FRONT FRAME POST / BARREL BRIDGE (FIXES FLOATING BARREL SEAM!) ***
+    # Barrel sits at world z = -0.90 + 0.10 = -0.80. Overlapping post z = -1.04..0.08 locks it flush!
+    p.add_beveled_box_z(-1.14, -2.62, -1.04, 1.14, 1.92, 0.08, 0.26, "blued_steel")
+    # Circular forcing cone collar sealing barrel root to cylinder window gap
+    p.add_oct_cyl_z(0.0, 0.0, -1.16, 0.14, 0.96, 0.98, "blued_steel", segs=16, cap0=True, cap1=True)
+    # Crane / yoke hinge knuckle & pivot pin on left bottom corner
+    p.add_beveled_box_z(-1.26, -2.64, -0.92, -0.18, -1.42, 0.24, 0.16, "blued_steel")
+    p.add_oct_cyl_z(-0.74, -2.02, -1.06, 0.30, 0.24, 0.24, "steel", segs=12, cap0=True, cap1=True)
+    # Rear recoil shield / standing breech (wide sculpted silhouette)
+    p.add_beveled_box_z(-1.50, -2.78, 3.96, 1.50, 1.62, 5.98, 0.42, "blued_steel")
+    p.add_beveled_box_z(-1.18, -2.92, 5.32, 1.18, 1.24, 6.82, 0.32, "blued_steel")
+    # Sculpted curved frame heel transition into grip socket [0, -2.7, 6.0]
     p.add_prism_x([
-        (0.50, -4.95), (3.65, -4.95), (4.55, -3.85), (4.55, -2.45),
-        (4.15, -2.45), (4.15, -3.70), (3.45, -4.55), (0.50, -4.55)
-    ], -0.38, 0.38, "blued_steel")
-    p.add_prism_x([(2.15, -4.15), (2.48, -4.08), (2.55, -2.60), (2.22, -2.60)], -0.18, 0.18, "steel")
+        (4.10, -2.86), (6.52, -2.92), (7.12, -2.05), (6.65, -0.82), (4.10, -0.60)
+    ], -1.12, 1.12, "blued_steel")
+    # Left-side checkered cylinder release thumb latch
+    p.add_beveled_box_z(-1.66, -0.94, 4.30, -1.34, -0.22, 5.58, 0.08, "steel")
+    for lz in (4.54, 4.82, 5.10, 5.36):
+        p.add_box(-1.68, -0.86, lz, -1.58, -0.30, lz + 0.10, "cavity")
+    # Sideplate screws (machined steel)
+    for sy, sz in ((-1.85, 4.55), (-0.42, 4.78), (-2.12, 2.25)):
+        p.add_box(-1.53, sy - 0.15, sz - 0.15, 1.53, sy + 0.15, sz + 0.15, "steel")
+    # Also ensure recessed top strap channel doesn't float; keep it crisp above cylinder
+    p.add_box(-0.44, 1.92, -0.62, 0.44, 1.99, 3.82, "cavity")
+    # Exposed curved SPUR HAMMER (built from convex segments + checkered thumb spur)
+    _add_open_loop_x(p, [
+        (5.05, 0.42),
+        (5.88, 0.88),
+        (6.72, 1.48),
+        (7.52, 1.88),
+    ], -0.32, 0.32, "steel", half_w=0.26)
+    for hz, hy in ((6.82, 1.72), (7.16, 1.90), (7.48, 2.04)):
+        p.add_box(-0.34, hy - 0.08, hz - 0.09, 0.34, hy + 0.08, hz + 0.09, "cavity")
+    # Adjustable U-notch rear target sight
+    _add_notched_rear_sight(p, y_base=1.94, z0=3.92, z1=4.84, outer_hw=0.80, notch_hw=0.26,
+                            height=0.38, body_mat="phosphate", dot_mat="steel", dot_inset_y=0.15)
+    # TRUE OPEN curved revolver trigger guard (smooth hollow 6-segment loop)
+    _add_open_loop_x(p, [
+        (0.28, -2.68),
+        (0.42, -4.16),
+        (1.02, -4.78),
+        (3.48, -4.78),
+        (4.24, -4.08),
+        (4.36, -2.62),
+    ], -0.38, 0.38, "blued_steel", half_w=0.20)
+    # Curved double-action trigger shoe inside the open trigger guard loop
+    _add_open_loop_x(p, [
+        (2.42, -2.58),
+        (2.26, -3.48),
+        (2.58, -4.22),
+    ], -0.18, 0.18, "steel", half_w=0.14)
     return p
 
 
 def build_r6_cylinder() -> MeshPart:
-    """6-chamber fluted revolver cylinder with brass cartridge rims on rear face."""
-    p = MeshPart("r6_cylinder")
-    p.add_oct_cyl_z(0.0, 0.0, -0.05, 3.86, 1.54, 1.54, "blued_steel", segs=12, cap0=True, cap1=True)
-    # 6 brass .357 cartridge rims peeking from the chambers
+    """Deep-fluted 6-chamber revolver cylinder with front bores & rear brass cartridge rims."""
     import math
+    p = MeshPart("r6_cylinder")
+    # Inner solid fluted core
+    p.add_oct_cyl_z(0.0, 0.0, -0.02, 3.84, 1.24, 1.24, "blued_steel", segs=18, cap0=True, cap1=True)
+    # Rear & front full-diameter rims framing the flutes
+    p.add_oct_cyl_z(0.0, 0.0, 3.30, 3.84, 1.56, 1.56, "blued_steel", segs=18, cap0=True, cap1=True)
+    p.add_oct_cyl_z(0.0, 0.0, -0.02, 0.56, 1.54, 1.54, "blued_steel", segs=18, cap0=True, cap1=True)
+    # 6 sculpted thick outer ribs between chambers creating REAL deep flutes
+    for i in range(6):
+        ang = math.radians(i * 60.0)
+        rx, ry = math.cos(ang) * 1.18, math.sin(ang) * 1.18
+        p.add_oct_cyl_z(rx, ry, 0.42, 3.42, 0.38, 0.38, "blued_steel", segs=10, cap0=True, cap1=True)
+    # Center stainless cylinder axis pin protruding front & back
+    p.add_oct_cyl_z(0.0, 0.0, -0.20, 3.96, 0.24, 0.24, "steel", segs=12, cap0=True, cap1=True)
+    # 6 chambers: dark front bores + rear brass .357 cartridge rims + silver primers
     for i in range(6):
         ang = math.radians(i * 60.0 + 30.0)
         cx, cy = math.cos(ang) * 0.88, math.sin(ang) * 0.88
-        p.add_oct_cyl_z(cx, cy, 3.84, 3.88, 0.36, 0.36, "brass", segs=6, cap0=False, cap1=True)
+        p.add_oct_cyl_z(cx, cy, -0.06, 0.04, 0.34, 0.34, "cavity", segs=12, cap0=True, cap1=False)
+        p.add_oct_cyl_z(cx, cy, 3.82, 3.89, 0.38, 0.38, "brass", segs=12, cap0=False, cap1=True)
+        p.add_oct_cyl_z(cx, cy, 3.88, 3.91, 0.14, 0.14, "steel", segs=8, cap0=False, cap1=True)
     return p
 
 
 def build_r6_cylinder_heavy() -> MeshPart:
-    p = build_r6_cylinder()
-    p.name = "r6_cylinder_heavy"
+    """Heavy unfluted target cylinder with chamfered nose & 6 brass cartridge rims."""
+    import math
+    p = MeshPart("r6_cylinder_heavy")
+    p.add_oct_cyl_z(0.0, 0.0, -0.02, 3.84, 1.56, 1.56, "blued_steel", segs=18, cap0=True, cap1=True)
+    p.add_oct_cyl_z(0.0, 0.0, -0.20, 3.96, 0.24, 0.24, "steel", segs=8, cap0=True, cap1=True)
+    for i in range(6):
+        ang = math.radians(i * 60.0 + 30.0)
+        cx, cy = math.cos(ang) * 0.88, math.sin(ang) * 0.88
+        p.add_oct_cyl_z(cx, cy, -0.06, 0.04, 0.34, 0.34, "cavity", segs=8, cap0=True, cap1=False)
+        p.add_oct_cyl_z(cx, cy, 3.82, 3.89, 0.38, 0.38, "brass", segs=8, cap0=False, cap1=True)
+        p.add_oct_cyl_z(cx, cy, 3.88, 3.91, 0.14, 0.14, "steel", segs=6, cap0=False, cap1=True)
+    return p
+
+
+def _build_r6_barrel_common(name: str, muzzle_z: float, vented: bool = True) -> MeshPart:
+    """Shared detailed revolver barrel: flush frame overlap, full underlug, ejector rod,
+    crowned recessed bore, ventilated top rib & crisp proportional front ramp sight."""
+    p = MeshPart(name)
+    # Main 16-sided barrel tube extending slightly back (+0.18) to seat FLUSH inside frame post
+    p.add_oct_cyl_z(0.0, 0.0, muzzle_z, 0.18, 0.80, 0.84, "blued_steel", segs=16, cap0=True, cap1=True, lens_cap0="cavity")
+    # Machined steel recessed muzzle crown ring
+    p.add_oct_cyl_z(0.0, 0.0, muzzle_z - 0.03, muzzle_z + 0.22, 0.82, 0.82, "steel", segs=16, cap0=False, cap1=False)
+    p.add_oct_cyl_z(0.0, 0.0, muzzle_z - 0.04, muzzle_z + 0.06, 0.44, 0.44, "cavity", segs=12, cap0=True, cap1=False)
+    # Sculpted full underlug shroud beneath barrel
+    p.add_beveled_box_z(-0.56, -1.68, muzzle_z + 0.14, 0.56, -0.36, 0.18, 0.16, "blued_steel")
+    # Exposed steel ejector rod + knurled tip peeking from front of underlug
+    rod_z0 = min(muzzle_z + 0.45, -1.6)
+    p.add_oct_cyl_z(0.0, -1.16, rod_z0, 0.16, 0.20, 0.20, "steel", segs=12, cap0=True, cap1=True)
+    # Top sight rib (ventilated with real open pillars on medium/long)
+    rib_top = 1.24 if vented else 1.06
+    p.add_beveled_box_z(-0.36, rib_top - 0.28, muzzle_z + 0.10, 0.36, rib_top, 0.18, 0.08, "blued_steel")
+    if vented:
+        length = abs(muzzle_z)
+        n_vents = 2 if length < 8.0 else 4
+        step = (length - 1.2) / n_vents
+        for i in range(n_vents + 1):
+            pz = -0.35 - i * step
+            p.add_box(-0.30, 0.62, pz - 0.28, 0.30, rib_top - 0.22, pz + 0.28, "blued_steel")
+    else:
+        p.add_box(-0.32, 0.60, muzzle_z + 0.18, 0.32, rib_top - 0.22, 0.16, "blued_steel")
+    # Properly proportioned LOW crisp front ramp sight with small amber fiber-optic dot!
+    _add_front_blade_sight(p, y_base=rib_top - 0.02, z0=muzzle_z + 0.18, z1=muzzle_z + 1.18,
+                           hw=0.16, height=0.38, body_mat="phosphate", dot_mat="amber")
     return p
 
 
 def build_r6_barrel_short() -> MeshPart:
-    p = MeshPart("r6_barrel_short")
-    p.add_oct_cyl_z(0.0, 0.0, -4.29, 0.1, 0.80, 0.80, "blued_steel", segs=8, cap0=True, cap1=False, lens_cap0="cavity")
-    p.add_beveled_box_z(-0.56, -1.72, -4.22, 0.56, -0.35, 0.05, 0.16, "blued_steel")
-    p.add_prism_x([(-4.22, 0.72), (-2.90, 0.72), (-3.90, 1.92), (-4.22, 1.92)], -0.24, 0.24, "amber")
-    return p
+    return _build_r6_barrel_common("r6_barrel_short", -4.29, vented=False)
 
 
 def build_r6_barrel_medium() -> MeshPart:
-    p = MeshPart("r6_barrel_medium")
-    p.add_oct_cyl_z(0.0, 0.0, -6.83, 0.1, 0.80, 0.80, "blued_steel", segs=8, cap0=True, cap1=False, lens_cap0="cavity")
-    p.add_beveled_box_z(-0.56, -1.72, -6.75, 0.56, -0.35, 0.05, 0.16, "blued_steel")
-    p.add_prism_x([(-6.75, 0.72), (-5.20, 0.72), (-6.35, 1.92), (-6.75, 1.92)], -0.24, 0.24, "amber")
-    return p
+    return _build_r6_barrel_common("r6_barrel_medium", -6.83, vented=True)
 
 
 def build_r6_barrel_long() -> MeshPart:
-    p = MeshPart("r6_barrel_long")
-    p.add_oct_cyl_z(0.0, 0.0, -10.22, 0.1, 0.82, 0.82, "blued_steel", segs=8, cap0=True, cap1=False, lens_cap0="cavity")
-    # Classic Python-style full underlug & ventilated top rib
-    p.add_beveled_box_z(-0.58, -2.10, -10.15, 0.58, -0.35, 0.05, 0.18, "blued_steel")
-    p.add_box(-0.34, 1.15, -10.05, 0.34, 1.50, -0.35, "blued_steel")
-    for z in (-8.5, -6.0, -3.5, -1.2):
-        p.add_box(-0.30, 0.70, z, 0.30, 1.20, z + 0.85, "blued_steel")
-    p.add_prism_x([(-10.10, 1.45), (-8.70, 1.45), (-9.80, 1.95), (-10.10, 1.95)], -0.24, 0.24, "amber")
+    return _build_r6_barrel_common("r6_barrel_long", -10.22, vented=True)
+
+
+def _build_r6_grip_common(name: str, mat: str) -> MeshPart:
+    """Sculpted curved revolver grip with ergonomic finger grooves, steel backstrap,
+    butt cap, brass oval medallions & steel grip screws."""
+    p = MeshPart(name)
+    # Multi-station curved palm-swell grip shell
+    p.add_swept_chamfer_x([
+        (-1.28, 1.56, 0.72, 1.06),
+        (-1.04, 1.88, -0.45, 1.18),
+        (-0.82, 2.22, -1.65, 1.28),
+        (-0.56, 2.54, -2.85, 1.32),
+        (-0.28, 2.86, -4.05, 1.28),
+        (0.06, 3.16, -5.18, 1.24),
+        (0.42, 3.44, -6.16, 1.20),
+    ], mat, ch=0.30)
+    # 3 subtle sculpted front finger grooves
+    for gy, gz in ((-1.35, -0.88), (-2.65, -0.62), (-3.95, -0.34)):
+        p.add_beveled_box_z(-0.78, gy - 0.34, gz - 0.16, 0.78, gy + 0.34, gz + 0.24, 0.18, mat)
+    # Blued-steel backstrap spine strip running down the rear curve
+    _add_open_loop_x(p, [
+        (1.52, 0.68),
+        (2.18, -1.55),
+        (2.86, -4.05),
+        (3.44, -6.08),
+    ], -0.48, 0.48, "blued_steel", half_w=0.14)
+    # Beveled heel butt cap
+    p.add_beveled_box_z(-1.12, -6.24, 0.46, 1.12, -6.02, 3.46, 0.18, "blued_steel")
+    # Brass oval medallions (upper sides) + steel grip screws (lower sides)
+    for side in (-1.0, 1.0):
+        mx0, mx1 = min(side * 1.16, side * 1.34), max(side * 1.16, side * 1.34)
+        p.add_beveled_box_z(mx0, -1.85, 0.36, mx1, -1.18, 1.02, 0.12, "brass")
+        sx0, sx1 = min(side * 1.22, side * 1.34), max(side * 1.22, side * 1.34)
+        p.add_box(sx0, -4.02, 1.08, sx1, -3.66, 1.44, "steel")
+        p.add_box(sx0, -3.88, 1.12, sx1, -3.80, 1.40, "cavity")
     return p
 
 
 def build_r6_grip_wood() -> MeshPart:
-    p = MeshPart("r6_grip_wood")
-    p.add_swept_chamfer_x([
-        (-1.25, 1.65, 0.70, 1.12),
-        (-0.55, 2.35, -2.45, 1.18),
-        (0.35, 3.40, -6.18, 1.22),
-    ], "wood", ch=0.30)
-    return p
+    return _build_r6_grip_common("r6_grip_wood", "wood")
 
 
 def build_r6_grip_rubber() -> MeshPart:
-    p = MeshPart("r6_grip_rubber")
-    p.add_swept_chamfer_x([
-        (-1.25, 1.65, 0.70, 1.12),
-        (-0.55, 2.35, -2.45, 1.18),
-        (0.35, 3.40, -6.18, 1.22),
-    ], "rubber", ch=0.30)
-    return p
+    return _build_r6_grip_common("r6_grip_rubber", "rubber")
 
 
 PARTS = {
@@ -412,8 +847,8 @@ WEAPONS = [
     {"id": "ap30",  "brand": "APEX",    "name": "AP-30",  "caliber": "7.62\u00d751mm", "build": "ap30",  "budget_tris": 1650},
     {"id": "ap50",  "brand": "APEX",    "name": "AP-50",  "caliber": "12.7\u00d799mm", "build": "ap50",  "budget_tris": 1700},
     {"id": "sr338", "brand": "NORDVIK", "name": "SR-338", "caliber": ".338 Lapua",     "build": "sr338", "budget_tris": 1650},
-    {"id": "m9c",   "brand": "MAREK",   "name": "M9C",    "caliber": "9\u00d719mm",    "build": "m9c",   "budget_tris": 950},
-    {"id": "lm92",  "brand": "LONGMEN", "name": "LM-92",  "caliber": "5.8\u00d721mm",  "build": "lm92",  "budget_tris": 950},
-    {"id": "m45",   "brand": "MAREK",   "name": "M45",    "caliber": ".45 ACP",        "build": "m45",   "budget_tris": 950},
-    {"id": "r6",    "brand": "MAREK",   "name": "R6",     "caliber": ".357 Magnum",    "build": "r6",    "budget_tris": 950},
+    {"id": "m9c",   "brand": "MAREK",   "name": "M9C",    "caliber": "9\u00d719mm",    "build": "m9c",   "budget_tris": 2200},
+    {"id": "lm92",  "brand": "LONGMEN", "name": "LM-92",  "caliber": "5.8\u00d721mm",  "build": "lm92",  "budget_tris": 2200},
+    {"id": "m45",   "brand": "MAREK",   "name": "M45",    "caliber": ".45 ACP",        "build": "m45",   "budget_tris": 2200},
+    {"id": "r6",    "brand": "MAREK",   "name": "R6",     "caliber": ".357 Magnum",    "build": "r6",    "budget_tris": 2600},
 ]
