@@ -77,7 +77,10 @@ public final class Movement {
                 play(player, "brush_leaves", speed);
                 loud *= 1.6F;
             } else if (at.canBeReplaced() && !at.isAir() && at.getFluidState().isEmpty()) {
-                play(player, "brush_grass", .8F * speed);
+                // Single grass-brush sample is repetitive if played at full volume on every stride.
+                if (level.getRandom().nextFloat() < 0.45F) {
+                    play(player, "brush_grass", 0.22F * speed, 0.78F + level.getRandom().nextFloat() * 0.47F);
+                }
                 loud *= 1.3F;
             }
             boolean litter = at.is(Blocks.LEAF_LITTER) || at.is(Blocks.DEAD_BUSH) || under.is(Blocks.PODZOL) || under.is(Blocks.COARSE_DIRT) || under.is(Blocks.ROOTED_DIRT);
@@ -90,7 +93,7 @@ public final class Movement {
                 loud *= 1.3F;
             }
             if (isMetal(under)) {
-                play(player, "step_metal", .65F * speed);
+                play(player, "step_metal", 0.25F * speed, 0.82F + level.getRandom().nextFloat() * 0.36F);
                 loud *= 1.4F;
             }
         }
@@ -108,6 +111,10 @@ public final class Movement {
     }
 
     private static void play(ServerPlayer player, String sound, float volume) {
-        player.level().playSound(null, player.getX(), player.getY(), player.getZ(), ModContent.sound(sound), SoundSource.PLAYERS, volume, .9F + player.getRandom().nextFloat() * .2F);
+        play(player, sound, volume, .9F + player.getRandom().nextFloat() * .2F);
+    }
+
+    private static void play(ServerPlayer player, String sound, float volume, float pitch) {
+        player.level().playSound(null, player.getX(), player.getY(), player.getZ(), ModContent.sound(sound), SoundSource.PLAYERS, volume, pitch);
     }
 }
