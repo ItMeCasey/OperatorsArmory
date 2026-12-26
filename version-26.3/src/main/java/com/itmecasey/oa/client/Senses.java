@@ -151,9 +151,12 @@ public final class Senses {
             long nowMs = System.currentTimeMillis();
             double dist = Math.sqrt(player.distanceToSqr(sound.getX(), sound.getY(), sound.getZ()));
             String id = sound.getIdentifier().toString();
-            float effVol = sound.getVolume() * by;
+            boolean resolved = sound.getSound() != null;
+            float effVol = (resolved ? sound.getVolume() : 1.0F) * by;
             if (dist < 1.6) {
-                String label = String.format(Locale.ROOT, "%s  v=%.2f p=%.2f", id, effVol, sound.getPitch());
+                String label = resolved
+                        ? String.format(Locale.ROOT, "%s  v=%.2f p=%.2f", id, effVol, sound.getPitch())
+                        : String.format(Locale.ROOT, "%s  x=%.2f", id, by);
                 synchronized (OWN_SOUNDS) {
                     while (OWN_SOUNDS.size() >= MAX_OWN_SOUNDS) {
                         OWN_SOUNDS.removeFirst();
@@ -161,7 +164,9 @@ public final class Senses {
                     OWN_SOUNDS.addLast(new OwnSound(label, nowMs));
                 }
             } else {
-                String label = String.format(Locale.ROOT, "%s  v=%.2f %.0fm", id, effVol, dist);
+                String label = resolved
+                        ? String.format(Locale.ROOT, "%s  v=%.2f %.0fm", id, effVol, dist)
+                        : String.format(Locale.ROOT, "%s  x=%.2f %.0fm", id, by, dist);
                 int color = step ? 0xFF66E0FF : path.startsWith("voice.") ? 0xFFF0A020 : 0xFFE0DCD4;
                 synchronized (WORLD_SOUNDS) {
                     while (WORLD_SOUNDS.size() >= MAX_WORLD_SOUNDS) {
