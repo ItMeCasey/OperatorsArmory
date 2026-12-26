@@ -2287,12 +2287,6 @@
     "combat_boots": {
       "part": "oa:combat_boots"
     },
-    "gunner_rig": {
-      "part": "oa:gunner_rig"
-    },
-    "marksman_rig": {
-      "part": "oa:marksman_rig"
-    },
     "scout_armored_rig": {
       "part": "oa:scout_armored_rig",
       "parts": {

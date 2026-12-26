@@ -553,6 +553,8 @@ final class FireTest {
         Gear.input(new GearPayload(GearPayload.GOGGLES), player);
         Gear.input(new GearPayload(GearPayload.HEADLAMP), player);
         Gear.tick(player);
+        ticks(com.itmecasey.oa.item.NightGear.View.DUAL.starts);
+        Gear.tick(player);
         check.accept("goggles let you see in the dark", player.hasEffect(MobEffects.NIGHT_VISION) && player.getPostEffects().size() == 1 && Gear.headlamp(player));
         double slowed = player.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED) / player.getAttributeBaseValue(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED);
         check.accept("armor is heavy: " + ArmorItem.weight(player) + " " + slowed, ArmorItem.weight(player) > 5 && slowed < .97);
@@ -599,7 +601,12 @@ final class FireTest {
         player.setItemSlot(EquipmentSlot.CHEST, ItemStack.EMPTY);
         player.getInventory().clearContent();
         player.getInventory().setSelectedSlot(0);
-        Map<String, Integer> sizes = Map.of("light_rig", 6, "assault_rig", 10, "shell_rig", 8, "sling_bag", 9, "day_pack", 18, "assault_pack", 27, "field_rucksack", 36, "secure_pouch", 2, "secure_case", 4, "secure_container", 6);
+        Map<String, Integer> sizes = Map.ofEntries(
+                Map.entry("light_rig", 6), Map.entry("assault_rig", 10), Map.entry("shell_rig", 8),
+                Map.entry("gunner_rig", 9), Map.entry("smuggler_rig", 12), Map.entry("marksman_rig", 8),
+                Map.entry("sling_bag", 9), Map.entry("day_pack", 18), Map.entry("assault_pack", 27),
+                Map.entry("radio_pack", 12), Map.entry("field_rucksack", 36), Map.entry("expedition_pack", 45),
+                Map.entry("secure_pouch", 2), Map.entry("secure_case", 4), Map.entry("secure_container", 6));
         java.util.Set<String> seen = new java.util.HashSet<>();
         ModContent.items().forEach((name, item) -> {
             if (item instanceof CarryItem) {
@@ -1622,7 +1629,10 @@ final class FireTest {
         PartTree wanted = GunBuild.mount(GunBuild.unmount(GunItem.tree(before), List.of("mag")).gun(), List.of("upper", "barrel"), "oa:iw4_barrel_long") instanceof GunBuild.Change change ? change.gun() : null;
         check.accept("there is another build to make", wanted != null);
         GunsmithMenu.refit(new RefitPayload(wanted), player);
-        check.accept("a build with a part missing changes nothing", ItemStack.matches(menu.gun(), before) && player.getInventory().isEmpty());
+        check.accept("a build with a part missing leaves the missing spot empty", !GunItem.tree(menu.gun()).parts().containsKey("mag")
+                && !GunItem.tree(menu.gun()).parts().get("upper").parts().containsKey("barrel")
+                && java.util.stream.IntStream.range(0, 36).mapToObj(i -> player.getInventory().getItem(i))
+                        .anyMatch(s -> s.is(ModContent.items().get("iw4_magazine")) && Rounds.in(s).size() == 30));
         player.getInventory().setItem(5, item("iw4_barrel_long", 2));
         GunsmithMenu.refit(new RefitPayload(wanted), player);
         check.accept("a saved build is put together: " + GunItem.tree(menu.gun()).equals(wanted), GunItem.tree(menu.gun()).equals(wanted) && player.getInventory().getItem(5).getCount() == 1);
@@ -1686,7 +1696,7 @@ final class FireTest {
         check.accept("a gun cannot", !menu.clickMenuButton(player, GunsmithMenu.colorButton(olive)));
 
         long made = server.getRecipeManager().getRecipes().stream().filter(r -> r.value() instanceof GunsmithingRecipe).count();
-        check.accept("everything can be made: " + made, made == GunParts.all().size() + Round.all().size() + Round.builtIn().size() + Grenade.builtIn().size() + Melee.builtIn().size() + 3 + (SCRIPTS ? 1 : 0) && Pages.collect(server).size() == made);
+        check.accept("everything can be made: " + made, made == GunParts.all().size() + Round.all().size() + Round.builtIn().size() + Grenade.builtIn().size() + Melee.builtIn().size() + 5 + (SCRIPTS ? 1 : 0) && Pages.collect(server).size() == made);
         player.getInventory().clearContent();
         player.containerMenu = menu;
         player.getInventory().setItem(0, new ItemStack(Items.COPPER_INGOT, 5));

@@ -115,7 +115,7 @@ CHOICES |= {"patrol_armored_rig": (dressed("patrol_armored_rig"), dict(front=PLA
             "breacher_armored_rig": (dressed("breacher_armored_rig"), dict(front=PLATES, back=PLATES, sides=SIDES, neck=(None, "neck_guard"), shoulders=(None, "shoulder_pads")))}
 CHOICES |= {"scout_armored_rig": (dressed("scout_armored_rig"), dict(front=PLATES)),
             "siege_armored_rig": (dressed("siege_armored_rig"), dict(front=PLATES, back=PLATES, sides=SIDES, neck=(None, "neck_guard"), shoulders=(None, "shoulder_pads")))}
-ARMORS |= {"gunner_rig": tree("gunner_rig"), "marksman_rig": tree("marksman_rig"), "scout_armored_rig": tree("scout_armored_rig", front=tree("plate_poly")),
+ARMORS |= {"scout_armored_rig": tree("scout_armored_rig", front=tree("plate_poly")),
            "siege_armored_rig": tree("siege_armored_rig", front=tree("plate_ceramic_heavy"), back=tree("plate_ceramic_heavy"))}
 ARMORS |= {"patrol_armored_rig": tree("patrol_armored_rig", front=tree("plate_steel"), back=tree("plate_steel")),
            "breacher_armored_rig": tree("breacher_armored_rig", front=tree("plate_ceramic"), back=tree("plate_ceramic"), sides=tree("side_plates_steel"), neck=tree("neck_guard"), shoulders=tree("shoulder_pads"))}
