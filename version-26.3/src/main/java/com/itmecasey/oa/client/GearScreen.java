@@ -95,7 +95,8 @@ public final class GearScreen extends CoreContainerScreen<GearMenu> {
     private int needed() {
         int gear = GearMenu.TOP + menu.arrange(0, Integer.MAX_VALUE) + 4;
         int loot = GearMenu.TOP + GearMenu.TITLE + rows() * 18 + 6;
-        return Math.min(Math.max(HEIGHT, minecraft.getWindow().getGuiScaledHeight() - 16), Math.max(HEIGHT, Math.max(gear, loot)));
+        int tabReserve = GearTabs.shown().isEmpty() ? 0 : LabeledTabBar.TAB_HEIGHT;
+        return Math.min(Math.max(HEIGHT, minecraft.getWindow().getGuiScaledHeight() - 16 - tabReserve), Math.max(HEIGHT, Math.max(gear, loot)));
     }
 
     @Override
@@ -130,9 +131,10 @@ public final class GearScreen extends CoreContainerScreen<GearMenu> {
             List<LabeledTab> tabs = new ArrayList<>();
             tabs.add(new LabeledTab(Glyph.PERSON, text("player")));
             others.forEach(other -> tabs.add(new LabeledTab(other.glyph(), other.name())));
-            int barX = panelLeft() + GearMenu.CARRY_X;
-            int barW = WIDTH - GearMenu.CARRY_X - 4;
-            tabBar = addRenderableWidget(new LabeledTabBar(barX, panelTop() + 2, barW, tabs, () -> tab, chosen -> {
+            int barX = panelLeft();
+            int barW = WIDTH;
+            int barY = Math.max(2, panelTop() - LabeledTabBar.TAB_HEIGHT);
+            tabBar = addRenderableWidget(new LabeledTabBar(barX, barY, barW, tabs, () -> tab, chosen -> {
                 if (chosen != tab && chosen > 0) {
                     others.get(chosen - 1).content().shown();
                 }
@@ -628,13 +630,13 @@ public final class GearScreen extends CoreContainerScreen<GearMenu> {
                 int textColor = isActive ? TEXT_ACTIVE : isHover ? TEXT_HOVER : TEXT_INACTIVE;
                 int iconColor = isActive ? BORDER_AMBER : textColor;
 
-                // Fill and border
+                // Fill and border (sits flush above the window top edge; active tab connects seamlessly down into the panel)
                 canvas.fill(x, y, x + w, y + TAB_HEIGHT, bg);
                 canvas.fill(x, y, x + w, y + 1, border);
                 canvas.fill(x, y, x + 1, y + TAB_HEIGHT, border);
                 canvas.fill(x + w - 1, y, x + w, y + TAB_HEIGHT, border);
                 if (isActive) {
-                    canvas.fill(x, y + TAB_HEIGHT - 2, x + w, y + TAB_HEIGHT, BORDER_AMBER);
+                    canvas.fill(x + 1, y + TAB_HEIGHT - 1, x + w - 1, y + TAB_HEIGHT + 1, bg);
                 } else {
                     canvas.fill(x, y + TAB_HEIGHT - 1, x + w, y + TAB_HEIGHT, border);
                 }
