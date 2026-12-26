@@ -27,6 +27,13 @@ public record Round(String id, String caliber, float damage, float speed, float 
         all = Collections.unmodifiableMap(BUILT_IN);
     }
 
+    static void add(String id, JsonObject json) {
+        if (BUILT_IN.putIfAbsent(id, read(id, json)) != null) {
+            throw new IllegalStateException(id + " is there already");
+        }
+        all = Collections.unmodifiableMap(new LinkedHashMap<>(BUILT_IN));
+    }
+
     public static Map<String, Round> all() {
         return all;
     }
@@ -85,6 +92,7 @@ public record Round(String id, String caliber, float damage, float speed, float 
 
     /** The name of the item that is a box of one of the mod's own rounds. */
     public static String box(String round) {
-        return round.substring(round.indexOf(':') + 1).replaceFirst("round_", "box_");
+        String name = round.startsWith("oa:") ? round.substring(3) : round;
+        return name.replaceFirst("round_", "box_");
     }
 }

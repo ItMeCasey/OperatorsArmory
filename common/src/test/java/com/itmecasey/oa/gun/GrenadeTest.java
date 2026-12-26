@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test;
 class GrenadeTest {
     @Test
     void theModsOwnAreThere() {
-        assertEquals(12, Grenade.all().size());
+        assertEquals(15, Grenade.all().size());
         assertEquals(7, Grenade.all().values().stream().filter(g -> g.kind() == Grenade.Kind.SMOKE).map(Grenade::color).distinct().count());
     }
 

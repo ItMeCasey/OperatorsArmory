@@ -1,0 +1,8 @@
+{
+  "kind": "flare",
+  "fuse": 10,
+  "radius": 32,
+  "duration": 900,
+  "noise": 8,
+  "color": "#FFE8C0"
+}

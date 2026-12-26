@@ -289,6 +289,22 @@ public final class GunHands {
         return t * t * (3 - 2 * t);
     }
 
+    /** What takes the muzzle of the gun in hand from where it is at the hip to where it is drawn now: right, up and forward of the eyes. */
+    public static Vec3 muzzleShift(float partialTick) {
+        LocalPlayer player = Minecraft.getInstance().player;
+        if (!holding(player)) {
+            return Vec3.ZERO;
+        }
+        PartTree tree = GunItem.tree(player.getMainHandItem());
+        float t = aim(partialTick);
+        float push = Mth.lerp(partialTick, kickBefore, kick);
+        GunPart.Held view = Muzzle.view(tree).first();
+        // the kick also turns the gun about the point it is held at, which lifts a muzzle far out in front of that
+        double out = -(view.z() + GunStats.muzzle(tree)[2] * view.scale()) / 16;
+        double up = push * .012 * (1 - t) + out * Math.sin(Math.toRadians(push * Mth.lerp(t, 2.2F, .25F)));
+        return Muzzle.raised(tree, t).subtract(Muzzle.raised(tree, 0)).add(0, up, -push * Mth.lerp(t, .07, .045));
+    }
+
     static boolean busy() {
         return doing != Doing.NOTHING;
     }

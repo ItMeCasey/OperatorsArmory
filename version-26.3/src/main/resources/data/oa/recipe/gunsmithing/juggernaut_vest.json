@@ -1,0 +1,24 @@
+{
+  "type": "oa:gunsmithing",
+  "ingredients": [
+    {
+      "item": "minecraft:iron_ingot",
+      "count": 32
+    },
+    {
+      "item": "minecraft:leather",
+      "count": 8
+    },
+    {
+      "item": "minecraft:diamond",
+      "count": 4
+    },
+    {
+      "item": "minecraft:netherite_scrap",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "oa:juggernaut_vest"
+  }
+}

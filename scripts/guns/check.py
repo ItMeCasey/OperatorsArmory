@@ -9,6 +9,7 @@ from concurrent.futures import ProcessPoolExecutor
 
 import numpy as np
 
+import addon_content
 from armor import ARMORS
 from draw import quads, turn
 from parts import CHOICES, PARTS, SAMPLES, assemble, fits, iw4, m9c, places, socket, spin, turned, zk47
@@ -177,7 +178,7 @@ def builds(gun, extra=True):
 
 def guns():
     """Every gun, and every piece of armor by the name of its root."""
-    return [p.get("gun", n) for n, p in PARTS.items() if "gun" in p or "worn" in p and "clothes" not in p]
+    return [p.get("gun", n) for n, p in PARTS.items() if ("gun" in p or "worn" in p and "clothes" not in p) and (not addon_content.NEW or n in addon_content.NEW)]
 
 
 def test(gun):

@@ -11,6 +11,9 @@
     "oa:grenade_smoke_yellow",
     "oa:grenade_smoke_green",
     "oa:grenade_smoke_blue",
-    "oa:grenade_smoke_purple"
+    "oa:grenade_smoke_purple",
+    "oa:grenade_ir_flare",
+    "oa:grenade_road_flare",
+    "oa:grenade_parachute_flare"
   ]
 }

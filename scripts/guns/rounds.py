@@ -13,7 +13,8 @@ LEAD, GLOW, PAPER, GOLD = "minecraft:flint", "minecraft:glowstone_dust", "minecr
 # what a batch of 16 of the plain round costs
 COST = {"5.56x45": {COPPER: 2, POWDER: 2, NUGGET: 4}, "7.62x39": {IRON: 1, COPPER: 1, POWDER: 3}, "9x19": {COPPER: 2, POWDER: 1, NUGGET: 3}, "7.62x51": {COPPER: 3, POWDER: 4, NUGGET: 5},
         ".357 Magnum": {COPPER: 2, POWDER: 3, NUGGET: 4},
-        "5.8x42": {COPPER: 2, POWDER: 2, IRON: 1}, "5.8x21": {COPPER: 2, POWDER: 1, NUGGET: 4}, "12 gauge": {COPPER: 1, POWDER: 3, PAPER: 2, NUGGET: 6}}
+        "5.8x42": {COPPER: 2, POWDER: 2, IRON: 1}, ".338": {COPPER: 4, POWDER: 6, IRON: 1}, "9x39": {IRON: 1, COPPER: 2, POWDER: 3}, "4.6x30": {COPPER: 2, POWDER: 2, NUGGET: 4},
+        ".45": {COPPER: 2, POWDER: 2, NUGGET: 4}, "12.7x99": {COPPER: 6, POWDER: 9, IRON: 2}, "5.8x21": {COPPER: 2, POWDER: 1, NUGGET: 4}, "12 gauge": {COPPER: 1, POWDER: 3, PAPER: 2, NUGGET: 6}}
 # on top of that, by kind
 MORE = {"ap": {IRON: 1, LEAD: 1}, "jhp": {COPPER: 1}, "subsonic": {NUGGET: 2}, "tracer": {GLOW: 1}, "match": {GOLD: 2}, "hot": {POWDER: 2}, "light": {}, "shot": {NUGGET: 3},
         "buck4": {NUGGET: 1}, "bird": {}, "slug": {LEAD: 1}, "apslug": {IRON: 1, LEAD: 1}, "flechette": {IRON: 1}}
@@ -25,11 +26,41 @@ LOOK = {"fmj": ("pointed", "copper"), "ap": ("pointed", "copper", "black"), "jhp
 STRIPE = {"fmj": "brass", "ap": "black", "jhp": "green", "subsonic": "blue", "tracer": "red", "match": "white", "hot": "orange", "light": "cyan", "shot": "purple"}
 # the box of a caliber: its template and the color of the card
 CARTON = {"5.56x45": ("slender", "olive"), "7.62x39": ("short", "kraft"), "9x19": ("pistol", "white"), "7.62x51": ("big", "navy"), ".357 Magnum": ("revolver", "slate"), "12 gauge": ("shell", "cream"),
-          "5.8x42": ("slender", "kraft"), "5.8x21": ("pistol", "olive")}
+          "5.8x42": ("slender", "kraft"), ".338": ("big", "slate"), "9x39": ("short", "olive"), "4.6x30": ("pistol", "navy"), ".45": ("pistol", "kraft"), "12.7x99": ("big", "olive"), "5.8x21": ("pistol", "olive")}
 
 # caliber: the start of its ids, its title, and by kind: title, numbers. speed is the speed the damage is meant for, in m/s; the rest are
 # explained in Round.java. The first kind is the plain one
 CALIBERS = {
+    ".338": ("338", ".338", {
+        "fmj": ("FMJ", dict(damage=22, speed=880, penetration=.7, pierce=5, drag=.0006)),
+        "ap": ("AP", dict(damage=20, speed=880, penetration=.95, pierce=6, drag=.0006, velocity=1.03, recoil=1.08, heat=1.35, wear=1.35)),
+        "jhp": ("JHP", dict(damage=29.7, speed=880, penetration=0.17, pierce=2, drag=0.0006)),
+        "subsonic": ("Subsonic", dict(damage=25.3, speed=880, penetration=0.45, pierce=3, drag=0.0006, velocity=.75, noise=0.45, recoil=.8)),
+        "tracer": ("Tracer", dict(damage=22, speed=880, penetration=0.7, pierce=4, drag=0.0006, heat=1.1, tracer="#FF7A30"))}),
+    "9x39": ("9x39", "9x39mm", {
+        "fmj": ("FMJ", dict(damage=10.5, speed=290, penetration=.55, pierce=4, drag=.0009, noise=.5)),
+        "ap": ("AP", dict(damage=9.5, speed=290, penetration=.85, pierce=5, drag=.0009, velocity=1.03, noise=.5, heat=1.3, wear=1.3)),
+        "jhp": ("JHP", dict(damage=14.2, speed=290, penetration=0.14, pierce=2, drag=0.0009, noise=0.5)),
+        "subsonic": ("Subsonic", dict(damage=12.1, speed=290, penetration=0.36, pierce=3, drag=0.0009, velocity=.75, noise=0.23, recoil=.8)),
+        "tracer": ("Tracer", dict(damage=10.5, speed=290, penetration=0.55, pierce=4, drag=0.0009, heat=1.1, tracer="#FF7A30", noise=0.5))}),
+    "4.6x30": ("46", "4.6x30mm", {
+        "fmj": ("FMJ", dict(damage=6, speed=720, penetration=.65, pierce=4, drag=.0017)),
+        "ap": ("AP", dict(damage=5.5, speed=720, penetration=.86, pierce=4, drag=.0016, velocity=1.04, recoil=1.08, heat=1.3, wear=1.3)),
+        "jhp": ("JHP", dict(damage=8.1, speed=720, penetration=0.16, pierce=2, drag=0.0017)),
+        "subsonic": ("Subsonic", dict(damage=6.9, speed=720, penetration=0.42, pierce=3, drag=0.0017, velocity=.75, noise=0.45, recoil=.8)),
+        "tracer": ("Tracer", dict(damage=6, speed=720, penetration=0.65, pierce=3, drag=0.0017, heat=1.1, tracer="#FF7A30"))}),
+    ".45": ("45", ".45", {
+        "fmj": ("FMJ", dict(damage=8, speed=260, penetration=.22, pierce=2, drag=.0017, noise=.7)),
+        "ap": ("AP", dict(damage=7, speed=260, penetration=.62, pierce=3, drag=.0015, velocity=1.1, recoil=1.1, noise=.7, heat=1.3, wear=1.3)),
+        "jhp": ("JHP", dict(damage=10.8, speed=260, penetration=0.06, pierce=2, drag=0.0017, noise=0.7)),
+        "subsonic": ("Subsonic", dict(damage=9.2, speed=260, penetration=0.14, pierce=2, drag=0.0017, velocity=.75, noise=0.32, recoil=.8)),
+        "tracer": ("Tracer", dict(damage=8, speed=260, penetration=0.22, pierce=2, drag=0.0017, heat=1.1, tracer="#FF7A30", noise=0.7))}),
+    "12.7x99": ("127", "12.7x99mm", {
+        "fmj": ("FMJ", dict(damage=30, speed=890, penetration=.85, pierce=6, drag=.0005)),
+        "ap": ("AP", dict(damage=28, speed=890, penetration=.99, pierce=6, drag=.0005, recoil=1.08, heat=1.35, wear=1.35)),
+        "jhp": ("JHP", dict(damage=40.5, speed=890, penetration=0.21, pierce=3, drag=0.0005)),
+        "subsonic": ("Subsonic", dict(damage=34.5, speed=890, penetration=0.55, pierce=4, drag=0.0005, velocity=.75, noise=0.45, recoil=.8)),
+        "tracer": ("Tracer", dict(damage=30, speed=890, penetration=0.85, pierce=5, drag=0.0005, heat=1.1, tracer="#FF7A30"))}),
     "5.8x42": ("58", "5.8x42mm", {
         "fmj": ("FMJ", dict(damage=8.5, speed=930, penetration=.42, pierce=3, drag=.0012)),
         "ap": ("AP", dict(damage=7.5, speed=930, penetration=.83, pierce=4, drag=.0011, velocity=1.04, recoil=1.08, heat=1.35, wear=1.35)),
@@ -104,6 +135,7 @@ def pictures(caliber, kind):
 
 
 ROUNDS, TITLES, PICTURES, RECIPES, LOOT = {}, {}, {}, {}, {}
+LIKE = {}  # the boxes another mod added, by the box each is a copy of
 for caliber, (short, name, kinds) in CALIBERS.items():
     if caliber not in FIRED:
         continue

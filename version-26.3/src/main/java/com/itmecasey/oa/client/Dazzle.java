@@ -21,6 +21,8 @@ public final class Dazzle {
     private static int deaf;
     private static int deafFrom = 1;
     private static float muffled;
+    /** The share of what is heard that the last bang takes. */
+    private static float depth;
 
     private Dazzle() {
     }
@@ -35,14 +37,20 @@ public final class Dazzle {
             blind = blindFrom = flash.blind();
         }
         if (flash.deaf() > deaf) {
+            boolean clear = deaf < 10;
+            depth = Math.max(clear ? 0 : depth, flash.depth());
             deaf = deafFrom = flash.deaf();
-            if (deaf > 20) {
-                Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(ModContent.sound("ringing"), 1, Math.min(1, deaf / 80F)));
+            float ring = (float) (OaConfig.ringing.get() * Math.max(0, flash.depth() - .45));
+            if (clear && deaf > 30 && ring > 0) {
+                Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(ModContent.sound("ringing"), 1, Math.min(1, ring)));
             }
         }
     }
 
     static void tick(Minecraft minecraft) {
+        if (minecraft.player != null && !minecraft.player.isAlive()) {
+            reset();
+        }
         if (minecraft.isPaused()) {
             return;
         }
@@ -65,14 +73,14 @@ public final class Dazzle {
         for (SoundSource source : SoundSource.values()) {
             // the game fades music itself, and the ringing is a sound of the interface
             if (source != SoundSource.MASTER && source != SoundSource.MUSIC && source != SoundSource.UI) {
-                Minecraft.getInstance().getSoundManager().updateCategoryVolume(source, 1 - .94F * by);
+                Minecraft.getInstance().getSoundManager().updateCategoryVolume(source, 1 - depth * by);
             }
         }
     }
 
     static void draw(Canvas canvas, float partialTick) {
         if (blind > 0) {
-            int alpha = Math.round(255 * left(blind - partialTick, blindFrom));
+            int alpha = (int) Math.round(255 * left(blind - partialTick, blindFrom) * OaConfig.flashStrength.get());
             canvas.fill(0, 0, canvas.raw().guiWidth(), canvas.raw().guiHeight(), alpha << 24 | (OaConfig.darkFlash.get() ? DARK : WHITE));
         }
     }

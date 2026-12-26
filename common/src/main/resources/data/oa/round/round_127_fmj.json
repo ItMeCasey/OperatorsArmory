@@ -1,0 +1,8 @@
+{
+  "caliber": "12.7x99",
+  "damage": 30,
+  "speed": 890,
+  "penetration": 0.85,
+  "pierce": 6,
+  "drag": 0.0005
+}

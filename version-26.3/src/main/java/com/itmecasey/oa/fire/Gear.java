@@ -1,5 +1,6 @@
 package com.itmecasey.oa.fire;
 
+import com.itmecasey.oa.item.NightGear;
 import com.itmecasey.arceffects.api.ArcEffects;
 import com.itmecasey.oa.GunItem;
 import com.itmecasey.oa.Ids;
@@ -32,8 +33,6 @@ import org.jspecify.annotations.Nullable;
 
 /** What worn armor does besides stopping bullets: its weight, the goggles, the headlamp and the ear protection. */
 public final class Gear {
-    /** The green picture of the goggles, in {@code assets/oa/post_effect}. */
-    static final Identifier NIGHT = Ids.id("night_vision");
     /** What is left of loud noise behind ear protection, and of a flash behind a visor. */
     static final double QUIET = .35;
     static final double SHADED = .6;
@@ -41,20 +40,7 @@ public final class Gear {
     /** Below this the game makes night vision flicker. */
     private static final int RENEW = 220;
 
-    private record Lamp(UUID effect, ServerLevel level) {
-    }
-
-    private static final Map<UUID, Lamp> LAMPS = new HashMap<>();
-
     private Gear() {
-    }
-
-    public static void clear() {
-        LAMPS.clear();
-    }
-
-    public static void leave(ServerPlayer player) {
-        lamp(player, false);
     }
 
     /** Whether something with this tag is mounted on what the body wears. */
@@ -111,37 +97,61 @@ public final class Gear {
 
     public static void tick(ServerPlayer player) {
         Carry.tick(player);
-        Shooters.slow(player, "armor_weight", Handling.burden(ArmorItem.weight(player) + Carry.weight(player) + Load.weight(player), OaConfig.weight.get()));
-        night(player, goggles(player));
-        lamp(player, headlamp(player));
+        Shooters.slow(player, "armor_weight", (float) (Handling.burden(ArmorItem.weight(player) + Carry.weight(player) + Load.weight(player), OaConfig.weight.get()) * OaConfig.weightPenalty.get()));
+        night(player, view(player));
     }
 
-    private static void night(ServerPlayer player, boolean on) {
+    /** What their picture is made through now: the thermal sight they aim with, else the goggles. */
+    private static NightGear.@Nullable View view(ServerPlayer player) {
+        if (!player.isAlive() || player.isSpectator()) {
+            return null;
+        }
+        NightGear.View worn = NightGear.goggles(player);
+        if (Shooters.aiming(player)) {
+            return NightGear.thermalSight(player) ? NightGear.clipOn(player) ? NightGear.View.THERMAL_CLIP : NightGear.View.THERMAL_SIGHT : NightGear.nightSight(player) && worn == null ? NightGear.View.NIGHT_SIGHT : worn;
+        }
+        return worn;
+    }
+
+    /** What each player has lowered, and since when. */
+    private static final java.util.Map<ServerPlayer, java.util.Map.Entry<NightGear.View, Long>> LOWERED = new java.util.WeakHashMap<>();
+
+    /** Whether it has had its time to come on. */
+    private static boolean started(ServerPlayer player, NightGear.@Nullable View view) {
+        if (view == null) {
+            LOWERED.remove(player);
+            return false;
+        }
+        long now = player.level().getGameTime();
+        var since = LOWERED.get(player);
+        if (since == null || since.getKey() != view) {
+            since = java.util.Map.entry(view, now);
+            LOWERED.put(player, since);
+        }
+        return now - since.getValue() >= view.starts * OaConfig.nightStartTime.get();
+    }
+
+    private static void night(ServerPlayer player, NightGear.@Nullable View view) {
+        boolean on = started(player, view);
+        Identifier picture = on ? Ids.id(view.picture) : null;
+        for (NightGear.View other : NightGear.View.values()) {
+            Identifier one = Ids.id(other.picture);
+            if (!one.equals(picture)) {
+                player.removePostEffect(one);
+            }
+        }
         MobEffectInstance now = player.getEffect(MobEffects.NIGHT_VISION);
         // the one from the goggles shows nowhere, so it is never mistaken for a potion
         boolean ours = now != null && now.isAmbient() && !now.isVisible() && !now.showIcon();
         if (on) {
-            player.addPostEffect(NIGHT);
+            player.addPostEffect(picture);
             if (now == null || ours && now.getDuration() < RENEW) {
                 player.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, LASTS, 0, true, false, false));
             }
         } else {
-            player.removePostEffect(NIGHT);
             if (ours) {
                 player.removeEffect(MobEffects.NIGHT_VISION);
             }
-        }
-    }
-
-    private static void lamp(ServerPlayer player, boolean on) {
-        Lamp lit = LAMPS.get(player.getUUID());
-        if (lit != null && (!on || lit.level() != player.level())) {
-            ArcEffects.stop(lit.level(), player.position(), lit.effect());
-            LAMPS.remove(player.getUUID());
-            lit = null;
-        }
-        if (on && lit == null && player.level().getEntity(player.getId()) == player) {
-            LAMPS.put(player.getUUID(), new Lamp(Shooters.lamp(player), player.level()));
         }
     }
 

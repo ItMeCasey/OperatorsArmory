@@ -85,6 +85,14 @@ rig("shell_rig", "Shotgunner's Rig", .9, dict(rounds=4, grenades=1, anything=3),
     b(1.9, 18.4, 21.0, z - .1, z + .3, "canvas"), *_flap(0, 18.7, z - .05, "canvas", 1.5, 2.1, .7)], 2.9)
 
 
+rig("gunner_rig", "Machine Gunner's Rig", 1.5, dict(magazines=3, grenades=1, anything=5), "ranger", lambda z: [
+    *[q for x in (2.75, 0, -2.75) for q in _flap(x, 13.2, z, "ranger", 1.3, 4.4, 1.7)], *_flap(1.6, 18.6, z - .05, "ranger", 1.2, 2.2, .8), *_flap(-1.6, 18.6, z - .05, "ranger", 1.2, 2.2, .8)])
+rig("smuggler_rig", "Smuggler's Rig", 1.4, dict(magazines=4, anything=8), "canvas", lambda z: [
+    *[q for x in (2.4, .8, -.8, -2.4) for q in _magazine(x, 13.3, z, "canvas", .72)], *_flap(2.6, 18.6, z - .05, "canvas", 1.3, 2.4, .9), *_flap(0, 18.6, z - .05, "canvas", 1.1, 2.4, .9), *_flap(-2.6, 18.6, z - .05, "canvas", 1.3, 2.4, .9)])
+rig("marksman_rig", "Marksman's Rig", .9, dict(magazines=6, anything=2), "khaki", lambda z: [
+    *[q for x in (3.35, 2.0, .67, -.67, -2.0, -3.35) for q in _magazine(x, 13.4, z, "khaki", .56)], *_flap(0, 18.6, z - .05, "khaki", 2.2, 2.2, .7)])
+
+
 # ================================================================= Armored rigs: a vest with plates and the pockets of a rig
 _KHAKI = {"canvas": "khaki", "canvas2": "khaki2", "canvas3": "khaki3"}
 _CLOTH = {"canvas": "cloth", "canvas2": "cloth2", "canvas3": "cloth3"}
@@ -96,8 +104,19 @@ armored("breacher_armored_rig", "Breacher Armored Rig", [*recolored([*_panel(1),
     *[q for x in (2.4, .8, -.8, -2.4) for q in _magazine(x, 13.2, _front, "cloth", .72)], *[q for x in (3.75, -3.75) for q in _grenade(x, 13.6, _front + .5, "cloth")],
     *_flap(0, 18.9, -3.74, "cloth", 1.2, 2.6, .9), b(3.2, 14.0, 17.6, 4.0, 5.3, "cloth"), b(3.26, 16.4, 17.8, 4.0, 5.42, "cloth2"), b(3.24, 13.9, 14.3, 4.0, 5.36, "cloth2"), *pair(.24, 15.2, 16.9, 5.3, 5.52, "cloth3", 1.7), *pair(.32, 15.6, 16.0, 5.4, 5.6, "gun2", 1.7)],
     dict(front=((0, 18.0, -3.1), *FRONT), back=((0, 18.0, 3.1), *BACK), **VEST), dict(armor=3, weight=3.4), dict(magazines=4, grenades=2, anything=4), guard=(2, ("chest", "back", "sides"), 220))
+armored("scout_armored_rig", "Scout Armored Rig", [*recolored(_panel(1), _KHAKI), *recolored(_panel(-1), _KHAKI), *[q for x in (.9, -.9) for q in _magazine(x, 13.4, _front, "khaki", .76)]],
+    dict(front=((0, 18.0, -3.1), *FRONT)), dict(armor=0, weight=1.2), dict(magazines=2, anything=2))
+armored("siege_armored_rig", "Siege Armored Rig", [*recolored([*_panel(1), *_sides, *_panel(-1)], _CLOTH), *pair(.6, 23.6, 24.8, -2.9, 2.9, "cloth2", 3.2), b(2.6, 22.6, 25.0, 2.3, 3.4, "cloth"), b(2.4, 9.8, 13.4, -3.2, -2.3, "cloth"),
+    *[q for x in (2.4, .8, -.8, -2.4) for q in _magazine(x, 13.2, _front, "cloth", .72)], *[q for x in (3.75, -3.75) for q in _grenade(x, 13.6, _front + .5, "cloth")], *_flap(1.6, 18.9, -3.74, "cloth", 1.3, 2.6, .9), *_flap(-1.6, 18.9, -3.74, "cloth", 1.3, 2.6, .9)],
+    dict(front=((0, 18.0, -3.1), *FRONT), back=((0, 18.0, 3.1), *BACK), **VEST), dict(armor=4, weight=6.2), dict(magazines=4, grenades=3, anything=6), guard=(3, ("chest", "back", "sides"), 300))
+
+
 CHOICES |= {"patrol_armored_rig": (dressed("patrol_armored_rig"), dict(front=PLATES, back=PLATES)),
             "breacher_armored_rig": (dressed("breacher_armored_rig"), dict(front=PLATES, back=PLATES, sides=SIDES, neck=(None, "neck_guard"), shoulders=(None, "shoulder_pads")))}
+CHOICES |= {"scout_armored_rig": (dressed("scout_armored_rig"), dict(front=PLATES)),
+            "siege_armored_rig": (dressed("siege_armored_rig"), dict(front=PLATES, back=PLATES, sides=SIDES, neck=(None, "neck_guard"), shoulders=(None, "shoulder_pads")))}
+ARMORS |= {"gunner_rig": tree("gunner_rig"), "marksman_rig": tree("marksman_rig"), "scout_armored_rig": tree("scout_armored_rig", front=tree("plate_poly")),
+           "siege_armored_rig": tree("siege_armored_rig", front=tree("plate_ceramic_heavy"), back=tree("plate_ceramic_heavy"))}
 ARMORS |= {"patrol_armored_rig": tree("patrol_armored_rig", front=tree("plate_steel"), back=tree("plate_steel")),
            "breacher_armored_rig": tree("breacher_armored_rig", front=tree("plate_ceramic"), back=tree("plate_ceramic"), sides=tree("side_plates_steel"), neck=tree("neck_guard"), shoulders=tree("shoulder_pads"))}
 
@@ -133,6 +152,9 @@ carry("assault_pack", "Assault Pack", "back", 1.4, dict(anything=27), [*_carried
     b(3.3, 12.6, 18.8, 6.3, 7.7, "ranger"), b(3.36, 12.4, 13.0, 6.3, 7.8, "ranger2"), b(3.0, 18.6, 19.3, 6.3, 7.3, "ranger"), *_webbing(3.1, (13.6, 14.9, 16.2), 7.7, "ranger"), b(3.1, 18.2, 18.45, 7.4, 7.84, "black"), *_pull(2.4, 18.3, 7.75),
     *pair(.62, 12.4, 17.8, 3.3, 5.9, "ranger", 4.5), *pair(.68, 16.6, 18.0, 3.2, 6.0, "ranger2", 4.5), *pair(.12, 14.2, 17.4, 4.4, 4.9, "ranger3", 5.16), *pair(.12, 15.2, 15.8, 4.3, 5.0, "gun2", 5.24),
     *pair(.3, 18.8, 22.9, 6.0, 6.62, "ranger3", 3.3), *pair(.4, 20.7, 21.2, 6.4, 6.76, "gun2", 3.3), b(1.0, 23.9, 24.3, 3.0, 3.4, "ranger3"), b(1.0, 24.2, 25.0, 3.0, 3.24, "ranger3"), b(1.3, 22.8, 23.7, 5.8, 6.0, "black")])])
+carry("radio_pack", "Field Radio Pack", "back", .6, dict(anything=12), [*_carried("ranger"), *_on("rear", [
+    b(3.2, 14.0, 22.0, 2.9, 5.4, "olive"), b(3.26, 21.6, 22.4, 2.8, 5.5, "olive2"), b(3.26, 13.8, 14.6, 2.8, 5.5, "olive2"), *pair(.8, 16.0, 19.4, 5.4, 6.2, "olive2", 1.5),
+    b(.16, 22.4, 29.0, 4.2, 4.5, "black", x=2.4), b(.5, 22.0, 23.0, 3.9, 4.8, "gun2", x=2.4), b(1.0, 20.2, 21.0, 5.4, 5.7, "black", x=-1.6)])])
 carry("field_rucksack", "Field Rucksack", "back", 2.4, dict(anything=36), [*_carried("canvas", 3.25, 13.6), *_on("rear", [
     b(4.4, 11.0, 23.4, 3.1, 7.2, "canvas"), b(4.46, 10.8, 11.6, 3.0, 7.3, "canvas2"), b(4.1, 11.4, 24.0, 2.4, 3.2, "canvas3"), *pair(.24, 10.4, 25.6, 2.6, 3.1, "gun2", 4.2), b(4.4, 25.2, 25.6, 2.6, 3.0, "gun2"), b(4.4, 10.3, 10.7, 2.6, 3.0, "gun2"),
     b(4.6, 23.2, 25.2, 3.1, 7.6, "canvas"), b(4.66, 22.8, 23.5, 3.1, 7.76, "canvas2"), b(3.6, 24.6, 25.7, 3.6, 7.0, "canvas"), b(3.1, 25.2, 25.45, 6.8, 7.12, "black"), *_pull(2.3, 25.3, 7.05),

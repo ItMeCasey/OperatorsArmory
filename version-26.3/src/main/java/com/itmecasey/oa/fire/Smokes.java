@@ -37,14 +37,14 @@ public final class Smokes {
 
     /** One tick of a smoke that is lying there. False when it is empty and the cloud is gone. */
     static boolean pour(ServerLevel level, ThrownGrenade can, Grenade grenade, int ticks) {
-        double radius = grenade.cloud(ticks);
+        double radius = grenade.cloud((int) (ticks / OaConfig.smokeTime.get()));
         if (radius <= 0) {
             CLOUDS.remove(can.getId());
             return false;
         }
         Vec3 middle = can.position().add(0, radius * .35, 0);
         CLOUDS.put(can.getId(), new Cloud(level, middle, radius, level.getGameTime() + 2));
-        if (ticks < grenade.duration()) {
+        if (ticks < grenade.duration() * OaConfig.smokeTime.get()) {
             if (ticks % PUFF == 0) {
                 Effects.play(level, "smoke_cloud", middle, Map.of("color", grenade.color(), "radius", (float) radius));
             }

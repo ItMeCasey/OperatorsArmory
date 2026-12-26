@@ -135,7 +135,7 @@ public final class AssembledModel implements ItemModel {
     private record Layout(List<Layer> layers, List<LaserBeam.Lens> lenses) {
     }
 
-    private record Key(int icon, Map<String, PartTree> parts, @Nullable String bone, boolean lowered, @Nullable String pattern) {
+    private record Key(int icon, Map<String, PartTree> parts, @Nullable String bone, boolean lowered, @Nullable String pattern, boolean sighting) {
     }
 
     private static @Nullable String bone;
@@ -175,7 +175,9 @@ public final class AssembledModel implements ItemModel {
         // a loose part has no colored sprites, a bare vest has them with the rest of its builds
         List<Icon> icons = mounted.isEmpty() && pattern == null ? alone : this.icons;
         int icon = context == ItemDisplayContext.GUI ? iconFor(icons, 16 * (int) Minecraft.getInstance().getWindow().getGuiScale()) : -1;
-        Key key = new Key(icon, mounted, icon < 0 ? bone : null, icon < 0 && item.getOrDefault(ModContent.GOGGLES, false), pattern);
+        Key key = new Key(icon, mounted, icon < 0 ? bone : null, icon < 0 && item.getOrDefault(ModContent.GOGGLES, false), pattern,
+                // what stands in front of the sight one aims through is looked through, not at
+                context.firstPerson() && GunHands.aim(1) > .5F);
         output.appendModelIdentityElement(this);
         output.appendModelIdentityElement(key);
         if (layouts.size() > REMEMBERED || laidOutWith != GunParts.all()) {
@@ -246,7 +248,8 @@ public final class AssembledModel implements ItemModel {
             if (motion != Motion.NONE) {
                 moving.put(p.path(), new Mover(motion, around));
             }
-            Mesh mesh = part == null ? null : part.on(key.bone());
+            boolean inTheWay = key.sighting() && gun && (GunParts.known(p.part()).has("clip") || GunParts.known(p.part()).has("night_sight"));
+            Mesh mesh = part == null || inTheWay ? null : part.on(key.bone());
             if (mesh != null) {
                 // goggles are stored swung up
                 float swing = key.lowered() && gun && GunParts.known(p.part()).has("goggles") ? -90 : 0;
@@ -328,6 +331,7 @@ public final class AssembledModel implements ItemModel {
 
         @Override
         public void resolveDependencies(Resolver resolver) {
+            com.itmecasey.oa.api.client.ArmoryModels.parts().values().forEach(p -> resolver.markDependency(p.model()));
             parts.values().forEach(p -> {
                 resolver.markDependency(p.model());
                 p.bones().values().forEach(resolver::markDependency);
@@ -340,7 +344,10 @@ public final class AssembledModel implements ItemModel {
         public ItemModel bake(ItemModel.BakingContext context, Matrix4fc transformation) {
             ModelBaker baker = context.blockModelBaker();
             Map<String, Part> models = new HashMap<>();
-            parts.forEach((id, p) -> {
+            Map<String, PartModel> all = new HashMap<>(parts);
+            // what other mods add to guns and armor they did not make
+            com.itmecasey.oa.api.client.ArmoryModels.parts().forEach((id, p) -> all.putIfAbsent(id, new PartModel(p.model(), List.of(p.x(), p.y(), p.z()), Map.of())));
+            all.forEach((id, p) -> {
                 Map<String, Mesh> bones = new HashMap<>();
                 p.bones().forEach((name, model) -> bones.put(name, Mesh.of(quads(baker, model))));
                 models.put(id, new Part(Mesh.of(quads(baker, p.model())), look(baker, p.model()), p.seam(), bones));

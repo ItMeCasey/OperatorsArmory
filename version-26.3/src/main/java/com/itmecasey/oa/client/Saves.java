@@ -69,6 +69,22 @@ public final class Saves {
         write();
     }
 
+    /** False when there is no such save or the new name is taken. */
+    public static boolean rename(String name, String to) {
+        List<Save> saves = all();
+        if (taken(to)) {
+            return false;
+        }
+        for (int i = 0; i < saves.size(); i++) {
+            if (saves.get(i).name().equals(name)) {
+                saves.set(i, new Save(to, saves.get(i).gun()));
+                write();
+                return true;
+            }
+        }
+        return false;
+    }
+
     public static void remove(String name) {
         all().removeIf(save -> save.name().equals(name));
         write();

@@ -1,0 +1,15 @@
+modLoader="javafml"
+loaderVersion="[1,)"
+license="MIT"
+
+[[mods]]
+modId="oatest"
+version="2026.12.1"
+displayName="Operator's Armory test add-on"
+
+[[dependencies.oatest]]
+    modId="oa"
+    type="required"
+    versionRange="[2026.12,)"
+    ordering="AFTER"
+    side="BOTH"

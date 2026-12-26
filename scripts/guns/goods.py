@@ -31,9 +31,26 @@ RECIPES = {
     "soft_vest": (1, {LEATHER: 3, WOOL: 3, STRING: 6}), "assault_vest": (1, {LEATHER: 8, WOOL: 4, STRING: 8, IRON: 2}), "bump_helmet": (1, {POLY: 2, IRON: 1, LEATHER: 1}), "heavy_helmet": (1, {IRON: 9, LEATHER: 2, STRING: 2}),
     "combat_trousers": (1, {WOOL: 4, LEATHER: 2, STRING: 2}), "combat_boots": (1, {LEATHER: 4, POLY: 1, STRING: 1}), "side_plates_steel": (1, {IRON: 5}), "side_plates_ceramic": (1, {"minecraft:brick": 5, IRON: 2}),
     "neck_guard": (1, {LEATHER: 1, WOOL: 1, STRING: 3}), "shoulder_pads": (1, {LEATHER: 2, WOOL: 2, STRING: 4}), "groin_guard": (1, {LEATHER: 1, WOOL: 1, STRING: 3}), "magazine_pouch": (1, {LEATHER: 1, STRING: 1}), "shell_pouch": (1, {LEATHER: 1, STRING: 2}),
+    "ear_plugs": (2, {"minecraft:sponge": 1}), "headset_top": (1, {IRON: 3, LEATHER: 2, REDSTONE: 4, "minecraft:amethyst_shard": 2}),
+    "envg_goggles": (1, {IRON: 6, GLASS: 3, REDSTONE: 5, "minecraft:blaze_powder": 2, "minecraft:diamond": 2}),
     "grenade_pouch": (1, {LEATHER: 2, IRON: 1}), "night_vision": (1, {IRON: 3, GLASS: 2, REDSTONE: 3, "minecraft:ender_eye": 1}), "headlamp": (1, {IRON: 1, REDSTONE: 1, "minecraft:glowstone_dust": 2}), "ear_protection": (1, {IRON: 1, WOOL: 1, POLY: 1}),
     "visor": (1, {GLASS: 3, POLY: 1}), "face_shield": (1, {GLASS: 6, IRON: 3}), "neck_flap": (1, {LEATHER: 1, STRING: 2}), "thigh_guards": (1, {IRON: 2, POLY: 2, LEATHER: 1}), "knee_guards": (1, {IRON: 2, POLY: 1, LEATHER: 1}),
     "combat_shirt": (1, {WOOL: 3, STRING: 2}), "field_jacket": (1, {WOOL: 4, LEATHER: 1, STRING: 2}), "tactical_gloves": (1, {LEATHER: 2, STRING: 1}), "field_cap": (1, {WOOL: 1, STRING: 1}), "boonie_hat": (1, {WOOL: 2, STRING: 1}), "beanie": (1, {WOOL: 1, STRING: 2}),
+    "laser_ir": (1, {IRON: 2, REDSTONE: 3, "minecraft:amethyst_shard": 2}), "pistol_laser_ir": (1, {IRON: 2, REDSTONE: 2, "minecraft:amethyst_shard": 2}), "weapon_light_ir": (1, {IRON: 2, REDSTONE: 2, "minecraft:glowstone_dust": 2}),
+    "thermal_scope": (1, {IRON: 6, GLASS: 2, REDSTONE: 4, "minecraft:blaze_powder": 3, "minecraft:diamond": 2}), "thermal_clip": (1, {IRON: 4, GLASS: 1, REDSTONE: 3, "minecraft:blaze_powder": 2, "minecraft:diamond": 1}),
+    "head_strap": (1, {LEATHER: 1, STRING: 2, IRON: 1}), "nvg_monocular": (1, {IRON: 2, GLASS: 1, REDSTONE: 1, "minecraft:spider_eye": 1}), "nvg_quad": (1, {IRON: 7, GLASS: 4, REDSTONE: 4, "minecraft:golden_carrot": 2, "minecraft:diamond": 2}),
+    "thermal_goggle": (1, {IRON: 5, GLASS: 1, REDSTONE: 4, "minecraft:blaze_powder": 3, "minecraft:diamond": 2}), "fused_goggles": (1, {IRON: 8, GLASS: 4, REDSTONE: 6, "minecraft:blaze_powder": 4, "minecraft:diamond": 4, "minecraft:netherite_scrap": 1}),
+    "night_clip": (1, {IRON: 4, GLASS: 2, REDSTONE: 2, "minecraft:golden_carrot": 1, "minecraft:diamond": 1}), "flare_gun": (1, {IRON: 4, POLY: 1}), "rangefinder": (1, {IRON: 3, GLASS: 2, REDSTONE: 3, "minecraft:amethyst_shard": 2}),
+    "ir_strobe": (1, {IRON: 1, REDSTONE: 2, "minecraft:amethyst_shard": 1}), "ir_patch": (2, {"minecraft:leather": 1, "minecraft:glowstone_dust": 1}), "thermal_poncho": (1, {LEATHER: 4, WOOL: 4, IRON: 3, "minecraft:copper_ingot": 4}),
+    "dh7_lower": (1, {IRON: 9, REDSTONE: 2}), "lm9_receiver": (1, {IRON: 8, POLY: 4, REDSTONE: 1}), "longmen_carrier": (1, {LEATHER: 4, WOOL: 4, IRON: 3}), "longmen_helmet": (1, {IRON: 7, POLY: 3}), "radio_pack": (1, {LEATHER: 2, WOOL: 2, STRING: 2}),
+    "sr338_action": (1, {IRON: 16, REDSTONE: 2, "minecraft:diamond": 1}), "sr338_chassis": (1, {IRON: 8, POLY: 4}), "sr338_magazine": (1, {IRON: 3}), "ap50_action": (1, {IRON: 24, REDSTONE: 3, "minecraft:diamond": 3}), "ap50_chassis": (1, {IRON: 12, POLY: 4}), "ap50_magazine": (1, {IRON: 5}),
+    "vs9_receiver": (1, {IRON: 9, REDSTONE: 2, "minecraft:diamond": 1}), "vs9_barrel": (1, {IRON: 7, WOOL: 2}), "vs9_magazine": (1, {IRON: 1, POLY: 1}), "iw7_lower": (1, {IRON: 12, REDSTONE: 2, "minecraft:diamond": 1}),
+    "k46_receiver": (1, {IRON: 6, POLY: 4, REDSTONE: 2, "minecraft:diamond": 1}), "k46_magazine": (1, {IRON: 2, POLY: 1}), "m45_frame": (1, {IRON: 5, POLY: 2}), "m45_magazine": (1, {IRON: 2}),
+    "hmg12_receiver": (1, {IRON: 32, REDSTONE: 4, "minecraft:diamond": 2}), "hmg12_box": (1, {IRON: 6}),
+    "plate_level5_light": (1, {IRON: 6, "minecraft:diamond": 2, "minecraft:netherite_scrap": 1}), "side_plates_level5": (1, {IRON: 4, "minecraft:diamond": 2}), "assault_helmet": (1, {IRON: 9, POLY: 4, "minecraft:diamond": 2}),
+    "juggernaut_vest": (1, {IRON: 32, LEATHER: 8, "minecraft:diamond": 4, "minecraft:netherite_scrap": 2}), "juggernaut_trousers": (1, {IRON: 20, LEATHER: 6, "minecraft:diamond": 2}), "smuggler_rig": (1, {LEATHER: 8, WOOL: 4, STRING: 6, IRON: 2}),
+    "gas_mask": (1, {POLY: 3, GLASS: 1, IRON: 1}), "flak_vest": (1, {LEATHER: 4, IRON: 2, STRING: 3}), "steel_helmet": (1, {IRON: 5, LEATHER: 1}), "bastion_helmet": (1, {IRON: 16, LEATHER: 2, STRING: 2}), "ballistic_mask": (1, {IRON: 4, LEATHER: 1}),
+    "gunner_rig": (1, {LEATHER: 6, WOOL: 3, STRING: 6, IRON: 1}), "marksman_rig": (1, {LEATHER: 4, WOOL: 2, STRING: 5}), "scout_armored_rig": (1, {LEATHER: 4, WOOL: 2, STRING: 4, IRON: 1}), "siege_armored_rig": (1, {LEATHER: 12, WOOL: 8, STRING: 12, IRON: 8}),
     "balaclava": (1, {WOOL: 1, STRING: 3}), "shemagh": (1, {WOOL: 2}), "ballistic_glasses": (1, {GLASS: 1, POLY: 1}), "ballistic_goggles": (1, {GLASS: 1, POLY: 1, STRING: 1}),
     "light_rig": (1, {LEATHER: 2, WOOL: 1, STRING: 3}), "assault_rig": (1, {LEATHER: 4, WOOL: 2, STRING: 5, IRON: 1}), "shell_rig": (1, {LEATHER: 3, WOOL: 1, STRING: 5}),
     "patrol_armored_rig": (1, {LEATHER: 6, WOOL: 3, STRING: 6, IRON: 1}), "breacher_armored_rig": (1, {LEATHER: 10, WOOL: 6, STRING: 10, IRON: 3}),
@@ -41,6 +58,10 @@ RECIPES = {
     "secure_pouch": (1, {IRON: 6, REDSTONE: 2, "minecraft:ender_pearl": 1, "minecraft:diamond": 1}), "secure_case": (1, {IRON: 12, REDSTONE: 4, "minecraft:ender_eye": 1, "minecraft:diamond": 2}),
     "secure_container": (1, {IRON: 18, REDSTONE: 6, "minecraft:ender_eye": 2, "minecraft:diamond": 4, "minecraft:netherite_scrap": 1}),
     "armor_repair_kit": (1, {LEATHER: 1, STRING: 4, IRON: 2, "minecraft:brick": 2}),
+    "sg8_receiver": (1, {IRON: 8, REDSTONE: 1}), "sg8_handguard_poly": (1, {IRON: 1, POLY: 2}), "sg8_handguard_rail": (1, {IRON: 3}), "sg8_magazine": (1, {IRON: 2}), "sg8_drum": (1, {IRON: 5, POLY: 1}),
+    "k9_receiver": (1, {IRON: 4, POLY: 2, REDSTONE: 1}), "k9_barrel_short": (1, {IRON: 2}), "k9_barrel_long": (1, {IRON: 4}),
+    "mg51_receiver": (1, {IRON: 14, REDSTONE: 2}), "mg51_barrel_short": (1, {IRON: 9}), "mg51_barrel_long": (1, {IRON: 12}), "mg51_box": (1, {IRON: 3}), "mg51_box_large": (1, {IRON: 6}),
+    "linear_comp": (1, {IRON: 3}), "reflex_sight": (1, {IRON: 1, GLASS: 1, REDSTONE: 2}), "hand_stop": (1, {IRON: 1, POLY: 1}), "lm92_magazine_long": (1, {IRON: 2}), "zk47_magazine_long": (1, {IRON: 3}),
     "iw4_lower": (1, {IRON: 6, REDSTONE: 1}), "iw4_upper": (1, {IRON: 5}), "iw4_handle": (1, {IRON: 1}), "iw4_barrel_short": (1, {IRON: 5}), "iw4_barrel_long": (1, {IRON: 7}), "iw4_gas_block": (1, {IRON: 1}),
     "iw4_handguard_slotted": (1, {IRON: 3}), "iw4_handguard_quad": (1, {IRON: 4}), "iw4_tube": (1, {IRON: 2}), "iw4_stock_adjustable": (1, {IRON: 1, POLY: 2}), "iw4_stock_fixed": (1, {IRON: 2, POLY: 3}),
     "iw4_grip": (1, {IRON: 1, POLY: 1}), "iw4_magazine": (1, {IRON: 1, POLY: 1}), "iw4_brake": (1, {IRON: 2}),
@@ -76,7 +97,7 @@ RECIPES = {
 
 # (weight, least, most) in a chest that has something from this mod in it
 LOOT_AMMO = {**rounds.LOOT, **grenades.LOOT, **melee.LOOT, "iw4_magazine": (8, 1, 2), "zk47_magazine": (8, 1, 2), "m9c_magazine": (8, 1, 2),
-             "m9k_magazine": (6, 1, 2), "lm95_magazine": (6, 1, 2), "lm92_magazine": (6, 1, 2), "ap30_magazine_short": (4, 1, 1), "iw10_magazine": (4, 1, 1), "iw60_box": (2, 1, 1), "iw4_drum": (1, 1, 1), "zk47_drum": (1, 1, 1), "m9c_magazine_long": (2, 1, 1), "cleaning_kit": (6, 1, 1), "armor_repair_kit": (4, 1, 1), "ammo_box": (4, 1, 1)}
+             "m9k_magazine": (6, 1, 2), "lm95_magazine": (6, 1, 2), "lm92_magazine": (6, 1, 2), "sg8_magazine": (5, 1, 2), "sg8_drum": (1, 1, 1), "mg51_box": (2, 1, 1), "mg51_box_large": (1, 1, 1), "lm92_magazine_long": (2, 1, 1), "zk47_magazine_long": (2, 1, 1), "ap30_magazine_short": (4, 1, 1), "iw10_magazine": (4, 1, 1), "iw60_box": (2, 1, 1), "iw4_drum": (1, 1, 1), "zk47_drum": (1, 1, 1), "m9c_magazine_long": (2, 1, 1), "cleaning_kit": (6, 1, 1), "armor_repair_kit": (4, 1, 1), "ammo_box": (4, 1, 1)}
 LOOT_CHESTS = {"simple_dungeon": .3, "abandoned_mineshaft": .25, "pillager_outpost": .6, "village/village_weaponsmith": .5, "stronghold_corridor": .4, "desert_pyramid": .25, "jungle_temple": .25, "shipwreck_supply": .25,
                "underwater_ruin_big": .2, "woodland_mansion": .4, "bastion_other": .35, "bastion_treasure": .5, "nether_bridge": .3, "end_city_treasure": .5, "ancient_city": .35}
 
@@ -87,7 +108,7 @@ def loot(saved, samples):
         return {"type": "minecraft:item", "name": f"oa:{name}", "weight": weight, **({"modifier": more[0]} if more else {})}
     parts = [n for n in STATS if n not in MAGAZINES or "loose" in TAGS.get(n, ())]
     plain = ("iw4_irons", "zk47", "m9c", "lm95", "dh2", "lm92", "g12_field", "m9k", "ap30_hunter", "r6")
-    rare = ("scope", "holo_sight", "suppressor", "long_scope", "prism_scope", "suppressor_compact", "suppressor_shotgun", "iw60_receiver", "night_vision", "plate_ceramic_heavy", "assault_vest", "heavy_helmet", "face_shield", "breacher_armored_rig", "field_rucksack", "secure_pouch", "secure_case", "secure_container")
+    rare = ("night_clip", "thermal_poncho", "rangefinder", "thermal_scope", "thermal_clip", "nvg_quad", "thermal_goggle", "fused_goggles", "envg_goggles", "scope", "holo_sight", "suppressor", "long_scope", "prism_scope", "suppressor_compact", "suppressor_shotgun", "iw60_receiver", "night_vision", "plate_ceramic_heavy", "assault_vest", "heavy_helmet", "face_shield", "breacher_armored_rig", "field_rucksack", "secure_pouch", "secure_case", "secure_container")
     guns = [entry(t[0], 3 if k in plain else 1, {"type": "minecraft:set_components", "components": {
         "oa:parts": saved(t)["parts"], "oa:state": {"wear": .35 if k in plain else .2}}}) for k, t in samples.items()]
     count = lambda lo, hi: {"type": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": lo, "max": hi}}

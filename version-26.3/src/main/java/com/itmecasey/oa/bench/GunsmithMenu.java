@@ -198,17 +198,22 @@ public class GunsmithMenu extends AbstractContainerMenu {
         }
     }
 
-    /** Turns the gun on the bench into another build of the same gun. All of it or nothing: every part has to be there. */
+    /** Turns the gun on the bench into another build of the same gun, or starts it on an empty bench. What there is goes on; the rest stays missing. */
     public static void refit(RefitPayload wanted, ServerPlayer player) {
         if (!(player.containerMenu instanceof GunsmithMenu menu) || !menu.atBench() || !menu.stillValid(player) || player.isSpectator()) {
             return;
         }
         ItemStack gun = menu.gun();
-        if (gun.isEmpty() || !GunItem.tree(gun).part().equals(wanted.gun().part())) {
+        int[] taken = new int[36];
+        boolean fresh = gun.isEmpty();
+        if (fresh) {
+            gun = menu.bench.getItem(0).isEmpty() ? menu.take(wanted.gun().part(), new ArrayList<>(), taken, player.hasInfiniteMaterials()) : ItemStack.EMPTY;
+        }
+        if (gun.isEmpty() || !canHold(gun) || !GunItem.tree(gun).part().equals(wanted.gun().part())) {
             return;
         }
         Refit refit = Refit.between(GunItem.tree(gun), wanted.gun());
-        if (refit.on().size() > MOST_PARTS || refit.on().isEmpty() && refit.off().isEmpty()) {
+        if (refit.on().size() > MOST_PARTS || !fresh && refit.on().isEmpty() && refit.off().isEmpty()) {
             return;
         }
         ItemStack changed = gun.copy();
@@ -218,12 +223,12 @@ public class GunsmithMenu extends AbstractContainerMenu {
             changed = next.gun();
             loose.addAll(next.removed());
         }
-        int[] taken = new int[36];
         for (Refit.Step step : refit.on()) {
-            ItemStack used = menu.take(step.part(), loose, taken, player.hasInfiniteMaterials());
-            GunBuild.Change change = used.isEmpty() ? null : GunBuild.mount(GunItem.tree(changed), step.path(), step.part());
-            if (change == null) {
-                return;
+            // nothing goes on where the part it sits on is missing
+            GunBuild.Change change = GunBuild.mount(GunItem.tree(changed), step.path(), step.part());
+            ItemStack used = change == null ? ItemStack.EMPTY : menu.take(step.part(), loose, taken, player.hasInfiniteMaterials());
+            if (used.isEmpty()) {
+                continue;
             }
             Magazines.Changed next = Magazines.apply(changed, change, used, step.path());
             changed = next.gun();
@@ -232,6 +237,7 @@ public class GunsmithMenu extends AbstractContainerMenu {
         for (int i = 0; i < taken.length; i++) {
             menu.inventory.getItem(i).shrink(taken[i]);
         }
+        ArmorItem.fit(changed);
         menu.setGun(changed);
         loose.forEach(part -> menu.inventory.placeItemBackInInventory(part, Prediction.SERVER_ONLY));
         menu.sound("bench_mount");

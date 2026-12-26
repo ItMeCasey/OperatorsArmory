@@ -24,6 +24,15 @@ public record Muzzle(Vec3 first, Vec3 third) {
         return at(gun, GunStats.muzzle(gun), aiming, player);
     }
 
+    /** The muzzle as the holder sees it with the gun this far raised to the eye, 0 to 1: right, up and forward of the eyes. */
+    public static Vec3 raised(PartTree gun, double aimed) {
+        GunPart.Held view = view(gun).first();
+        double s = view.scale() / 16;
+        float[] point = GunStats.muzzle(gun);
+        Vec3 seam = HIP.add(view.x() / 16, view.y() / 16, view.z() / 16).lerp(aimed(gun, view), aimed);
+        return new Vec3(seam.x + point[0] * s, seam.y + point[1] * s, -(seam.z + point[2] * s));
+    }
+
     /** Where empty cases leave the gun: the right side of the action, or the bottom of an open cylinder. */
     static Muzzle port(PartTree gun, boolean cylinder, boolean aiming, LivingEntity player) {
         return at(gun, cylinder ? new float[] {0, -2, .5F} : new float[] {1.7F, 0, -2}, aiming, player);

@@ -25,9 +25,18 @@ sourceSets {
             java.srcDir 'src/dev/java'
         }
     }
+    // a test add-on that is built and run beside the mod, never inside its jar
+    addon {
+        java.srcDir '../examples/addon/java'
+        resources.srcDir '../examples/addon/resources'
+        resources.srcDir '../examples/addon/meta'
+        compileClasspath += main.output + main.compileClasspath
+        runtimeClasspath += main.output + main.runtimeClasspath
+    }
     test {
         java.srcDir '../common/src/test/java'
         resources.srcDir '../common/src/test/resources'
+        resources.srcDir '../examples/addon/resources'
     }
 }
 
@@ -48,12 +57,25 @@ neoForge {
             programArgument '--nogui'
         }
     }
+    addModdingDependenciesTo(sourceSets.addon)
     mods {
         "${mod_id}" {
             sourceSet(sourceSets.main)
         }
+        // -PdevAddon loads the test add-on in the dev runs
+        if (project.hasProperty('devAddon')) {
+            oatest {
+                sourceSet(sourceSets.addon)
+            }
+        }
     }
 }
+
+tasks.register('addonJar', Jar) {
+    archiveBaseName = 'oatest'
+    from sourceSets.addon.output
+}
+tasks.named('check') { dependsOn 'addonJar' }
 
 repositories {
     def imcUser = System.getenv('IMC_MAVEN_USER') ?: project.findProperty('imcMavenUser')
@@ -114,6 +136,8 @@ tasks.withType(JavaCompile).configureEach {
 
 tasks.withType(Test).configureEach {
     useJUnitPlatform()
+    // added content stays for the life of a JVM, so each test class has its own
+    forkEvery = 1
 }
 
 var generateModMetadata = tasks.register('generateModMetadata', ProcessResources) {

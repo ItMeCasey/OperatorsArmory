@@ -1,0 +1,17 @@
+{
+  "type": "oa:gunsmithing",
+  "ingredients": [
+    {
+      "item": "minecraft:leather",
+      "count": 1
+    },
+    {
+      "item": "minecraft:glowstone_dust",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "oa:ir_patch",
+    "count": 2
+  }
+}

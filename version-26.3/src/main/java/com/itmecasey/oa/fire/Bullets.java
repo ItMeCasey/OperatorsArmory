@@ -52,7 +52,6 @@ import org.jspecify.annotations.Nullable;
 /** Every bullet in the air. They are not entities: each tick a bullet covers its stretch of the flight and stops at the first thing in it that it cannot get through. */
 public final class Bullets {
     private static final int LIFE = 200;
-    private static final double FARTHEST = 1500;
     /** Longest stretch tested in one go, so that no bullet looks into a chunk that is not loaded. */
     private static final double STEP = 12;
     /** Slower than this it drops out of the air, in blocks a tick. */
@@ -88,6 +87,8 @@ public final class Bullets {
         Vec3 going;
         double flown;
         int age;
+        /** Who it has already cracked past. */
+        final java.util.Set<java.util.UUID> passed = new java.util.HashSet<>();
         /** Armor levels it lost to what it went through. */
         double lost;
 
@@ -131,9 +132,31 @@ public final class Bullets {
         Smokes.tick();
     }
 
+    /** Tells whoever it went close by, once each. */
+    private static void passing(Bullet b, Vec3 start) {
+        if (!OaConfig.suppression.get()) {
+            return;
+        }
+        Vec3 way = b.at.subtract(start);
+        double length = way.lengthSqr();
+        for (ServerPlayer player : b.level.players()) {
+            if (player == b.owner || player.isSpectator() || length < 1e-6 || b.passed.contains(player.getUUID())) {
+                continue;
+            }
+            Vec3 eye = player.getEyePosition();
+            double along = Math.clamp(eye.subtract(start).dot(way) / length, 0, 1);
+            double near = eye.distanceTo(start.add(way.scale(along)));
+            // still coming is not yet past
+            if (near < 2.5 && along < 1) {
+                b.passed.add(player.getUUID());
+                com.itmecasey.barelycore.api.network.BarelyCorePayloads.sendToPlayer(player, new NearMissPayload((float) (1 - near / 2.5)));
+            }
+        }
+    }
+
     /** Moves the bullet by one tick. False when it is done. */
     private static boolean fly(Bullet b) {
-        if (++b.age > LIFE || b.flown > FARTHEST || b.owner instanceof ServerPlayer player && player.isRemoved() && player.hasDisconnected()) {
+        if (++b.age > LIFE || b.flown > OaConfig.bulletRange.get() || b.owner instanceof ServerPlayer player && player.isRemoved() && player.hasDisconnected()) {
             return false;
         }
         Vec3 start = b.at;
@@ -152,9 +175,13 @@ public final class Bullets {
             EntityHitResult entity = first(b, end);
             double went = b.at.distanceTo(entity != null ? entity.getLocation() : end);
             boolean wet = b.level.getFluidState(BlockPos.containing(end)).is(FluidTags.WATER);
-            double drag = (OaConfig.drag.get() ? b.round.drag() : 0) + (wet ? b.round.drag() * WATER : 0);
+            double drag = (OaConfig.drag.get() ? b.round.drag() * OaConfig.dragStrength.get() : 0) + (wet ? b.round.drag() * WATER * OaConfig.waterDrag.get() : 0);
             double now = Flight.slowed(speed, drag, went);
-            b.going = b.going.scale(now / speed);
+            // drag works against the air, and the air moves: what the bullet lags behind, it drifts
+            Vec3 air = Wind.at(b.level).scale(1.0 / 20);
+            double keeps = now / speed;
+            b.going = b.going.scale(keeps).add(air.x * (1 - keeps), 0, air.z * (1 - keeps));
+            now = b.going.length();
             b.flown += went;
             b.at = entity != null ? entity.getLocation() : end;
             left -= step;
@@ -169,13 +196,14 @@ public final class Bullets {
                 left += step - went - Math.max(0, behind);
             }
         }
+        passing(b, start);
         if (b.round.tracer() >= 0 && start.distanceToSqr(b.at) > 4) {
             // the first stretch starts a little ahead, or it would be drawn across the shooter's own eye
             Vec3 from = b.age == 1 ? start.add(b.going.normalize().scale(1.8)).add(0, -.12, 0) : start;
             ArcEffects.beam("straight", "plasma").from(com.itmecasey.arceffects.api.Anchor.at(from)).at(b.at).color(b.round.tracer()).width(.3F).life(3).silent().play(b.level);
         }
         if (OaConfig.drop.get()) {
-            b.going = b.going.add(0, -Flight.GRAVITY, 0);
+            b.going = b.going.add(0, -Flight.GRAVITY * OaConfig.dropStrength.get(), 0);
         }
         return flying && b.going.length() > SPENT;
     }

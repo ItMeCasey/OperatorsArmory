@@ -96,8 +96,26 @@ public final class GunParts {
         return wrong;
     }
 
+    static void add(String id, JsonObject json) {
+        GunPart added = part(id, json);
+        if (BUILT_IN.putIfAbsent(id, added) != null) {
+            throw new IllegalStateException(id + " is there already");
+        }
+        KNOWN.put(id, added);
+        PARTS = Collections.unmodifiableMap(new LinkedHashMap<>(BUILT_IN));
+        solid = new ConcurrentHashMap<>();
+    }
+
+    static void addBuild(String name, JsonObject json, boolean armor) {
+        (armor ? ARMOR : BUILDS).put(name, tree(json));
+    }
+
     /** The mod's own file for a part or a round, or null when it has none. */
     public static @Nullable JsonObject shipped(String folder, String id) {
+        JsonObject added = Added.FILES.get(folder + "/" + id);
+        if (added != null) {
+            return added.deepCopy();
+        }
         return file("/data/" + id.replaceFirst(":", "/" + folder + "/") + ".json");
     }
 

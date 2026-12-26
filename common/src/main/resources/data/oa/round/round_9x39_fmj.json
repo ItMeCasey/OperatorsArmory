@@ -1,0 +1,9 @@
+{
+  "caliber": "9x39",
+  "damage": 10.5,
+  "speed": 290,
+  "penetration": 0.55,
+  "pierce": 4,
+  "drag": 0.0009,
+  "noise": 0.5
+}

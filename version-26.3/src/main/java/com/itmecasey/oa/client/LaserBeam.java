@@ -1,5 +1,7 @@
 package com.itmecasey.oa.client;
 
+import com.itmecasey.oa.OaConfig;
+import com.itmecasey.oa.item.NightGear;
 import com.itmecasey.arceffects.client.RenderTypes;
 import com.itmecasey.arceffects.core.Canvas;
 import com.itmecasey.arceffects.core.Catalog;
@@ -42,7 +44,6 @@ import org.jspecify.annotations.Nullable;
 public final class LaserBeam implements SpecialModelRenderer<LaserBeam.Lasers> {
     static final LaserBeam INSTANCE = new LaserBeam();
     private static final Spec BEAM = Spec.beam("straight", "laser", 0xFFFFFF).width(.22F).intensity(.7F).life(0).without(Spec.END_GLOW);
-    private static final double RANGE = 48;
     /** Filled again for every use: the game draws one thing at a time. */
     private static final Canvas CANVAS = new Canvas(new V(0, 0, 0));
 
@@ -79,7 +80,7 @@ public final class LaserBeam implements SpecialModelRenderer<LaserBeam.Lasers> {
             return false;
         }
         // crouching tilts the gun away from where the player looks
-        return view.isVisible(player.getInterpolatedBoundingBox(partialTick).expandTowards(player.getViewVector(partialTick).scale(RANGE)).inflate(player.isCrouching() ? RANGE / 2 : 2));
+        return view.isVisible(player.getInterpolatedBoundingBox(partialTick).expandTowards(player.getViewVector(partialTick).scale(OaConfig.laserRange.get())).inflate(player.isCrouching() ? OaConfig.laserRange.get() / 2 : 2));
     }
 
     private static boolean shines(ItemStack stack) {
@@ -115,7 +116,11 @@ public final class LaserBeam implements SpecialModelRenderer<LaserBeam.Lasers> {
         // as large on the screen from anywhere, also when the view is magnified
         double zoom = Math.min(1, half(lasers.firstPerson() ? camera.hudFov : minecraft.gameRenderer.mainCamera().getFov()) / half(70));
         List<Ray> rays = new ArrayList<>();
+        boolean infrared = Night.sees();
         for (Lens lens : lasers.lenses()) {
+            if ((lens.color() & 0xFFFFFF) == NightGear.IR_FLOOD || NightGear.infrared(lens.color()) && !infrared) {
+                continue;
+            }
             Vector3f from = gun.transformPosition(new Vector3f(lens.at()));
             if (scoped) {
                 from.fma(GunHands.BEHIND, barrel);
@@ -127,8 +132,8 @@ public final class LaserBeam implements SpecialModelRenderer<LaserBeam.Lasers> {
                 rays.add(new Ray(start, null, size(start, zoom), lens.color()));
                 continue;
             }
-            Vec3 stop = hit(level, lasers.holder(), real, real.add(way.normalize().scale(RANGE)));
-            V end = start.add(new V(barrel.x, barrel.y, barrel.z).mul(stop == null ? RANGE : stop.distanceTo(real) / way.length()));
+            Vec3 stop = hit(level, lasers.holder(), real, real.add(way.normalize().scale(OaConfig.laserRange.get())));
+            V end = start.add(new V(barrel.x, barrel.y, barrel.z).mul(stop == null ? OaConfig.laserRange.get() : stop.distanceTo(real) / way.length()));
             rays.add(new Ray(start, end, stop == null ? 0 : size(end, zoom), lens.color()));
         }
         double time = level.getGameTime() + partialTick;

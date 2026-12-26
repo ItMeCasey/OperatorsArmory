@@ -1,0 +1,28 @@
+{
+  "parts": [
+    "oatest:tern_receiver",
+    "oatest:tern_magazine",
+    "oatest:tern_vest"
+  ],
+  "rounds": [
+    "oatest:round_tern_9"
+  ],
+  "builds": {
+    "tern": {
+      "part": "oatest:tern_receiver",
+      "parts": {
+        "barrel": {
+          "part": "oa:k9_barrel_short"
+        },
+        "mag": {
+          "part": "oatest:tern_magazine"
+        }
+      }
+    }
+  },
+  "armor": {
+    "tern_vest": {
+      "part": "oatest:tern_vest"
+    }
+  }
+}

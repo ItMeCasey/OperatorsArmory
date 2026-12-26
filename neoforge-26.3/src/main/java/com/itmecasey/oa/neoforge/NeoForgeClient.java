@@ -73,6 +73,19 @@ final class NeoForgeClient {
                 event.setCanceled(true);
             }
         });
+        // core-bypass: Core draws its HUD layers over the game's, and the edge of a tube belongs under the HUD
+        bus.addListener(net.neoforged.neoforge.client.event.RegisterGuiLayersEvent.class, event -> event.registerBelowAll(Ids.id("optics"), (graphics, delta) -> {
+            int height = graphics.guiHeight();
+            int width = height * 5 / 2;
+            int left = (graphics.guiWidth() - width) / 2;
+            for (String mask : com.itmecasey.oa.client.Night.masks(delta.getGameTimeDeltaPartialTick(false))) {
+                if (left > 0) {
+                    graphics.fill(0, 0, left, height, 0xFF000000);
+                    graphics.fill(left + width, 0, graphics.guiWidth(), height, 0xFF000000);
+                }
+                graphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, Ids.id("textures/gui/view/" + mask + ".png"), left, 0, 0, 0, width, height, 1280, 512, 1280, 512);
+            }
+        }));
         // core-bypass: Core registers keys but not their category
         bus.addListener(RegisterKeyMappingsEvent.class, event -> event.registerCategory(OaClient.KEYS));
         // core-bypass: Core has no hook for item model types
@@ -121,9 +134,115 @@ final class NeoForgeClient {
         }
     }
 
+    /** The same sound at another volume. Above 1 it also carries farther. */
+    // core-bypass: the game's own sound type
+    private record Louder(net.minecraft.client.resources.sounds.SoundInstance sound, float by) implements net.minecraft.client.resources.sounds.SoundInstance {
+        @Override
+        public net.minecraft.resources.Identifier getIdentifier() {
+            return sound.getIdentifier();
+        }
+
+        @Override
+        public net.minecraft.client.sounds.WeighedSoundEvents getOrResolve(net.minecraft.client.sounds.SoundManager manager) {
+            return sound.getOrResolve(manager);
+        }
+
+        @Override
+        public net.minecraft.client.sounds.WeighedSoundEvents getSoundEvent() {
+            return sound.getSoundEvent();
+        }
+
+        @Override
+        public boolean canStartSilent() {
+            return sound.canStartSilent();
+        }
+
+        @Override
+        public boolean canPlaySound() {
+            return sound.canPlaySound();
+        }
+
+        @Override
+        public java.util.concurrent.CompletableFuture<net.minecraft.client.sounds.AudioStream> getStream(net.minecraft.client.sounds.SoundBufferLibrary loader, net.minecraft.client.resources.sounds.Sound file, boolean looped) {
+            return sound.getStream(loader, file, looped);
+        }
+
+        @Override
+        public net.minecraft.client.resources.sounds.Sound getSound() {
+            return sound.getSound();
+        }
+
+        @Override
+        public net.minecraft.sounds.SoundSource getSource() {
+            return sound.getSource();
+        }
+
+        @Override
+        public boolean isLooping() {
+            return sound.isLooping();
+        }
+
+        @Override
+        public boolean isRelative() {
+            return sound.isRelative();
+        }
+
+        @Override
+        public int getDelay() {
+            return sound.getDelay();
+        }
+
+        @Override
+        public float getPitch() {
+            return sound.getPitch();
+        }
+
+        @Override
+        public double getX() {
+            return sound.getX();
+        }
+
+        @Override
+        public double getY() {
+            return sound.getY();
+        }
+
+        @Override
+        public double getZ() {
+            return sound.getZ();
+        }
+
+        @Override
+        public net.minecraft.client.resources.sounds.SoundInstance.Attenuation getAttenuation() {
+            return sound.getAttenuation();
+        }
+
+        @Override
+        public float getVolume() {
+            return sound.getVolume() * by;
+        }
+    }
+
     /** Aiming and firing hang on the mouse, the view and the crosshair, which Core has no hooks for. */
     private static void hands() {
         IEventBus game = NeoForge.EVENT_BUS; // core-bypass: Core has no hooks for clicks, zoom or the crosshair
+        // core-bypass: Core has no hook to hide a layer of the game's own
+        game.addListener(net.neoforged.neoforge.client.event.RenderGuiLayerEvent.Pre.class, event -> {
+            if (event.getName().equals(net.neoforged.neoforge.client.gui.VanillaGuiLayers.TAB_LIST) && com.itmecasey.oa.client.OaClient.GEAR.same(net.minecraft.client.Minecraft.getInstance().options.keyPlayerList)) {
+                event.setCanceled(true);
+            }
+        });
+        // core-bypass: Core has no hook to change a sound that is about to play
+        game.addListener(net.neoforged.neoforge.client.event.sound.PlaySoundEvent.class, event -> {
+            var sound = event.getSound();
+            if (sound == null || sound instanceof net.minecraft.client.resources.sounds.TickableSoundInstance) {
+                return;
+            }
+            float by = com.itmecasey.oa.client.Senses.volume(sound);
+            if (Math.abs(by - 1) > .01F) {
+                event.setSound(new Louder(sound, by));
+            }
+        });
         // core-bypass: Core has no hook for drawing in the world
         game.addListener(SubmitCustomGeometryEvent.class, event -> Cases.submit(event.getPoseStack(), event.getSubmitNodeCollector(), event.getLevelRenderState().cameraRenderState.pos));
         game.addListener(InputEvent.InteractionKeyMappingTriggered.class, event -> { // core-bypass: Core has no hook for clicks
@@ -147,7 +266,7 @@ final class NeoForgeClient {
         // core-bypass: Core has no hook for how players are drawn
         game.addListener(RenderPlayerEvent.Pre.class, event -> Body.tip(event.getPoseStack(), ((AvatarRenderState) event.getRenderState()).id, event.getPartialTick()));
         // core-bypass: Core has no hooks for zoom
-        game.addListener(ViewportEvent.ComputeFov.class, event -> event.setFOV(GunHands.fov(event.getFOV(), event.getPartialTick())));
+        game.addListener(ViewportEvent.ComputeFov.class, event -> event.setFOV(GunHands.fov(event.getFOV(), event.getPartialTick()) * com.itmecasey.oa.client.Senses.view()));
         // core-bypass: Core has no hooks for zoom
         game.addListener(ComputeFovModifierEvent.class, event -> event.setNewFovModifier(Mth.lerp(event.getFovScale(), 1, GunHands.walkingFov(event.getFovModifier()))));
         game.addListener(RenderGuiLayerEvent.Pre.class, event -> { // core-bypass: Core has no hook for the crosshair

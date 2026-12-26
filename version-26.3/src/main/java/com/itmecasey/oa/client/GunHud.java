@@ -36,6 +36,7 @@ final class GunHud {
         Minecraft minecraft = Minecraft.getInstance();
         LocalPlayer player = minecraft.player;
         if (!GunHands.holding(player)) {
+            modeSlot = -1;
             return;
         }
         int width = canvas.raw().guiWidth();
@@ -43,8 +44,34 @@ final class GunHud {
         if (GunHands.scoped(partialTick)) {
             scope(canvas, width, height);
         }
+        switched(canvas, player, width / 2, height / 2 + 24);
         if (OaConfig.hud.get()) {
             rounds(canvas, player, width - 8, height - 8);
+        }
+    }
+
+    private static final long MODE_SHOWN = 1_200_000_000L;
+    private static int modeSlot = -1;
+    private static int lastMode;
+    private static long switchedAt;
+
+    /** Names the fire mode under the crosshair for a moment after the gun in hand changes it. */
+    private static void switched(Canvas canvas, LocalPlayer player, int middle, int y) {
+        ItemStack gun = player.getMainHandItem();
+        GunState state = GunItem.state(gun);
+        int slot = player.getInventory().getSelectedSlot();
+        long now = System.nanoTime();
+        if (slot != modeSlot) {
+            // another gun has its own setting: that is not a switch
+            switchedAt = now - MODE_SHOWN;
+        } else if (state.mode() != lastMode) {
+            switchedAt = now;
+        }
+        modeSlot = slot;
+        lastMode = state.mode();
+        if (now - switchedAt < MODE_SHOWN) {
+            Component name = Component.translatable("mode.oa." + GunItem.mode(GunItem.tree(gun), state));
+            canvas.raw().text(canvas.font(), name, middle - canvas.font().width(name) / 2, y, WHITE, true);
         }
     }
 

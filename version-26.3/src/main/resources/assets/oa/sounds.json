@@ -95,6 +95,30 @@
       }
     ]
   },
+  "shot_sg8": {
+    "subtitle": "subtitles.oa.shot_sg8",
+    "sounds": [
+      {
+        "name": "oa:shot_g12"
+      }
+    ]
+  },
+  "shot_k9": {
+    "subtitle": "subtitles.oa.shot_k9",
+    "sounds": [
+      {
+        "name": "oa:shot_m9c"
+      }
+    ]
+  },
+  "shot_mg51": {
+    "subtitle": "subtitles.oa.shot_mg51",
+    "sounds": [
+      {
+        "name": "oa:shot_ap30"
+      }
+    ]
+  },
   "suppressed_5_56x45": {
     "subtitle": "subtitles.oa.suppressed_5_56x45",
     "sounds": [
@@ -268,6 +292,30 @@
     "sounds": [
       {
         "name": "oa:rack_lm92"
+      }
+    ]
+  },
+  "rack_sg8": {
+    "subtitle": "subtitles.oa.rack_sg8",
+    "sounds": [
+      {
+        "name": "oa:rack_iw4"
+      }
+    ]
+  },
+  "rack_k9": {
+    "subtitle": "subtitles.oa.rack_k9",
+    "sounds": [
+      {
+        "name": "oa:rack_m9c"
+      }
+    ]
+  },
+  "rack_mg51": {
+    "subtitle": "subtitles.oa.rack_mg51",
+    "sounds": [
+      {
+        "name": "oa:rack_iw4"
       }
     ]
   },
@@ -509,6 +557,103 @@
       }
     ]
   },
+  "step_rattle": {
+    "subtitle": "subtitles.oa.step_rattle",
+    "sounds": [
+      {
+        "name": "oa:step_rattle"
+      },
+      {
+        "name": "oa:step_rattle_2"
+      },
+      {
+        "name": "oa:step_rattle_3"
+      },
+      {
+        "name": "oa:step_rattle_4"
+      }
+    ]
+  },
+  "brush_leaves": {
+    "subtitle": "subtitles.oa.brush_leaves",
+    "sounds": [
+      {
+        "name": "oa:brush_leaves"
+      },
+      {
+        "name": "oa:brush_leaves_2"
+      }
+    ]
+  },
+  "brush_grass": {
+    "subtitle": "subtitles.oa.brush_grass",
+    "sounds": [
+      {
+        "name": "oa:brush_grass"
+      }
+    ]
+  },
+  "twig": {
+    "subtitle": "subtitles.oa.twig",
+    "sounds": [
+      {
+        "name": "oa:twig"
+      },
+      {
+        "name": "oa:twig_2"
+      }
+    ]
+  },
+  "wade": {
+    "subtitle": "subtitles.oa.wade",
+    "sounds": [
+      {
+        "name": "oa:wade"
+      },
+      {
+        "name": "oa:wade_2"
+      },
+      {
+        "name": "oa:wade_3"
+      },
+      {
+        "name": "oa:wade_4"
+      }
+    ]
+  },
+  "glass_clink": {
+    "subtitle": "subtitles.oa.glass_clink",
+    "sounds": [
+      {
+        "name": "oa:glass_clink"
+      },
+      {
+        "name": "oa:glass_clink_2"
+      },
+      {
+        "name": "oa:glass_clink_3"
+      },
+      {
+        "name": "oa:glass_clink_4"
+      }
+    ]
+  },
+  "pant": {
+    "subtitle": "subtitles.oa.pant",
+    "sounds": [
+      {
+        "name": "oa:pant"
+      }
+    ]
+  },
+  "crack": {
+    "subtitle": "subtitles.oa.crack",
+    "sounds": [
+      {
+        "name": "oa:crack"
+      }
+    ]
+  },
   "ringing": {
     "subtitle": "subtitles.oa.ringing",
     "sounds": [
@@ -680,6 +825,150 @@
     "sounds": [
       {
         "name": "oa:clean"
+      }
+    ]
+  },
+  "shot_dh7": {
+    "subtitle": "subtitles.oa.shot_dh7",
+    "sounds": [
+      {
+        "name": "oa:shot_ap30"
+      }
+    ]
+  },
+  "rack_dh7": {
+    "subtitle": "subtitles.oa.rack_dh7",
+    "sounds": [
+      {
+        "name": "oa:rack_iw4"
+      }
+    ]
+  },
+  "shot_lm9": {
+    "subtitle": "subtitles.oa.shot_lm9",
+    "sounds": [
+      {
+        "name": "oa:shot_iw4"
+      }
+    ]
+  },
+  "rack_lm9": {
+    "subtitle": "subtitles.oa.rack_lm9",
+    "sounds": [
+      {
+        "name": "oa:rack_iw4"
+      }
+    ]
+  },
+  "shot_sr338": {
+    "subtitle": "subtitles.oa.shot_sr338",
+    "sounds": [
+      {
+        "name": "oa:shot_ap30"
+      }
+    ]
+  },
+  "rack_sr338": {
+    "subtitle": "subtitles.oa.rack_sr338",
+    "sounds": [
+      {
+        "name": "oa:rack_ap30"
+      }
+    ]
+  },
+  "shot_ap50": {
+    "subtitle": "subtitles.oa.shot_ap50",
+    "sounds": [
+      {
+        "name": "oa:shot_ap30"
+      }
+    ]
+  },
+  "rack_ap50": {
+    "subtitle": "subtitles.oa.rack_ap50",
+    "sounds": [
+      {
+        "name": "oa:rack_ap30"
+      }
+    ]
+  },
+  "shot_vs9": {
+    "subtitle": "subtitles.oa.shot_vs9",
+    "sounds": [
+      {
+        "name": "oa:shot_m9c"
+      }
+    ]
+  },
+  "rack_vs9": {
+    "subtitle": "subtitles.oa.rack_vs9",
+    "sounds": [
+      {
+        "name": "oa:rack_zk47"
+      }
+    ]
+  },
+  "shot_iw7": {
+    "subtitle": "subtitles.oa.shot_iw7",
+    "sounds": [
+      {
+        "name": "oa:shot_ap30"
+      }
+    ]
+  },
+  "rack_iw7": {
+    "subtitle": "subtitles.oa.rack_iw7",
+    "sounds": [
+      {
+        "name": "oa:rack_iw4"
+      }
+    ]
+  },
+  "shot_k46": {
+    "subtitle": "subtitles.oa.shot_k46",
+    "sounds": [
+      {
+        "name": "oa:shot_m9c"
+      }
+    ]
+  },
+  "rack_k46": {
+    "subtitle": "subtitles.oa.rack_k46",
+    "sounds": [
+      {
+        "name": "oa:rack_m9c"
+      }
+    ]
+  },
+  "shot_m45": {
+    "subtitle": "subtitles.oa.shot_m45",
+    "sounds": [
+      {
+        "name": "oa:shot_m9c"
+      }
+    ]
+  },
+  "rack_m45": {
+    "subtitle": "subtitles.oa.rack_m45",
+    "sounds": [
+      {
+        "name": "oa:rack_m9c"
+      }
+    ]
+  },
+  "shot_hmg12": {
+    "subtitle": "subtitles.oa.shot_hmg12",
+    "sounds": [
+      {
+        "name": "oa:shot_ap30"
+      }
+    ]
+  },
+  "rack_hmg12": {
+    "subtitle": "subtitles.oa.rack_hmg12",
+    "sounds": [
+      {
+        "name": "oa:rack_iw4"
       }
     ]
   }

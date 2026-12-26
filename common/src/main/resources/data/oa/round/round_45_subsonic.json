@@ -1,0 +1,11 @@
+{
+  "caliber": ".45",
+  "damage": 9.2,
+  "speed": 260,
+  "penetration": 0.14,
+  "pierce": 2,
+  "drag": 0.0017,
+  "velocity": 0.75,
+  "noise": 0.32,
+  "recoil": 0.8
+}

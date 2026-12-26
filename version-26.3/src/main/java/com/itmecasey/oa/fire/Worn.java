@@ -1,6 +1,7 @@
 package com.itmecasey.oa.fire;
 
 import com.itmecasey.oa.OaConfig;
+import com.itmecasey.oa.OaConfig;
 import com.itmecasey.oa.gun.Armor;
 import com.itmecasey.oa.item.ArmorItem;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -20,7 +21,7 @@ public final class Worn {
             }
             // changed where it is: putting it on again would sound like it
             ItemStack worn = body.getItemBySlot(slot);
-            ArmorItem.wearDown(worn, cover.path(), outcome.wear());
+            ArmorItem.wearDown(worn, cover.path(), (float) (outcome.wear() * OaConfig.armorWear.get()));
             return cover.wear() < 1 && ArmorItem.wear(worn, cover.path()) >= 1;
         }
     }

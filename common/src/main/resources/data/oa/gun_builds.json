@@ -1141,6 +1141,674 @@
         }
       }
     },
+    "sg8": {
+      "part": "oa:sg8_receiver",
+      "parts": {
+        "barrel": {
+          "part": "oa:g12_barrel_short"
+        },
+        "handguard": {
+          "part": "oa:sg8_handguard_poly"
+        },
+        "mag": {
+          "part": "oa:sg8_magazine"
+        },
+        "grip": {
+          "part": "oa:iw4_grip"
+        },
+        "tube": {
+          "part": "oa:iw4_tube",
+          "parts": {
+            "stock": {
+              "part": "oa:iw4_stock_adjustable"
+            }
+          }
+        }
+      }
+    },
+    "sg8_tactical": {
+      "part": "oa:sg8_receiver",
+      "parts": {
+        "barrel": {
+          "part": "oa:g12_barrel_short",
+          "parts": {
+            "muzzle": {
+              "part": "oa:choke_breacher"
+            }
+          }
+        },
+        "handguard": {
+          "part": "oa:sg8_handguard_rail",
+          "parts": {
+            "bottom@3": {
+              "part": "oa:hand_stop"
+            }
+          }
+        },
+        "mag": {
+          "part": "oa:sg8_drum"
+        },
+        "grip": {
+          "part": "oa:iw4_grip"
+        },
+        "tube": {
+          "part": "oa:iw4_tube",
+          "parts": {
+            "stock": {
+              "part": "oa:iw4_stock_adjustable"
+            }
+          }
+        },
+        "top@4": {
+          "part": "oa:reflex_sight"
+        }
+      }
+    },
+    "k9": {
+      "part": "oa:k9_receiver",
+      "parts": {
+        "barrel": {
+          "part": "oa:k9_barrel_short"
+        },
+        "mag": {
+          "part": "oa:m9c_magazine_long"
+        },
+        "stock": {
+          "part": "oa:m9k_stock_folding"
+        }
+      }
+    },
+    "k9_quiet": {
+      "part": "oa:k9_receiver",
+      "parts": {
+        "barrel": {
+          "part": "oa:k9_barrel_long",
+          "parts": {
+            "muzzle": {
+              "part": "oa:suppressor_compact"
+            }
+          }
+        },
+        "mag": {
+          "part": "oa:m9c_magazine_long"
+        },
+        "stock": {
+          "part": "oa:m9k_stock_adapter",
+          "parts": {
+            "tube": {
+              "part": "oa:iw4_tube",
+              "parts": {
+                "stock": {
+                  "part": "oa:iw4_stock_adjustable"
+                }
+              }
+            }
+          }
+        },
+        "top@2": {
+          "part": "oa:reflex_sight"
+        }
+      }
+    },
+    "mg51": {
+      "part": "oa:mg51_receiver",
+      "parts": {
+        "barrel": {
+          "part": "oa:mg51_barrel_short",
+          "parts": {
+            "muzzle": {
+              "part": "oa:flash_hider"
+            }
+          }
+        },
+        "mag": {
+          "part": "oa:mg51_box"
+        },
+        "grip": {
+          "part": "oa:iw4_grip"
+        },
+        "tube": {
+          "part": "oa:iw4_tube",
+          "parts": {
+            "stock": {
+              "part": "oa:iw4_stock_fixed"
+            }
+          }
+        }
+      }
+    },
+    "mg51_support": {
+      "part": "oa:mg51_receiver",
+      "parts": {
+        "barrel": {
+          "part": "oa:mg51_barrel_long",
+          "parts": {
+            "muzzle": {
+              "part": "oa:linear_comp"
+            }
+          }
+        },
+        "mag": {
+          "part": "oa:mg51_box_large"
+        },
+        "grip": {
+          "part": "oa:iw4_grip"
+        },
+        "tube": {
+          "part": "oa:iw4_tube",
+          "parts": {
+            "stock": {
+              "part": "oa:iw4_stock_fixed"
+            }
+          }
+        },
+        "top@4": {
+          "part": "oa:prism_scope"
+        },
+        "bottom@1": {
+          "part": "oa:bipod"
+        }
+      }
+    },
+    "dh7": {
+      "part": "oa:dh7_lower",
+      "parts": {
+        "upper": {
+          "part": "oa:iw10_upper",
+          "parts": {
+            "barrel": {
+              "part": "oa:iw10_barrel_long",
+              "parts": {
+                "gas": {
+                  "part": "oa:iw4_gas_block"
+                },
+                "muzzle": {
+                  "part": "oa:iw4_brake"
+                }
+              }
+            },
+            "handguard": {
+              "part": "oa:iw10_handguard_slotted"
+            },
+            "handle": {
+              "part": "oa:iw4_handle"
+            },
+            "top@5": {
+              "part": "oa:scope"
+            }
+          }
+        },
+        "mag": {
+          "part": "oa:iw10_magazine"
+        },
+        "grip": {
+          "part": "oa:iw4_grip"
+        },
+        "tube": {
+          "part": "oa:iw4_tube",
+          "parts": {
+            "stock": {
+              "part": "oa:iw4_stock_fixed"
+            }
+          }
+        }
+      }
+    },
+    "lm9": {
+      "part": "oa:lm9_receiver",
+      "parts": {
+        "barrel": {
+          "part": "oa:lm95_barrel_long",
+          "parts": {
+            "muzzle": {
+              "part": "oa:flash_hider"
+            }
+          }
+        },
+        "handguard": {
+          "part": "oa:lm95_handguard_poly"
+        },
+        "handle": {
+          "part": "oa:lm95_rail_handle",
+          "parts": {
+            "top@9": {
+              "part": "oa:prism_scope"
+            }
+          }
+        },
+        "mag": {
+          "part": "oa:lm95_magazine"
+        }
+      }
+    },
+    "sr338": {
+      "part": "oa:sr338_action",
+      "parts": {
+        "barrel": {
+          "part": "oa:ap30_barrel_long"
+        },
+        "bolt": {
+          "part": "oa:ap30_bolt"
+        },
+        "chassis": {
+          "part": "oa:sr338_chassis",
+          "parts": {
+            "mag": {
+              "part": "oa:sr338_magazine"
+            },
+            "grip": {
+              "part": "oa:iw4_grip"
+            },
+            "stock": {
+              "part": "oa:ap30_stock"
+            }
+          }
+        },
+        "top@4": {
+          "part": "oa:scope"
+        }
+      }
+    },
+    "ap50": {
+      "part": "oa:ap50_action",
+      "parts": {
+        "barrel": {
+          "part": "oa:ap30_barrel_long"
+        },
+        "bolt": {
+          "part": "oa:ap30_bolt"
+        },
+        "chassis": {
+          "part": "oa:ap50_chassis",
+          "parts": {
+            "mag": {
+              "part": "oa:ap50_magazine"
+            },
+            "grip": {
+              "part": "oa:iw4_grip"
+            },
+            "stock": {
+              "part": "oa:ap30_stock"
+            }
+          }
+        },
+        "top@4": {
+          "part": "oa:scope"
+        }
+      }
+    },
+    "vs9": {
+      "part": "oa:vs9_receiver",
+      "parts": {
+        "barrel": {
+          "part": "oa:vs9_barrel"
+        },
+        "cover": {
+          "part": "oa:zk47_cover"
+        },
+        "stock": {
+          "part": "oa:zk47_stock_wood"
+        },
+        "grip": {
+          "part": "oa:zk47_grip"
+        },
+        "mag": {
+          "part": "oa:vs9_magazine"
+        }
+      }
+    },
+    "iw7": {
+      "part": "oa:iw7_lower",
+      "parts": {
+        "upper": {
+          "part": "oa:iw10_upper",
+          "parts": {
+            "barrel": {
+              "part": "oa:iw10_barrel_long",
+              "parts": {
+                "gas": {
+                  "part": "oa:iw4_gas_block"
+                },
+                "muzzle": {
+                  "part": "oa:iw4_brake"
+                }
+              }
+            },
+            "handguard": {
+              "part": "oa:iw10_handguard_slotted"
+            },
+            "handle": {
+              "part": "oa:iw4_handle"
+            },
+            "top@5": {
+              "part": "oa:scope"
+            }
+          }
+        },
+        "mag": {
+          "part": "oa:iw10_magazine"
+        },
+        "grip": {
+          "part": "oa:iw4_grip"
+        },
+        "tube": {
+          "part": "oa:iw4_tube",
+          "parts": {
+            "stock": {
+              "part": "oa:iw4_stock_fixed"
+            }
+          }
+        }
+      }
+    },
+    "k46": {
+      "part": "oa:k46_receiver",
+      "parts": {
+        "barrel": {
+          "part": "oa:k9_barrel_short"
+        },
+        "mag": {
+          "part": "oa:k46_magazine"
+        },
+        "stock": {
+          "part": "oa:m9k_stock_folding"
+        }
+      }
+    },
+    "m45": {
+      "part": "oa:m45_frame",
+      "parts": {
+        "slide": {
+          "part": "oa:m9c_slide",
+          "parts": {
+            "barrel": {
+              "part": "oa:m9c_barrel"
+            }
+          }
+        },
+        "mag": {
+          "part": "oa:m45_magazine"
+        }
+      }
+    },
+    "hmg12": {
+      "part": "oa:hmg12_receiver",
+      "parts": {
+        "barrel": {
+          "part": "oa:mg51_barrel_short",
+          "parts": {
+            "muzzle": {
+              "part": "oa:flash_hider"
+            }
+          }
+        },
+        "mag": {
+          "part": "oa:hmg12_box"
+        },
+        "grip": {
+          "part": "oa:iw4_grip"
+        },
+        "tube": {
+          "part": "oa:iw4_tube",
+          "parts": {
+            "stock": {
+              "part": "oa:iw4_stock_fixed"
+            }
+          }
+        }
+      }
+    },
+    "iw4_night": {
+      "part": "oa:iw4_lower",
+      "parts": {
+        "upper": {
+          "part": "oa:iw4_upper",
+          "parts": {
+            "barrel": {
+              "part": "oa:iw4_barrel_short",
+              "parts": {
+                "gas": {
+                  "part": "oa:iw4_gas_block"
+                },
+                "muzzle": {
+                  "part": "oa:suppressor"
+                }
+              }
+            },
+            "handguard": {
+              "part": "oa:iw4_handguard_quad",
+              "parts": {
+                "right@3": {
+                  "part": "oa:weapon_light_ir"
+                },
+                "top@2": {
+                  "part": "oa:laser_ir"
+                }
+              }
+            },
+            "handle": {
+              "part": "oa:iw4_handle"
+            },
+            "top@4": {
+              "part": "oa:holo_sight"
+            }
+          }
+        },
+        "mag": {
+          "part": "oa:iw4_magazine"
+        },
+        "grip": {
+          "part": "oa:iw4_grip"
+        },
+        "tube": {
+          "part": "oa:iw4_tube",
+          "parts": {
+            "stock": {
+              "part": "oa:iw4_stock_adjustable"
+            }
+          }
+        }
+      }
+    },
+    "iw4_white": {
+      "part": "oa:iw4_lower",
+      "parts": {
+        "upper": {
+          "part": "oa:iw4_upper",
+          "parts": {
+            "barrel": {
+              "part": "oa:iw4_barrel_short",
+              "parts": {
+                "gas": {
+                  "part": "oa:iw4_gas_block"
+                },
+                "muzzle": {
+                  "part": "oa:flash_hider"
+                }
+              }
+            },
+            "handguard": {
+              "part": "oa:iw4_handguard_quad",
+              "parts": {
+                "right@3": {
+                  "part": "oa:weapon_light"
+                },
+                "top@2": {
+                  "part": "oa:laser"
+                }
+              }
+            },
+            "handle": {
+              "part": "oa:iw4_handle"
+            },
+            "top@4": {
+              "part": "oa:holo_sight"
+            }
+          }
+        },
+        "mag": {
+          "part": "oa:iw4_magazine"
+        },
+        "grip": {
+          "part": "oa:iw4_grip"
+        },
+        "tube": {
+          "part": "oa:iw4_tube",
+          "parts": {
+            "stock": {
+              "part": "oa:iw4_stock_adjustable"
+            }
+          }
+        }
+      }
+    },
+    "iw4_thermal": {
+      "part": "oa:iw4_lower",
+      "parts": {
+        "upper": {
+          "part": "oa:iw4_upper",
+          "parts": {
+            "barrel": {
+              "part": "oa:iw4_barrel_short",
+              "parts": {
+                "gas": {
+                  "part": "oa:iw4_gas_block"
+                },
+                "muzzle": {
+                  "part": "oa:suppressor"
+                }
+              }
+            },
+            "handguard": {
+              "part": "oa:iw4_handguard_quad",
+              "parts": {
+                "top@2": {
+                  "part": "oa:laser_ir"
+                }
+              }
+            },
+            "handle": {
+              "part": "oa:iw4_handle"
+            },
+            "top@4": {
+              "part": "oa:thermal_scope"
+            }
+          }
+        },
+        "mag": {
+          "part": "oa:iw4_magazine"
+        },
+        "grip": {
+          "part": "oa:iw4_grip"
+        },
+        "tube": {
+          "part": "oa:iw4_tube",
+          "parts": {
+            "stock": {
+              "part": "oa:iw4_stock_adjustable"
+            }
+          }
+        }
+      }
+    },
+    "iw4_clip": {
+      "part": "oa:iw4_lower",
+      "parts": {
+        "upper": {
+          "part": "oa:iw4_upper",
+          "parts": {
+            "barrel": {
+              "part": "oa:iw4_barrel_short",
+              "parts": {
+                "gas": {
+                  "part": "oa:iw4_gas_block"
+                },
+                "muzzle": {
+                  "part": "oa:suppressor"
+                }
+              }
+            },
+            "handguard": {
+              "part": "oa:iw4_handguard_quad",
+              "parts": {
+                "top@2": {
+                  "part": "oa:thermal_clip"
+                }
+              }
+            },
+            "handle": {
+              "part": "oa:iw4_handle"
+            },
+            "top@4": {
+              "part": "oa:holo_sight"
+            }
+          }
+        },
+        "mag": {
+          "part": "oa:iw4_magazine"
+        },
+        "grip": {
+          "part": "oa:iw4_grip"
+        },
+        "tube": {
+          "part": "oa:iw4_tube",
+          "parts": {
+            "stock": {
+              "part": "oa:iw4_stock_adjustable"
+            }
+          }
+        }
+      }
+    },
+    "iw4_nightclip": {
+      "part": "oa:iw4_lower",
+      "parts": {
+        "upper": {
+          "part": "oa:iw4_upper",
+          "parts": {
+            "barrel": {
+              "part": "oa:iw4_barrel_short",
+              "parts": {
+                "gas": {
+                  "part": "oa:iw4_gas_block"
+                },
+                "muzzle": {
+                  "part": "oa:suppressor"
+                }
+              }
+            },
+            "handguard": {
+              "part": "oa:iw4_handguard_quad",
+              "parts": {
+                "top@2": {
+                  "part": "oa:night_clip"
+                }
+              }
+            },
+            "handle": {
+              "part": "oa:iw4_handle"
+            },
+            "top@4": {
+              "part": "oa:holo_sight"
+            }
+          }
+        },
+        "mag": {
+          "part": "oa:iw4_magazine"
+        },
+        "grip": {
+          "part": "oa:iw4_grip"
+        },
+        "tube": {
+          "part": "oa:iw4_tube",
+          "parts": {
+            "stock": {
+              "part": "oa:iw4_stock_adjustable"
+            }
+          }
+        }
+      }
+    },
     "iw4_marksman": {
       "part": "oa:iw4_lower",
       "parts": {
@@ -1333,6 +2001,140 @@
     }
   },
   "armor": {
+    "strap_ear_protection": {
+      "part": "oa:head_strap",
+      "parts": {
+        "ears": {
+          "part": "oa:ear_protection"
+        }
+      }
+    },
+    "strap_ear_plugs": {
+      "part": "oa:head_strap",
+      "parts": {
+        "ears": {
+          "part": "oa:ear_plugs"
+        }
+      }
+    },
+    "strap_headset_top": {
+      "part": "oa:head_strap",
+      "parts": {
+        "ears": {
+          "part": "oa:headset_top"
+        }
+      }
+    },
+    "strobe_helmet": {
+      "part": "oa:ballistic_helmet",
+      "parts": {
+        "mount": {
+          "part": "oa:night_vision"
+        },
+        "lamp": {
+          "part": "oa:ir_strobe"
+        }
+      }
+    },
+    "patch_helmet": {
+      "part": "oa:ballistic_helmet",
+      "parts": {
+        "mount": {
+          "part": "oa:night_vision"
+        },
+        "lamp": {
+          "part": "oa:ir_patch"
+        }
+      }
+    },
+    "lamp_helmet": {
+      "part": "oa:ballistic_helmet",
+      "parts": {
+        "lamp": {
+          "part": "oa:headlamp"
+        }
+      }
+    },
+    "assault_helmet": {
+      "part": "oa:assault_helmet"
+    },
+    "juggernaut_vest": {
+      "part": "oa:juggernaut_vest"
+    },
+    "juggernaut_trousers": {
+      "part": "oa:juggernaut_trousers"
+    },
+    "longmen_carrier": {
+      "part": "oa:longmen_carrier",
+      "parts": {
+        "front": {
+          "part": "oa:plate_ceramic"
+        },
+        "back": {
+          "part": "oa:plate_ceramic"
+        }
+      }
+    },
+    "longmen_helmet": {
+      "part": "oa:longmen_helmet"
+    },
+    "head_strap_nvg_monocular": {
+      "part": "oa:head_strap",
+      "parts": {
+        "mount": {
+          "part": "oa:nvg_monocular"
+        }
+      }
+    },
+    "head_strap_nvg_quad": {
+      "part": "oa:head_strap",
+      "parts": {
+        "mount": {
+          "part": "oa:nvg_quad"
+        }
+      }
+    },
+    "head_strap_thermal_goggle": {
+      "part": "oa:head_strap",
+      "parts": {
+        "mount": {
+          "part": "oa:thermal_goggle"
+        }
+      }
+    },
+    "head_strap_fused_goggles": {
+      "part": "oa:head_strap",
+      "parts": {
+        "mount": {
+          "part": "oa:fused_goggles"
+        }
+      }
+    },
+    "head_strap_envg_goggles": {
+      "part": "oa:head_strap",
+      "parts": {
+        "mount": {
+          "part": "oa:envg_goggles"
+        }
+      }
+    },
+    "flak_vest": {
+      "part": "oa:flak_vest"
+    },
+    "steel_helmet": {
+      "part": "oa:steel_helmet"
+    },
+    "bastion_helmet": {
+      "part": "oa:bastion_helmet"
+    },
+    "bastion_helmet_mask": {
+      "part": "oa:bastion_helmet",
+      "parts": {
+        "visor": {
+          "part": "oa:ballistic_mask"
+        }
+      }
+    },
     "soft_vest": {
       "part": "oa:soft_vest"
     },
@@ -1484,6 +2286,31 @@
     },
     "combat_boots": {
       "part": "oa:combat_boots"
+    },
+    "gunner_rig": {
+      "part": "oa:gunner_rig"
+    },
+    "marksman_rig": {
+      "part": "oa:marksman_rig"
+    },
+    "scout_armored_rig": {
+      "part": "oa:scout_armored_rig",
+      "parts": {
+        "front": {
+          "part": "oa:plate_poly"
+        }
+      }
+    },
+    "siege_armored_rig": {
+      "part": "oa:siege_armored_rig",
+      "parts": {
+        "front": {
+          "part": "oa:plate_ceramic_heavy"
+        },
+        "back": {
+          "part": "oa:plate_ceramic_heavy"
+        }
+      }
     },
     "patrol_armored_rig": {
       "part": "oa:patrol_armored_rig",

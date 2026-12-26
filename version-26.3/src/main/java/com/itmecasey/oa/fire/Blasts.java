@@ -53,6 +53,9 @@ final class Blasts {
             blind(level, thrown, grenade, at);
         }
         Noise.heard(level, at, grenade.noise() * OaConfig.noise.get());
+        if (frag) {
+            Hearing.bang(level, at, 3);
+        }
         told(level, thrown, grenade);
     }
 
@@ -78,7 +81,7 @@ final class Blasts {
         for (LivingEntity body : near(level, thrown, at, grenade.radius())) {
             Vec3 middle = body.getBoundingBox().getCenter();
             double distance = middle.distanceTo(at);
-            double damage = grenade.damageAt(distance) * ServerExplosion.getSeenPercent(at, body) * OaConfig.damage.get() * Worn.blast(body);
+            double damage = grenade.damageAt(distance) * ServerExplosion.getSeenPercent(at, body) * OaConfig.damage.get() * OaConfig.grenadeDamage.get() * Worn.blast(body);
             ScreenEffects.Surface surface = Bullets.surface(body);
             float before = body.getHealth() + body.getAbsorptionAmount();
             if (damage < .5 || !body.hurtServer(level, source, (float) damage)) {
@@ -126,17 +129,17 @@ final class Blasts {
             Vec3 eye = body.getEyePosition();
             double distance = eye.distanceTo(at);
             boolean seen = level.clip(new ClipContext(at, eye, ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, thrown)).getType() == HitResult.Type.MISS && !Smokes.between(level, at, eye);
-            int blind = seen ? grenade.blinds(distance, body.getLookAngle().dot(at.subtract(eye).normalize())) : 0;
+            int blind = (int) (seen ? grenade.blinds(distance, body.getLookAngle().dot(at.subtract(eye).normalize())) * OaConfig.flashTime.get() : 0);
             if (body instanceof ServerPlayer player) {
                 // a wall keeps the light out better than the noise
-                int deaf = (int) (grenade.duration() * Math.max(0, 1 - distance / grenade.radius()) * (seen ? 1 : .4));
+                int deaf = (int) (grenade.duration() * OaConfig.flashTime.get() * Math.max(0, 1 - distance / grenade.radius()) * (seen ? 1 : .4));
                 blind = Gear.wears(player, "visor") ? (int) (blind * Gear.SHADED) : blind;
-                deaf = Gear.wears(player, "ear_protection") ? (int) (deaf * Gear.QUIET) : deaf;
+                deaf = (int) (deaf * Hearing.through(player));
                 if (blind > 0 || deaf > 0) {
-                    BarelyCorePayloads.sendToPlayer(player, new FlashPayload(blind, deaf));
+                    BarelyCorePayloads.sendToPlayer(player, new FlashPayload(blind, deaf, .75F));
                 }
             } else if (body instanceof Mob mob && seen && !mob.is(ModContent.FLASH_IMMUNE)) {
-                int ticks = Math.max(blind, grenade.duration() / 3);
+                int ticks = Math.max(blind, (int) (grenade.duration() * OaConfig.flashTime.get() / 3));
                 Smokes.daze(mob, ticks);
                 mob.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, ticks, 5, false, false));
             }

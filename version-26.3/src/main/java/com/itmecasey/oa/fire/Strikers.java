@@ -61,8 +61,6 @@ public final class Strikers {
     /** What a heavy hit takes out of the arms, for every tick it is wound up. */
     private static final float TIRES = .014F;
     private static final float BUTT_TIRES = .12F;
-    private static final double PRY_NOISE = 12;
-    private static final double BREAK_NOISE = 32;
 
     private static final class Striker {
         boolean letGo;
@@ -324,7 +322,7 @@ public final class Strikers {
                 level.gameEvent(player, GameEvent.BLOCK_OPEN, at);
             }
             sound(player, Vec3.atCenterOf(at), "pry", 1);
-            Noise.heard(level, Vec3.atCenterOf(at), PRY_NOISE * OaConfig.noise.get());
+            Noise.heard(level, Vec3.atCenterOf(at), OaConfig.pryNoise.get() * OaConfig.noise.get());
             return true;
         }
         if (doors == Melee.Doors.BREAK && state.is(ModContent.BREACHED) && BarelyCorePermissions.mayBreak(player, at)) {
@@ -332,7 +330,7 @@ public final class Strikers {
             BlockPos lower = state.getBlock() instanceof DoorBlock && state.getValue(DoorBlock.HALF) == DoubleBlockHalf.UPPER ? at.below() : at;
             level.destroyBlock(lower, !player.hasInfiniteMaterials(), player);
             sound(player, Vec3.atCenterOf(at), "breach", 1);
-            Noise.heard(level, Vec3.atCenterOf(at), BREAK_NOISE * OaConfig.noise.get());
+            Noise.heard(level, Vec3.atCenterOf(at), OaConfig.breakNoise.get() * OaConfig.noise.get());
             return true;
         }
         return false;

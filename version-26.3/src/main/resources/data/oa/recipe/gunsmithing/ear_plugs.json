@@ -1,0 +1,13 @@
+{
+  "type": "oa:gunsmithing",
+  "ingredients": [
+    {
+      "item": "minecraft:sponge",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "oa:ear_plugs",
+    "count": 2
+  }
+}

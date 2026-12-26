@@ -47,6 +47,16 @@ Spend: PixelLab subscription (item pictures), ElevenLabs credits (sound takes)
 - [x] Case landing sounds picked by Casey (w:1)
 - [x] New platforms and attachments seen working in the client: all six platforms, burst fire, the flip magnifier and the bipod (w:3)
 - [~] Asian platforms: LM-95 bullpup, DH-2 rifle, LM-92 pistol, with 5.8x42 and 5.8x21 rounds; self test and one client look done, sounds picked (w:3)
+- [~] SG-8 shotgun, K-9 SMG, MG-51 machine gun and shared attachments (compiled and unit tested, not run in game) (w:3)
+- [~] Bigger workbench screen with named places, unowned parts and template rename/empty-bench/partial builds (not run in game) (w:4)
+- [~] Flak vest, steel and level 4 helmets, four rigs, ballistic and gas masks (not run in game) (w:3)
+- [~] Night gear: goggle tiers, thermal and fused, thermal scope and clip-on, IR lasers, light and flare (view effects not seen in game) (w:4)
+- [~] IR strobe and patch, road, parachute and IR flares, flare gun, rangefinder, night clip-on, anti-thermal poncho (not seen in game) (w:3)
+- [~] Screen overlays and vignettes for every night device, gas mask and visors (not seen in game) (w:3)
+- [~] Flashlights, headlamps and flares light the world on the client (not seen in game, cost unmeasured) (w:4)
+- [~] Level 3 gear: DH-7, LM-9, Longmen carrier and helmet, radio pack (not seen in game) (w:3)
+- [~] Level 4 gear: seven guns, five calibers, level 5 light plates, assault helmet, juggernaut armor, smuggler's rig (not seen in game; reuses platform models) (w:5)
+- [ ] Gear gaps left: expedition pack over 36 slots, active ear protection, precision upgrade sets, engraved display guns (w:3)
 
 ## Grenades
 - [x] Four frags, a flashbang and smokes in seven colors: models, icons, numbers, recipes and chest loot (w:3)
@@ -102,6 +112,12 @@ Spend: PixelLab subscription (item pictures), ElevenLabs credits (sound takes)
 - [ ] CurseForge project created and id recorded (w:1)
 - [ ] Wiki built (w:2)
 - [ ] Wiki live (w:1)
+
+## Add-ons and aiming
+- [~] Shot and noise listeners and the deaf tag: built and unit tested, not run in game (w:1)
+- [~] Sight distance, windage and wind: built and unit tested, not run in game (w:3)
+- [~] Add-on API, asset generator, test add-on and docs/addons.md: built and unit tested, not run in game (w:4)
+- [~] More settings in config (33 added, built and unit tested, not run in game) (w:3)
 
 ## Testing and release
 - [ ] Shared CI installed and green (w:1)

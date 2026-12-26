@@ -1,5 +1,10 @@
 package com.itmecasey.oa.fire;
 
+import com.itmecasey.oa.OaConfig;
+import com.itmecasey.oa.Ids;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.entity.EntityType;
 import java.util.Iterator;
 import java.util.Map;
 import java.util.WeakHashMap;
@@ -17,9 +22,7 @@ import org.jspecify.annotations.Nullable;
 
 /** Monsters that hear a shot and have nothing better to do walk toward it. */
 public final class Noise {
-    private static final int LOOKING = 200;
-    private static final int MOST = 64;
-    private static final double SPEED = 1.1;
+    private static final TagKey<EntityType<?>> DEAF = TagKey.create(Registries.ENTITY_TYPE, Ids.id("deaf"));
 
     private record Heard(Vec3 at, long until) {
     }
@@ -37,18 +40,30 @@ public final class Noise {
         return SEARCHING.size();
     }
 
+    /** A shot: listeners for shots are told apart, so this only sends monsters looking. */
+    static void shot(ServerLevel level, LivingEntity from, double radius) {
+        walk(level, from, from.position(), radius);
+    }
+
+    /** A noise somebody makes themself: listeners get it with its maker, and it does not move the maker. */
     static void heard(ServerLevel level, LivingEntity from, double radius) {
-        heard(level, from, from.position(), radius);
+        if (radius > 0) {
+            com.itmecasey.oa.api.Armory.noise(level, from, from.position(), radius);
+            walk(level, from, from.position(), radius);
+        }
     }
 
     static void heard(ServerLevel level, Vec3 at, double radius) {
-        heard(level, null, at, radius);
+        if (radius > 0) {
+            com.itmecasey.oa.api.Armory.noise(level, null, at, radius);
+            walk(level, null, at, radius);
+        }
     }
 
-    private static void heard(ServerLevel level, @Nullable LivingEntity from, Vec3 at, double radius) {
-        long until = level.getGameTime() + LOOKING;
+    private static void walk(ServerLevel level, @Nullable LivingEntity from, Vec3 at, double radius) {
+        long until = level.getGameTime() + OaConfig.searchSeconds.get() * 20;
         for (Mob mob : level.getEntitiesOfClass(Mob.class, AABB.ofSize(at, radius * 2, Math.min(radius, 48) * 2, radius * 2))) {
-            if (mob != from && mob instanceof Enemy && mob instanceof PathfinderMob walker && free(walker) && walker.distanceToSqr(at) <= radius * radius && (SEARCHING.containsKey(walker) || SEARCHING.size() < MOST)) {
+            if (mob != from && mob instanceof Enemy && !mob.getType().builtInRegistryHolder().is(DEAF) && mob instanceof PathfinderMob walker && free(walker) && walker.distanceToSqr(at) <= radius * radius && (SEARCHING.containsKey(walker) || SEARCHING.size() < OaConfig.mostSearching.get())) {
                 SEARCHING.put(walker, new Heard(at, until));
             }
         }
@@ -79,7 +94,7 @@ public final class Noise {
         if (mob.getBrain().hasMemoryValue(MemoryModuleType.WALK_TARGET) || mob.getBrain().checkMemory(MemoryModuleType.WALK_TARGET, net.minecraft.world.entity.ai.memory.MemoryStatus.REGISTERED)) {
             mob.getBrain().setMemory(MemoryModuleType.WALK_TARGET, new WalkTarget(to, 1, 2));
         } else {
-            mob.getNavigation().moveTo(to.x, to.y, to.z, SPEED);
+            mob.getNavigation().moveTo(to.x, to.y, to.z, OaConfig.searchSpeed.get());
         }
     }
 }

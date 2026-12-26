@@ -29,7 +29,9 @@ import net.minecraft.world.level.levelgen.presets.WorldPresets;
 
 /** Development-only: opens the shooting range scripts/play.py starts, and builds it the first time. */
 public final class Play {
-    private static final String WORLD = "Shooting Range";
+    /** scripts/night_showcase.py asks for the night range instead. */
+    private static final boolean NIGHT = System.getenv("OA_PLAY").startsWith("night");
+    private static final String WORLD = NIGHT ? "Night Range" : "Shooting Range";
     private static boolean opened;
     private static boolean built;
     private static int idle;
@@ -62,12 +64,21 @@ public final class Play {
         } else if (!built && minecraft.level != null && minecraft.player != null && ++idle > 40) {
             built = true;
             MinecraftServer server = minecraft.getSingleplayerServer();
-            server.execute(() -> build(server.getPlayerList().getPlayers().getFirst()));
+            server.execute(() -> {
+                ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+                if (NIGHT) {
+                    NightRange.build(player);
+                } else {
+                    build(player);
+                }
+            });
             idle = 0;
         } else if (built && ++wait == 200) {
             // those that were there before spawning was turned off
             MinecraftServer server = minecraft.getSingleplayerServer();
             server.execute(() -> server.getPlayerList().getPlayers().forEach(player -> run(player, "kill @e[type=slime]")));
+        } else if (built && System.getenv("OA_PLAY").equals("nightshot") && minecraft.player != null) {
+            NightRange.shoot(minecraft);
         } else if (built && System.getenv("OA_PLAY").equals("shot") && minecraft.player != null && ++idle % 60 == 0) {
             if (idle > 180) {
                 minecraft.stop();

@@ -1,5 +1,5 @@
 """Clothing: looks only. It has its own slots and is drawn under the armor, so it stays closer to the body than any vest or helmet."""
-from armor import MIDDLE, _leg, armor, pair
+from armor import MIDDLE, TAGS, _leg, armor, pair
 from parts import PARTS, b
 
 MIDDLE |= {"hat": 28, "eyes": 28, "face": 28, "top": 18, "hands": 13}
@@ -71,6 +71,13 @@ clothing("shemagh", "Shemagh", "face", _body([
     b(1.1, 22.3, 23.7, -4.3, -3.4, "scarf2", x=2.6), *[b(.1, 17.8, 18.4, -2.86, -2.7, "bone2", x=x) for x in (-.5, 0, .5)], b(2.6, 21.4, 22.8, 2.3, 3.4, "scarf"), b(1.5, 20.2, 21.6, 2.3, 3.2, "scarf")]))
 
 # ================================================================= Eyes
+clothing("gas_mask", "Gas Mask", "face", [
+    b(4.55, 23.9, 30.9, -4.75, -4.3, "black"), *pair(1.35, 26.9, 28.9, -5.05, -4.7, "gun2", 1.95), *pair(1.0, 27.2, 28.6, -5.15, -5.0, "lens", 1.95), b(1.5, 24.2, 26.6, -6.0, -4.7, "olive2"),
+    b(1.2, 24.4, 26.4, -6.9, -6.0, "gun2"), b(.9, 24.7, 26.1, -7.1, -6.9, "black"), b(1.3, 23.7, 25.4, -5.6, -4.7, "black"), *pair(.25, 27.4, 28.2, -4.5, 4.5, "black", 4.35), b(4.55, 27.4, 28.2, 4.4, 4.62, "black"), b(.3, 28.6, 32.6, -4.55, 4.55, "black")])
+clothing("thermal_poncho", "Anti-Thermal Poncho", "top", _body([
+    b(4.7, 14.0, 24.35, -2.75, 2.75, "olive"), b(5.3, 10.6, 14.4, -3.2, 3.2, "olive"), b(5.34, 10.4, 10.9, -3.24, 3.24, "olive2"), b(2.6, 24.2, 24.7, -2.8, 2.8, "olive2"),
+    *pair(.7, 17.0, 24.45, -2.8, 2.8, "olive2", 4.6), *[b(4.74, y, y + .25, -2.8, 2.8, "olive2") for y in (15.6, 19.2, 22.4)], b(.14, 11.0, 22.0, -3.28, -2.7, "black")]))
+TAGS["thermal_poncho"] = ("anti_thermal",)
 clothing("ballistic_glasses", "Ballistic Glasses", "eyes", [*pair(1.75, 26.75, 28.35, -4.98, -4.78, "shade", 2.1), b(4.0, 28.3, 28.62, -5.06, -4.66, "black"), b(.4, 27.6, 28.4, -5.06, -4.7, "black"), *pair(.2, 26.9, 28.6, -5.0, -4.6, "black", 4.0), *pair(.12, 27.95, 28.45, -4.9, 1.2, "black", 4.68), *pair(.12, 27.2, 28.2, .9, 1.4, "black", 4.68),
     *pair(.14, 27.95, 28.35, -4.96, -4.0, "gun2", 4.7), *pair(.5, 26.68, 26.85, -4.98, -4.72, "black", 1.2)])
 clothing("ballistic_goggles", "Ballistic Goggles", "eyes", [b(3.7, 26.6, 28.6, -5.3, -5.1, "shade"), b(4.2, 28.4, 29.0, -5.4, -4.54, "black"), b(4.2, 26.1, 26.75, -5.4, -4.54, "black"), *pair(.35, 26.2, 28.9, -5.4, -4.54, "black", 4.0), b(.9, 26.0, 27.0, -5.36, -4.6, "black"),

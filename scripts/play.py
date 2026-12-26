@@ -22,6 +22,8 @@ def built(folder):
 
 
 os.environ["IMC_LOCAL_CLIENT"] = "1"  # played on this PC, so the world stays here
+# from PowerShell, Git's own tools (mkdir, sleep) are not on PATH, and the Gradle wrapper needs them
+os.environ["PATH"] = str(Path(BASH).parent) + os.pathsep + os.environ["PATH"]
 jars = ";".join(built(folder) for folder in ("BEI/versions/mc26.3/neoforge", "SMWTI/versions/mc26.3/neoforge"))
 subprocess.run([sys.executable, str(TOOLS / "showcase-options.py"), str(FOLDER / "run/play")], check=True)
 gradle = [(TOOLS / "gradle-slot.sh").as_posix(), "./gradlew", "runClient", "-PdevTools", f"-PdevJars={jars}", "--no-daemon"]

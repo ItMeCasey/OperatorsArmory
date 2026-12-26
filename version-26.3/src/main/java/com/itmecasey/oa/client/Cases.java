@@ -99,6 +99,9 @@ public final class Cases {
     }
 
     static void add(CasePayload cases) {
+        if (!com.itmecasey.oa.OaConfig.casings.get()) {
+            return;
+        }
         WAITING.add(new Waiting(cases));
     }
 
@@ -138,7 +141,8 @@ public final class Cases {
         }
         RandomSource random = level.getRandom();
         boolean own = player == minecraft.getCameraEntity() && minecraft.options.getCameraType().isFirstPerson();
-        Vec3 at = Muzzle.world(player, own ? cases.first() : cases.third());
+        // sent for the hip: one's own gun is drawn somewhere between there and the eye
+        Vec3 at = Muzzle.world(player, own ? cases.first().add(GunHands.muzzleShift(1)) : cases.third());
         Vec3 look = Muzzle.look(player);
         Vec3 right = Math.abs(look.y) > .99 ? new Vec3(1, 0, 0) : look.cross(new Vec3(0, 1, 0)).normalize();
         Shape shape = Shape.of(cases.caliber());

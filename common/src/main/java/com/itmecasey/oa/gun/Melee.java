@@ -49,6 +49,13 @@ public record Melee(String id, float damage, float speed, float reach, int durab
         all = Collections.unmodifiableMap(BUILT_IN);
     }
 
+    static void add(String id, JsonObject json) {
+        if (BUILT_IN.putIfAbsent(id, read(id, json)) != null) {
+            throw new IllegalStateException(id + " is there already");
+        }
+        all = java.util.Collections.unmodifiableMap(new java.util.LinkedHashMap<>(BUILT_IN));
+    }
+
     public static Map<String, Melee> all() {
         return all;
     }

@@ -1,0 +1,97 @@
+{
+  "targets": {
+    "swap": {}
+  },
+  "passes": [
+    {
+      "vertex_shader": "minecraft:core/screenquad",
+      "fragment_shader": "oa:post/optic",
+      "inputs": [
+        {
+          "sampler_name": "In",
+          "target": "minecraft:main"
+        }
+      ],
+      "output": "swap",
+      "uniforms": {
+        "OpticConfig": [
+          {
+            "name": "Low",
+            "type": "vec4",
+            "value": [
+              0.01,
+              0.02,
+              0.05,
+              1.0
+            ]
+          },
+          {
+            "name": "Mid",
+            "type": "vec4",
+            "value": [
+              0.4,
+              0.49,
+              0.6,
+              1.0
+            ]
+          },
+          {
+            "name": "High",
+            "type": "vec4",
+            "value": [
+              0.95,
+              0.98,
+              1,
+              1.0
+            ]
+          },
+          {
+            "name": "Grain",
+            "type": "vec4",
+            "value": [
+              0.06,
+              1.2,
+              1.0,
+              1.0
+            ]
+          },
+          {
+            "name": "Side",
+            "type": "vec4",
+            "value": [
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "vertex_shader": "minecraft:core/screenquad",
+      "fragment_shader": "minecraft:post/blit",
+      "inputs": [
+        {
+          "sampler_name": "In",
+          "target": "swap"
+        }
+      ],
+      "output": "minecraft:main",
+      "uniforms": {
+        "BlitConfig": [
+          {
+            "name": "ColorModulate",
+            "type": "vec4",
+            "value": [
+              1.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

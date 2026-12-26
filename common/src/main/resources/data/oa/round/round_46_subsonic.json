@@ -1,0 +1,11 @@
+{
+  "caliber": "4.6x30",
+  "damage": 6.9,
+  "speed": 720,
+  "penetration": 0.42,
+  "pierce": 3,
+  "drag": 0.0017,
+  "velocity": 0.75,
+  "noise": 0.45,
+  "recoil": 0.8
+}

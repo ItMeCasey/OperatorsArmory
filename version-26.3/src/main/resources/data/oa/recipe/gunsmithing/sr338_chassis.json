@@ -1,0 +1,16 @@
+{
+  "type": "oa:gunsmithing",
+  "ingredients": [
+    {
+      "item": "minecraft:iron_ingot",
+      "count": 8
+    },
+    {
+      "item": "minecraft:black_dye",
+      "count": 4
+    }
+  ],
+  "result": {
+    "id": "oa:sr338_chassis"
+  }
+}

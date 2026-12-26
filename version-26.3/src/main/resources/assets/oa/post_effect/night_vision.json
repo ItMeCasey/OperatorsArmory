@@ -5,7 +5,7 @@
   "passes": [
     {
       "vertex_shader": "minecraft:core/screenquad",
-      "fragment_shader": "minecraft:post/color_convolve",
+      "fragment_shader": "oa:post/optic",
       "inputs": [
         {
           "sampler_name": "In",
@@ -14,32 +14,55 @@
       ],
       "output": "swap",
       "uniforms": {
-        "ColorConfig": [
+        "OpticConfig": [
           {
-            "name": "RedMatrix",
-            "type": "vec3",
+            "name": "Low",
+            "type": "vec4",
             "value": [
-              0.096,
-              0.189,
-              0.035
+              0.01,
+              0.04,
+              0.01,
+              1.0
             ]
           },
           {
-            "name": "GreenMatrix",
-            "type": "vec3",
+            "name": "Mid",
+            "type": "vec4",
             "value": [
-              0.375,
-              0.737,
-              0.138
+              0.24,
+              0.55,
+              0.2,
+              1.0
             ]
           },
           {
-            "name": "BlueMatrix",
-            "type": "vec3",
+            "name": "High",
+            "type": "vec4",
             "value": [
-              0.114,
-              0.224,
-              0.042
+              0.85,
+              1,
+              0.78,
+              1.0
+            ]
+          },
+          {
+            "name": "Grain",
+            "type": "vec4",
+            "value": [
+              0.11,
+              1.0,
+              1.0,
+              0.0
+            ]
+          },
+          {
+            "name": "Side",
+            "type": "vec4",
+            "value": [
+              0.0,
+              0.0,
+              0.0,
+              0.0
             ]
           }
         ]

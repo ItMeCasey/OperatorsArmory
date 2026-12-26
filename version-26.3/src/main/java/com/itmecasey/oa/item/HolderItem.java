@@ -31,6 +31,11 @@ public class HolderItem extends Item {
         return Round.of(Rounds.id(stack)) != null || stack.getItem() instanceof AmmoBoxItem;
     }
 
+    /** Whether what is carried can put rounds into what it is let go over. */
+    public static boolean loads(ItemStack carried, ItemStack onto) {
+        return givesRounds(carried) && Rounds.capacity(onto) > 0;
+    }
+
     /** A click on a magazine that is another mod's or a script's item, which has no methods of ours. */
     public static boolean clicked(ItemStack self, ItemStack other, Slot slot, ClickAction action, Player player, SlotAccess carried) {
         if (!(self.getItem() instanceof HolderItem) && Rounds.capacity(self) > 0) {

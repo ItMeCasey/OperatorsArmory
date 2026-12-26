@@ -36,7 +36,8 @@ import org.jspecify.annotations.Nullable;
  */
 public final class GunView extends CoreWidget implements HoverInfo {
     private static final int MARKER = 7;
-    private static final int APART = 11;
+    /** How far the named markers stay from the top and the bottom of the view. */
+    private static final int ROW_IN = 16;
     private static final int WHITE = 0xFFF2F2F2;
     private static final int RED = 0xFFD0463C;
     private static final Quaternionf HALF_TURN = new Quaternionf().rotationY((float) Math.PI);
@@ -68,6 +69,7 @@ public final class GunView extends CoreWidget implements HoverInfo {
         final float atY;
         float x;
         float y;
+        boolean above;
 
         Marker(GunBuild.Spot spot, List<String> path, float x, float y) {
             this.spot = spot;
@@ -138,7 +140,7 @@ public final class GunView extends CoreWidget implements HoverInfo {
         float across = Math.max(box.length(), box.width());
         // hats and helmets are as deep as they are high, and the row of colors is under them
         float high = GunsmithMenu.canColor(menu.gun()) ? box.height() + box.length() * .4F : box.height();
-        return zoom * 16 * Math.min((width - 36) / across, (height - 32) / high);
+        return zoom * 16 * Math.min((width - 36) / across, (height - Math.min(88, height / 2)) / high);
     }
 
     @Override
@@ -179,7 +181,46 @@ public final class GunView extends CoreWidget implements HoverInfo {
         for (Marker marker : markers) {
             marker(canvas, marker, marker == over);
         }
+        for (Marker marker : markers) {
+            Component name = GunsmithScreen.socketName(marker.path);
+            int wide = canvas.font().width(name);
+            int left = Math.clamp(Math.round(marker.x) - wide / 2, x + 2, Math.max(x + 2, x + width - wide - 2));
+            int top = Math.round(marker.y) + (marker.above ? -13 : 6);
+            canvas.raw().text(canvas.font(), name, left, top, marker == over || marker.path.equals(host.selected()) ? canvas.color(Color.ACCENT) : WHITE, true);
+        }
         canvas.disableScissor();
+    }
+
+    /** Lines the markers up above and below the gun, far enough apart for their names; a crowded row steps in and out. */
+    private void rows(List<Marker> markers) {
+        float middle = getY() + height / 2F;
+        boolean colors = GunsmithMenu.canColor(menu.gun());
+        for (boolean above : new boolean[] {true, false}) {
+            List<Marker> row = new ArrayList<>(markers.stream().filter(m -> m.atY <= middle == above).toList());
+            row.sort((a, b) -> Float.compare(a.atX, b.atX));
+            var font = Minecraft.getInstance().font;
+            float wanted = 0;
+            for (Marker m : row) {
+                wanted += font.width(GunsmithScreen.socketName(m.path)) + 6;
+            }
+            int steps = Math.clamp((int) Math.ceil(wanted / Math.max(1, width - 8)), 1, 3);
+            float[] taken = new float[steps];
+            java.util.Arrays.fill(taken, getX() + 4);
+            float left = wanted;
+            for (int i = 0; i < row.size(); i++) {
+                Marker m = row.get(i);
+                float wide = font.width(GunsmithScreen.socketName(m.path)) + 6;
+                int step = i % steps;
+                // no further right than leaves room for the names still to come
+                float last = getX() + width - 4 - Math.max(wide, left / steps);
+                float from = Math.max(taken[step], Math.min(m.atX - wide / 2, last));
+                taken[step] = from + wide;
+                left -= wide;
+                m.x = from + wide / 2;
+                m.y = above ? getY() + ROW_IN + step * 22 : getY() + height - (colors ? ROW_IN + 24 : ROW_IN) - step * 22;
+                m.above = above;
+            }
+        }
     }
 
     /** From the gun's own axes to the screen's: x right, y down. */
@@ -246,7 +287,7 @@ public final class GunView extends CoreWidget implements HoverInfo {
                 out.add(marker(free.get(free.size() / 2), spot.rail()));
             }
         }
-        spread(out);
+        rows(out);
         return out;
     }
 
@@ -263,39 +304,6 @@ public final class GunView extends CoreWidget implements HoverInfo {
         }
         at.sub(0, box.middleY(), box.middleZ()).mul(scale(box) / 16).rotate(rotation().mul(HALF_TURN));
         return new Marker(spot, path, getX() + width / 2F + at.x, getY() + height / 2F + at.y);
-    }
-
-    /** Moves markers that would cover each other apart. */
-    private void spread(List<Marker> markers) {
-        for (int round = 0; round < 24; round++) {
-            boolean moved = false;
-            for (int i = 0; i < markers.size(); i++) {
-                for (int j = i + 1; j < markers.size(); j++) {
-                    Marker a = markers.get(i);
-                    Marker b = markers.get(j);
-                    float dx = b.x - a.x;
-                    float dy = b.y - a.y;
-                    float distance = (float) Math.sqrt(dx * dx + dy * dy);
-                    if (distance >= APART) {
-                        continue;
-                    }
-                    if (distance < .01F) {
-                        dx = 0;
-                        dy = 1;
-                        distance = 1;
-                    }
-                    float push = (APART - Math.min(distance, APART)) / 2 + .1F;
-                    a.x -= dx / distance * push;
-                    a.y -= dy / distance * push;
-                    b.x += dx / distance * push;
-                    b.y += dy / distance * push;
-                    moved = true;
-                }
-            }
-            if (!moved) {
-                return;
-            }
-        }
     }
 
     private @Nullable Marker nearest(List<Marker> markers, double x, double y, double within) {

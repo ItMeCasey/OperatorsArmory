@@ -18,7 +18,7 @@ REAR = view(135, 30)  # a backpack from the side its pockets are on
 LOOSE = view(-45, 30)  # a part on its own and armor: at the angle of a block item
 OUTLINE = (17, 17, 22, 255)
 # back to front
-ORDER = ["g12_side", "far laser", "far weapon_light", "far section", "lm95_barrel", "dh2_barrel", "lm92_barrel", "lm95_mag", "lm92_mag", "lm95_handle", "dh2_top", "dh2_stock", "lm95_handguard", "dh2_handguard", "lm92_slide", "g12_barrel", "m9k_barrel", "iw10_barrel", "iw60_barrel", "ap30_barrel", "shotgun_muzzle", "g12_tube", "iw4_barrel", "zk47_barrel", "m9c_barrel", "r6_barrel", "iw4_mag", "m9k_mag", "iw10_mag", "iw60_box", "ap30_mag", "zk47_mag", "m9c_mag", "iw4_gas", "iw4_tube", "iw4_handle", "muzzle", "zk47_gas_tube", "root", "r6_cylinder", "r6_grip", "g12_top", "ap30_chassis", "ap30_bolt", "ap30_stock", "g12_stock", "m9k_stock", "iw4_grip", "zk47_grip", "iw4_upper", "iw10_upper", "iw60_cover", "m9c_slide", "zk47_cover",
+ORDER = ["g12_side", "k9_barrel", "mg51_barrel", "sg8_mag", "mg51_box", "sg8_handguard", "far laser", "far weapon_light", "far section", "lm95_barrel", "dh2_barrel", "lm92_barrel", "lm95_mag", "lm92_mag", "lm95_handle", "dh2_top", "dh2_stock", "lm95_handguard", "dh2_handguard", "lm92_slide", "g12_barrel", "m9k_barrel", "iw10_barrel", "iw60_barrel", "ap30_barrel", "shotgun_muzzle", "g12_tube", "iw4_barrel", "zk47_barrel", "m9c_barrel", "r6_barrel", "iw4_mag", "m9k_mag", "iw10_mag", "iw60_box", "ap30_mag", "zk47_mag", "m9c_mag", "iw4_gas", "iw4_tube", "iw4_handle", "muzzle", "zk47_gas_tube", "root", "r6_cylinder", "r6_grip", "g12_top", "ap30_chassis", "ap30_bolt", "ap30_stock", "g12_stock", "m9k_stock", "iw4_grip", "zk47_grip", "iw4_upper", "iw10_upper", "iw60_cover", "m9c_slide", "zk47_cover",
          "iw4_stock", "zk47_stock", "iw4_handguard", "zk47_handguard", "g12_pump", "m9k_handguard", "iw10_handguard", "iw60_handguard", "section", "foregrip", "weapon_light", "pistol_light", "scope", "holo_sight", "micro_dot", "rear_sight", "front_sight", "laser",
          "near section", "near weapon_light", "near laser", "plate", "side_plate", "neck_guard", "shoulder_pads", "groin_guard", "pouch", "goggles", "headlamp", "ear_protection", "visor", "face_shield", "neck_flap", "thigh_guards", "knee_guards", "item"]
 _sprites, _nudge = {}, {}
@@ -35,7 +35,7 @@ def look(name):
 def order(name, roll=0):
     """Where the part is in the stack. What is on the gun's left side is behind it, what is on the right is in front."""
     if "mount" not in PARTS[name]:
-        return ORDER.index(PARTS[name]["slot"])
+        return ORDER.index(PARTS[name].get("layer", PARTS[name]["slot"]))
     side = {90: "far ", 270: "near "}.get((FACE[PARTS[name]["mount"]] + roll) % 360, "")
     return ORDER.index(side + ("section" if PARTS[name]["slot"] == "mlok" else "laser" if name.startswith("laser") else PARTS[name].get("like", name)))
 

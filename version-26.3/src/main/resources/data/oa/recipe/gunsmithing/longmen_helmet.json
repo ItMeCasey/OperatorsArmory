@@ -1,0 +1,16 @@
+{
+  "type": "oa:gunsmithing",
+  "ingredients": [
+    {
+      "item": "minecraft:iron_ingot",
+      "count": 7
+    },
+    {
+      "item": "minecraft:black_dye",
+      "count": 3
+    }
+  ],
+  "result": {
+    "id": "oa:longmen_helmet"
+  }
+}

@@ -123,7 +123,7 @@ public final class Exertion {
         }
         Entry entry = ALL.computeIfAbsent(player.getUUID(), id -> new Entry());
         Stamina stamina = entry.stamina;
-        Effort effort = effort(player);
+        Effort effort = tuned(effort(player));
         // without stamina nobody tires, and the sights can still be made to move
         if (OaConfig.stamina.get()) {
             stamina.tick(player.isSprinting() && !player.isPassenger(), held(player), kilograms(player), effort);
@@ -140,6 +140,11 @@ public final class Exertion {
             entry.sent = now;
             BarelyCorePayloads.sendToPlayer(player, now);
         }
+    }
+
+    private static Effort tuned(Effort effort) {
+        float drain = OaConfig.staminaDrain.get().floatValue();
+        return new Effort(effort.legs() * drain, effort.arms() * drain, effort.back() * OaConfig.staminaRecovery.get().floatValue(), effort.sway(), effort.shake());
     }
 
     private static boolean changed(float now, float sent) {
@@ -167,7 +172,7 @@ public final class Exertion {
 
     public static void jumped(ServerPlayer player) {
         if (counts(player)) {
-            of(player).jump(kilograms(player), effort(player));
+            of(player).jump(kilograms(player), tuned(effort(player)));
         }
     }
 

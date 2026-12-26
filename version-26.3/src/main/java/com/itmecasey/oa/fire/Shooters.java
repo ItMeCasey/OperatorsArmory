@@ -1,5 +1,6 @@
 package com.itmecasey.oa.fire;
 
+import com.itmecasey.oa.compat.TheaterSkills;
 import com.itmecasey.arceffects.api.Anchor;
 import com.itmecasey.arceffects.api.ArcEffects;
 import com.itmecasey.barelycore.api.network.BarelyCorePayloads;
@@ -15,7 +16,9 @@ import com.itmecasey.oa.gun.GunState;
 import com.itmecasey.oa.gun.GunStats;
 import com.itmecasey.oa.gun.Handling;
 import com.itmecasey.oa.gun.PartTree;
+import com.itmecasey.oa.gun.Zero;
 import com.itmecasey.oa.gun.Round;
+import com.itmecasey.oa.item.ArmorItem;
 import com.itmecasey.oa.item.Magazines;
 import com.itmecasey.oa.item.Pouches;
 import com.itmecasey.oa.item.Rounds;
@@ -52,7 +55,6 @@ public final class Shooters {
     /** How far away empty cases are seen, in blocks. */
     private static final double CASES = 32;
     private static final float HEAT = .017F;
-    private static final double LAMP_RANGE = 48;
     /** A pull of the trigger is forgotten after this many ticks. */
     private static final int PULL = 4;
     private static final Map<UUID, Shooter> ALL = new HashMap<>();
@@ -76,6 +78,8 @@ public final class Shooters {
     private static final class Shooter {
         boolean trigger;
         boolean aiming;
+        /** How far the gun is raised to the eye, 0 to 1, as it is on their own screen. */
+        float raised;
         int side;
         int sideSent;
         float lean;
@@ -90,8 +94,6 @@ public final class Shooters {
         /** The butt has landed, or missed. */
         boolean struck;
         @Nullable PartTree gun;
-        @Nullable UUID lamp;
-        int lampParts;
     }
 
     private Shooters() {
@@ -104,7 +106,6 @@ public final class Shooters {
     public static void leave(ServerPlayer player) {
         Shooter shooter = ALL.remove(player.getUUID());
         if (shooter != null) {
-            lights(player, shooter, ItemStack.EMPTY);
             if (shooter.sideSent != 0) {
                 lean(player, 0);
             }
@@ -180,6 +181,7 @@ public final class Shooters {
                 }
             }
             case STRIKE -> strike(player, shooter, gun);
+            case ZERO_UP, ZERO_DOWN, WIND_LEFT, WIND_RIGHT -> sight(player, gun, InputPayload.Act.values()[input.act()]);
             case CHECK -> {
                 if (shooter.doing == Doing.NOTHING && GunItem.magazine(GunItem.tree(gun)) != null) {
                     start(player, shooter, Doing.CHECK, CHECK_TIME);
@@ -243,14 +245,19 @@ public final class Shooters {
             }
         } else if ((magazine == null || state.rounds().size() < magazine.capacity()) && ((from = fullest(player, tree, state)) >= 0 || refills(player, magazine))) {
             int ticks = Handling.reloadTime(GunParts.known(tree.part()).stat("reload"), GunStats.of(tree), state.chamber().isEmpty());
-            start(player, shooter, Doing.RELOAD, from >= Pouches.FIRST ? Handling.fromPouch(ticks) : ticks);
+            start(player, shooter, Doing.RELOAD, skilled(player, from >= Pouches.FIRST ? Handling.fromPouch(ticks) : ticks));
         }
     }
 
     /** Ticks to put in one loose round. */
     private static int loadTime(ServerPlayer player, PartTree tree) {
         int ticks = Handling.reloadTime(GunParts.known(tree.part()).stat("reload"), GunStats.of(tree), false);
-        return source(player, GunItem.magazine(tree)) >= Pouches.FIRST ? Handling.fromPouch(ticks) : ticks;
+        return skilled(player, source(player, GunItem.magazine(tree)) >= Pouches.FIRST ? Handling.fromPouch(ticks) : ticks);
+    }
+
+    /** The client is told the ticks, so its gun moves for as long. */
+    private static int skilled(ServerPlayer player, int ticks) {
+        return TheaterSkills.reload(player.level().getServer(), player.getUUID(), ticks);
     }
 
     /** Where the next loose round comes from, as {@link Pouches} counts places, or -1. */
@@ -330,8 +337,9 @@ public final class Shooters {
             return;
         }
         GunStats stats = holding ? GunItem.stats(gun) : null;
-        slow(player, "gun_weight", holding ? Handling.slowdown(stats, shooter.aiming, OaConfig.weight.get()) : 0);
-        lights(player, shooter, gun);
+        slow(player, "gun_weight", holding ? (float) (Handling.slowdown(stats, shooter.aiming, OaConfig.weight.get()) * OaConfig.weightPenalty.get()) : 0);
+        float raise = holding ? Handling.aimTime(stats) + Handling.drawn(ArmorItem.weight(player), OaConfig.weight.get()) : 4;
+        shooter.raised = holding ? Math.clamp(shooter.raised + (shooter.aiming ? 1 : -1) / raise, 0, 1) : 0;
         long now = player.level().getGameTime();
         if (!holding) {
             if (shooter.doing != Doing.NOTHING) {
@@ -426,7 +434,7 @@ public final class Shooters {
         ServerLevel level = (ServerLevel) player.level();
         RandomSource random = level.getRandom();
         float heat = OaConfig.heat.get() ? state.heatNow(now) : 0;
-        GunState.Jam jam = OaConfig.jams.get() && random.nextFloat() < Handling.jamChance(condition, heat, reliability) ? Feed.jam(magazine, random.nextFloat()) : GunState.Jam.NONE;
+        GunState.Jam jam = OaConfig.jams.get() && random.nextFloat() < Handling.jamChance(condition, heat, reliability) * OaConfig.jamChance.get() ? Feed.jam(magazine, random.nextFloat()) : GunState.Jam.NONE;
         if (jam != GunState.Jam.NONE) {
             script(player, "jam", tree, round.id(), jam.name().toLowerCase(Locale.ROOT), 0);
         }
@@ -438,11 +446,11 @@ public final class Shooters {
         double moving = player.getKnownMovement().horizontalDistance() / .28;
         Handling.Stance stance = new Handling.Stance(aiming, player.isCrouching(), !player.onGround() && !player.isPassenger() && !player.isInWater(), (float) moving, GunStats.has(tree, "bipod"), rested);
         boolean laser = state.lamp() && GunStats.has(tree, "laser");
-        double stray = Math.toRadians(Handling.spread(stats, stance, laser, heat, OaConfig.wear.get() ? state.wear() : 0, round.accuracy())) / 2;
+        double stray = Math.toRadians(Handling.spread(stats, stance, laser, heat, OaConfig.wear.get() ? state.wear() : 0, round.accuracy()) * OaConfig.spread.get()) / 2;
         Vec3 side = Math.abs(look.y) > .99 ? new Vec3(1, 0, 0) : look.cross(new Vec3(0, 1, 0)).normalize();
         Vec3 up = side.cross(look);
-        Vec3 way = strayed(look, side, up, stray, random);
-        double speed = Flight.perTick(stats.velocity() * round.velocity());
+        double speed = Flight.perTick(stats.velocity() * round.velocity() * OaConfig.bulletSpeed.get());
+        Vec3 way = strayed(sighted(player, gun, tree, round, look, side, up, speed), side, up, stray, random);
         Bullets.Volley volley = new Bullets.Volley();
         double scatter = Math.toRadians(Handling.scatter(stats, round)) / 2;
         for (int i = 0; i < round.pellets(); i++) {
@@ -451,10 +459,10 @@ public final class Shooters {
 
         GunState after = state;
         if (OaConfig.heat.get()) {
-            after = after.withHeat(heat + HEAT * round.heat() * stats.heating(), now);
+            after = after.withHeat((float) (heat + HEAT * round.heat() * stats.heating() * OaConfig.heatBuildup.get()), now);
         }
         if (OaConfig.wear.get() && !spared) {
-            after = after.withWear(after.wear() + round.wear() / Math.max(1, GunParts.known(tree.part()).stat("durability")));
+            after = after.withWear((float) (after.wear() + round.wear() * OaConfig.weaponWear.get() / Math.max(1, GunParts.known(tree.part()).stat("durability"))));
         }
         boolean keeps = Feed.cylinder(magazine) || Feed.manual(GunItem.mode(tree, state)) || jam == GunState.Jam.STOVEPIPE;
         GunItem.setState(gun, jam == GunState.Jam.NONE ? Feed.shot(after, magazine, GunItem.mode(tree, state)) : after.withChamber("").withJam(jam).withSpent(keeps ? 1 : 0));
@@ -489,14 +497,46 @@ public final class Shooters {
             return;
         }
         boolean cylinder = Feed.cylinder(GunItem.magazine(tree));
-        Shooter shooter = ALL.get(player.getUUID());
-        Muzzle port = Muzzle.port(tree, cylinder, shooter != null && shooter.aiming, player);
+        Muzzle port = Muzzle.port(tree, cylinder, false, player); // the holder's game moves it to where the gun is
         CasePayload payload = new CasePayload(player.getId(), caliber, count, wait, cylinder, port.first(), port.third());
         for (ServerPlayer near : level.players()) {
             if (near.distanceToSqr(player) < CASES * CASES) {
                 BarelyCorePayloads.sendToPlayer(near, payload);
             }
         }
+    }
+
+    /** Where the barrel points for a sight set as this one is: a little above the line of sight, and aside by its windage. */
+    private static Vec3 sighted(LivingEntity player, ItemStack gun, PartTree tree, Round round, Vec3 look, Vec3 side, Vec3 up, double speed) {
+        if (!(player instanceof ServerPlayer) || !OaConfig.zeroing.get()) {
+            return look;
+        }
+        float zoom = GunStats.zoom(tree);
+        double high = OaConfig.drop.get() ? Zero.elevation(speed, OaConfig.drag.get() ? round.drag() * OaConfig.dragStrength.get() : 0, gun.getOrDefault(ModContent.ZERO, Zero.usual(zoom)), Flight.GRAVITY * OaConfig.dropStrength.get()) : 0;
+        double aside = gun.getOrDefault(ModContent.WINDAGE, 0) * Zero.CLICK;
+        return look.add(up.scale(Math.tan(high))).add(side.scale(Math.tan(aside))).normalize();
+    }
+
+    /** Turns the sight and says what it is set to now. */
+    private static void sight(ServerPlayer player, ItemStack gun, InputPayload.Act act) {
+        if (!OaConfig.zeroing.get()) {
+            return;
+        }
+        float zoom = GunStats.zoom(GunItem.tree(gun));
+        int far = gun.getOrDefault(ModContent.ZERO, Zero.usual(zoom));
+        int clicks = gun.getOrDefault(ModContent.WINDAGE, 0);
+        switch (act) {
+            case ZERO_UP -> far = Zero.step(zoom, far, 1);
+            case ZERO_DOWN -> far = Zero.step(zoom, far, -1);
+            // only a magnified sight has a windage knob
+            case WIND_LEFT -> clicks = zoom > 1 ? Math.max(-Zero.CLICKS, clicks - 1) : 0;
+            default -> clicks = zoom > 1 ? Math.min(Zero.CLICKS, clicks + 1) : 0;
+        }
+        gun.set(ModContent.ZERO, far);
+        gun.set(ModContent.WINDAGE, clicks);
+        String windage = zoom > 1 ? "  " + (clicks < 0 ? "L " : clicks > 0 ? "R " : "") + Math.abs(clicks) / 2.0 : "";
+        player.sendOverlayMessage(net.minecraft.network.chat.Component.literal(far + " m" + windage));
+        sound(player, "mode", .3F, 1.6F);
     }
 
     /** A direction turned by a random angle, most often a small one. */
@@ -506,6 +546,9 @@ public final class Shooters {
         return way.add(side.scale(Math.cos(around) * off)).add(up.scale(Math.sin(around) * off)).normalize();
     }
 
+    /** Meters a second: a slower bullet makes no crack of its own. */
+    private static final float SOUND = 340;
+
     /** What the shot looks and sounds like, and who hears it. */
     private static void effects(LivingEntity player, PartTree tree, GunStats stats, Round round, boolean aiming) {
         ServerLevel level = (ServerLevel) player.level();
@@ -514,15 +557,25 @@ public final class Shooters {
         SoundEvent shot = quiet ? ModContent.sound("suppressed_" + round.caliberName(), "shot_suppressed") : ModContent.sound("shot_" + GunParts.known(tree.part()).gun(), "shot_iw4");
         Gear.loud(level, player, shot, quiet ? Math.max(.6F, loud / 24) : Math.max(1, loud / 16), .95F + level.getRandom().nextFloat() * .1F);
         Muzzle muzzle = Muzzle.of(tree, aiming, player);
+        // smoke is left where the barrel is now, partway if the gun is on its way up or down
+        Vec3 smoke = muzzle.world(player);
+        if (player instanceof ServerPlayer holder && ALL.get(holder.getUUID()) instanceof Shooter shooter) {
+            float t = shooter.raised * shooter.raised * (3 - 2 * shooter.raised);
+            smoke = Muzzle.of(tree, false, player).world(player).lerp(Muzzle.of(tree, true, player).world(player), t);
+        }
         // thinner while aiming: automatic fire would fog up the sight
-        Effects.play(level, quiet ? "suppressor_smoke" : "muzzle_smoke", muzzle.world(player), aiming ? Map.of("intensity", .3, "radius", .12, "count", 3, "life", 9) : Map.of());
+        Effects.play(level, quiet ? "suppressor_smoke" : "muzzle_smoke", smoke, aiming ? Map.of("intensity", .3, "radius", .12, "count", 3, "life", 9) : Map.of());
         if (!quiet && level.getEntity(player.getId()) == player) {
             // a machine that acts as a player is not in the world, and has no hand to draw at
-            ArcEffects.preset("bullet").from(muzzle.anchor(player, 0)).to(muzzle.anchor(player, .35)).color(0xFFB040).width(.55F).life(4).light(7).silent().play(level);
+            Muzzle flash = Muzzle.of(tree, false, player); // the holder's game moves it to where the gun is
+            ArcEffects.preset("bullet").from(flash.anchor(player, 0)).to(flash.anchor(player, .35)).color(0xFFB040).width(.55F).life(4).light(7).silent().play(level);
         }
+        float volume = quiet ? Math.max(.6F, loud / 24) : Math.max(1, loud / 16);
+        com.itmecasey.oa.api.Armory.shot(level, player, player.position(), round.caliber(), quiet, round.speed() * round.velocity() < SOUND, shot, shot.getRange(volume));
+        Hearing.bang(level, player.position(), (quiet ? .12 : 1) * Math.min(1.5, loud / 72));
         double radius = loud * OaConfig.noise.get();
         if (radius > 0) {
-            Noise.heard(level, player, radius);
+            Noise.shot(level, player, radius);
             level.gameEvent(player, GameEvent.PROJECTILE_SHOOT, player.position());
         }
     }
@@ -651,30 +704,6 @@ public final class Shooters {
 
     private static void give(ServerPlayer player, ItemStack stack) {
         player.getInventory().placeItemBackInInventory(stack, Prediction.SERVER_ONLY);
-    }
-
-    /** The lamp is an effect that lasts until it is stopped. */
-    private static void lights(ServerPlayer player, Shooter shooter, ItemStack gun) {
-        PartTree tree = GunItem.isGun(gun) && GunItem.state(gun).lamp() ? GunItem.tree(gun) : null;
-        GunParts.Placed lamp = tree == null ? null : GunStats.find(tree, "light");
-        int now = lamp == null ? 0 : Objects.hash(tree, player.level().dimension());
-        if (now == shooter.lampParts || player.level().getEntity(player.getId()) != player) {
-            return;
-        }
-        shooter.lampParts = now;
-        ServerLevel level = player.level();
-        if (shooter.lamp != null) {
-            ArcEffects.stop(level, player.position(), shooter.lamp);
-            shooter.lamp = null;
-        }
-        if (lamp != null) {
-            shooter.lamp = lamp(player);
-        }
-    }
-
-    /** Lights up what the player looks at until it is stopped. */
-    static UUID lamp(ServerPlayer player) {
-        return ArcEffects.beam("straight", "laser").from(Anchor.look(player, LAMP_RANGE)).to(Anchor.look(player, LAMP_RANGE)).color(0xFFF2D0).width(0).light(12).life(0).silent().play(player.level());
     }
 
     /** A sound of handling this gun: its own where it has one. */

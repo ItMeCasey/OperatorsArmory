@@ -7,6 +7,11 @@ import net.minecraft.resources.Identifier;
 import java.util.function.IntSupplier;
 import net.minecraft.client.renderer.RenderPipelines;
 import com.itmecasey.oa.ModInfo;
+import com.itmecasey.oa.api.client.GearTabs;
+import com.itmecasey.barelycore.api.client.widget.TabBar;
+import java.util.ArrayList;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.gui.components.AbstractWidget;
 import com.itmecasey.barelycore.api.gui.Glyph;
 import com.itmecasey.barelycore.api.client.Canvas;
 import com.itmecasey.barelycore.api.client.Panels;
@@ -62,6 +67,10 @@ public final class GearScreen extends CoreContainerScreen<GearMenu> {
     private int list = 11 * 18;
     private int content;
     private int asked;
+    /** The tabs other mods add, and which is chosen: 0 is the player, the rest count into {@link #others}. */
+    private List<GearTabs.Tab> others = List.of();
+    private int tab;
+    private final List<AbstractWidget> mine = new ArrayList<>();
 
     public GearScreen(GearMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title, WIDTH, HEIGHT);
@@ -98,18 +107,36 @@ public final class GearScreen extends CoreContainerScreen<GearMenu> {
         scroller = new Scroller(() -> rows() * 18, list, 18);
         scroller.to(at);
         groups = new Scroller(() -> content, bottom() - GearMenu.TOP, 18);
-        addRenderableWidget(new ScrollBar(panelLeft() + GearMenu.INVENTORY_X + INVENTORY_W, panelTop() + GearMenu.TOP + GearMenu.TITLE, list, scroller));
-        addRenderableWidget(new ScrollBar(panelLeft() + GearMenu.CARRY_X + CARRY_W + 1, panelTop() + GearMenu.TOP, bottom() - GearMenu.TOP, groups));
+        mine.clear();
+        mine.add(addRenderableWidget(new ScrollBar(panelLeft() + GearMenu.INVENTORY_X + INVENTORY_W, panelTop() + GearMenu.TOP + GearMenu.TITLE, list, scroller)));
+        mine.add(addRenderableWidget(new ScrollBar(panelLeft() + GearMenu.CARRY_X + CARRY_W + 1, panelTop() + GearMenu.TOP, bottom() - GearMenu.TOP, groups)));
         content = menu.arrange(0, bottom());
         StatsWindow stats = addRenderableWidget(new StatsWindow(menu, inventory.player));
-        addRenderableWidget(GlyphButton.plain(panelLeft() + GearMenu.LEFT, panelTop() + GearMenu.TOP + 4 * GearMenu.NEXT, GearMenu.CELL, Glyph.INFO, () -> false, stats::open, text("stats")));
+        mine.add(addRenderableWidget(GlyphButton.plain(panelLeft() + GearMenu.LEFT, panelTop() + GearMenu.TOP + 4 * GearMenu.NEXT, GearMenu.CELL, Glyph.INFO, () -> false, stats::open, text("stats"))));
+        others = GearTabs.shown();
+        tab = Math.min(tab, others.size());
+        if (!others.isEmpty()) {
+            List<TabBar.Tab> tabs = new ArrayList<>();
+            tabs.add(new TabBar.Tab(Glyph.PERSON, text("player")));
+            others.forEach(other -> tabs.add(new TabBar.Tab(other.glyph(), other.name())));
+            addRenderableWidget(new TabBar(panelLeft() + GearMenu.CARRY_X, panelTop() + 3, tabs.size() * TabBar.TAB_WIDTH, tabs, () -> tab, chosen -> {
+                if (chosen != tab && chosen > 0) {
+                    others.get(chosen - 1).content().shown();
+                }
+                tab = chosen;
+            }));
+        }
     }
 
     @Override
     protected void updateWidgets() {
         if (needed() != imageHeight) { // a bag went on or came off, or the container's size arrived
             rebuildWidgets();
+        } else if (!others.equals(GearTabs.shown())) {
+            tab = 0;
+            rebuildWidgets();
         }
+        mine.forEach(widget -> widget.visible = tab == 0);
         content = menu.arrange(Math.round(groups.value() / 18F) * 18, bottom());
         int row = Math.round(scroller.value() / 18F);
         if (row != asked) {
@@ -124,6 +151,12 @@ public final class GearScreen extends CoreContainerScreen<GearMenu> {
         if (super.mouseScrolled(x, y, scrollX, scrollY)) {
             return true;
         }
+        if (tab > 0) {
+            if (inside(x, y)) {
+                others.get(tab - 1).content().scroll(area(), x, y, scrollY);
+            }
+            return true;
+        }
         if (scroller.overflow() > 0 && x >= panelLeft() + GearMenu.INVENTORY_X && x < panelLeft() + GearMenu.INVENTORY_X + INVENTORY_W) {
             scroller.wheel(scrollY);
             return true;
@@ -135,6 +168,34 @@ public final class GearScreen extends CoreContainerScreen<GearMenu> {
         return false;
     }
 
+    private GearTabs.Area area() {
+        return new GearTabs.Area(panelLeft() + 4, panelTop() + GearMenu.TOP, WIDTH - 8, imageHeight - GearMenu.TOP - 4);
+    }
+
+    private boolean inside(double x, double y) {
+        GearTabs.Area area = area();
+        return x >= area.x() && x < area.x() + area.width() && y >= area.y() && y < area.y() + area.height();
+    }
+
+    @Override
+    public boolean keyPressed(net.minecraft.client.input.KeyEvent event) { // core-bypass: the screen's own key event
+        // the key that opened it closes it; a screen would otherwise use Tab to move between its buttons
+        if (OaClient.GEAR.matches(event)) {
+            onClose();
+            return true;
+        }
+        return super.keyPressed(event);
+    }
+
+    @Override
+    public boolean mouseClicked(MouseButtonEvent event, boolean twice) {
+        if (tab > 0 && inside(event.x(), event.y())) {
+            others.get(tab - 1).content().click(area(), event.x(), event.y(), event.button());
+            return true;
+        }
+        return super.mouseClicked(event, twice);
+    }
+
     private static Component text(String key) {
         return Component.translatable("gui.oa." + key);
     }
@@ -144,6 +205,9 @@ public final class GearScreen extends CoreContainerScreen<GearMenu> {
         int x = panelLeft();
         int y = panelTop();
         Panels.panel(canvas, x, y, WIDTH, imageHeight);
+        if (tab > 0) {
+            return;
+        }
         Panels.field(canvas, x + VIEW_X, y + GearMenu.TOP, VIEW_W, VIEW_H);
         InventoryScreen.extractEntityInInventoryFollowsMouse(canvas.raw(), x + VIEW_X + 1, y + GearMenu.TOP + 1, x + VIEW_X + VIEW_W - 1, y + GearMenu.TOP + VIEW_H - 1, 58, .0625F, mouseX, mouseY, inventory.player);
         for (Slot slot : menu.slots) {
@@ -180,6 +244,9 @@ public final class GearScreen extends CoreContainerScreen<GearMenu> {
     /** Things in the large places are drawn as large as the place. */
     @Override
     protected void extractSlot(GuiGraphicsExtractor graphics, Slot slot, int mouseX, int mouseY) {
+        if (tab > 0) {
+            return;
+        }
         GearMenu.Cell cell = menu.cell(slot.index);
         if (cell == null) {
             super.extractSlot(graphics, slot, mouseX, mouseY);
@@ -203,6 +270,9 @@ public final class GearScreen extends CoreContainerScreen<GearMenu> {
     /** The whole frame of a large place takes clicks, not only the slot in its middle. */
     @Override
     protected boolean isHovering(int left, int top, int w, int h, double mouseX, double mouseY) {
+        if (tab > 0) {
+            return false;
+        }
         for (Slot slot : menu.slots) {
             GearMenu.Cell cell = slot.x == left && slot.y == top && w == 16 && h == 16 && slot.isActive() ? menu.cell(slot.index) : null;
             if (cell != null) {
@@ -246,6 +316,14 @@ public final class GearScreen extends CoreContainerScreen<GearMenu> {
 
     @Override
     protected void drawOver(Canvas canvas, int mouseX, int mouseY) {
+        if (tab > 0) {
+            // drawn here in the window's own pixels, as the content is told them
+            canvas.raw().pose().pushMatrix();
+            canvas.raw().pose().translate(-panelLeft(), -panelTop());
+            others.get(tab - 1).content().draw(canvas, area(), mouseX + panelLeft(), mouseY + panelTop(), 0);
+            canvas.raw().pose().popMatrix();
+            return;
+        }
         int muted = canvas.color(Color.TEXT_MUTED);
         int color = canvas.color(Color.TEXT);
         for (Slot slot : menu.slots) {

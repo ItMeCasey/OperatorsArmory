@@ -1,5 +1,7 @@
 package com.itmecasey.oa;
 
+import com.itmecasey.oa.gun.Added;
+import com.itmecasey.oa.gun.GunPart;
 import com.itmecasey.barelycore.api.registration.BarelyCoreRegistrations;
 import com.itmecasey.oa.bench.GunsmithWorkbenchBlock;
 import com.itmecasey.oa.bench.GunsmithWorkbenchBlockEntity;
@@ -105,6 +107,12 @@ public final class ModContent {
     public static final DataComponentType<Boolean> HEADLAMP = DataComponentType.<Boolean>builder()
             .persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL).ignoreSwapAnimation().build();
 
+    /** What a gun's sight is set to, in blocks, and its windage in clicks, right of the middle positive. */
+    public static final DataComponentType<Integer> ZERO = DataComponentType.<Integer>builder()
+            .persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT).ignoreSwapAnimation().build();
+    public static final DataComponentType<Integer> WINDAGE = DataComponentType.<Integer>builder()
+            .persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT).ignoreSwapAnimation().build();
+
     /** The color or camouflage of armor and clothing, one of {@link com.itmecasey.oa.gun.Patterns}. */
     public static final DataComponentType<String> PATTERN = DataComponentType.<String>builder()
             .persistent(Codec.STRING).networkSynchronized(ByteBufCodecs.STRING_UTF8).build();
@@ -164,27 +172,30 @@ public final class ModContent {
         }
         SoundNames.ALL.forEach(name -> SOUNDS.put(name, SoundEvent.createVariableRangeEvent(id(name))));
         ITEMS.put("guide_book", new GuideBookItem(properties("guide_book").stacksTo(1)));
-        GunParts.builtIn().values().forEach(part -> {
-            String name = part.id().substring(part.id().indexOf(':') + 1);
-            ITEMS.put(name, part.isRoot() ? new GunItem(properties(name).stacksTo(1)) : ClothingItem.is(part) ? new ClothingItem(properties(name)) : CarryItem.is(part) ? new CarryItem(properties(name)) : ArmorItem.is(part) ? new ArmorItem(ArmorItem.properties(properties(name), part)) : part.capacity() > 0 ? new HolderItem(properties(name).stacksTo(1)) : new Item(properties(name).stacksTo(16)));
+        // another mod may have added its content by now; it registers its own
+        GunParts.builtIn().values().stream().filter(part -> own(part.id())).forEach(part -> {
+            String name = key(part.id());
+            ITEMS.put(name, item(part, ResourceKey.create(Registries.ITEM, Identifier.parse(part.id()))));
         });
-        for (String round : Round.builtIn().keySet()) {
+        for (String round : Round.builtIn().keySet().stream().filter(ModContent::own).toList()) {
             String name = round.substring(round.indexOf(':') + 1);
             ITEMS.put(name, new RoundItem(properties(name)));
         }
-        for (String round : Round.builtIn().keySet()) {
+        for (String round : Round.builtIn().keySet().stream().filter(ModContent::own).toList()) {
             String name = Round.box(round);
             ITEMS.put(name, new AmmoBoxItem(properties(name).stacksTo(1).component(ROUNDS, Collections.nCopies(Rounds.SMALL_BOX, round)), round, Rounds.SMALL_BOX));
         }
         ITEMS.put("ammo_box", new AmmoBoxItem(properties("ammo_box").stacksTo(1), "", Rounds.BOX));
-        for (String grenade : Grenade.builtIn().keySet()) {
+        for (String grenade : Grenade.builtIn().keySet().stream().filter(ModContent::own).toList()) {
             String name = grenade.substring(grenade.indexOf(':') + 1);
             ITEMS.put(name, new GrenadeItem(properties(name).stacksTo(8)));
         }
-        for (Melee melee : Melee.builtIn().values()) {
+        for (Melee melee : Melee.builtIn().values().stream().filter(melee -> own(melee.id())).toList()) {
             String name = melee.id().substring(melee.id().indexOf(':') + 1);
             ITEMS.put(name, new MeleeItem(MeleeItem.properties(properties(name), melee)));
         }
+        ITEMS.put("flare_gun", new com.itmecasey.oa.item.FlareGunItem(properties("flare_gun").stacksTo(1)));
+        ITEMS.put("rangefinder", new com.itmecasey.oa.item.RangefinderItem(properties("rangefinder").stacksTo(1)));
         ITEMS.put("cleaning_kit", new Item(properties("cleaning_kit").stacksTo(16)));
         ITEMS.put("armor_repair_kit", new Item(properties("armor_repair_kit").stacksTo(16)));
     }
@@ -192,8 +203,46 @@ public final class ModContent {
     private ModContent() {
     }
 
+    private static boolean own(String id) {
+        return id.startsWith(ModInfo.ID + ":");
+    }
+
+    /** How an item is found in {@link #items()}: by its name alone for the mod's own, by its whole id for one another mod added. */
+    public static String key(String id) {
+        return id.startsWith(ModInfo.ID + ":") ? id.substring(ModInfo.ID.length() + 1) : id;
+    }
+
+    private static Item item(GunPart part, ResourceKey<Item> key) {
+        return part.isRoot() ? new GunItem(new Item.Properties().setId(key).stacksTo(1)) : ClothingItem.is(part) ? new ClothingItem(new Item.Properties().setId(key)) : CarryItem.is(part) ? new CarryItem(new Item.Properties().setId(key)) : ArmorItem.is(part) ? new ArmorItem(ArmorItem.properties(new Item.Properties().setId(key), part)) : part.capacity() > 0 ? new HolderItem(new Item.Properties().setId(key).stacksTo(1)) : new Item(new Item.Properties().setId(key).stacksTo(16));
+    }
+
+    /** Makes and registers the items of another mod's content, under its own namespace. */
+    public static void added(String mod, Added.Ids ids) {
+        ids.parts().forEach(id -> add(mod, id, key -> item(GunParts.all().get(id), key)));
+        ids.rounds().forEach(id -> {
+            add(mod, id, key -> new RoundItem(new Item.Properties().setId(key)));
+            add(mod, Round.box(id), key -> new AmmoBoxItem(new Item.Properties().setId(key).stacksTo(1).component(ROUNDS, Collections.nCopies(Rounds.SMALL_BOX, id)), id, Rounds.SMALL_BOX));
+        });
+        ids.grenades().forEach(id -> add(mod, id, key -> new GrenadeItem(new Item.Properties().setId(key).stacksTo(8))));
+        ids.melee().forEach(id -> add(mod, id, key -> new MeleeItem(MeleeItem.properties(new Item.Properties().setId(key), Melee.all().get(id)))));
+    }
+
+    private static void add(String mod, String id, java.util.function.Function<ResourceKey<Item>, Item> make) {
+        String name = id.substring(id.indexOf(':') + 1);
+        BarelyCoreRegistrations.register(mod, Registries.ITEM, name, at -> {
+            Item made = make.apply(ResourceKey.create(Registries.ITEM, at));
+            ITEMS.put(id, made);
+            return made;
+        });
+    }
+
     private static Item.Properties properties(String name) {
         return new Item.Properties().setId(ResourceKey.create(Registries.ITEM, id(name)));
+    }
+
+    /** A sound another mod gives to something of its own; the mod's own stay. */
+    public static void addSound(String name, SoundEvent sound) {
+        SOUNDS.putIfAbsent(name, sound);
     }
 
     public static SoundEvent sound(String name) {

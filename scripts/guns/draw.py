@@ -106,7 +106,7 @@ def grown(part):
     """The boxes of a part (its name, or the boxes themselves) with every later box a hair larger than the one before, so no two faces share a plane."""
     out = []
     for i, x in enumerate(PARTS[part]["boxes"] if isinstance(part, str) else part):
-        e = .0035 * (i % 24)
+        e = 0 if x["m"] == "red" else .0035 * (i % 24)  # a sight's dot keeps the size it is drawn
         out.append(dict(x, a=tuple(v - e for v in x["a"]), b=tuple(v + e for v in x["b"])))
     return out
 
@@ -193,6 +193,9 @@ def corners(name):
     return np.array([c for x in PARTS[name]["boxes"] for o, u, v, _, _ in quads(x) for c in (o, o + u, o + v, o + u + v)])
 
 
+import addon_content  # noqa: E402
+
+addon_content.load()  # another mod's content, when its assets are being made
 CORNERS = {n: corners(n) for n in PARTS}
 
 

@@ -58,6 +58,10 @@ def paint(out, zone, color):
     out[zone, :3] = np.stack([np.interp(at, range(5), ramp[:, c]) for c in range(3)], -1).round()
 
 
+for _new, _like in ((".338", "7.62x51"), ("12.7x99", "7.62x51"), ("9x39", "7.62x39"), ("4.6x30", "5.8x21"), (".45", "9x19")):
+    CASES[_new] = CASES[_like]
+
+
 def cartridge(caliber, shape, bullet="copper", tip=None, band=None, case=None):
     cases = CASES[caliber]
     name, seam = cases[shape]

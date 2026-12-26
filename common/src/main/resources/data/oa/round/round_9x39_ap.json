@@ -1,0 +1,12 @@
+{
+  "caliber": "9x39",
+  "damage": 9.5,
+  "speed": 290,
+  "penetration": 0.85,
+  "pierce": 5,
+  "drag": 0.0009,
+  "velocity": 1.03,
+  "noise": 0.5,
+  "heat": 1.3,
+  "wear": 1.3
+}

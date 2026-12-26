@@ -133,7 +133,7 @@ public final class Body {
 
     static void draw(Canvas canvas, float partialTick) {
         LocalPlayer player = Minecraft.getInstance().player;
-        if (player == null || player.isSpectator()) {
+        if (player == null || player.isSpectator() || !com.itmecasey.oa.OaConfig.staminaFigure.get()) {
             return;
         }
         int bottom = canvas.raw().guiHeight() - 8;

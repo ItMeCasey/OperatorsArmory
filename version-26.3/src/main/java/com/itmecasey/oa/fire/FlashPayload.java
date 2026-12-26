@@ -8,9 +8,9 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload; // core
 
 /** A flashbang went off near the player: for how many ticks they see and hear badly. */
 // core-bypass: the payload type BarelyCorePayloads takes
-public record FlashPayload(int blind, int deaf) implements CustomPacketPayload {
+public record FlashPayload(int blind, int deaf, float depth) implements CustomPacketPayload {
     public static final Type<FlashPayload> TYPE = new Type<>(Ids.id("flash"));
-    public static final StreamCodec<RegistryFriendlyByteBuf, FlashPayload> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, FlashPayload::blind, ByteBufCodecs.VAR_INT, FlashPayload::deaf, FlashPayload::new);
+    public static final StreamCodec<RegistryFriendlyByteBuf, FlashPayload> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, FlashPayload::blind, ByteBufCodecs.VAR_INT, FlashPayload::deaf, ByteBufCodecs.FLOAT, FlashPayload::depth, FlashPayload::new);
 
     @Override
     public Type<FlashPayload> type() {

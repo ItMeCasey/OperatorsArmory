@@ -39,6 +39,102 @@ public final class Armory {
     private Armory() {
     }
 
+    /** Whether something is worn over the eyes: goggles that are down, glasses, a mask, a face shield or a visor. */
+    public static boolean coversEyes(LivingEntity body) {
+        if (com.itmecasey.oa.item.NightGear.goggles(body) != null) {
+            return true;
+        }
+        for (var place : java.util.List.of(com.itmecasey.oa.gun.GunPart.Slot.EYES, com.itmecasey.oa.gun.GunPart.Slot.FACE)) {
+            var worn = com.itmecasey.oa.item.Wardrobe.get(body, com.itmecasey.oa.item.Wardrobe.SLOTS.indexOf(place));
+            // a balaclava or a scarf leaves the eyes free
+            String id = com.itmecasey.oa.item.Rounds.id(worn);
+            if (!worn.isEmpty() && !id.endsWith("balaclava") && !id.endsWith("shemagh")) {
+                return true;
+            }
+        }
+        var head = body.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD);
+        if (!(head.getItem() instanceof com.itmecasey.oa.item.ArmorItem)) {
+            return false;
+        }
+        return com.itmecasey.oa.gun.GunParts.place(com.itmecasey.oa.GunItem.tree(head)).stream().anyMatch(part -> com.itmecasey.oa.gun.GunParts.known(part.part()).has("visor"));
+    }
+
+    /** A noise that is not a shot: a grenade, pouring smoke, prying. {@code from} may be null. */
+    @FunctionalInterface
+    public interface NoiseListener {
+        void heard(net.minecraft.server.level.ServerLevel level, @Nullable LivingEntity from, Vec3 at, double radius);
+    }
+
+    /** Every shot of one of the mod's guns. {@code near} is how many blocks the mod's own sound of it reaches. */
+    @FunctionalInterface
+    public interface ShotListener {
+        void shot(net.minecraft.server.level.ServerLevel level, LivingEntity from, Vec3 at, String caliber, boolean suppressed, boolean subsonic, net.minecraft.sounds.SoundEvent sound, double near);
+    }
+
+    private static final java.util.List<NoiseListener> NOISE = new java.util.concurrent.CopyOnWriteArrayList<>();
+    private static final java.util.List<ShotListener> SHOTS = new java.util.concurrent.CopyOnWriteArrayList<>();
+
+    /** Sets the wind of a level: meters a second, and the compass bearing it blows from (0 north, 90 east). Gusts come on top. */
+    public static void setWind(net.minecraft.server.level.ServerLevel level, double speed, double from) {
+        com.itmecasey.oa.fire.Wind.set(level, speed, from);
+    }
+
+    /** Back to the wind that follows the weather. */
+    public static void clearWind(net.minecraft.server.level.ServerLevel level) {
+        com.itmecasey.oa.fire.Wind.clear(level);
+    }
+
+    /** Where the air of a level goes now, in meters a second. */
+    public static Vec3 wind(net.minecraft.server.level.ServerLevel level) {
+        return com.itmecasey.oa.fire.Wind.at(level);
+    }
+
+    /** Mobs in the entity type tag {@code oa:deaf} are never moved by the mod's noises; their own mod hears for them. */
+    public static void onNoise(NoiseListener listener) {
+        NOISE.add(listener);
+    }
+
+    public static void onShot(ShotListener listener) {
+        SHOTS.add(listener);
+    }
+
+    /** For the mod's own use. */
+    public static void noise(net.minecraft.server.level.ServerLevel level, @Nullable LivingEntity from, Vec3 at, double radius) {
+        NOISE.forEach(listener -> listener.heard(level, from, at, radius));
+    }
+
+    /** For the mod's own use. */
+    public static void shot(net.minecraft.server.level.ServerLevel level, LivingEntity from, Vec3 at, String caliber, boolean suppressed, boolean subsonic, net.minecraft.sounds.SoundEvent sound, double near) {
+        SHOTS.forEach(listener -> listener.shot(level, from, at, caliber, suppressed, subsonic, sound, near));
+    }
+
+    /** Whether they see in the dark through lowered night vision or fused goggles. */
+    public static boolean nightVision(LivingEntity body) {
+        var view = com.itmecasey.oa.item.NightGear.goggles(body);
+        return view != null && view.night();
+    }
+
+    /** Whether they pick out warm bodies: thermal or fused goggles, or a player aiming a thermal sight. */
+    public static boolean thermal(LivingEntity body) {
+        var view = com.itmecasey.oa.item.NightGear.goggles(body);
+        return view != null && view.thermal() || body instanceof ServerPlayer player && com.itmecasey.oa.fire.Shooters.aiming(player) && com.itmecasey.oa.item.NightGear.thermalSight(player);
+    }
+
+    /** Whether what they wear hides them from thermal. */
+    public static boolean thermalHidden(LivingEntity body) {
+        return com.itmecasey.oa.item.NightGear.thermalHidden(body);
+    }
+
+    /** Whether a burning flare lights this spot: a road flare or a flare gun round for anybody, an infrared flare only when {@code nightVision}. */
+    public static boolean flareLit(net.minecraft.world.level.Level level, Vec3 at, boolean nightVision) {
+        return com.itmecasey.oa.fire.ThrownGrenade.flareLit(level, at, nightVision);
+    }
+
+    /** Whether the light or laser they have switched on is infrared, so only night vision shows it. Other lights and lasers are plain to see. */
+    public static boolean infraredLight(LivingEntity body) {
+        return com.itmecasey.oa.item.NightGear.irLight(body);
+    }
+
     /**
      * The bullet hit whose damage is being dealt right now, for damage events: null outside of that. Its {@code damage} is what the bullet deals to the body before
      * the game takes anything off it, since what it takes is not known yet.

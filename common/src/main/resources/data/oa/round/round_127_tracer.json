@@ -1,0 +1,10 @@
+{
+  "caliber": "12.7x99",
+  "damage": 30,
+  "speed": 890,
+  "penetration": 0.85,
+  "pierce": 5,
+  "drag": 0.0005,
+  "heat": 1.1,
+  "tracer": "#FF7A30"
+}

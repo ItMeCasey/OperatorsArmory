@@ -1,5 +1,8 @@
 package com.itmecasey.oa.fire;
 
+import com.itmecasey.oa.OaConfig;
+import com.itmecasey.arceffects.api.Anchor;
+import com.itmecasey.arceffects.api.ArcEffects;
 import com.itmecasey.oa.ModContent;
 import com.itmecasey.oa.gun.Grenade;
 import com.itmecasey.oa.item.Rounds;
@@ -26,6 +29,8 @@ import net.minecraft.world.phys.Vec3;
 public final class ThrownGrenade extends Projectile implements ItemSupplier {
     private static final EntityDataAccessor<ItemStack> ITEM = SynchedEntityData.defineId(ThrownGrenade.class, EntityDataSerializers.ITEM_STACK);
     private static final double GRAVITY = .05;
+    /** How fast a flare under its parachute comes down. */
+    private static final double HANGS = .06;
     /** Slower than this it lands without a sound and does not bounce, in blocks a tick. */
     private static final double SOFT = .14;
 
@@ -52,6 +57,9 @@ public final class ThrownGrenade extends Projectile implements ItemSupplier {
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         builder.define(ITEM, ItemStack.EMPTY);
     }
+
+    /** The top of a flare stick standing on end. */
+    private static final double TIP = .24;
 
     @Override
     public ItemStack getItem() {
@@ -86,18 +94,41 @@ public final class ThrownGrenade extends Projectile implements ItemSupplier {
         }
         age++;
         if (grenade.kind() == Grenade.Kind.SMOKE) {
-            if (age >= grenade.fuse() && !Smokes.pour(level, this, grenade, age - grenade.fuse())) {
+            if (age >= fuse(grenade) && !Smokes.pour(level, this, grenade, age - fuse(grenade))) {
                 discard();
             }
-        } else if (age >= grenade.fuse() || grenade.impact() && struck) {
+        } else if (grenade.kind() == Grenade.Kind.FLARE) {
+            // it burns where it lies; one with a color is seen by anybody, the others only through night vision
+            if (age >= fuse(grenade) + (int) (grenade.duration() * OaConfig.flareTime.get())) {
+                discard();
+            } else if (age >= fuse(grenade) && age % 10 == 0 && !infrared(grenade)) {
+                ArcEffects.beam("straight", "laser").from(Anchor.at(position().add(0, TIP, 0))).to(Anchor.at(position().add(0, TIP + .35, 0))).color(grenade.color()).width(.35F).life(12).silent().play(level);
+            }
+        } else if (age >= fuse(grenade) || grenade.impact() && struck) {
             discard();
             Blasts.go(level, this, grenade);
         }
     }
 
+    private static boolean infrared(Grenade flare) {
+        return flare.color() == 0xFFFFFF;
+    }
+
+    /** Whether a burning flare lights this spot: an infrared one only for who sees through night vision. */
+    public static boolean flareLit(net.minecraft.world.level.Level level, Vec3 at, boolean nightVision) {
+        return !level.getEntitiesOfClass(ThrownGrenade.class, new net.minecraft.world.phys.AABB(at, at).inflate(32), flare -> {
+            Grenade grenade = Grenade.of(Rounds.id(flare.getItem()));
+            return grenade != null && grenade.kind() == Grenade.Kind.FLARE && flare.tickCount >= fuse(grenade) && (nightVision || !infrared(grenade))
+                    && flare.position().distanceToSqr(at) <= grenade.radius() * grenade.radius();
+        }).isEmpty();
+    }
+
     private void fly() {
         boolean wet = isInWater();
         Vec3 going = getDeltaMovement().scale(wet ? .8 : .985).add(0, wet ? -GRAVITY / 3 : -getGravity(), 0);
+        if (going.y < -HANGS && Rounds.id(getItem()).equals("oa:grenade_parachute_flare")) {
+            going = new Vec3(going.x * .97, -HANGS, going.z * .97);
+        }
         LivingEntity body = level().isClientSide() ? null : struck(going);
         Vec3 from = position();
         move(MoverType.SELF, going);
@@ -156,5 +187,9 @@ public final class ThrownGrenade extends Projectile implements ItemSupplier {
         super.readAdditionalSaveData(input);
         entityData.set(ITEM, input.read("Item", ItemStack.CODEC).orElse(ItemStack.EMPTY));
         age = input.getIntOr("Age", 0);
+    }
+
+    private static int fuse(Grenade grenade) {
+        return Math.max(1, (int) (grenade.fuse() * com.itmecasey.oa.OaConfig.fuse.get()));
     }
 }

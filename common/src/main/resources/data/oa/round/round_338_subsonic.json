@@ -1,0 +1,11 @@
+{
+  "caliber": ".338",
+  "damage": 25.3,
+  "speed": 880,
+  "penetration": 0.45,
+  "pierce": 3,
+  "drag": 0.0006,
+  "velocity": 0.75,
+  "noise": 0.45,
+  "recoil": 0.8
+}

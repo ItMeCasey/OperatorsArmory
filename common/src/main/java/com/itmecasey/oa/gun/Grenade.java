@@ -16,7 +16,7 @@ import org.jspecify.annotations.Nullable;
  */
 public record Grenade(String id, Kind kind, int fuse, float radius, float damage, int duration, float noise, float speed, boolean impact, int color) {
     public enum Kind {
-        FRAG, FLASH, SMOKE
+        FRAG, FLASH, SMOKE, FLARE
     }
 
     /** Smoke this deep between two eyes hides one from the other, in blocks. */
@@ -32,6 +32,13 @@ public record Grenade(String id, Kind kind, int fuse, float radius, float damage
             BUILT_IN.put(id.getAsString(), read(id.getAsString(), GunParts.shipped("grenade", id.getAsString())));
         }
         all = Collections.unmodifiableMap(BUILT_IN);
+    }
+
+    static void add(String id, JsonObject json) {
+        if (BUILT_IN.putIfAbsent(id, read(id, json)) != null) {
+            throw new IllegalStateException(id + " is there already");
+        }
+        all = java.util.Collections.unmodifiableMap(new java.util.LinkedHashMap<>(BUILT_IN));
     }
 
     public static Map<String, Grenade> all() {

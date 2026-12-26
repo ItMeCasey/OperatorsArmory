@@ -1,0 +1,11 @@
+{
+  "caliber": ".45",
+  "damage": 8,
+  "speed": 260,
+  "penetration": 0.22,
+  "pierce": 2,
+  "drag": 0.0017,
+  "heat": 1.1,
+  "tracer": "#FF7A30",
+  "noise": 0.7
+}

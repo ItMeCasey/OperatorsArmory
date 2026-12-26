@@ -3,7 +3,7 @@
 1 unit is one pixel of the player's skin, so the worn model needs no scaling. Boxes are measured from between the feet, +Y up, -Z the front, +X the wearer's
 right. The chest is x -4..4, y 12..24, z -2..2 and the head x -4..4, y 24..32, z -4..4. The jacket layer of a skin reaches .25 further, its hat layer .5.
 """
-from parts import CHOICES, b, part, tree
+from parts import CHOICES, PARTS, b, part, tree
 from stats import FIELD, STATS, TAGS
 
 # worn: the slot. guard: level, places it covers, damage it takes before its level is gone
@@ -85,6 +85,7 @@ plate("plate_steel", "Steel Plate", "steel", "gun2", lambda t: [b(.3, 3.05, 3.5,
       stats=dict(armor=2, weight=3.4), guard=(3, ("chest", "back"), 700))
 plate("plate_poly", "Polyethylene Plate", "bone", "bone2", _label("blue", "paper"), .36, stats=dict(armor=2, weight=1.2), guard=(3, ("chest", "back"), 180))
 plate("plate_ceramic", "Ceramic Plate", "poly", "black", _label("paper", "olive"), .32, stats=dict(armor=2, weight=2.4), guard=(4, ("chest", "back"), 260))
+plate("plate_level5_light", "Light Level 5 Plate", "gun", "black", _label("paper", "red"), .34, stats=dict(armor=3, weight=2.6), guard=(5, ("chest", "back"), 170))
 plate("plate_ceramic_heavy", "Heavy Ceramic Plate", "olive2", "black", _label("paper", "handle"), .4, stats=dict(armor=3, weight=3.6), guard=(5, ("chest", "back"), 340))
 
 # ================================================================= Ballistic helmet
@@ -219,6 +220,7 @@ def side_plates(name, title, m, edge, **k):
 
 
 side_plates("side_plates_steel", "Steel Side Plates", "steel", "gun2", stats=dict(armor=0, weight=1.6), guard=(3, ("sides",), 400))
+side_plates("side_plates_level5", "Level 5 Side Plates", "gun", "black", stats=dict(armor=0, weight=1.1), guard=(5, ("sides",), 110))
 side_plates("side_plates_ceramic", "Ceramic Side Plates", "poly", "black", stats=dict(armor=0, weight=1.1), guard=(4, ("sides",), 160))
 armor("neck_guard", "Neck Guard", "neck_guard", [
     b(3.5, -.5, .95, -1.5, .15, "canvas"), b(3.55, .75, 1.1, -1.55, .1, "canvas3"), b(1.2, -.9, .6, -1.62, -1.2, "canvas2"), b(.5, -.5, .1, -1.75, -1.5, "black"),  # front
@@ -257,10 +259,44 @@ armor("night_vision", "Night Vision Goggles", "goggles", _stowed([
     b(.7, -.6, .6, -.7, .2, "gun2"), b(.45, -.45, .45, -1.9, -.6, "black"), b(.5, -2.9, .3, -2.2, -1.5, "gun2"), b(2.3, -3.1, -2.5, -2.4, -1.4, "gun2"), b(.35, -.2, .5, -2.3, -1.4, "steel"),
     *pair(.85, -4.4, -2.7, -3.0, -.9, "gun2", 1.75), *pair(.95, -4.5, -2.6, -3.5, -2.9, "black", 1.75), *pair(.62, -4.17, -2.93, -3.62, -3.4, "mark_green", 1.75), *pair(.95, -4.5, -2.6, -1.2, -.8, "black", 1.75), *pair(.25, -2.75, -2.4, -2.5, -1.9, "steel", 1.75), b(.3, -3.0, -2.35, -1.9, -1.5, "red2")]),
     stats=dict(armor=0, weight=.6), tags=("goggles",))
+def _tube(x, r, z0=-3.5, m="gun2", lens="mark_green"):
+    """One tube of a goggle: the eyepiece, the body and the glass in front."""
+    return [b(r, -3.55 - r, -3.55 + r, z0, -.9, m, x=x), b(r + .1, -3.65 - r, -3.45 + r, z0 - .5, z0 + .1, "black", x=x), b(r - .3, -3.25 - r, -3.85 + r, z0 - .62, z0 - .4, lens, x=x), b(r + .1, -3.65 - r, -3.45 + r, -1.2, -.8, "black", x=x)]
+
+
+def goggles(name, title, weight, boxes, *tags):
+    armor(name, title, "goggles", _stowed([b(.7, -.6, .6, -.7, .2, "gun2"), b(.45, -.45, .45, -1.9, -.6, "black"), b(.5, -2.9, .3, -2.2, -1.5, "gun2"), *boxes]), stats=dict(armor=0, weight=weight), tags=("goggles", *tags))
+
+
+goggles("nvg_monocular", "Night Vision Monocular", .35, [*_tube(1.75, .9, -3.3), b(1.2, -3.1, -2.5, -2.4, -1.4, "gun2", x=.9)], "mono")
+goggles("nvg_quad", "Quad Night Vision Goggles", .95, [b(3.7, -3.1, -2.5, -2.4, -1.4, "gun2"), *[q for x in (1.15, 3.35) for side in (x, -x) for q in _tube(side, .8, -3.4 if x < 2 else -2.9)]], "quad")
+goggles("thermal_goggle", "Halcyon T2 Thermal Monocular", .7, [b(1.3, -5.0, -2.2, -3.6, -.9, "olive", x=1.75), b(1.4, -5.1, -4.6, -3.7, -1.0, "olive2", x=1.75), *_tube(1.75, .85, -4.0, "olive", "black"), b(1.2, -3.1, -2.5, -2.4, -1.4, "olive2", x=.6)], "thermal")
+goggles("fused_goggles", "Halcyon Spectre Fused Goggles", 1.1, [b(3.9, -3.2, -2.4, -2.4, -1.3, "olive2"), *[q for side in (2.0, -2.0) for q in [*_tube(side, 1.15, -3.6, "olive", "mark_green"), b(.45, -2.3, -1.5, -3.8, -2.0, "olive2", x=side), b(.25, -2.15, -1.65, -3.95, -3.75, "black", x=side)]], b(.8, -2.4, -1.4, -3.0, -1.6, "gun2")], "thermal", "fused")
+armor("head_strap", "Goggle Head Strap", "root", [b(4.75, 30.2, 31.0, -4.95, -4.55, "black"), *pair(.2, 30.2, 31.0, -4.9, 4.9, "black", 4.6), b(4.75, 30.2, 31.0, 4.55, 4.95, "black"), b(.45, 31.0, 32.75, -4.95, -4.6, "black"), b(.45, 32.45, 32.8, -4.9, 4.9, "black"), b(1.0, 30.0, 31.4, -5.45, -4.9, "gun2"), *pair(.2, 27.6, 30.4, .9, 1.6, "black", 4.7)],
+      dict(mount=((0, 31.0, -5.6), "goggles"), ears=((5.25, 28.3, 1.25), "ear_protection")), stats=dict(armor=0, weight=.2), worn="head")
+armor("ir_strobe", "Infrared Strobe", "headlamp", [b(.55, -.3, .6, -.6, .6, "tan2", x=.3), b(.4, .6, .95, -.45, .45, "lens", x=.3), b(.6, -.4, -.25, -.65, .65, "black", x=.3)], stats=dict(armor=0, weight=.1), tags=("ir_strobe",))
+armor("ir_patch", "Infrared Patch", "headlamp", [b(.12, -.9, .9, -1.1, 1.1, "black", x=.12), b(.04, -.6, .6, -.8, .8, "tan2", x=.26), b(.03, -.2, .2, -.5, .5, "bone", x=.31)], stats=dict(armor=0, weight=.05), tags=("ir_patch",))
+def lighter(name, title, like, colors, weight=.9):
+    """The same piece from a maker who builds it lighter."""
+    PARTS[name] = dict(PARTS[like], title=title, boxes=[dict(x, m=colors.get(x["m"], x["m"])) for x in PARTS[like]["boxes"]])
+    STATS[name] = dict(STATS[like], weight=round(STATS[like]["weight"] * weight, 2))
+    for table in (GUARDS, TAGS):
+        if like in table:
+            table[name] = table[like]
+
+
+lighter("longmen_carrier", "Longmen Plate Carrier", "plate_carrier", {"khaki": "olive", "khaki2": "olive2", "ranger": "olive", "ranger2": "olive2", "coyote": "olive", "coyote2": "olive2"})
+lighter("longmen_helmet", "Longmen Helmet", "heavy_helmet", {"ranger": "olive", "ranger2": "olive2", "gun": "olive", "gun2": "olive2", "tan": "olive", "tan2": "olive2"})
 armor("headlamp", "Headlamp", "headlamp", [b(.3, -.35, .35, -.9, 1.3, "gun2", x=.1), b(.42, -.5, .5, -1.5, .7, "gun2", x=.5), b(.5, -.58, .58, -1.9, -1.4, "black", x=.5), b(.36, -.42, .42, -1.98, -1.8, "lamp2", x=.5), b(.36, -.4, .4, .6, 1.0, "black", x=.5), b(.14, .4, .66, -.6, .2, "red2", x=.5)],
       stats=dict(armor=0, weight=.15), tags=("headlamp",))
-armor("ear_protection", "Ear Protection", "ear_protection", both([b(.3, -2.6, .4, -2.4, .6, "black", x=.05), b(.35, -2.4, .2, -2.2, .4, "olive2", x=.55), b(.2, -2.0, -.2, -1.8, 0, "olive", x=1.0), b(.14, -1.4, -.8, -1.2, -.6, "black", x=1.2), b(.16, -.1, 1.2, -1.1, -.7, "gun2", x=.35), b(.1, -2.3, -1.9, -3.6, -2.1, "black", x=.6)], 5.25),
-      stats=dict(armor=0, weight=.3), tags=("ear_protection",))
+armor("ear_protection", "Stillwell H1 Headset", "ear_protection", both([b(.3, -2.6, .4, -2.4, .6, "black", x=.05), b(.35, -2.4, .2, -2.2, .4, "olive2", x=.55), b(.2, -2.0, -.2, -1.8, 0, "olive", x=1.0), b(.14, -1.4, -.8, -1.2, -.6, "black", x=1.2), b(.16, -.1, 1.2, -1.1, -.7, "gun2", x=.35), b(.1, -2.3, -1.9, -3.6, -2.1, "black", x=.6)], 5.25),
+      stats=dict(armor=0, weight=.3), tags=("ear_protection", "ears_2"))
+armor("ear_plugs", "Stillwell Foam Earplugs", "ear_protection", both([b(.25, -2.3, -1.6, -.5, .2, "tan", x=.0), b(.12, -2.1, -1.8, -.3, 0, "tan2", x=.3), b(.08, -2.0, -1.88, .1, 3.7, "gun2", x=.1), b(.08, -1.9, .1, -.08, .08, "gun2", x=.0)], 5.25) + [b(5.4, -2.0, -1.88, 3.6, 3.76, "gun2", x=-5.25)],
+      stats=dict(armor=0, weight=.01), tags=("ear_protection", "ears_1"))
+lighter("headset_top", "Aurel A7 Headset", "ear_protection", {"black": "gun2", "olive": "tan", "olive2": "tan2", "gun2": "gun"}, .9)
+TAGS["headset_top"] = ("ear_protection", "ears_3")
+lighter("envg_goggles", "Aurel E9 Enhanced Goggles", "fused_goggles", {"olive": "tan", "olive2": "tan2", "olive3": "tan", "gun2": "gun"}, .8)
+TAGS["envg_goggles"] = ("goggles", "enhanced")
 armor("visor", "Ballistic Visor", "visor", [b(4.75, -.45, .35, -.5, .15, "black"), b(4.7, -3.3, -.3, -.42, -.2, "lens"), b(4.75, -3.5, -3.2, -.48, -.15, "black"), *pair(.12, -3.3, .1, -.4, 2.0, "lens", 5.0), *pair(.16, -.4, .3, -.4, 3.4, "black", 5.0), *pair(.15, -3.5, -3.2, -.4, 2.0, "black", 5.0), *pair(.2, -3.5, .2, -.52, -.1, "black", 4.9)],
       stats=dict(armor=0, weight=.4), guard=(1, ("face",), 90), tags=("visor",))
 armor("face_shield", "Face Shield", "face_shield", [b(5.3, -.6, .5, -.8, .1, "gun2"), b(5.1, -4.3, -.4, -.7, -.35, "lens"), b(5.3, -5.0, -4.2, -.82, -.2, "gun2"), *pair(.35, -4.9, .3, -.84, -.15, "gun2", 5.1), *pair(.15, -4.4, .1, -.5, 2.9, "lens", 5.55), *pair(.2, -4.95, -4.25, -.5, 3.0, "gun2", 5.55), *pair(.22, -.5, .4, -.5, 3.0, "gun2", 5.58),
@@ -275,6 +311,27 @@ armor("knee_guards", "Knee Guards", "knee_guards", both([b(1.85, -1.5, 1.4, -.55
       stats=dict(armor=0, weight=.7), guard=(2, ("shins",), 220))
 
 
+# ================================================================= Flak vest, the old kind: stops fragments and little else
+armor("flak_vest", "Flak Vest", "root", [dict(q, m={"navy": "olive", "navy2": "olive2"}.get(q["m"], q["m"])) for q in [*_soft(1), *pair(.2, 13.2, 19.4, -2.7, 2.7, "navy", 4.15), *pair(.9, 24.2, 24.55, -1.1, 1.1, "navy2", 2.75), *_soft(-1)]],
+      stats=dict(armor=1, weight=1.8), worn="chest", guard=(1, ("chest", "back", "sides"), 260))
+
+# ================================================================= Old steel helmet
+armor("steel_helmet", "Old Steel Helmet", "root", [
+    b(4.9, 31.0, 33.0, -4.9, 4.9, "olive"), b(4.3, 33.0, 33.9, -4.3, 4.3, "olive"), b(3.0, 33.9, 34.4, -3.0, 3.0, "olive"), b(5.4, 30.5, 31.1, -5.6, 5.6, "olive2"),
+    *pair(.3, 28.6, 30.6, -1.0, 3.4, "olive2", 5.0), b(4.9, 29.4, 30.6, 4.7, 5.3, "olive2"), *pair(.12, 23.8, 28.8, -1.9, -1.3, "tan2", 4.75), b(4.8, 23.6, 24.1, -4.9, -4.55, "tan2"), *pair(.2, 31.6, 32.1, -.4, .4, "steel", 5.0)],
+    stats=dict(armor=1, weight=1.5), worn="head", guard=(1, ("head",), 260))
+
+# ================================================================= Bastion helmet, level 4: stops most things, weighs for it, and takes no ears or lamp
+armor("bastion_helmet", "Bastion Helmet", "root", [*[dict(q, m={"ranger4": "gun", "ranger3": "gun2", "ranger2": "gun2"}.get(q["m"], q["m"])) for q in _heavy_helmet],
+    b(5.5, 31.0, 33.2, -5.55, 5.55, "gun2"), b(4.2, 33.9, 35.0, -4.4, 4.4, "gun"), *pair(.5, 24.6, 29.6, -3.2, 4.4, "gun2", 5.75)],
+    dict(visor=((0, 29.0, -5.7), "face_shield")), stats=dict(armor=4, weight=5.6), worn="head", guard=(4, ("head",), 340))
+
+# ================================================================= Ballistic mask, hung on a helmet
+armor("ballistic_mask", "Ballistic Mask", ("visor", "face_shield"), [
+    b(4.6, -5.4, -.4, -.75, -.25, "gun"), b(3.6, -6.4, -5.3, -.7, -.25, "gun2"), *pair(1.3, -2.3, -1.2, -.86, -.6, "black", 1.9), *pair(1.5, -1.2, -.9, -.95, -.6, "gun2", 1.9), b(.5, -3.9, -1.4, -1.15, -.7, "gun2"),
+    *[b(1.6, y, y + .2, -.9, -.7, "black") for y in (-5.2, -4.7, -4.2)], b(4.7, -.5, .3, -.8, .1, "gun2"), *pair(.15, -1.6, -.6, -.4, 2.6, "black", 4.75)],
+    stats=dict(armor=0, weight=1.1), guard=(2, ("face",), 160), tags=("visor",))
+
 # ================================================================= Builds
 def dressed(name, **usual):
     """A way to build this piece: every socket can be given a part, or None for nothing."""
@@ -282,16 +339,27 @@ def dressed(name, **usual):
 
 
 plate_carrier = dressed("plate_carrier", front="plate_ceramic", back="plate_ceramic")
-PLATES = ("plate_ceramic", "plate_steel", "plate_poly", "plate_ceramic_heavy", None)
-SIDES, POUCH = (None, "side_plates_steel", "side_plates_ceramic"), (None, "magazine_pouch", "shell_pouch", "grenade_pouch")
+# level 4 gear
+lighter("assault_helmet", "Assault Helmet", "bastion_helmet", {"gun": "gun2"}, 3.0 / 5.6)
+lighter("juggernaut_vest", "Juggernaut Vest", "assault_vest", {k: v for k, v in (("khaki", "gun"), ("khaki2", "gun2"), ("ranger", "gun"), ("ranger2", "gun2"), ("olive", "gun"), ("olive2", "gun2"))}, 1)
+PARTS["juggernaut_vest"]["sockets"] = {k: v for k, v in PARTS["juggernaut_vest"]["sockets"].items() if k.startswith("pouch")}
+STATS["juggernaut_vest"] = dict(armor=5, weight=16.0)
+GUARDS["juggernaut_vest"] = (5, ("chest", "back", "sides", "neck", "groin"), 600)
+lighter("juggernaut_trousers", "Juggernaut Leg Armor", "combat_trousers", {"khaki": "gun", "khaki2": "gun2", "ranger": "gun", "ranger2": "gun2", "olive": "gun", "olive2": "gun2"}, 1)
+STATS["juggernaut_trousers"] = dict(armor=3, weight=9.0)
+GUARDS["juggernaut_trousers"] = (5, ("thighs", "shins"), 500)
+PLATES = ("plate_level5_light", "plate_ceramic", "plate_steel", "plate_poly", "plate_ceramic_heavy", None)
+SIDES, POUCH = (None, "side_plates_level5", "side_plates_steel", "side_plates_ceramic"), (None, "magazine_pouch", "shell_pouch", "grenade_pouch")
 _vest = dict(front=PLATES, back=PLATES, sides=SIDES, neck=(None, "neck_guard"), shoulders=(None, "shoulder_pads"), **{f"pouch_{i}": POUCH for i in range(1, 5)})
-_ears = dict(lamp=(None, "headlamp"), ears=(None, "ear_protection"))
-_goggles = dict(mount=(None, "night_vision"), **_ears)
+PROTECTORS = ("ear_protection", "ear_plugs", "headset_top")
+_ears = dict(lamp=(None, "headlamp", "ir_strobe", "ir_patch"), ears=(None, *PROTECTORS))
+_goggles = dict(mount=(None, "night_vision", "nvg_monocular", "nvg_quad", "thermal_goggle", "fused_goggles", "envg_goggles"), **_ears)
 CHOICES |= {name: (dressed(name), choices) for name, choices in {
     "soft_vest": dict(pouch_1=POUCH, pouch_2=POUCH), "plate_carrier": _vest, "assault_vest": dict(_vest, groin=(None, "groin_guard"), pouch_5=POUCH, pouch_6=POUCH), "bump_helmet": _goggles,
-    "ballistic_helmet": dict(_goggles, visor=(None, "visor"), nape=(None, "neck_flap")), "heavy_helmet": dict(_ears, visor=(None, "face_shield")),
+    "ballistic_helmet": dict(_goggles, visor=(None, "visor", "ballistic_mask"), nape=(None, "neck_flap")), "heavy_helmet": dict(_ears, visor=(None, "face_shield", "ballistic_mask")),
+    "flak_vest": {}, "steel_helmet": {}, "assault_helmet": dict(visor=(None, "face_shield", "ballistic_mask")), "juggernaut_vest": {f"pouch_{i}": POUCH for i in range(1, 7)}, "juggernaut_trousers": {}, "longmen_carrier": _vest, "longmen_helmet": dict(_ears, visor=(None, "face_shield", "ballistic_mask")), "head_strap": dict(mount=_goggles["mount"], ears=(None, *PROTECTORS)), "bastion_helmet": dict(visor=(None, "face_shield", "ballistic_mask")),
     "combat_trousers": dict(thighs=(None, "thigh_guards"), knees=(None, "knee_guards")), "combat_boots": {}}.items()}
-ARMORS = {"soft_vest": tree("soft_vest"), "plate_carrier": plate_carrier(), "plate_carrier_loaded": plate_carrier(sides="side_plates_ceramic", pouch_1="magazine_pouch", pouch_2="magazine_pouch", pouch_3="magazine_pouch", pouch_4="grenade_pouch"),
+ARMORS = {**{f"strap_{e}": tree("head_strap", ears=tree(e)) for e in ("ear_protection", "ear_plugs", "headset_top")}, "strobe_helmet": dressed("ballistic_helmet")(mount="night_vision", lamp="ir_strobe"), "patch_helmet": dressed("ballistic_helmet")(mount="night_vision", lamp="ir_patch"), "lamp_helmet": dressed("ballistic_helmet")(lamp="headlamp"), "assault_helmet": tree("assault_helmet"), "juggernaut_vest": tree("juggernaut_vest"), "juggernaut_trousers": tree("juggernaut_trousers"), "longmen_carrier": dressed("longmen_carrier")(front="plate_ceramic", back="plate_ceramic"), "longmen_helmet": tree("longmen_helmet"), **{f"head_strap_{g}": tree("head_strap", mount=tree(g)) for g in ("nvg_monocular", "nvg_quad", "thermal_goggle", "fused_goggles", "envg_goggles")}, "flak_vest": tree("flak_vest"), "steel_helmet": tree("steel_helmet"), "bastion_helmet": tree("bastion_helmet"), "bastion_helmet_mask": dressed("bastion_helmet")(visor="ballistic_mask"), "soft_vest": tree("soft_vest"), "plate_carrier": plate_carrier(), "plate_carrier_loaded": plate_carrier(sides="side_plates_ceramic", pouch_1="magazine_pouch", pouch_2="magazine_pouch", pouch_3="magazine_pouch", pouch_4="grenade_pouch"),
           "assault_vest": dressed("assault_vest")(front="plate_ceramic_heavy", back="plate_ceramic_heavy", sides="side_plates_steel", neck="neck_guard", shoulders="shoulder_pads", groin="groin_guard", pouch_1="magazine_pouch", pouch_2="magazine_pouch",
                                                   pouch_3="shell_pouch", pouch_4="grenade_pouch", pouch_5="magazine_pouch", pouch_6="magazine_pouch"),
           "bump_helmet": tree("bump_helmet"), "bump_helmet_night": dressed("bump_helmet")(mount="night_vision", ears="ear_protection"), "ballistic_helmet": tree("ballistic_helmet"),

@@ -42,6 +42,15 @@ for _color, (_title, _rgb) in SMOKES.items():
     KINDS[f"grenade_smoke_{_color}"] = (f"{_title} Smoke Grenade", _can, fuze(7.6, 2.45, 3.4), dict(kind="smoke", fuse=30, radius=5, duration=360, noise=12, color="#%02X%02X%02X" % _rgb),
                                         (2, {IRON: 2, POWDER: 2, PAPER: 2, f"minecraft:{_color}_dye": 1}), (4, 1, 3) if _color == "white" else (1, 1, 2))
 
+_STICK = [*drum(.85, .25, 7.6, "frame"), *drum(1.0, 0, .5, "frame2"), *drum(1.0, 7.3, 7.9, "black"), *drum(.95, 2.4, 6.2, "bone"), *drum(1.02, 1.6, 2.1, "black")]
+KINDS["grenade_ir_flare"] = ("Infrared Flare", _STICK, fuze(7.9, 1.4, 3.4), dict(kind="flare", fuse=10, radius=12, duration=2400, noise=0),
+                             (4, {IRON: 1, "minecraft:glowstone_dust": 2, PAPER: 1}), (3, 2, 4))
+
+for _name, _title, _mark, _color, _radius, _burns, _cost in (("road_flare", "Road Flare", "mark_red", "#FF3020", 14, 3600, {PAPER: 2, POWDER: 1, "minecraft:red_dye": 1}),
+                                                             ("parachute_flare", "Parachute Flare Cartridge", "mark_yellow", "#FFE8C0", 32, 900, {IRON: 1, PAPER: 1, POWDER: 2, "minecraft:glowstone_dust": 1})):
+    KINDS[f"grenade_{_name}"] = (_title, [*drum(.9, .25, 6.6, _mark), *drum(1.05, 0, .6, "brass"), *drum(.95, 6.4, 7.0, "black")], fuze(7.0, 1.4, 3.0),
+                                 dict(kind="flare", fuse=10, radius=_radius, duration=_burns, noise=8, color=_color), (4, _cost), (3, 2, 4))
+
 # the item as it is carried, and what is left of it once the pin is out. The hand keeps the lever down
 LIVE = {}
 for _name, (_title, _body, (_head, _rest), *_) in KINDS.items():

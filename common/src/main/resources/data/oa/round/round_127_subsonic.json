@@ -1,0 +1,11 @@
+{
+  "caliber": "12.7x99",
+  "damage": 34.5,
+  "speed": 890,
+  "penetration": 0.55,
+  "pierce": 4,
+  "drag": 0.0005,
+  "velocity": 0.75,
+  "noise": 0.45,
+  "recoil": 0.8
+}

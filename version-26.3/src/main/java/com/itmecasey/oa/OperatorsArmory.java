@@ -95,6 +95,8 @@ public final class OperatorsArmory {
         components.add(new Entry<>(ModInfo.ID, "wear", key -> ModContent.WEAR));
         components.add(new Entry<>(ModInfo.ID, "goggles", key -> ModContent.GOGGLES));
         components.add(new Entry<>(ModInfo.ID, "headlamp", key -> ModContent.HEADLAMP));
+        components.add(new Entry<>(ModInfo.ID, "zero", key -> ModContent.ZERO));
+        components.add(new Entry<>(ModInfo.ID, "windage", key -> ModContent.WINDAGE));
         components.add(new Entry<>(ModInfo.ID, "pattern", key -> ModContent.PATTERN));
         components.add(new Entry<>(ModInfo.ID, "pulled", key -> ModContent.PULLED));
         components.add(new Entry<>(ModInfo.ID, "raised", key -> ModContent.RAISED));
@@ -122,9 +124,11 @@ public final class OperatorsArmory {
         BarelyCorePayloads.playToServer(SwingPayload.TYPE, SwingPayload.CODEC, Strikers::input);
         BarelyCorePayloads.playToClient(FlashPayload.TYPE, FlashPayload.CODEC, (payload, player) -> ON_FLASH.accept(payload));
         BarelyCorePayloads.playToClient(LeanPayload.TYPE, LeanPayload.CODEC, (payload, player) -> ON_LEAN.accept(payload));
+        BarelyCorePayloads.playToClient(com.itmecasey.oa.fire.NearMissPayload.TYPE, com.itmecasey.oa.fire.NearMissPayload.CODEC, (payload, player) -> ON_NEAR_MISS.accept(payload));
         BarelyCorePayloads.playToClient(StaminaPayload.TYPE, StaminaPayload.CODEC, (payload, player) -> ON_STAMINA.accept(payload));
         BarelyCorePayloads.playToClient(ShotPayload.TYPE, ShotPayload.CODEC, (payload, player) -> ON_SHOT.accept(payload));
         BarelyCorePayloads.playToClient(ActionPayload.TYPE, ActionPayload.CODEC, (payload, player) -> ON_ACTION.accept(payload));
+        BarelyCorePayloads.playToClient(com.itmecasey.oa.fire.WindPayload.TYPE, com.itmecasey.oa.fire.WindPayload.CODEC, (payload, player) -> ON_WIND.accept(payload));
         BarelyCorePayloads.playToClient(CasePayload.TYPE, CasePayload.CODEC, (payload, player) -> ON_CASE.accept(payload));
         BarelyCorePayloads.playToClient(GunData.Sent.TYPE, GunData.Sent.CODEC, (payload, player) -> GunData.use(payload.parts(), payload.rounds(), payload.grenades(), payload.melee()));
         BarelyCorePayloads.playToClient(Pages.Sent.TYPE, Pages.Sent.CODEC, (payload, player) -> Pages.set(payload));
@@ -141,15 +145,17 @@ public final class OperatorsArmory {
             Gear.tick(server);
             Strikers.tick(server);
             Bullets.tick();
+            com.itmecasey.oa.fire.Wind.tick(server);
+            com.itmecasey.oa.fire.Movement.tick(server);
             GunData.tick(server);
         });
         BarelyCoreEvents.serverStarted(ScriptGame::server);
+        BarelyCoreEvents.serverStarted(server -> com.itmecasey.oa.compat.TheaterSkills.init());
         BarelyCoreEvents.serverStopping(server -> {
             Shooters.clear();
             MobGuns.clear();
             Exertion.clear();
             Throwers.clear();
-            Gear.clear();
             Strikers.clear();
             Bullets.clear();
             ScriptGame.server(null);
@@ -158,7 +164,6 @@ public final class OperatorsArmory {
         BarelyCoreEvents.playerLeave(Exertion::leave);
         BarelyCoreEvents.playerRespawn((player, alive) -> Exertion.respawn(player));
         BarelyCoreEvents.playerLeave(Throwers::leave);
-        BarelyCoreEvents.playerLeave(Gear::leave);
         BarelyCoreEvents.playerLeave(Strikers::leave);
         BarelyCoreEvents.playerJoin(OperatorsArmory::firstBook);
 
@@ -174,7 +179,7 @@ public final class OperatorsArmory {
                     return;
                 }
                 output.accept(item);
-                GunPart part = GunParts.all().get("oa:" + name);
+                GunPart part = GunParts.all().get(name.indexOf(':') < 0 ? "oa:" + name : name);
                 if (part != null && part.capacity() > 0) {
                     output.accept(Rounds.full(part.id(), Rounds.plain(part.caliber())));
                 }
@@ -198,9 +203,13 @@ public final class OperatorsArmory {
     };
     public static Consumer<LeanPayload> ON_LEAN = lean -> {
     };
+    public static Consumer<com.itmecasey.oa.fire.NearMissPayload> ON_NEAR_MISS = miss -> {
+    };
     public static Consumer<StaminaPayload> ON_STAMINA = stamina -> {
     };
     public static Consumer<FlashPayload> ON_FLASH = flash -> {
+    };
+    public static Consumer<com.itmecasey.oa.fire.WindPayload> ON_WIND = wind -> {
     };
     public static Consumer<CasePayload> ON_CASE = cases -> {
     };
@@ -209,12 +218,14 @@ public final class OperatorsArmory {
 
     private static List<String> itemNames() {
         List<String> names = new ArrayList<>(List.of("gunsmith_workbench", "paper_target", "steel_target", "guide_book"));
-        GunParts.builtIn().keySet().forEach(id -> names.add(id.substring(id.indexOf(':') + 1)));
-        Round.builtIn().keySet().forEach(id -> names.add(id.substring(id.indexOf(':') + 1)));
-        Round.builtIn().keySet().forEach(id -> names.add(Round.box(id)));
+        GunParts.builtIn().keySet().stream().filter(id -> id.startsWith("oa:")).forEach(id -> names.add(id.substring(id.indexOf(':') + 1)));
+        Round.builtIn().keySet().stream().filter(id -> id.startsWith("oa:")).forEach(id -> names.add(id.substring(id.indexOf(':') + 1)));
+        Round.builtIn().keySet().stream().filter(id -> id.startsWith("oa:")).forEach(id -> names.add(Round.box(id)));
         names.add("ammo_box");
-        Grenade.builtIn().keySet().forEach(id -> names.add(id.substring(id.indexOf(':') + 1)));
-        Melee.builtIn().keySet().forEach(id -> names.add(id.substring(id.indexOf(':') + 1)));
+        Grenade.builtIn().keySet().stream().filter(id -> id.startsWith("oa:")).forEach(id -> names.add(id.substring(id.indexOf(':') + 1)));
+        Melee.builtIn().keySet().stream().filter(id -> id.startsWith("oa:")).forEach(id -> names.add(id.substring(id.indexOf(':') + 1)));
+        names.add("flare_gun");
+        names.add("rangefinder");
         names.add("cleaning_kit");
         names.add("armor_repair_kit");
         return names;
