@@ -140,7 +140,14 @@ def resolve_build_layout(build_id: str) -> list[tuple[str, str, tuple[float, flo
                 at = rdef["at"]
                 pitch = rdef.get("pitch", 1.1)
                 local = (at[0], at[1], at[2] + idx * pitch)
-                child_roll = roll + FACE_ROLL.get(rdef.get("faces", "up"), 0.0)
+                child_pid = child["part"].replace("oa:", "")
+                # Downward-authored parts (bipod, grips, pistol/weapon lights) sit at local y < 0;
+                # only upward-authored rail mounts & PEQ lasers rotate by rail face.
+                if child_pid in ("bipod", "foregrip", "angled_grip", "stubby_grip", "hand_stop",
+                                 "weapon_light", "weapon_light_ir", "pistol_light", "pistol_combo") or child_pid.startswith("pistol_laser"):
+                    child_roll = 0.0
+                else:
+                    child_roll = roll + FACE_ROLL.get(rdef.get("faces", "up"), 0.0)
             else:
                 sdef = sockets.get(slot_key)
                 if not sdef:
