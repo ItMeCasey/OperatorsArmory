@@ -142,6 +142,12 @@ def display(name):
             return {("firstperson_righthand" if v == "firstperson" else "thirdperson_righthand" if v == "thirdperson" else v): q for v, q in views.items()}
         views = {"thirdperson": at((0, 0, 0), min(k, .4), mid, (0, 2, 0)), "firstperson": at((0, 160 if vest else -20, 0), min(k, 4.2 / (hi - lo).max() if name in cartons.BOXES else .34 if vest or worn == "back" else .6), mid, (0, 3, 0)), "ground": at((0, 0, 0), min(k, .4), mid, (0, 1, 0)),
                  "fixed": at((0, front, 0), min(1.2, 16 / (hi - lo).max()), mid), "gui": at((25, -50, 0), k, mid)}
+        if name in cartons.BOXES or name == "ammo_box":
+            corners = np.array([[x, y, z] for x in (lo[0], hi[0]) for y in (lo[1], hi[1]) for z in (lo[2], hi[2])])
+            proj = corners @ rotation(25, -50, 0).T
+            span = max(proj[:, 0].max() - proj[:, 0].min(), proj[:, 1].max() - proj[:, 1].min())
+            k_gui = round(min(0.62, 10.0 / span), 3)
+            views["gui"] = at((25, -50, 0), k_gui, mid)
     return {("firstperson_righthand" if k == "firstperson" else "thirdperson_righthand" if k == "thirdperson" else k): v for k, v in views.items()}
 
 

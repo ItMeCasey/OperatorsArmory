@@ -14,8 +14,10 @@ import java.util.function.IntSupplier;
 import net.minecraft.client.renderer.RenderPipelines;
 import com.itmecasey.oa.ModInfo;
 import com.itmecasey.oa.api.client.GearTabs;
-import com.itmecasey.barelycore.api.client.widget.TabBar;
 import java.util.ArrayList;
+import java.util.function.IntConsumer;
+import java.util.function.IntSupplier;
+import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.gui.components.AbstractWidget;
 import com.itmecasey.barelycore.api.gui.Glyph;
@@ -76,6 +78,7 @@ public final class GearScreen extends CoreContainerScreen<GearMenu> {
     /** The tabs other mods add, and which is chosen: 0 is the player, the rest count into {@link #others}. */
     private List<GearTabs.Tab> others = List.of();
     private int tab;
+    private LabeledTabBar tabBar;
     private final List<AbstractWidget> mine = new ArrayList<>();
     private final ItemOverlays overlays = new ItemOverlays();
 
@@ -122,11 +125,14 @@ public final class GearScreen extends CoreContainerScreen<GearMenu> {
         mine.add(addRenderableWidget(GlyphButton.plain(panelLeft() + GearMenu.LEFT, panelTop() + GearMenu.TOP + 4 * GearMenu.NEXT, GearMenu.CELL, Glyph.INFO, () -> false, stats::open, text("stats"))));
         others = GearTabs.shown();
         tab = Math.min(tab, others.size());
+        tabBar = null;
         if (!others.isEmpty()) {
-            List<TabBar.Tab> tabs = new ArrayList<>();
-            tabs.add(new TabBar.Tab(Glyph.PERSON, text("player")));
-            others.forEach(other -> tabs.add(new TabBar.Tab(other.glyph(), other.name())));
-            addRenderableWidget(new TabBar(panelLeft() + GearMenu.CARRY_X, panelTop() + 3, tabs.size() * TabBar.TAB_WIDTH, tabs, () -> tab, chosen -> {
+            List<LabeledTab> tabs = new ArrayList<>();
+            tabs.add(new LabeledTab(Glyph.PERSON, text("player")));
+            others.forEach(other -> tabs.add(new LabeledTab(other.glyph(), other.name())));
+            int barX = panelLeft() + GearMenu.CARRY_X;
+            int barW = WIDTH - GearMenu.CARRY_X - 4;
+            tabBar = addRenderableWidget(new LabeledTabBar(barX, panelTop() + 2, barW, tabs, () -> tab, chosen -> {
                 if (chosen != tab && chosen > 0) {
                     others.get(chosen - 1).content().shown();
                 }
@@ -296,6 +302,9 @@ public final class GearScreen extends CoreContainerScreen<GearMenu> {
         int x = panelLeft();
         int y = panelTop();
         Panels.panel(canvas, x, y, WIDTH, imageHeight);
+        if (tabBar != null) {
+            tabBar.draw(canvas, mouseX, mouseY);
+        }
         if (tab > 0) {
             return;
         }
@@ -508,6 +517,153 @@ public final class GearScreen extends CoreContainerScreen<GearMenu> {
         GunPart magazine = GunItem.isGun(stack) ? GunItem.magazine(GunItem.tree(stack)) : null;
         if (magazine != null) {
             smallRight(canvas, Component.literal(GunItem.state(stack).rounds().size() + "/" + magazine.capacity()), cell.x() + cell.width() - 2, cell.y() + cell.height() - 6, muted);
+        }
+    }
+
+    private record LabeledTab(Glyph glyph, Component label) {
+    }
+
+    /** Readable labeled tabs across the GearScreen header in Departures/Terminal charcoal + amber style. */
+    private static final class LabeledTabBar extends AbstractWidget {
+        private static final int TAB_HEIGHT = 16;
+        private static final int TAB_GAP = 2;
+        private static final int GLYPH_SIZE = 8;
+        private static final int ICON_GAP = 3;
+        private static final int PAD_X = 5;
+        private static final int MIN_TAB_W = 28;
+
+        private static final int BG_ACTIVE = 0xFF202024;
+        private static final int BG_INACTIVE = 0xFF141417;
+        private static final int BG_HOVER = 0xFF1C1C20;
+        private static final int BORDER_AMBER = 0xFFE5A13B;
+        private static final int BORDER_INACTIVE = 0xFF3A3A40;
+        private static final int BORDER_HOVER = 0xFF706554;
+        private static final int TEXT_ACTIVE = 0xFFF5F0E6;
+        private static final int TEXT_INACTIVE = 0xFF9A9AA2;
+        private static final int TEXT_HOVER = 0xFFDAD4C8;
+
+        private final List<LabeledTab> tabs;
+        private final IntSupplier selected;
+        private final IntConsumer onSelect;
+        private final int[] tabX;
+        private final int[] tabW;
+
+        LabeledTabBar(int x, int y, int maxWidth, List<LabeledTab> tabs, IntSupplier selected, IntConsumer onSelect) {
+            super(x, y, maxWidth, TAB_HEIGHT, Component.empty());
+            this.tabs = tabs;
+            this.selected = selected;
+            this.onSelect = onSelect;
+            this.tabX = new int[tabs.size()];
+            this.tabW = new int[tabs.size()];
+            layout(maxWidth);
+        }
+
+        private void layout(int maxWidth) {
+            var font = net.minecraft.client.Minecraft.getInstance().font;
+            int count = tabs.size();
+            int totalGap = Math.max(0, count - 1) * TAB_GAP;
+            int naturalTotal = totalGap;
+            for (int i = 0; i < count; i++) {
+                int w = PAD_X * 2 + GLYPH_SIZE + ICON_GAP + font.width(tabs.get(i).label());
+                tabW[i] = Math.max(MIN_TAB_W, w);
+                naturalTotal += tabW[i];
+            }
+            if (naturalTotal > maxWidth && count > 0) {
+                int available = Math.max(count * MIN_TAB_W, maxWidth - totalGap);
+                int sumNatural = naturalTotal - totalGap;
+                int used = 0;
+                for (int i = 0; i < count; i++) {
+                    int scaled = Math.max(MIN_TAB_W, Math.round((float) tabW[i] * available / Math.max(1, sumNatural)));
+                    tabW[i] = scaled;
+                    used += scaled;
+                }
+                int over = used + totalGap - maxWidth;
+                if (over > 0) {
+                    int i = count - 1;
+                    while (over > 0 && i >= 0) {
+                        int shrink = Math.min(over, Math.max(0, tabW[i] - MIN_TAB_W));
+                        tabW[i] -= shrink;
+                        over -= shrink;
+                        i--;
+                    }
+                }
+            }
+            int cursor = getX();
+            for (int i = 0; i < count; i++) {
+                tabX[i] = cursor;
+                cursor += tabW[i] + TAB_GAP;
+            }
+        }
+
+        private int tabAt(double mx, double my) {
+            if (my < getY() || my >= getY() + TAB_HEIGHT) {
+                return -1;
+            }
+            for (int i = 0; i < tabs.size(); i++) {
+                if (mx >= tabX[i] && mx < tabX[i] + tabW[i]) {
+                    return i;
+                }
+            }
+            return -1;
+        }
+
+        @Override
+        protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+            // Rendered via draw(Canvas, int, int) in GearScreen.drawBackground to use the screen's themed Canvas.
+        }
+
+        void draw(Canvas canvas, int mouseX, int mouseY) {
+            int current = selected.getAsInt();
+            int hovered = tabAt(mouseX, mouseY);
+            int y = getY();
+            for (int i = 0; i < tabs.size(); i++) {
+                LabeledTab tab = tabs.get(i);
+                int x = tabX[i];
+                int w = tabW[i];
+                boolean isActive = i == current;
+                boolean isHover = i == hovered && !isActive;
+
+                int bg = isActive ? BG_ACTIVE : isHover ? BG_HOVER : BG_INACTIVE;
+                int border = isActive ? BORDER_AMBER : isHover ? BORDER_HOVER : BORDER_INACTIVE;
+                int textColor = isActive ? TEXT_ACTIVE : isHover ? TEXT_HOVER : TEXT_INACTIVE;
+                int iconColor = isActive ? BORDER_AMBER : textColor;
+
+                // Fill and border
+                canvas.fill(x, y, x + w, y + TAB_HEIGHT, bg);
+                canvas.fill(x, y, x + w, y + 1, border);
+                canvas.fill(x, y, x + 1, y + TAB_HEIGHT, border);
+                canvas.fill(x + w - 1, y, x + w, y + TAB_HEIGHT, border);
+                if (isActive) {
+                    canvas.fill(x, y + TAB_HEIGHT - 2, x + w, y + TAB_HEIGHT, BORDER_AMBER);
+                } else {
+                    canvas.fill(x, y + TAB_HEIGHT - 1, x + w, y + TAB_HEIGHT, border);
+                }
+
+                // Icon + short label clipped safely inside the tab
+                int textMaxW = Math.max(0, w - PAD_X * 2 - GLYPH_SIZE - ICON_GAP);
+                String raw = tab.label().getString();
+                String shown = canvas.font().plainSubstrByWidth(raw, textMaxW);
+                int contentW = GLYPH_SIZE + (shown.isEmpty() ? 0 : ICON_GAP + canvas.font().width(shown));
+                int startX = x + Math.max(PAD_X, (w - contentW) / 2);
+                int glyphY = y + (TAB_HEIGHT - GLYPH_SIZE) / 2;
+                canvas.glyphIn(tab.glyph(), startX, glyphY, GLYPH_SIZE, GLYPH_SIZE, iconColor);
+                if (!shown.isEmpty()) {
+                    canvas.text(Component.literal(shown), startX + GLYPH_SIZE + ICON_GAP, y + (TAB_HEIGHT - 8) / 2, textColor);
+                }
+            }
+        }
+
+        @Override
+        public void onClick(MouseButtonEvent event, boolean doubleClick) {
+            int hit = tabAt(event.x(), event.y());
+            if (hit >= 0) {
+                onSelect.accept(hit);
+            }
+        }
+
+        @Override
+        protected void updateWidgetNarration(NarrationElementOutput output) {
+            defaultButtonNarrationText(output);
         }
     }
 }

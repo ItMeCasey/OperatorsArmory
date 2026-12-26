@@ -443,8 +443,9 @@ public final class GunHands {
             double hSpeed = player.getDeltaMovement().horizontalDistance();
             float move = Mth.clamp((float) (hSpeed / 0.10), 0.0F, 1.0F);
             IdleAnim.Offsets idle = IdleAnim.sample((player.tickCount + partialTick) / 20.0, move, Body.stance(player).id(), t);
-            pose.translate(hand * idle.fpBobX(), idle.fpBobY(), 0.0);
-            pose.rotateDegrees(Axis.ZP, hand * idle.fpRoll());
+            float swayScale = OaConfig.movementSway.get().floatValue();
+            pose.translate(hand * idle.fpBobX() * swayScale, idle.fpBobY() * swayScale, 0.0);
+            pose.rotateDegrees(Axis.ZP, hand * idle.fpRoll() * swayScale);
         }
         if (mine && inspectLeft > 0 && doing == Doing.NOTHING && tip <= 0.0F && t < 0.1F) {
             float p = Mth.clamp(1.0F - (inspectLeft - partialTick) / GunInspect.INSPECT_TICKS, 0.0F, 1.0F);
