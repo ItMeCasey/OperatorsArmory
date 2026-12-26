@@ -2,7 +2,7 @@
   "id": "oa",
   "name": "Operator's Armory",
   "curseforge": {
-    "project_id": 0,
+    "project_id": 1905881,
     "requires": [
       "barely-core",
       "arc-effects"
