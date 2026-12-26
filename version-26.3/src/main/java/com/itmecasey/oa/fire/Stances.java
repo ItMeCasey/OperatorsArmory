@@ -89,19 +89,33 @@ public final class Stances {
 
     /** Current stance for any player on either side. */
     public static Stance stance(Player player) {
+        if (player == null || player.level() == null) {
+            return Stance.STAND;
+        }
         if (player.level().isClientSide()) {
             return CLIENT_STANCE.apply(player);
         }
-        State state = SERVER.get(player.getUUID());
+        UUID uuid = player.getUUID();
+        if (uuid == null) {
+            return Stance.STAND;
+        }
+        State state = SERVER.get(uuid);
         return state == null ? Stance.STAND : state.stance;
     }
 
     /** Current variable walk speed (0.25..1.0) for any player on either side. */
     public static float walkSpeed(Player player) {
+        if (player == null || player.level() == null) {
+            return Stance.DEFAULT_WALK_SPEED;
+        }
         if (player.level().isClientSide()) {
             return Stance.clampWalkSpeed((float) CLIENT_WALK_SPEED.applyAsDouble(player));
         }
-        State state = SERVER.get(player.getUUID());
+        UUID uuid = player.getUUID();
+        if (uuid == null) {
+            return Stance.DEFAULT_WALK_SPEED;
+        }
+        State state = SERVER.get(uuid);
         return state == null ? Stance.DEFAULT_WALK_SPEED : state.walkSpeed;
     }
 

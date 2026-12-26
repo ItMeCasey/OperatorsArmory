@@ -45,6 +45,14 @@ public final class NeoForgeEntry {
         // core-bypass: Core has no hook for entity hitbox/eye-height sizing
         NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.event.entity.EntityEvent.Size.class, event -> {
             if (event.getEntity() instanceof net.minecraft.world.entity.player.Player player) {
+                if (player.tickCount == 0) {
+                    return;
+                }
+                try {
+                    player.getId();
+                } catch (IllegalStateException e) {
+                    return;
+                }
                 com.itmecasey.oa.gun.Stance stance = com.itmecasey.oa.fire.Stances.stance(player);
                 if (stance != com.itmecasey.oa.gun.Stance.STAND) {
                     net.minecraft.world.entity.EntityDimensions old = event.getOldSize();

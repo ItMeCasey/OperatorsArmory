@@ -136,12 +136,31 @@ public final class Body {
         }
     }
 
-    public static Stance stance(Player player) {
-        LocalPlayer mine = Minecraft.getInstance().player;
-        if (mine != null && player.getId() == mine.getId()) {
-            return MINE_POSTURE.stance;
+    private static Posture posture(Player player) {
+        int id;
+        try {
+            id = player.getId();
+        } catch (IllegalStateException e) {
+            return null;
         }
-        Posture p = POSTURES.get(player.getId());
+        LocalPlayer mine = Minecraft.getInstance().player;
+        if (mine != null) {
+            if (player == mine) {
+                return MINE_POSTURE;
+            }
+            try {
+                if (id == mine.getId()) {
+                    return MINE_POSTURE;
+                }
+            } catch (IllegalStateException e) {
+                // LocalPlayer ID not yet assigned
+            }
+        }
+        return POSTURES.get(id);
+    }
+
+    public static Stance stance(Player player) {
+        Posture p = posture(player);
         return p == null ? Stance.STAND : p.stance;
     }
 
@@ -155,11 +174,7 @@ public final class Body {
     }
 
     public static float walkSpeed(Player player) {
-        LocalPlayer mine = Minecraft.getInstance().player;
-        if (mine != null && player.getId() == mine.getId()) {
-            return MINE_POSTURE.walkSpeed;
-        }
-        Posture p = POSTURES.get(player.getId());
+        Posture p = posture(player);
         return p == null ? Stance.DEFAULT_WALK_SPEED : p.walkSpeed;
     }
 
