@@ -574,6 +574,20 @@
       }
     ]
   },
+  "step_metal": {
+    "subtitle": "subtitles.oa.step_metal",
+    "sounds": [
+      {
+        "name": "oa:step_metal"
+      },
+      {
+        "name": "oa:step_metal_2"
+      },
+      {
+        "name": "oa:step_metal_3"
+      }
+    ]
+  },
   "brush_leaves": {
     "subtitle": "subtitles.oa.brush_leaves",
     "sounds": [

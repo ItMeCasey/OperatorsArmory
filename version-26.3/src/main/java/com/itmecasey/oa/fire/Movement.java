@@ -17,6 +17,7 @@ import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
@@ -86,8 +87,22 @@ public final class Movement {
                 play(player, "glass_clink", .9F * speed);
                 loud *= 1.3F;
             }
+            if (isMetal(under)) {
+                play(player, "step_metal", .65F * speed);
+                loud *= 1.4F;
+            }
         }
         Noise.heard(level, player, loud * OaConfig.footstepNoise.get() * OaConfig.noise.get());
+    }
+
+    private static boolean isMetal(BlockState under) {
+        SoundType type = under.getSoundType();
+        return type == SoundType.METAL
+                || type == SoundType.COPPER
+                || type == SoundType.CHAIN
+                || type == SoundType.ANVIL
+                || type == SoundType.NETHERITE_BLOCK
+                || type == SoundType.HEAVY_CORE;
     }
 
     private static void play(ServerPlayer player, String sound, float volume) {
