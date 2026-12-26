@@ -7,6 +7,7 @@
   "shade_quads": true,
   "emissive_ambient": true,
   "textures": {
+    "particle": "oa:item/gun_obj/tex_gunmetal",
     "oa:item/gun_obj/tex_gunmetal": "oa:item/gun_obj/tex_gunmetal",
     "oa:item/gun_obj/tex_optic_front": "oa:item/gun_obj/tex_optic_front",
     "oa:item/gun_obj/tex_phosphate": "oa:item/gun_obj/tex_phosphate"

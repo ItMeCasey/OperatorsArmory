@@ -7,6 +7,7 @@
   "shade_quads": true,
   "emissive_ambient": true,
   "textures": {
+    "particle": "oa:item/gear_obj/tex_anodized_gunmetal",
     "oa:item/gear_obj/tex_anodized_gunmetal": "oa:item/gear_obj/tex_anodized_gunmetal",
     "oa:item/gear_obj/tex_cordura_navy": "oa:item/gear_obj/tex_cordura_navy",
     "oa:item/gear_obj/tex_webbing_navy": "oa:item/gear_obj/tex_webbing_navy"

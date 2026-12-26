@@ -7,6 +7,7 @@
   "shade_quads": true,
   "emissive_ambient": true,
   "textures": {
+    "particle": "oa:item/gear_obj/tex_anodized_gunmetal",
     "oa:item/gear_obj/tex_anodized_gunmetal": "oa:item/gear_obj/tex_anodized_gunmetal",
     "oa:item/gear_obj/tex_blade_steel": "oa:item/gear_obj/tex_blade_steel",
     "oa:item/gear_obj/tex_mark_yellow": "oa:item/gear_obj/tex_mark_yellow",
