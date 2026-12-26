@@ -9,8 +9,10 @@ import com.itmecasey.oa.fire.InputPayload.Act;
 import com.itmecasey.oa.fire.Muzzle;
 import com.itmecasey.oa.fire.Shooters.Doing;
 import com.itmecasey.oa.fire.ShotPayload;
+import com.itmecasey.oa.gun.GunInspect;
 import com.itmecasey.oa.gun.GunPart;
 import com.itmecasey.oa.gun.GunParts;
+import com.itmecasey.oa.gun.GunState;
 import com.itmecasey.oa.gun.GunStats;
 import com.itmecasey.oa.gun.Handling;
 import com.itmecasey.oa.gun.IdleAnim;
@@ -88,6 +90,9 @@ public final class GunHands {
     /** Ticks the rounds left are still shown. */
     private static int counted;
     private static int countedSlot;
+    /** Ticks left in the client-only weapon inspect animation. */
+    private static int inspectLeft;
+    private static int inspectSlot = -1;
     private static double swayX;
     private static double swayY;
 
@@ -96,7 +101,8 @@ public final class GunHands {
 
     static void reset() {
         firing = clicked = using = interacting = aimed = false;
-        sent = counted = 0;
+        sent = counted = inspectLeft = 0;
+        inspectSlot = -1;
         swayX = swayY = 0;
         aim = aimBefore = kick = kickBefore = up = side = down = tipped = tippedBefore = 0;
         doing = Doing.NOTHING;
@@ -156,6 +162,17 @@ public final class GunHands {
 
     static void check() {
         act(Act.CHECK);
+    }
+
+    /** Starts the client-only weapon inspect animation if idle and holding a gun. */
+    static void inspect() {
+        Minecraft minecraft = Minecraft.getInstance();
+        LocalPlayer player = minecraft.player;
+        if (!holding(player) || !player.isAlive() || minecraft.gui.screen() != null || doing != Doing.NOTHING || aimed || aim > 0.05F || player.isSprinting() || tipped > 0.0F) {
+            return;
+        }
+        inspectLeft = GunInspect.INSPECT_TICKS;
+        inspectSlot = player.getInventory().getSelectedSlot();
     }
 
     /** Whether the rounds left are known right now. */
@@ -223,6 +240,14 @@ public final class GunHands {
             doing = Doing.NOTHING;
         }
         counted = !holding(player) || player.getInventory().getSelectedSlot() != countedSlot ? 0 : Math.max(0, counted - 1);
+        if (inspectLeft > 0) {
+            if (!active || trigger || pulled || aiming || aimed || doing != Doing.NOTHING || player.isSprinting() || player.getInventory().getSelectedSlot() != inspectSlot || tipped > 0.0F) {
+                inspectLeft = 0;
+                inspectSlot = -1;
+            } else {
+                inspectLeft--;
+            }
+        }
         int lean = !active || player.isSprinting() ? 0 : (OaClient.LEAN_RIGHT.isDown() ? 1 : 0) - (OaClient.LEAN_LEFT.isDown() ? 1 : 0);
         Body.want(lean);
         int now = (active && trigger ? InputPayload.TRIGGER : 0) | (active && aiming ? InputPayload.AIM : 0) | (lean < 0 ? InputPayload.LEFT : lean > 0 ? InputPayload.RIGHT : 0);
@@ -243,6 +268,10 @@ public final class GunHands {
         doing = action.kind() >= 0 && action.kind() < Doing.values().length ? Doing.values()[action.kind()] : Doing.NOTHING;
         doingTime = Math.max(1, action.ticks());
         doingLeft = action.ticks();
+        if (doing != Doing.NOTHING) {
+            inspectLeft = 0;
+            inspectSlot = -1;
+        }
     }
 
     /** Every frame: the view climbs quickly after a shot and sinks back partway. */
@@ -410,12 +439,16 @@ public final class GunHands {
         pose.translate(hand * at.x, at.y + push * .012 * (1 - t), at.z + push * Mth.lerp(t, .07, .045));
         pose.rotateDegrees(Axis.XP, push * Mth.lerp(t, 2.2F, .25F));
         float tip = mine ? smooth(Mth.lerp(partialTick, tippedBefore, tipped)) : 0;
-        if (mine && doing == Doing.NOTHING && push < 0.05F && tip <= 0.0F && t < 0.99F) {
+        if (mine && doing == Doing.NOTHING && push < 0.05F && tip <= 0.0F && t < 0.99F && inspectLeft <= 0) {
             double hSpeed = player.getDeltaMovement().horizontalDistance();
             float move = Mth.clamp((float) (hSpeed / 0.10), 0.0F, 1.0F);
             IdleAnim.Offsets idle = IdleAnim.sample((player.tickCount + partialTick) / 20.0, move, Body.stance(player).id(), t);
             pose.translate(hand * idle.fpBobX(), idle.fpBobY(), 0.0);
             pose.rotateDegrees(Axis.ZP, hand * idle.fpRoll());
+        }
+        if (mine && inspectLeft > 0 && doing == Doing.NOTHING && tip <= 0.0F && t < 0.1F) {
+            float p = Mth.clamp(1.0F - (inspectLeft - partialTick) / GunInspect.INSPECT_TICKS, 0.0F, 1.0F);
+            applyPose(pose, hand, GunInspect.inspect(p));
         }
         if (tip > 0) {
             pose.translate(-hand * .08 * tip, .04 * tip, .06 * tip);
@@ -430,7 +463,14 @@ public final class GunHands {
         } else if (mine && doing == Doing.STRIKE) {
             butt(pose, hand, progress(partialTick));
         } else if (mine && doing != Doing.NOTHING && doing != Doing.LOAD) {
-            motion(pose, hand, progress(partialTick), GunItem.isGun(stack) && GunParts.known(GunItem.tree(stack).part()).has("bullpup"));
+            float p = progress(partialTick);
+            motion(pose, hand, p, GunItem.isGun(stack) && GunParts.known(GunItem.tree(stack).part()).has("bullpup"));
+            if ((doing == Doing.RACK || doing == Doing.MAGAZINE_OUT) && GunItem.isGun(stack)) {
+                GunState.Jam jam = GunItem.state(stack).jam();
+                if (jam != GunState.Jam.NONE) {
+                    applyPose(pose, hand, GunInspect.jamFlair(jam, p));
+                }
+            }
         }
     }
 
@@ -495,6 +535,13 @@ public final class GunHands {
             case MAGNIFIER -> aside ? 1 : 0;
             default -> 0;
         };
+    }
+
+    private static void applyPose(PoseStack pose, int hand, GunInspect.Pose offset) {
+        pose.translate(hand * offset.tx(), offset.ty(), offset.tz());
+        pose.rotateDegrees(Axis.XP, offset.rx());
+        pose.rotateDegrees(Axis.YP, hand * offset.ry());
+        pose.rotateDegrees(Axis.ZP, hand * offset.rz());
     }
 
     private static float smooth(float x) {

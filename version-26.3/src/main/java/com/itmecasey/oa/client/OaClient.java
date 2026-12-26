@@ -60,6 +60,7 @@ public final class OaClient {
         OperatorsArmory.ON_WIND = wind -> Night.wind(wind.x(), wind.z());
         key("field_strip", InputConstants.KEY_B, minecraft -> BarelyCorePayloads.sendToServer(FieldStripPayload.INSTANCE));
         key("check", InputConstants.KEY_Y, minecraft -> GunHands.check());
+        key("inspect", InputConstants.KEY_L, minecraft -> GunHands.inspect());
         key("grenade", InputConstants.KEY_K, minecraft -> Quick.press(minecraft, Quick::isGrenade));
         key("melee", InputConstants.KEY_LALT, minecraft -> Quick.press(minecraft, Quick::isMelee));
         BarelyCoreClient.keyMapping(CROUCH, minecraft -> Body.toggleStance(com.itmecasey.oa.gun.Stance.CROUCH));
