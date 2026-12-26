@@ -47,6 +47,8 @@ import com.itmecasey.oa.item.Rounds;
 import com.itmecasey.oa.recipe.LootEnabled;
 import com.itmecasey.oa.recipe.Pages;
 import com.mojang.serialization.MapCodec;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
@@ -66,6 +68,7 @@ import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.storage.LevelResource;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 
 /** Everything the mod registers, through Barely Core. */
@@ -251,8 +254,25 @@ public final class OperatorsArmory {
         }
     }
 
+    private static boolean isRaidWorld(ServerPlayer player) {
+        if (player.level().dimension().identifier().getNamespace().equals("ot")) {
+            return true;
+        }
+        var server = player.level().getServer();
+        if (server != null) {
+            Path root = server.getWorldPath(LevelResource.ROOT);
+            if (Files.exists(root.resolve("ot-raid-world"))) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     private static void firstBook(ServerPlayer player) {
-        if (OaConfig.bookOnFirstJoin.get() && player.addTag("oa.guide_book")) {
+        if (!OaConfig.bookOnFirstJoin.get() || isRaidWorld(player)) {
+            return;
+        }
+        if (player.addTag("oa.guide_book")) {
             player.getInventory().placeItemBackInInventory(new ItemStack(ModContent.items().get("guide_book")), Prediction.SERVER_ONLY);
         }
     }

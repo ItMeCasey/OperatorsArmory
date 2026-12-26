@@ -24,7 +24,9 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Prediction;
 import java.util.ArrayList;
 import java.util.BitSet;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.IntSupplier;
@@ -575,8 +577,75 @@ public class GearMenu extends AbstractContainerMenu {
         }
     }
 
+    /**
+     * A side panel (such as a Safehouse Stash) shown in the scrollable right-hand column of {@code GearScreen}
+     * ({@link #INVENTORY_X}, {@link #COLUMNS} columns wide) with full click, drag, and shift-click transfer
+     * between its non-player slots and worn gear, rig, backpack, secure container, and hotbar.
+     */
+    public record SidePanel(Component name, AbstractContainerMenu menu, IntSupplier known, IntSupplier total, IntSupplier percent) {
+        /** Convenience constructor for an already-searched container such as a Safehouse Stash. */
+        public SidePanel(Component name, AbstractContainerMenu menu) {
+            this(name, menu, () -> 0, () -> 0, () -> 0);
+        }
+    }
+
+    /**
+     * Optional provider consulted by {@link #open(ServerPlayer)} when the player opens their gear screen directly
+     * (without clicking a world container). Return {@code null} to fall through to the next provider or the default empty column.
+     */
+    @FunctionalInterface
+    public interface SidePanelProvider {
+        @Nullable SidePanel supply(ServerPlayer player);
+    }
+
+    private record SidePanelEntry(Identifier id, int order, SidePanelProvider provider) {
+    }
+
+    private static final List<SidePanelEntry> SIDE_PANELS = new ArrayList<>();
+
+    /** Registers a default right-hand side panel provider with order {@code 100}. Same {@code id} replaces the previous entry. */
+    public static synchronized void registerSidePanel(Identifier id, SidePanelProvider provider) {
+        registerSidePanel(id, 100, provider);
+    }
+
+    /** Registers a default right-hand side panel provider. Lower {@code order} is consulted first. */
+    public static synchronized void registerSidePanel(Identifier id, int order, SidePanelProvider provider) {
+        Objects.requireNonNull(id, "id");
+        Objects.requireNonNull(provider, "provider");
+        SIDE_PANELS.removeIf(entry -> entry.id().equals(id));
+        SIDE_PANELS.add(new SidePanelEntry(id, order, provider));
+        SIDE_PANELS.sort(Comparator.comparingInt(SidePanelEntry::order).thenComparing(entry -> entry.id().toString()));
+    }
+
+    /** Removes a previously registered side panel provider by id. */
+    public static synchronized void unregisterSidePanel(Identifier id) {
+        SIDE_PANELS.removeIf(entry -> entry.id().equals(id));
+    }
+
+    private static @Nullable SidePanel firstSidePanel(ServerPlayer player) {
+        List<SidePanelEntry> snapshot;
+        synchronized (GearMenu.class) {
+            if (SIDE_PANELS.isEmpty()) {
+                return null;
+            }
+            snapshot = List.copyOf(SIDE_PANELS);
+        }
+        for (SidePanelEntry entry : snapshot) {
+            SidePanel panel = entry.provider().supply(player);
+            if (panel != null) {
+                return panel;
+            }
+        }
+        return null;
+    }
+
     public static void open(ServerPlayer player) {
         if (player.isAlive() && !player.isSpectator() && player.containerMenu == player.inventoryMenu) {
+            SidePanel panel = firstSidePanel(player);
+            if (panel != null) {
+                open(player, panel.name(), panel.menu(), panel.known(), panel.total(), panel.percent());
+                return;
+            }
             TYPE.open(player, TITLE_TEXT, Optional.empty(), (id, inventory, who) -> new GearMenu(id, inventory, true));
         }
     }
