@@ -1185,6 +1185,6 @@ public class GearMenu extends AbstractContainerMenu {
 
     private static void playEquipSound(ServerPlayer player, ItemStack stack) {
         String sound = stack.getItem() instanceof ClothingItem && !(stack.getItem() instanceof CarryItem) ? "clothes_on" : "armor_on";
-        player.level().playSound(null, player, ModContent.sound(sound), SoundSource.PLAYERS, 1, 1);
+        player.level().playSound(null, player, ModContent.sound(sound), SoundSource.PLAYERS, 0.35F, 1);
     }
 }

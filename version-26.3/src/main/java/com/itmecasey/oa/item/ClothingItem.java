@@ -44,7 +44,7 @@ public class ClothingItem extends Item {
             ItemStack before = Wardrobe.get(player, slot).copy();
             Wardrobe.set(player, slot, held.copy());
             player.setItemInHand(hand, before);
-            level.playSound(null, player, ModContent.sound("clothes_on"), SoundSource.PLAYERS, 1, 1);
+            level.playSound(null, player, ModContent.sound("clothes_on"), SoundSource.PLAYERS, 0.35F, 1);
         }
         return InteractionResult.SUCCESS;
     }

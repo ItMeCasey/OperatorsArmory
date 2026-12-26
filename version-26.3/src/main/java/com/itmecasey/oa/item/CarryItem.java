@@ -38,7 +38,7 @@ public final class CarryItem extends ClothingItem {
             ItemStack before = Carry.get(player, place).copy();
             Carry.set(player, place, held.copy());
             player.setItemInHand(hand, before);
-            level.playSound(null, player, ModContent.sound("armor_on"), SoundSource.PLAYERS, 1, 1);
+            level.playSound(null, player, ModContent.sound("armor_on"), SoundSource.PLAYERS, 0.35F, 1);
         }
         return InteractionResult.SUCCESS;
     }
