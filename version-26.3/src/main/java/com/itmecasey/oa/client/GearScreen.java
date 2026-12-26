@@ -64,7 +64,6 @@ public final class GearScreen extends CoreContainerScreen<GearMenu> {
     private static final int CARRY_W = 203;
     private static final int INVENTORY_W = GearMenu.COLUMNS * 18;
     private static final int LIT = 0x40FFFFFF;
-    private static final Identifier FOOD = Identifier.withDefaultNamespace("hud/food_full");
     /** The player's hydration from 0 to 100, for Operator's Infirmary to give; below 0 while nothing does. */
     public static IntSupplier hydration = () -> -1;
 
@@ -518,7 +517,7 @@ public final class GearScreen extends CoreContainerScreen<GearMenu> {
     /** Food and hydration, on the line under the armor. */
     private void needs(Canvas canvas) {
         int y = STATS_Y + 12;
-        canvas.raw().blitSprite(RenderPipelines.GUI_TEXTURED, FOOD, GearMenu.LEFT, y, 8, 8);
+        canvas.glyphIn(Glyph.ENERGY, GearMenu.LEFT, y, 8, 8, canvas.color(Color.TEXT_MUTED));
         canvas.text(Component.literal(inventory.player.getFoodData().getFoodLevel() + "/20"), GearMenu.LEFT + 11, y, canvas.color(Color.TEXT));
         int water = hydration.getAsInt();
         canvas.glyphIn(Glyph.FLUID, GearMenu.LEFT + 58, y, 8, 8, canvas.color(Color.TEXT_MUTED));
