@@ -709,109 +709,391 @@ def build_m9k_stock_folding() -> MeshPart:
 
 
 # =============================================================================
-# KARST K-9 & K-46 (Compact Tactical PDWs — Hero Quality Pass)
+# KARST K-9 (B&T MP9/TP9-inspired Sculpted Polymer Machine Pistol)
+# & KARST K-46 (H&K MP7-inspired Monolithic Compact PDW)
 # =============================================================================
 
-def _build_karst_pdw_body(name: str, upper_mat: str, lower_mat: str) -> MeshPart:
-    p = MeshPart(name)
-    # Sleek tapered polymer PDW upper receiver (X: ±1.14, chamfered)
-    p.add_beveled_box_z(-1.14, -1.55, -4.28, 1.14, 1.38, 5.10, 0.28, upper_mat)
-    # Lower stepped skirt / grip housing frame
-    p.add_beveled_box_z(-1.02, -2.02, -4.15, 1.02, -1.35, 5.02, 0.18, lower_mat)
-    # Sculpted nose cap collar around barrel socket
-    p.add_beveled_box_z(-1.04, -0.95, -4.38, 1.04, 1.08, -4.05, 0.18, "blued_steel")
-    # Full-length top Picatinny rail with crisp teeth
-    p.add_beveled_box_z(-0.88, 1.32, -4.18, 0.88, 1.62, 4.95, 0.08, "phosphate")
-    _add_picatinny_teeth_z(p, 0.92, 1.56, -3.95, 4.55, pitch=1.12, tooth_len=0.52, height=0.18, mat="phosphate")
-    # Integrated low-profile backup front & rear flip-up iron sights (clean Panel 04)
-    p.add_box(-0.56, 1.72, -3.85, -0.22, 2.24, -3.32, "phosphate")
-    p.add_box(0.22, 1.72, -3.85, 0.56, 2.24, -3.32, "phosphate")
-    p.add_oct_cyl_y(0.0, -3.58, 1.72, 2.12, 0.07, 0.06, "steel", segs=8, cap0=False, cap1=True)
-    p.add_box(-0.60, 1.72, 4.18, -0.22, 2.26, 4.72, "phosphate")
-    p.add_box(0.22, 1.72, 4.18, 0.60, 2.26, 4.72, "phosphate")
-    # Recessed right-side ejection port (+X) with brushed steel bolt body
-    p.add_box(1.06, -0.32, -1.55, 1.18, 0.68, 1.45, "cavity", skip=("nx",))
-    p.add_beveled_box_z(1.08, -0.24, -1.35, 1.16, 0.58, 0.95, 0.04, "steel")
-    # Left-side forward charging handle channel + angled steel knob
-    p.add_box(-1.18, 0.12, -3.55, -1.06, 0.52, 0.25, "cavity", skip=("px",))
-    p.add_beveled_box_z(-1.68, 0.14, -2.55, -1.08, 0.50, -1.92, 0.06, "steel")
-    # Side Picatinny mini-rails (left & right of compact forend)
-    _add_side_picatinny_z(p, 1.12, 1, -0.42, 0.36, -3.85, -1.65, pitch=1.10, tooth_len=0.52, depth=0.18, mat="phosphate")
-    _add_side_picatinny_z(p, -1.12, -1, -0.42, 0.36, -3.85, -1.65, pitch=1.10, tooth_len=0.52, depth=0.18, mat="phosphate")
-    # Molded lower handstop lip under forend
-    p.add_prism_x([(-4.15, -1.92), (-3.45, -1.92), (-3.75, -2.62), (-4.10, -2.62)], -0.48, 0.48, "phosphate")
-    # Sculpted grip-fed pistol grip with flared magwell collar & ribs
-    p.add_swept_chamfer_x([
-        (-0.18, 2.74, -1.78, 0.96),
-        (0.32, 3.22, -3.92, 1.00),
-        (0.88, 3.74, -6.08, 1.02),
-    ], lower_mat, ch=0.22)
-    p.add_beveled_box_z(-1.08, -6.16, 0.78, 1.08, -5.82, 3.84, 0.10, "blued_steel")
-    # Open hollow integrated knuckle trigger guard & curved steel trigger
-    _add_hollow_trigger_guard_x(p, z_front=-3.10, z_rear=0.45, y_top=-1.85, y_bot=-4.22, xh=0.34, thick=0.28, mat=lower_mat)
-    _add_curved_trigger_x(p, z_base=-0.85, y_top=-1.92, y_bot=-3.42, xh=0.13, mat="steel")
-    # Ambidextrous selector lever & takedown pins
-    for side in (-1.0, 1.0):
-        x0 = 1.00 if side > 0 else -1.18
-        x1 = 1.18 if side > 0 else -1.00
-        _add_cyl_x(p, -1.25, 2.95, x0, x1, 0.22, "steel", segs=10)
-    _add_rivet_pair(p, 1.06, -0.95, 4.35, r=0.16, h=0.06, mat="steel")
-    _add_rivet_pair(p, 1.06, -0.95, -3.45, r=0.14, h=0.06, mat="steel")
-    return p
+def _add_tri_lug_tip(p: MeshPart, z_front: float, z_rear: float, r_base: float, mat: str = "steel") -> None:
+    """16-sided muzzle collar with 3 radial tri-lug locking nubs at 120°."""
+    p.add_oct_cyl_z(0.0, 0.0, z_front, z_rear, r_base, r_base, mat, segs=16, cap0=True, cap1=True, lens_cap0="cavity")
+    zm = (z_front + z_rear) * 0.5
+    zh = (z_rear - z_front) * 0.30
+    for k in range(3):
+        ang = math.radians(k * 120.0 + 90.0)
+        ca, sa = math.cos(ang), math.sin(ang)
+        # Outward radial lug centered on the barrel collar
+        lug_r = r_base + 0.08
+        cx, cy = ca * lug_r, sa * lug_r
+        # Tangent vector
+        tx, ty = -sa, ca
+        hw = 0.13
+        ht = 0.12
+        pts = [
+            (cx - tx * hw - ca * ht, cy - ty * hw - sa * ht),
+            (cx + tx * hw - ca * ht, cy + ty * hw - sa * ht),
+            (cx + tx * hw + ca * ht, cy + ty * hw + sa * ht),
+            (cx - tx * hw + ca * ht, cy - ty * hw + sa * ht),
+        ]
+        p.add_prism_z(pts, zm - zh, zm + zh, mat)
+
+
+def _add_sloped_cooling_slots(
+    p: MeshPart,
+    x_surf: float,
+    side: int,
+    z_start: float,
+    count: int,
+    pitch: float,
+    y_bot: float,
+    y_top: float,
+    slot_w: float = 0.30,
+    rake: float = 0.24,
+    mat: str = "cavity",
+) -> None:
+    """Recessed angled MP7-style cooling vent slots on either side face."""
+    x_in = x_surf - side * 0.08
+    x_out = x_surf + side * 0.025
+    x0, x1 = (min(x_in, x_out), max(x_in, x_out))
+    for i in range(count):
+        zs = z_start + i * pitch
+        pts = [
+            (zs, y_bot),
+            (zs + slot_w, y_bot),
+            (zs + slot_w - rake, y_top),
+            (zs - rake, y_top),
+        ]
+        p.add_prism_x(pts, x0, x1, mat)
 
 
 def build_k9_receiver() -> MeshPart:
-    return _build_karst_pdw_body("k9_receiver", upper_mat="gunmetal", lower_mat="phosphate")
+    """KARST K-9 · 9x19mm — sleek B&T MP9/TP9 sculpted polymer machine pistol.
+
+    Distinctive tapered chamfered upper hood, circular recessed barrel shroud
+    collar, integrated forward angled stubby grip/handstop, slim swept grip
+    with flared magwell & open hollow trigger guard, low-profile flat controls,
+    and rear T-style charging handle notch.
+    """
+    p = MeshPart("k9_receiver")
+
+    # Sculpted sloped upper polymer hood (raked forward nose + tapered rear)
+    upper_profile = [
+        (-4.58, -0.52),
+        (-4.58, 0.72),
+        (-3.65, 1.44),
+        (4.55, 1.44),
+        (5.08, 1.12),
+        (5.08, -0.68),
+    ]
+    p.add_prism_x(upper_profile, -1.04, 1.04, "gunmetal")
+    # Chamfered upper shoulder spine running under the Picatinny rail
+    spine_profile = [
+        (-3.95, 1.38),
+        (-3.45, 1.56),
+        (4.45, 1.56),
+        (4.85, 1.32),
+    ]
+    p.add_prism_x(spine_profile, -0.82, 0.82, "phosphate")
+
+    # Sculpted lower polymer chassis (sweeps upward into the front nose)
+    lower_profile = [
+        (-4.48, -0.92),
+        (-3.45, -1.62),
+        (3.85, -1.62),
+        (4.95, -0.98),
+        (5.08, -0.60),
+        (-4.52, -0.44),
+    ]
+    p.add_prism_x(lower_profile, -0.98, 0.98, "phosphate")
+    # Subtle beveled side stiffening strips along lower chassis
+    for side in (-1.0, 1.0):
+        x0 = 0.94 if side > 0 else -1.02
+        x1 = 1.02 if side > 0 else -0.94
+        p.add_prism_x([
+            (-3.40, -1.10), (-1.75, -1.10), (-1.45, -1.42), (-3.15, -1.42),
+        ], x0, x1, "gunmetal")
+
+    # Circular 16-sided recessed barrel shroud & front nose collar (no flat pipe wall!)
+    p.add_oct_cyl_z(0.0, 0.0, -4.88, -3.72, 0.88, 0.96, "blued_steel", segs=16, cap0=True, cap1=True)
+    p.add_oct_cyl_z(0.0, 0.0, -4.92, -4.80, 0.72, 0.72, "cavity", segs=12, cap0=True, cap1=False)
+    # Tapered lower chin blending collar into the polymer nose
+    p.add_prism_x([
+        (-4.78, -0.48), (-4.05, -0.48), (-3.55, -1.56), (-4.38, -0.96),
+    ], -0.78, 0.78, "phosphate")
+
+    # Integrated MP9-style forward angled stubby vertical grip / handstop
+    fg_profile = [
+        (-3.55, -1.52),
+        (-2.22, -1.52),
+        (-2.58, -4.08),
+        (-3.72, -4.08),
+        (-3.98, -3.78),
+        (-3.82, -2.55),
+    ]
+    p.add_prism_x(fg_profile, -0.52, 0.52, "phosphate")
+    # Textured front/rear rubber grip inserts on the stubby foregrip
+    for y_rib in (-2.15, -2.72, -3.28, -3.72):
+        z_shift = -0.10 * (y_rib + 1.52)
+        p.add_box(-0.55, y_rib - 0.12, -3.65 + z_shift, 0.55, y_rib + 0.12, -2.62 + z_shift, "rubber")
+    # Subtle front finger-stop lip at base of stubby grip
+    p.add_beveled_box_z(-0.56, -4.18, -3.96, 0.56, -3.92, -2.56, 0.10, "phosphate")
+
+    # Full-length top Picatinny rail with crisp teeth
+    p.add_box(-0.76, 1.48, -3.48, 0.76, 1.66, 4.62, "phosphate")
+    z = -3.32
+    while z + 0.50 <= 4.35 + 1e-4:
+        p.add_box(-0.80, 1.62, z, 0.80, 1.78, z + 0.50, "phosphate")
+        z += 1.10
+
+    # Low sleek flip-up backup iron sights (clean Panel 04 sight line)
+    p.add_prism_x([(-3.26, 1.72), (-2.68, 1.72), (-2.80, 2.22), (-3.14, 2.22)], -0.52, -0.22, "phosphate")
+    p.add_prism_x([(-3.26, 1.72), (-2.68, 1.72), (-2.80, 2.22), (-3.14, 2.22)], 0.22, 0.52, "phosphate")
+    p.add_oct_cyl_y(0.0, -2.97, 1.72, 2.12, 0.06, 0.05, "steel", segs=8, cap0=False, cap1=True)
+    p.add_prism_x([(3.95, 1.72), (4.55, 1.72), (4.42, 2.24), (4.06, 2.24)], -0.56, -0.21, "phosphate")
+    p.add_prism_x([(3.95, 1.72), (4.55, 1.72), (4.42, 2.24), (4.06, 2.24)], 0.21, 0.56, "phosphate")
+
+    # Recessed right-side ejection port (+X) with gleaming steel bolt carrier
+    p.add_beveled_box_z(0.95, -0.26, -1.52, 1.07, 0.72, 1.38, 0.04, "cavity")
+    p.add_beveled_box_z(0.98, -0.18, -1.32, 1.08, 0.62, 0.96, 0.04, "steel")
+    # Subtle extractor groove on bolt carrier
+    p.add_box(1.06, 0.14, -1.10, 1.10, 0.28, 0.22, "blued_steel")
+
+    # Compact left-side accessory mini-rail (-X)
+    _add_side_picatinny_z(p, -1.03, -1, -0.34, 0.30, -3.55, -1.78, pitch=0.95, tooth_len=0.44, depth=0.14, mat="phosphate")
+
+    # Flat low-profile bolt catch paddle (left side) & selector buttons
+    p.add_beveled_box_z(-1.12, -0.20, 1.55, -0.98, 0.28, 2.45, 0.04, "steel")
+    for side in (-1.0, 1.0):
+        x0 = 0.94 if side > 0 else -1.09
+        x1 = 1.09 if side > 0 else -0.94
+        _add_cyl_x(p, -1.02, 2.68, x0, x1, 0.17, "steel", segs=10)
+    # Flush small circular takedown pins
+    _add_rivet_pair(p, 0.98, -0.96, 4.18, r=0.12, h=0.045, mat="steel")
+    _add_rivet_pair(p, 0.98, -0.96, -2.95, r=0.11, h=0.045, mat="steel")
+
+    # Rear T-style charging handle notch (MP9 iconic!)
+    p.add_beveled_box_z(-0.56, 0.78, 4.65, 0.56, 1.18, 5.26, 0.08, "blued_steel")
+    p.add_beveled_box_z(-0.92, 0.84, 5.02, 0.92, 1.14, 5.28, 0.06, "steel")
+
+    # Tapered rear endplate bridging smoothly into m9k_stock_folding at z = 5.1
+    p.add_beveled_box_z(-0.96, -1.02, 4.65, 0.96, 0.88, 5.16, 0.18, "blued_steel")
+
+    # Slimmer sculpted pistol grip with rubber backstrap & flared magwell collar
+    p.add_swept_chamfer_x([
+        (0.05, 2.86, -1.55, 0.88),
+        (0.28, 3.24, -3.72, 0.91),
+        (0.42, 3.68, -5.85, 0.94),
+    ], "phosphate", ch=0.18)
+    # Textured rubber backstrap swell
+    p.add_swept_chamfer_x([
+        (2.42, 3.06, -1.85, 0.72),
+        (2.82, 3.44, -3.85, 0.75),
+        (3.12, 3.80, -5.58, 0.74),
+    ], "rubber", ch=0.16)
+    # Flared low-profile magwell collar (wraps cleanly around m9c_magazine_long)
+    p.add_beveled_box_z(-1.00, -6.02, 0.30, 1.00, -5.62, 3.80, 0.14, "blued_steel")
+
+    # Flat low-profile magazine release button at grip/trigger-guard join
+    p.add_beveled_box_z(-1.04, -2.18, 0.15, 1.04, -1.78, 0.62, 0.06, "steel")
+
+    # Open hollow trigger guard + curved trigger shoe + safety blade
+    _add_hollow_trigger_guard_x(p, z_front=-2.28, z_rear=0.45, y_top=-1.58, y_bot=-3.88, xh=0.28, thick=0.22, mat="phosphate")
+    _add_curved_trigger_x(p, z_base=-0.88, y_top=-1.68, y_bot=-3.22, xh=0.11, mat="steel")
+    p.add_box(-0.04, -3.02, -0.98, 0.04, -2.12, -0.82, "blued_steel")
+    return p
 
 
 def build_k46_receiver() -> MeshPart:
-    p = _build_karst_pdw_body("k46_receiver", upper_mat="blued_steel", lower_mat="gunmetal")
-    # Subtle FDE tactical chassis strip accent on K-46 to differentiate from K-9
-    p.add_box(-1.16, 0.58, -1.25, -1.09, 0.92, 3.65, "polymer_fde")
-    p.add_box(1.09, 0.58, 1.65, 1.16, 0.92, 3.85, "polymer_fde")
+    """KARST K-46 · 4.6x30mm — sleek H&K MP7 monolithic compact PDW.
+
+    Longer, lower-profile sculpted monolithic upper receiver with slanted
+    shark-nose front, recessed angled cooling vents on both flanks, rear
+    end-cap taper, deployed forward-angled MP7 folding vertical foregrip,
+    dual side Picatinny mini-rails, dual-side rear charging latches,
+    ambidextrous paddle mag release, and sleek narrow grip.
+    """
+    p = MeshPart("k46_receiver")
+
+    # Longer, lower-profile monolithic upper receiver (slanted shark-nose front!)
+    upper_profile = [
+        (-5.24, -0.34),
+        (-5.08, 0.78),
+        (-4.58, 1.24),
+        (4.52, 1.24),
+        (5.16, 0.90),
+        (5.16, -0.46),
+        (-5.18, -0.46),
+    ]
+    p.add_prism_x(upper_profile, -1.06, 1.06, "gunmetal")
+
+    # Sculpted chamfered upper shoulder deck (tapers inward toward rail)
+    deck_profile = [
+        (-4.68, 1.18),
+        (-4.35, 1.36),
+        (4.42, 1.36),
+        (4.88, 1.14),
+    ]
+    p.add_prism_x(deck_profile, -0.86, 0.86, "blued_steel")
+
+    # Sleek lower polymer chassis with crisp horizontal parting seam
+    lower_profile = [
+        (-4.92, -0.98),
+        (-4.48, -1.28),
+        (4.12, -1.28),
+        (5.10, -0.92),
+        (5.16, -0.44),
+        (-5.18, -0.44),
+    ]
+    p.add_prism_x(lower_profile, -0.96, 0.96, "phosphate")
+
+    # Integrated 16-sided recessed circular muzzle shroud inside slanted nose
+    p.add_oct_cyl_z(0.0, 0.0, -5.42, -4.40, 0.80, 0.88, "blued_steel", segs=16, cap0=True, cap1=True)
+    p.add_oct_cyl_z(0.0, 0.0, -5.46, -5.32, 0.66, 0.66, "cavity", segs=12, cap0=True, cap1=False)
+
+    # MP7 signature angled cooling vent slots on BOTH left & right upper flanks
+    _add_sloped_cooling_slots(p, 1.06, 1, z_start=-4.30, count=4, pitch=0.58, y_bot=0.06, y_top=0.62, slot_w=0.26, rake=0.20, mat="cavity")
+    _add_sloped_cooling_slots(p, -1.06, -1, z_start=-4.30, count=4, pitch=0.58, y_bot=0.06, y_top=0.62, slot_w=0.26, rake=0.20, mat="cavity")
+
+    # Full-length monolithic top Picatinny rail with crisp teeth
+    p.add_box(-0.74, 1.28, -4.55, 0.74, 1.50, 4.72, "phosphate")
+    z = -4.38
+    while z + 0.50 <= 4.48 + 1e-4:
+        p.add_box(-0.78, 1.46, z, 0.78, 1.62, z + 0.50, "phosphate")
+        z += 1.10
+
+    # Low sleek MP7 flip-up front & rear sights (clean Panel 04 sight line)
+    p.add_prism_x([(-4.42, 1.58), (-3.78, 1.58), (-3.92, 2.16), (-4.28, 2.16)], -0.48, -0.20, "phosphate")
+    p.add_prism_x([(-4.42, 1.58), (-3.78, 1.58), (-3.92, 2.16), (-4.28, 2.16)], 0.20, 0.48, "phosphate")
+    p.add_oct_cyl_y(0.0, -4.10, 1.58, 2.08, 0.055, 0.045, "steel", segs=8, cap0=False, cap1=True)
+    p.add_prism_x([(4.08, 1.58), (4.68, 1.58), (4.54, 2.18), (4.20, 2.18)], -0.52, -0.19, "phosphate")
+    p.add_prism_x([(4.08, 1.58), (4.68, 1.58), (4.54, 2.18), (4.20, 2.18)], 0.19, 0.52, "phosphate")
+
+    # Dual side Picatinny mini-rails along forward lower flanks
+    _add_side_picatinny_z(p, 0.96, 1, -0.78, 0.28, -4.30, -2.05, pitch=0.95, tooth_len=0.44, depth=0.14, mat="blued_steel")
+    _add_side_picatinny_z(p, -0.96, -1, -0.78, 0.28, -4.30, -2.05, pitch=0.95, tooth_len=0.44, depth=0.14, mat="blued_steel")
+
+    # Iconic MP7 folding vertical foregrip (hinge bracket + slightly forward-angled grip)
+    p.add_beveled_box_z(-0.56, -1.72, -4.22, 0.56, -1.16, -2.68, 0.10, "blued_steel")
+    _add_cyl_x(p, -1.48, -3.55, -0.60, 0.60, 0.14, "steel", segs=10)
+    mp7_fg = [
+        (-3.98, -1.66),
+        (-2.88, -1.66),
+        (-3.26, -4.78),
+        (-4.18, -4.78),
+    ]
+    p.add_prism_x(mp7_fg, -0.46, 0.46, "phosphate")
+    # Horizontal molded rubber grip bands on folding foregrip
+    for y_rib in (-2.30, -2.92, -3.54, -4.16):
+        z_shift = -0.09 * (y_rib + 1.66)
+        p.add_box(-0.49, y_rib - 0.11, -4.02 + z_shift, 0.49, y_rib + 0.11, -2.98 + z_shift, "rubber")
+
+    # Right-side recessed ejection port (+X) with gleaming steel bolt & shell deflector lip
+    p.add_beveled_box_z(0.96, -0.18, -1.38, 1.09, 0.68, 1.32, 0.04, "cavity")
+    p.add_beveled_box_z(0.99, -0.10, -1.18, 1.09, 0.58, 0.92, 0.04, "steel")
+    # Sculpted shell deflector lip right behind ejection port
+    p.add_prism_x([(1.30, -0.22), (1.78, -0.22), (1.58, 0.62), (1.30, 0.62)], 1.02, 1.18, "gunmetal")
+
+    # Dual-side rear MP7 charging handle latches
+    p.add_beveled_box_z(-0.78, 0.66, 4.48, 0.78, 1.08, 5.26, 0.06, "blued_steel")
+    p.add_beveled_box_z(-1.12, 0.72, 4.86, 1.12, 1.04, 5.28, 0.06, "steel")
+
+    # Ambidextrous selector lever & flush takedown pins
+    for side in (-1.0, 1.0):
+        x0 = 0.92 if side > 0 else -1.08
+        x1 = 1.08 if side > 0 else -0.92
+        _add_cyl_x(p, -0.86, 2.75, x0, x1, 0.15, "steel", segs=10)
+        p.add_prism_x([(2.75, -0.94), (3.42, -0.68), (3.42, -0.52), (2.75, -0.76)], x0, x1, "steel")
+    _add_rivet_pair(p, 0.97, -0.78, 4.35, r=0.11, h=0.045, mat="steel")
+    _add_rivet_pair(p, 0.97, -0.78, -3.95, r=0.10, h=0.045, mat="steel")
+
+    # Rear end-cap taper meeting m9k_stock_folding cleanly at z = 5.1
+    p.add_beveled_box_z(-0.98, -0.98, 4.65, 0.98, 0.86, 5.18, 0.18, "blued_steel")
+
+    # Sleek sculpted MP7 pistol grip with thumb-rest scallops & rubber side panels
+    p.add_swept_chamfer_x([
+        (0.28, 2.72, -1.24, 0.84),
+        (0.58, 3.04, -3.55, 0.86),
+        (0.76, 3.38, -5.85, 0.88),
+    ], "phosphate", ch=0.16)
+    for side in (-1.0, 1.0):
+        x0 = 0.82 if side > 0 else -0.90
+        x1 = 0.90 if side > 0 else -0.82
+        p.add_prism_x([
+            (1.15, -2.05), (2.52, -2.05), (2.88, -5.35), (1.42, -5.35),
+        ], x0, x1, "rubber")
+    # Low-profile flared magwell collar matching sleek k46_magazine
+    p.add_beveled_box_z(-0.94, -6.02, 0.68, 0.94, -5.64, 3.46, 0.12, "blued_steel")
+
+    # Angular hollow MP7 trigger guard + ambidextrous paddle mag release + curved trigger
+    _add_hollow_trigger_guard_x(p, z_front=-2.08, z_rear=0.62, y_top=-1.24, y_bot=-3.78, xh=0.27, thick=0.22, mat="phosphate")
+    _add_curved_trigger_x(p, z_base=-0.68, y_top=-1.34, y_bot=-3.06, xh=0.11, mat="steel")
+    p.add_box(-0.04, -2.86, -0.78, 0.04, -1.96, -0.62, "blued_steel")
+    # Ambidextrous paddle mag release hugging rear of trigger guard
+    p.add_prism_x([(0.24, -1.98), (0.62, -1.98), (0.72, -3.38), (0.34, -3.38)], -0.34, 0.34, "steel")
     return p
 
 
 def build_k9_barrel_short() -> MeshPart:
-    """16-sided smooth PDW short barrel with flash-hider collar & recessed bore."""
+    """16-sided stepped PDW barrel with tri-lug flash-hider tip & recessed bore."""
     p = MeshPart("k9_barrel_short")
-    p.add_oct_cyl_z(0.0, 0.0, -3.15, 0.14, 0.54, 0.62, "blued_steel", segs=16, cap0=True, cap1=True)
-    p.add_oct_cyl_z(0.0, 0.0, -3.68, -3.15, 0.62, 0.62, "steel", segs=16, cap0=True, cap1=True, lens_cap0="cavity")
-    p.add_oct_cyl_z(0.0, 0.0, -3.72, -3.60, 0.34, 0.34, "cavity", segs=12, cap0=True, cap1=True)
+    # Thick machined collar seated inside the receiver nose shroud
+    p.add_oct_cyl_z(0.0, 0.0, -0.18, 0.28, 0.66, 0.68, "blued_steel", segs=16, cap0=True, cap1=True)
+    # Tapered precision barrel shaft
+    p.add_oct_cyl_z(0.0, 0.0, -2.52, -0.18, 0.50, 0.56, "blued_steel", segs=16, cap0=True, cap1=True)
+    # Tri-lug locking collar / micro flash-hider tip
+    _add_tri_lug_tip(p, -3.48, -2.52, 0.58, mat="steel")
+    # Crowned tip + deep dark bore
+    p.add_oct_cyl_z(0.0, 0.0, -3.66, -3.48, 0.50, 0.54, "blued_steel", segs=16, cap0=True, cap1=False, lens_cap0="cavity")
+    p.add_oct_cyl_z(0.0, 0.0, -3.70, -3.56, 0.30, 0.30, "cavity", segs=12, cap0=True, cap1=True)
     return p
 
 
 def build_k9_barrel_long() -> MeshPart:
-    """16-sided smooth PDW long barrel with ventilated barrel collar & threaded muzzle."""
+    """16-sided extended carbine barrel with ventilated shroud & tri-lug tip."""
     p = MeshPart("k9_barrel_long")
-    p.add_oct_cyl_z(0.0, 0.0, -7.20, 0.14, 0.54, 0.64, "blued_steel", segs=16, cap0=False, cap1=False)
-    p.add_oct_cyl_z(0.0, 0.0, -7.85, -7.20, 0.66, 0.66, "steel", segs=16, cap0=True, cap1=False, lens_cap0="cavity")
-    p.add_oct_cyl_z(0.0, 0.0, -5.25, -4.35, 0.88, 0.88, "phosphate", segs=16, cap0=True, cap1=True)
-    p.add_oct_cyl_z(0.0, 0.0, -7.89, -7.78, 0.34, 0.34, "cavity", segs=12, cap0=True, cap1=False)
+    # Rear collar
+    p.add_oct_cyl_z(0.0, 0.0, -0.25, 0.28, 0.68, 0.70, "blued_steel", segs=16, cap0=True, cap1=True)
+    # Ventilated circular barrel shroud jacket with cooling rings
+    p.add_oct_cyl_z(0.0, 0.0, -5.38, -0.25, 0.78, 0.82, "phosphate", segs=16, cap0=True, cap1=True)
+    for z_ring in (-1.2, -2.3, -3.4, -4.5):
+        p.add_oct_cyl_z(0.0, 0.0, z_ring - 0.14, z_ring + 0.14, 0.84, 0.84, "gunmetal", segs=16, cap0=True, cap1=True)
+    # Exposed barrel shaft beyond shroud
+    p.add_oct_cyl_z(0.0, 0.0, -7.02, -5.38, 0.50, 0.54, "blued_steel", segs=16, cap0=True, cap1=True)
+    # Tri-lug flash-hider tip
+    _add_tri_lug_tip(p, -7.72, -7.02, 0.60, mat="steel")
+    p.add_oct_cyl_z(0.0, 0.0, -7.86, -7.72, 0.50, 0.54, "blued_steel", segs=16, cap0=True, cap1=False, lens_cap0="cavity")
+    p.add_oct_cyl_z(0.0, 0.0, -7.90, -7.78, 0.30, 0.30, "cavity", segs=12, cap0=True, cap1=True)
     return p
 
 
 def build_k46_magazine() -> MeshPart:
-    """Extended 40-rd 4.6x30mm tactical PDW magazine with witness ribs & rubber bumper."""
+    """Sleek narrow ribbed 40-rd 4.6x30mm PDW magazine with witness windows."""
     p = MeshPart("k46_magazine")
+    # Narrow sculpted straight/slightly-swept stick magazine seated flush in grip
     sections = [
-        (-1.32, 1.06, 5.02, 0.80),
-        (-0.82, 1.56, 0.25, 0.86),
-        (-0.18, 2.22, -4.92, 0.90),
+        (-1.12, 0.82, 5.02, 0.68),
+        (-0.82, 1.18, 0.10, 0.71),
+        (-0.56, 1.48, -4.88, 0.73),
     ]
-    p.add_swept_rect_x(sections, "phosphate")
-    # Molded witness ribs on sides
-    for y_rib in (-1.2, -2.5, -3.8):
-        z_off = -0.11 * y_rib
-        p.add_box(-0.92, y_rib - 0.16, -0.75 + z_off, -0.84, y_rib + 0.16, 1.05 + z_off, "gunmetal")
-        p.add_box(0.84, y_rib - 0.16, -0.75 + z_off, 0.92, y_rib + 0.16, 1.05 + z_off, "gunmetal")
-    # Slight brass round hint near top feed lip
-    p.add_box(-0.42, 4.35, -0.95, 0.42, 4.78, 0.65, "brass")
-    # Rubberized floorplate bumper
-    p.add_swept_rect_x([
-        (-0.24, 2.48, -4.84, 0.98),
-        (-0.14, 2.54, -5.36, 1.00),
-    ], "rubber")
+    p.add_swept_chamfer_x(sections, "phosphate", ch=0.14)
+    # Recessed translucent-style witness window strip on both sides
+    for side in (-1.0, 1.0):
+        x0 = 0.67 if side > 0 else -0.74
+        x1 = 0.74 if side > 0 else -0.67
+        p.add_prism_x([
+            (-0.34, -4.15), (0.64, -4.15), (0.36, 0.35), (-0.54, 0.35),
+        ], x0, x1, "cavity")
+        # Crisp molded horizontal reinforcing ribs
+        for y_rib in (-1.0, -2.1, -3.2):
+            z_off = -0.058 * y_rib
+            p.add_box(x0 - 0.02 if side < 0 else x0, y_rib - 0.11, -0.76 + z_off,
+                      x1 + 0.02 if side > 0 else x1, y_rib + 0.11, 1.24 + z_off, "gunmetal")
+    # Subtle brass 4.6x30mm round column hint near top feed lip
+    p.add_box(-0.34, 4.25, -0.82, 0.34, 4.72, 0.42, "brass")
+    # Sleek low-profile rubberized floorplate with subtle angled toe lip
+    p.add_swept_chamfer_x([
+        (-0.62, 1.62, -4.82, 0.80),
+        (-0.54, 1.66, -5.24, 0.82),
+    ], "rubber", ch=0.14)
     return p
 
 
