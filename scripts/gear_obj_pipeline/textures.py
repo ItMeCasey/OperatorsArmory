@@ -53,6 +53,24 @@ MATERIAL_DEFS = [
     ("shell_red",           "tex_shell_red.png",           (0.62, 0.15, 0.14), (0.22, 0.10, 0.10), 24.0),
     ("shell_blue",          "tex_shell_blue.png",          (0.17, 0.31, 0.58), (0.20, 0.25, 0.35), 24.0),
     ("amber_tag",           "tex_amber_tag.png",           (0.86, 0.58, 0.14), (0.35, 0.28, 0.12), 28.0),
+    # Melee, grenades, flares & smoke bands
+    ("blade_steel",         "tex_blade_steel.png",         (0.72, 0.75, 0.79), (0.68, 0.70, 0.74), 82.0),
+    ("blade_dark",          "tex_blade_dark.png",          (0.24, 0.26, 0.29), (0.40, 0.42, 0.46), 54.0),
+    ("wood_walnut",         "tex_wood_walnut.png",         (0.42, 0.27, 0.16), (0.08, 0.06, 0.05), 14.0),
+    ("handle_red",          "tex_handle_red.png",          (0.68, 0.16, 0.14), (0.24, 0.12, 0.12), 28.0),
+    ("olive_drab",          "tex_olive_drab.png",          (0.34, 0.39, 0.25), (0.14, 0.15, 0.12), 22.0),
+    ("olive_drab_dark",     "tex_olive_drab_dark.png",     (0.23, 0.27, 0.17), (0.12, 0.13, 0.10), 20.0),
+    ("spoon_steel",         "tex_spoon_steel.png",         (0.38, 0.41, 0.36), (0.35, 0.37, 0.34), 40.0),
+    ("mark_yellow",         "tex_mark_yellow.png",         (0.88, 0.70, 0.16), (0.22, 0.20, 0.10), 26.0),
+    ("mark_red",            "tex_mark_red.png",            (0.78, 0.19, 0.15), (0.22, 0.10, 0.10), 26.0),
+    ("flare_white",         "tex_flare_white.png",         (0.82, 0.80, 0.74), (0.10, 0.10, 0.10), 14.0),
+    ("smoke_blue",          "tex_smoke_blue.png",          (0.20, 0.42, 0.78), (0.18, 0.22, 0.28), 24.0),
+    ("smoke_green",         "tex_smoke_green.png",         (0.22, 0.62, 0.30), (0.18, 0.24, 0.18), 24.0),
+    ("smoke_orange",        "tex_smoke_orange.png",        (0.88, 0.44, 0.14), (0.22, 0.16, 0.10), 24.0),
+    ("smoke_purple",        "tex_smoke_purple.png",        (0.48, 0.24, 0.68), (0.20, 0.16, 0.24), 24.0),
+    ("smoke_red",           "tex_smoke_red.png",           (0.78, 0.18, 0.18), (0.22, 0.12, 0.12), 24.0),
+    ("smoke_white",         "tex_smoke_white.png",         (0.86, 0.86, 0.84), (0.14, 0.14, 0.14), 20.0),
+    ("smoke_yellow",        "tex_smoke_yellow.png",        (0.88, 0.76, 0.18), (0.22, 0.20, 0.10), 24.0),
 ]
 
 
@@ -206,6 +224,28 @@ def generate_textures(out_dir: pathlib.Path = DEFAULT_OUT, seed: int = 42) -> li
     make_solid_grain("tex_shell_red.png", (158, 38, 36), amp=3.5)
     make_solid_grain("tex_shell_blue.png", (43, 79, 148), amp=3.5)
     make_solid_grain("tex_amber_tag.png", (219, 148, 36), amp=3.0)
+    # Melee, grenades, flares & smoke bands
+    make_metal("tex_blade_steel.png", (184, 191, 201), brush=12.0)
+    make_metal("tex_blade_dark.png", (61, 66, 74), brush=8.0)
+    wood = np.zeros((SIZE, SIZE, 3), dtype=np.float32)
+    wood[:, :] = (107, 69, 41)
+    grain = np.sin(x * 0.22 + np.sin(y * 0.04) * 3.0) * 10.0 + np.sin(x * 0.65) * 4.0
+    wood += (grain + rng.normal(0, 2.8, (SIZE, SIZE)))[:, :, None]
+    _save_rgb(out_dir, "tex_wood_walnut.png", wood)
+    make_metal("tex_handle_red.png", (173, 41, 36), brush=4.5)
+    make_metal("tex_olive_drab.png", (87, 99, 64), brush=4.0)
+    make_metal("tex_olive_drab_dark.png", (59, 69, 43), brush=4.0)
+    make_metal("tex_spoon_steel.png", (97, 105, 92), brush=7.0)
+    make_solid_grain("tex_mark_yellow.png", (224, 179, 41), amp=3.0)
+    make_solid_grain("tex_mark_red.png", (199, 48, 38), amp=3.0)
+    make_solid_grain("tex_flare_white.png", (209, 204, 189), amp=3.5)
+    make_solid_grain("tex_smoke_blue.png", (51, 107, 199), amp=3.0)
+    make_solid_grain("tex_smoke_green.png", (56, 158, 77), amp=3.0)
+    make_solid_grain("tex_smoke_orange.png", (224, 112, 36), amp=3.0)
+    make_solid_grain("tex_smoke_purple.png", (122, 61, 173), amp=3.0)
+    make_solid_grain("tex_smoke_red.png", (199, 46, 46), amp=3.0)
+    make_solid_grain("tex_smoke_white.png", (219, 219, 214), amp=2.5)
+    make_solid_grain("tex_smoke_yellow.png", (224, 194, 46), amp=3.0)
 
     return sorted(out_dir.glob("*.png"))
 

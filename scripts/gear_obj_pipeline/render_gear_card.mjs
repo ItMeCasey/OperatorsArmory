@@ -144,6 +144,9 @@ const texNames = [
   'anodized_dark','anodized_gunmetal','rubber_matte','steel_plate','ceramic_plate','poly_plate',
   'helmet_steel','nvg_lens_cyan','nvg_lens_green','thermal_lens','visor_glass','zip_metal',
   'brass_shell','shell_red','shell_blue','amber_tag',
+  'blade_steel','blade_dark','wood_walnut','handle_red','olive_drab','olive_drab_dark','spoon_steel',
+  'mark_yellow','mark_red','flare_white',
+  'smoke_blue','smoke_green','smoke_orange','smoke_purple','smoke_red','smoke_white','smoke_yellow',
 ];
 const tl = new THREE.TextureLoader();
 const TEX = {};
@@ -171,7 +174,7 @@ obj.traverse((child) => {
   const conv = mats.map((m) => {
     const n = m.name || '';
     const map = TEX[n] || null;
-    const isMetal = n.includes('anodized') || n.includes('steel') || n.includes('zip') || n.includes('brass');
+    const isMetal = n.includes('anodized') || n.includes('steel') || n.includes('zip') || n.includes('brass') || n.includes('blade') || n.includes('spoon');
     const isLens = n.includes('lens') || n.includes('visor');
     return new THREE.MeshStandardMaterial({
       name: n, map,
