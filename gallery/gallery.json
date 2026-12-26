@@ -3,6 +3,18 @@
   "mediaPage": "https://authors.curseforge.com/#/projects/1905881/media",
   "images": [
     {
+      "file": "armory_bench.png",
+      "title": "Gunsmith Workbench",
+      "description": "Build and tune rifles, pistols and shotguns from individual parts on a two-block steel workbench.",
+      "uploaded": null
+    },
+    {
+      "file": "range_targets.png",
+      "title": "Range Targets",
+      "description": "Test builds and zero optics on standing paper and reactive steel targets.",
+      "uploaded": null
+    },
+    {
       "file": "rifles.png",
       "title": "Rifles",
       "description": "Every gun is built from parts, and every part shows.",
