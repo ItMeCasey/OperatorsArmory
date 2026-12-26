@@ -266,7 +266,12 @@ public final class NeoForgeClient {
             event.setMouseSensitivity(GunHands.sensitivity(event.getMouseSensitivity()));
         });
         // core-bypass: Core has no hook for tilting the view
-        game.addListener(ViewportEvent.ComputeCameraAngles.class, event -> event.setRoll(event.getRoll() + Body.roll((float) event.getPartialTick())));
+        game.addListener(ViewportEvent.ComputeCameraAngles.class, event -> {
+            var punch = com.itmecasey.oa.client.Senses.punchFrame();
+            event.setPitch(event.getPitch() - punch.pitch());
+            event.setYaw(event.getYaw() + punch.yaw());
+            event.setRoll(event.getRoll() + Body.roll((float) event.getPartialTick()) + punch.roll());
+        });
         // core-bypass: Core has no hook for how players are drawn
         game.addListener(RenderPlayerEvent.Pre.class, event -> Body.tip(event.getPoseStack(), ((AvatarRenderState) event.getRenderState()).id, event.getPartialTick()));
         // core-bypass: Core has no hooks for zoom

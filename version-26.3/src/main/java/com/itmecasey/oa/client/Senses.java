@@ -4,6 +4,7 @@ import com.itmecasey.barelycore.api.client.Canvas;
 import com.itmecasey.oa.ModContent;
 import com.itmecasey.oa.OaConfig;
 import com.itmecasey.oa.fire.Hearing;
+import com.itmecasey.oa.gun.AimPunch;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.resources.sounds.SoundInstance;
@@ -16,8 +17,24 @@ public final class Senses {
     private static float pressedBy;
     private static int breath;
     private static double crept;
+    private static final AimPunch PUNCH = new AimPunch();
+    private static int lastHurtTime;
+    private static float lastHealth = -1F;
+    private static long punchFrameAt;
+    private static long punchSeq;
 
     private Senses() {
+    }
+
+    static void reset() {
+        pressed = 0;
+        pressedBy = 0;
+        breath = 0;
+        crept = 0;
+        lastHurtTime = 0;
+        lastHealth = -1F;
+        punchFrameAt = 0;
+        PUNCH.reset();
     }
 
     static void nearMiss(float closeness) {
@@ -43,6 +60,20 @@ public final class Senses {
         if (pressed > 0 && --pressed == 0) {
             pressedBy = 0;
         }
+        float health = player.getHealth();
+        if (OaConfig.aimPunch.get()) {
+            if (player.hurtTime > lastHurtTime && lastHealth >= 0F) {
+                float delta = lastHealth - health;
+                float damage = delta > 0.05F ? delta : 1.5F;
+                boolean heavy = damage >= 6.0F;
+                long seed = player.tickCount * 0x9E3779B97F4A7C15L ^ (++punchSeq * 0xBF58476D1CE4E5B9L) ^ player.getId();
+                PUNCH.impulse(damage, heavy, seed);
+            }
+        } else {
+            PUNCH.reset();
+        }
+        lastHurtTime = player.hurtTime;
+        lastHealth = health;
         if (Body.winded() && OaConfig.panting.get() && --breath <= 0) {
             breath = 24;
             minecraft.level.playLocalSound(player.getX(), player.getEyeY(), player.getZ(), ModContent.sound("pant"), SoundSource.PLAYERS, 1F, 1, false);
@@ -99,6 +130,27 @@ public final class Senses {
     /** How much of the view is left while bullets crack past. */
     public static float view() {
         return 1 - (OaConfig.suppressionEdges.get() ? .08F * pressedBy * Math.min(1, pressed / 10F) : 0);
+    }
+
+    /** Advances and returns the current aim-punch camera angle offsets (degrees). */
+    public static AimPunch.Offsets punchFrame() {
+        if (!OaConfig.aimPunch.get()) {
+            if (PUNCH.isActive()) {
+                PUNCH.reset();
+            }
+            punchFrameAt = 0;
+            return AimPunch.Offsets.ZERO;
+        }
+        long now = System.nanoTime();
+        if (punchFrameAt != 0) {
+            float dt = (now - punchFrameAt) / 1.0e9F;
+            if (dt > 0.05F) {
+                dt = 0.05F;
+            }
+            PUNCH.tick(dt);
+        }
+        punchFrameAt = now;
+        return PUNCH.offsets();
     }
 
     /** Dark edges: out of breath, or under fire. */

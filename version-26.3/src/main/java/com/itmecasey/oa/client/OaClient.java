@@ -83,6 +83,7 @@ public final class OaClient {
         OperatorsArmory.ON_STAMINA = Body::stamina;
         OperatorsArmory.ON_NEAR_MISS = miss -> Senses.nearMiss(miss.closeness());
         BarelyCoreClient.tick(Senses::tick);
+        BarelyCoreClient.clientLeave(Senses::reset);
         BarelyCoreClient.hudLayer(Ids.id("edges"), Senses::draw);
         BarelyCoreClient.tick(GrenadeHands::tick);
         BarelyCoreClient.tick(MeleeHands::tick);
