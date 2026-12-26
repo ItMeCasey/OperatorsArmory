@@ -63,6 +63,7 @@ public final class NeoForgeClient {
     private static final ContextKey<List<ItemStack>> CLOTHES = new ContextKey<>(Ids.id("clothes"));
     public static final ContextKey<com.itmecasey.oa.gun.Stance> STANCE = new ContextKey<>(Ids.id("stance"));
     public static final ContextKey<Body.HoldPose> HOLD_POSE = new ContextKey<>(Ids.id("hold_pose"));
+    public static final ContextKey<Body.ExtraAnim> EXTRA_ANIM = new ContextKey<>(Ids.id("extra_anim"));
 
     private NeoForgeClient() {
     }
@@ -115,6 +116,7 @@ public final class NeoForgeClient {
                 state.setRenderData(CLOTHES, Stream.concat(Wardrobe.all(avatar).stream(), Carry.seen(avatar).stream()).toList());
                 state.setRenderData(STANCE, Body.renderStance(avatar.getId()));
                 state.setRenderData(HOLD_POSE, Body.holdPose(avatar.getMainHandItem()));
+                state.setRenderData(EXTRA_ANIM, Body.extraAnim(avatar));
             }
         }));
         // core-bypass: Core has no hook for the arm in front of the camera

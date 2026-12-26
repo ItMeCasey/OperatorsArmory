@@ -21,9 +21,15 @@ import java.util.HashMap;
 import java.util.Map;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.HumanoidArm;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemUseAnimation;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Quaternionf;
 
@@ -41,6 +47,21 @@ public final class Body {
     /** Third-person arm holding poses classified by weapon type. */
     public enum HoldPose {
         NONE, PISTOL, RIFLE, BULLPUP, SHOTGUN, LMG, MELEE, GRENADE
+    }
+
+    /** Snapshot of lightweight additive third-person animations for a rendered player. */
+    public record ExtraAnim(
+            boolean climbing,
+            float climbPhase,
+            float climbSpeed,
+            boolean lightRight,
+            boolean lightLeft,
+            boolean consuming,
+            boolean consumeDrink,
+            boolean consumeRightHand,
+            float consumeTicks
+    ) {
+        public static final ExtraAnim NONE = new ExtraAnim(false, 0.0F, 0.0F, false, false, false, false, true, 0.0F);
     }
 
     private static final class Lean {
@@ -271,6 +292,59 @@ public final class Body {
             return HoldPose.LMG;
         }
         return HoldPose.RIFLE;
+    }
+
+    /** Captures additive ladder climb, light carry, and non-OI vanilla consume state for third-person rendering. */
+    public static ExtraAnim extraAnim(LivingEntity entity) {
+        boolean climbing = entity.onClimbable() && !entity.onGround();
+        float climbPhase = 0.0F;
+        float climbSpeed = 0.0F;
+        if (climbing) {
+            double vy = Math.max(Math.abs(entity.getDeltaMovement().y), Math.abs(entity.getY() - entity.yo));
+            climbSpeed = (float) Math.min(1.0, vy / 0.11);
+            climbPhase = (float) (entity.getY() * 4.5);
+        }
+
+        boolean rightHanded = entity.getMainArm() == HumanoidArm.RIGHT;
+        boolean mainLight = isLightItem(entity.getMainHandItem());
+        boolean offLight = isLightItem(entity.getOffhandItem());
+        boolean lightRight = rightHanded ? mainLight : offLight;
+        boolean lightLeft = rightHanded ? offLight : mainLight;
+
+        boolean consuming = false;
+        boolean consumeDrink = false;
+        boolean consumeRightHand = true;
+        float consumeTicks = 0.0F;
+        if (entity.isUsingItem()) {
+            ItemStack useItem = entity.getUseItem();
+            ItemUseAnimation anim = useItem.getUseAnimation();
+            if (anim == ItemUseAnimation.EAT || anim == ItemUseAnimation.DRINK) {
+                Identifier key = BuiltInRegistries.ITEM.getKey(useItem.getItem());
+                if (!"oi".equals(key.getNamespace())) {
+                    consuming = true;
+                    consumeDrink = anim == ItemUseAnimation.DRINK;
+                    boolean usingMain = entity.getUsedItemHand() == InteractionHand.MAIN_HAND;
+                    consumeRightHand = rightHanded == usingMain;
+                    consumeTicks = (float) entity.getTicksUsingItem();
+                }
+            }
+        }
+
+        if (!climbing && !lightRight && !lightLeft && !consuming) {
+            return ExtraAnim.NONE;
+        }
+        return new ExtraAnim(climbing, climbPhase, climbSpeed, lightRight, lightLeft, consuming, consumeDrink, consumeRightHand, consumeTicks);
+    }
+
+    private static boolean isLightItem(ItemStack stack) {
+        if (stack.isEmpty()) {
+            return false;
+        }
+        String path = BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath();
+        return path.equals("torch")
+                || path.endsWith("_torch")
+                || path.equals("lantern")
+                || path.endsWith("_lantern");
     }
 
     static void tick(Minecraft minecraft) {

@@ -2,6 +2,7 @@ package com.itmecasey.oa.neoforge.mixin;
 
 import com.itmecasey.oa.client.Body;
 import com.itmecasey.oa.client.SegmentedLimbs;
+import com.itmecasey.oa.gun.ExtraPoses;
 import com.itmecasey.oa.gun.IdleAnim;
 import com.itmecasey.oa.gun.LimbJoints;
 import com.itmecasey.oa.gun.Stance;
@@ -44,6 +45,8 @@ abstract class PlayerModelMixin {
         PlayerModel model = (PlayerModel) (Object) this;
         Stance stance = state.getRenderDataOrDefault(NeoForgeClient.STANCE, Stance.STAND);
         Body.HoldPose hold = state.getRenderDataOrDefault(NeoForgeClient.HOLD_POSE, Body.HoldPose.NONE);
+        Body.ExtraAnim extra = state.getRenderDataOrDefault(NeoForgeClient.EXTRA_ANIM, Body.ExtraAnim.NONE);
+        ExtraPoses.Pose extraPose = ExtraPoses.Pose.ZERO;
 
         if (stance == Stance.CROUCH && !state.isCrouching) {
             model.body.xRot = 0.45F;
@@ -139,13 +142,88 @@ abstract class PlayerModelMixin {
                 default -> {
                 }
             }
+        } else if (extra != Body.ExtraAnim.NONE && stance != Stance.PRONE) {
+            if (extra.climbing() && stance == Stance.STAND && !extra.consuming()) {
+                extraPose = ExtraPoses.climb(extra.climbPhase(), extra.climbSpeed());
+                if (extraPose != ExtraPoses.Pose.ZERO) {
+                    float w = Mth.clamp(extra.climbSpeed(), 0.0F, 1.0F);
+                    model.rightArm.xRot = Mth.lerp(w, model.rightArm.xRot, extraPose.rightArmX());
+                    model.rightArm.zRot += extraPose.rightArmZ();
+                    model.leftArm.xRot = Mth.lerp(w, model.leftArm.xRot, extraPose.leftArmX());
+                    model.leftArm.zRot += extraPose.leftArmZ();
+                    model.rightLeg.xRot = Mth.lerp(w, model.rightLeg.xRot, extraPose.rightLegX());
+                    model.leftLeg.xRot = Mth.lerp(w, model.leftLeg.xRot, extraPose.leftLegX());
+                }
+            } else {
+                float rElbow = 0.0F;
+                float lElbow = 0.0F;
+                float rArmX = 0.0F, rArmY = 0.0F, rArmZ = 0.0F;
+                float lArmX = 0.0F, lArmY = 0.0F, lArmZ = 0.0F;
+                boolean applyRight = false;
+                boolean applyLeft = false;
+
+                if (extra.lightRight() && !(extra.consuming() && extra.consumeRightHand())) {
+                    ExtraPoses.Pose light = ExtraPoses.holdLight(true);
+                    rArmX = light.rightArmX();
+                    rArmY = light.rightArmY();
+                    rArmZ = light.rightArmZ();
+                    rElbow = light.rightElbowX();
+                    applyRight = true;
+                }
+                if (extra.lightLeft() && !(extra.consuming() && !extra.consumeRightHand())) {
+                    ExtraPoses.Pose light = ExtraPoses.holdLight(false);
+                    lArmX = light.leftArmX();
+                    lArmY = light.leftArmY();
+                    lArmZ = light.leftArmZ();
+                    lElbow = light.leftElbowX();
+                    applyLeft = true;
+                }
+                if (extra.consuming()) {
+                    ExtraPoses.Pose c = ExtraPoses.consume(extra.consumeTicks(), extra.consumeDrink());
+                    if (c != ExtraPoses.Pose.ZERO) {
+                        if (extra.consumeRightHand()) {
+                            rArmX = c.rightArmX();
+                            rArmY = c.rightArmY();
+                            rArmZ = c.rightArmZ();
+                            rElbow = c.rightElbowX();
+                            applyRight = true;
+                        } else {
+                            ExtraPoses.Pose cm = c.mirror();
+                            lArmX = cm.leftArmX();
+                            lArmY = cm.leftArmY();
+                            lArmZ = cm.leftArmZ();
+                            lElbow = cm.leftElbowX();
+                            applyLeft = true;
+                        }
+                    }
+                }
+                if (applyRight) {
+                    model.rightArm.xRot = Mth.lerp(0.85F, model.rightArm.xRot, rArmX);
+                    model.rightArm.yRot += rArmY;
+                    model.rightArm.zRot += rArmZ;
+                }
+                if (applyLeft) {
+                    model.leftArm.xRot = Mth.lerp(0.85F, model.leftArm.xRot, lArmX);
+                    model.leftArm.yRot += lArmY;
+                    model.leftArm.zRot += lArmZ;
+                }
+                if (applyRight || applyLeft) {
+                    extraPose = new ExtraPoses.Pose(
+                            rArmX, rArmY, rArmZ,
+                            lArmX, lArmY, lArmZ,
+                            0.0F, 0.0F,
+                            rElbow, lElbow,
+                            0.0F, 0.0F
+                    );
+                }
+            }
         }
 
-        oa$updateSegmentedLimbs(model, state, stance, hold);
+        oa$updateSegmentedLimbs(model, state, stance, hold, extraPose);
     }
 
     @Unique
-    private void oa$updateSegmentedLimbs(PlayerModel model, AvatarRenderState state, Stance stance, Body.HoldPose hold) {
+    private void oa$updateSegmentedLimbs(PlayerModel model, AvatarRenderState state, Stance stance, Body.HoldPose hold, ExtraPoses.Pose extraPose) {
         boolean want = SegmentedLimbs.enabled();
         if (!want && !oa$jointsBuilt) {
             return;
@@ -182,10 +260,10 @@ abstract class PlayerModelMixin {
                 state.isCrouching
         );
 
-        oa$rightForearm.setRotation(a.rightElbowX() + SegmentedLimbs.extraRightElbowX(), a.rightElbowY(), a.rightElbowZ());
-        oa$leftForearm.setRotation(a.leftElbowX() + SegmentedLimbs.extraLeftElbowX(), a.leftElbowY(), a.leftElbowZ());
-        oa$rightShin.setRotation(a.rightKneeX() + SegmentedLimbs.extraRightKneeX(), 0.0F, 0.0F);
-        oa$leftShin.setRotation(a.leftKneeX() + SegmentedLimbs.extraLeftKneeX(), 0.0F, 0.0F);
+        oa$rightForearm.setRotation(a.rightElbowX() + extraPose.rightElbowX() + SegmentedLimbs.extraRightElbowX(), a.rightElbowY(), a.rightElbowZ());
+        oa$leftForearm.setRotation(a.leftElbowX() + extraPose.leftElbowX() + SegmentedLimbs.extraLeftElbowX(), a.leftElbowY(), a.leftElbowZ());
+        oa$rightShin.setRotation(a.rightKneeX() + extraPose.rightKneeX() + SegmentedLimbs.extraRightKneeX(), 0.0F, 0.0F);
+        oa$leftShin.setRotation(a.leftKneeX() + extraPose.leftKneeX() + SegmentedLimbs.extraLeftKneeX(), 0.0F, 0.0F);
     }
 
     @Unique
