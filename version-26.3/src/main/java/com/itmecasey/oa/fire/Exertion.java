@@ -124,13 +124,15 @@ public final class Exertion {
         Entry entry = ALL.computeIfAbsent(player.getUUID(), id -> new Entry());
         Stamina stamina = entry.stamina;
         Effort effort = tuned(effort(player));
+        double kg = kilograms(player);
         // without stamina nobody tires, and the sights can still be made to move
         if (OaConfig.stamina.get()) {
-            stamina.tick(player.isSprinting() && !player.isPassenger(), held(player), kilograms(player), effort);
+            stamina.tick(player.isSprinting() && !player.isPassenger(), held(player), kg, effort, OaConfig.carryLightKg.get(), OaConfig.carryHeavyKg.get(), OaConfig.carryMaxKg.get());
         } else {
             stamina = new Stamina();
         }
-        if (stamina.winded() && player.isSprinting() && !player.isPassenger()) {
+        boolean tooHeavy = OaConfig.weight.get() && kg >= OaConfig.carryHeavyKg.get();
+        if ((stamina.winded() || tooHeavy) && player.isSprinting() && !player.isPassenger()) {
             player.setSprinting(false);
         }
         StaminaPayload now = payload(stamina, effort);
@@ -156,23 +158,27 @@ public final class Exertion {
         return !Shooters.aiming(player) || !GunItem.isGun(player.getMainHandItem()) || Shooters.rested(player) ? 0 : player.isCrouching() ? .6 : 1;
     }
 
-    /** The guns in the hands, the armor that is worn and what is carried. */
+    /** The guns in the hands (with ammo), the armor that is worn, the rig/pack, and everything carried in inventory and pouches. */
     public static double kilograms(ServerPlayer player) {
-        double all = Carry.weight(player) + Load.weight(player);
+        if (!OaConfig.weight.get()) {
+            return 0;
+        }
+        double scale = OaConfig.weightScale.get();
+        double all = Carry.weight(player) * scale + Load.weight(player);
         for (EquipmentSlot slot : CARRIED) {
             ItemStack stack = player.getItemBySlot(slot);
             if (GunItem.isGun(stack)) {
-                all += GunItem.stats(stack).weight();
+                all += GunItem.stats(stack).weight() * scale + Load.ammoWeight(stack);
             } else if (ArmorItem.isWorn(stack)) {
-                all += GunParts.place(GunItem.tree(stack)).stream().mapToDouble(placed -> GunParts.known(placed.part()).stat("weight")).sum();
+                all += GunParts.place(GunItem.tree(stack)).stream().mapToDouble(placed -> GunParts.known(placed.part()).stat("weight")).sum() * scale;
             }
         }
-        return OaConfig.weight.get() ? all : 0;
+        return all;
     }
 
     public static void jumped(ServerPlayer player) {
         if (counts(player)) {
-            of(player).jump(kilograms(player), tuned(effort(player)));
+            of(player).jump(kilograms(player), tuned(effort(player)), OaConfig.carryLightKg.get(), OaConfig.carryHeavyKg.get(), OaConfig.carryMaxKg.get());
         }
     }
 

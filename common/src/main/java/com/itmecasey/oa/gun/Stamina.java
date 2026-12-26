@@ -40,14 +40,20 @@ public final class Stamina {
 
     /** {@code held} is the share of the full effort that aiming takes: 0 when not aiming or when something else carries the gun. {@code kilograms} is all that is carried. */
     public void tick(boolean sprinting, double held, double kilograms, Effort effort) {
+        tick(sprinting, held, kilograms, effort, 0, 0, 0);
+    }
+
+    /** Same as {@link #tick(boolean, double, double, Effort)}, with configurable encumbrance thresholds when {@code maxKg > 0}. */
+    public void tick(boolean sprinting, double held, double kilograms, Effort effort, double lightKg, double heavyKg, double maxKg) {
+        float loadFactor = maxKg > 0 ? load(kilograms, lightKg, heavyKg, maxKg) : load(kilograms);
         if (sprinting && !winded) {
-            legs(SPRINT * load(kilograms) * effort.legs());
+            legs(SPRINT * loadFactor * effort.legs());
         } else if (--legsWait < 0) {
             legs = Math.min(1, legs + LEGS_BACK * effort.back());
             winded &= legs < RESTED;
         }
         if (held > 0) {
-            arms((float) (AIM * held * load(kilograms) * effort.arms()));
+            arms((float) (AIM * held * loadFactor * effort.arms()));
         } else if (--armsWait < 0) {
             arms = Math.min(1, arms + ARMS_BACK * effort.back());
         }
@@ -58,7 +64,12 @@ public final class Stamina {
     }
 
     public void jump(double kilograms, Effort effort) {
-        legs(JUMP * load(kilograms) * effort.legs());
+        jump(kilograms, effort, 0, 0, 0);
+    }
+
+    public void jump(double kilograms, Effort effort, double lightKg, double heavyKg, double maxKg) {
+        float loadFactor = maxKg > 0 ? load(kilograms, lightKg, heavyKg, maxKg) : load(kilograms);
+        legs(JUMP * loadFactor * effort.legs());
     }
 
     /** Takes a blow out of the arms. The share of its strength that is left for it: half when there was nothing in them. */
@@ -79,6 +90,25 @@ public final class Stamina {
 
     private static float load(double kilograms) {
         return (float) (1 + Math.clamp(kilograms, 0, 40) * .06);
+    }
+
+    private static float load(double kilograms, double lightKg, double heavyKg, double maxKg) {
+        if (kilograms <= 0) {
+            return 1;
+        }
+        double light = Math.max(1.0, lightKg);
+        double heavy = Math.max(light + 0.01, heavyKg);
+        double max = Math.max(heavy + 0.01, maxKg);
+        if (kilograms <= light) {
+            return (float) (1 + (kilograms / light) * 0.8);
+        }
+        if (kilograms <= heavy) {
+            return (float) (1.8 + ((kilograms - light) / (heavy - light)) * 1.2);
+        }
+        if (kilograms <= max) {
+            return (float) (3.0 + ((kilograms - heavy) / (max - heavy)) * 2.0);
+        }
+        return 5.0F;
     }
 
     private void legs(float cost) {

@@ -98,4 +98,21 @@ class StaminaTest {
         stamina.strike(.4F);
         assertEquals(.5F, stamina.strike(.3F), 1e-4F);
     }
+
+    @Test
+    void encumbranceThresholdsSlowAndTireHeavyCarriers() {
+        assertEquals(0, Handling.burden(25, false, 20, 35, 55));
+        assertTrue(Handling.burden(21, true, 20, 35, 55) > 0.08);
+        assertTrue(Handling.burden(35, true, 20, 35, 55) >= 0.31);
+        assertTrue(Handling.burden(55, true, 20, 35, 55) >= 0.69);
+        assertEquals(0.70, Handling.burden(90, true, 20, 35, 55), 1e-6);
+
+        // Zero-weight GunPart items fall back to item_weight; positive-weight GunParts keep their own stat.
+        Weights.change(java.util.Map.of(
+                "oa:field_jacket", JsonParser.parseString("{\"weight\": 1.1}").getAsJsonObject(),
+                "oa:iw4_lower", JsonParser.parseString("{\"weight\": 9.9}").getAsJsonObject()));
+        assertEquals(1.1F, Weights.of("oa:field_jacket"), 1e-5F);
+        assertEquals(0F, Weights.of("oa:iw4_lower"), 1e-5F);
+        Weights.change(java.util.Map.of());
+    }
 }

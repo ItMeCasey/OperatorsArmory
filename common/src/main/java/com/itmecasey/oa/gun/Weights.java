@@ -16,9 +16,13 @@ public final class Weights {
         return all;
     }
 
-    /** 0 for an item without a weight. The mod's own parts have theirs in their stats. */
+    /** 0 for an item without a weight. Parts with their own positive weight stat keep that stat; others may use item_weight. */
     public static float of(String item) {
-        return GunParts.all().containsKey(item) ? 0 : all.getOrDefault(item, 0F);
+        GunPart part = GunParts.all().get(item);
+        if (part != null && part.stat("weight") > 0) {
+            return 0;
+        }
+        return all.getOrDefault(item, 0F);
     }
 
     /** Replaces every weight. What is wrong is left out and told, by item. */

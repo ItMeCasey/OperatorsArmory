@@ -36,6 +36,10 @@ public final class OaConfig {
     public static Supplier<Double> heatBuildup = () -> 1.0;
     public static Supplier<Double> weaponWear = () -> 1.0;
     public static Supplier<Double> weightPenalty = () -> 1.0;
+    public static Supplier<Double> weightScale = () -> 1.0;
+    public static Supplier<Double> carryLightKg = () -> 20.0;
+    public static Supplier<Double> carryHeavyKg = () -> 35.0;
+    public static Supplier<Double> carryMaxKg = () -> 55.0;
     public static Supplier<Double> bulletSpeed = () -> 1.0;
     public static Supplier<Double> dropStrength = () -> 1.0;
     public static Supplier<Double> dragStrength = () -> 1.0;
@@ -123,6 +127,12 @@ public final class OaConfig {
         heatBuildup = b.comment("How fast guns get hot, as a factor.").define("heatBuildup", 1.0, 0.0, 10.0);
         weaponWear = b.comment("How fast guns wear out, as a factor.").define("weaponWear", 1.0, 0.0, 10.0);
         weightPenalty = b.comment("How much what is carried slows its carrier, as a factor.").define("weightPenalty", 1.0, 0.0, 10.0);
+        b.pop();
+        b.push("weight");
+        weightScale = b.comment("Multiplier applied to all item, gun, ammo, and gear weights.").define("weightScale", 1.0, 0.0, 10.0);
+        carryLightKg = b.comment("Weight in kg where light encumbrance begins (mild slowdown and higher stamina drain).").define("carryLightKg", 20.0, 1.0, 500.0);
+        carryHeavyKg = b.comment("Weight in kg where heavy encumbrance begins (sprinting disabled, strong slowdown).").define("carryHeavyKg", 35.0, 1.0, 500.0);
+        carryMaxKg = b.comment("Weight in kg where the maximum movement slowdown penalty is reached.").define("carryMaxKg", 55.0, 1.0, 1000.0);
         b.pop();
         b.push("ballistics");
         bulletSpeed = b.comment("How fast bullets leave the muzzle, as a factor.").define("bulletSpeed", 1.0, 0.1, 5.0);

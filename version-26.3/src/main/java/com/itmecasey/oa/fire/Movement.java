@@ -59,7 +59,7 @@ public final class Movement {
         com.itmecasey.oa.gun.Stance stance = Stances.stance(player);
         float walkSpeed = Stances.walkSpeed(player);
         float speed = player.isCrouching() ? .3F : player.isSprinting() ? 1.8F : stance.combinedNoise(walkSpeed);
-        double kilograms = ArmorItem.weight(player) + Carry.weight(player) + Load.weight(player);
+        double kilograms = Exertion.kilograms(player);
         float loud = speed;
         if (kilograms > 8 && OaConfig.gearRattle.get()) {
             play(player, "step_rattle", (float) Math.min(1, .45 + kilograms / 60) * speed);

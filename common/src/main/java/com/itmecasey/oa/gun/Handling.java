@@ -72,6 +72,29 @@ public final class Handling {
         return weight ? Math.min(.3, kilograms * .009) : 0;
     }
 
+    /**
+     * The share of walking speed that total carried weight costs using configurable encumbrance thresholds.
+     * Ramps from 0 at 0 kg to 0.08 at {@code lightKg}, 0.32 at {@code heavyKg}, and 0.70 at {@code maxKg}.
+     */
+    public static double burden(double kilograms, boolean weight, double lightKg, double heavyKg, double maxKg) {
+        if (!weight || kilograms <= 0) {
+            return 0;
+        }
+        double light = Math.max(1.0, lightKg);
+        double heavy = Math.max(light + 0.01, heavyKg);
+        double max = Math.max(heavy + 0.01, maxKg);
+        if (kilograms <= light) {
+            return (kilograms / light) * 0.08;
+        }
+        if (kilograms <= heavy) {
+            return 0.08 + ((kilograms - light) / (heavy - light)) * 0.24;
+        }
+        if (kilograms <= max) {
+            return 0.32 + ((kilograms - heavy) / (max - heavy)) * 0.38;
+        }
+        return 0.70;
+    }
+
     /** Ticks that armor of this weight adds to bringing the gun up. */
     public static float drawn(double kilograms, boolean weight) {
         return weight ? (float) Math.min(2, kilograms * .06) : 0;

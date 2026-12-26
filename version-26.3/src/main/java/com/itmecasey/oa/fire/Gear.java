@@ -97,7 +97,8 @@ public final class Gear {
 
     public static void tick(ServerPlayer player) {
         Carry.tick(player);
-        Shooters.slow(player, "armor_weight", (float) (Handling.burden(ArmorItem.weight(player) + Carry.weight(player) + Load.weight(player), OaConfig.weight.get()) * OaConfig.weightPenalty.get()));
+        double burden = Handling.burden(Exertion.kilograms(player), OaConfig.weight.get(), OaConfig.carryLightKg.get(), OaConfig.carryHeavyKg.get(), OaConfig.carryMaxKg.get());
+        Shooters.slow(player, "armor_weight", Math.min(0.85, burden * OaConfig.weightPenalty.get()));
         night(player, view(player));
     }
 
