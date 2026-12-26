@@ -76,16 +76,19 @@ public class GearMenu extends AbstractContainerMenu {
     public static final int WEAPON_Y = 162;
     public static final int WEAPON_W = 69;
     public static final int WEAPON_H = 50;
-    public static final int QUICK_Y = 218;
-    /** The rig, the backpack and the secure container under each other, each beside its pockets. */
+    /** The rig, the pockets, the backpack and the secure container under each other, each beside its slots. */
     public static final int CARRY_X = 154;
     public static final int CARRY_CELL = 36;
     public static final int POCKET_X = 195;
     public static final int POUCH_NEXT = 20;
     public static final int POUCH_Y = 40;
     public static final int PLATE_X = 339;
-    public static final int BAG_Y = 99;
-    public static final int SAFE_Y = 188;
+    /** Offset from the top of the Pockets group header to the top of its slot row (leaves space for keybind labels 3–9). */
+    public static final int POCKET_ROW_OFFSET = TITLE + 6;
+    public static final int POCKETS_Y = 99;
+    public static final int POCKETS_H = POCKET_ROW_OFFSET + 18 + 5;
+    public static final int BAG_Y = POCKETS_Y + POCKETS_H;
+    public static final int SAFE_Y = BAG_Y + 89;
     public static final int INVENTORY_X = 363;
     public static final int COLUMNS = 9;
     /** The most slots of an opened container that can be seen at once; how many are depends on the height of the window. */
@@ -140,6 +143,8 @@ public class GearMenu extends AbstractContainerMenu {
     private final Player player;
     /** Where the groups of the rig, the backpack and the secure container start. Only a client moves them. */
     private final int[] tops = {TOP, BAG_Y, SAFE_Y};
+    /** Where the Pockets (hotbar 3–9) group starts, directly underneath the rig. Only a client moves it. */
+    private int pocketsTop = POCKETS_Y;
     /** The slots that are scrolled out of the column of the groups. */
     private final BitSet away = new BitSet();
     private int shown = SEEN;
@@ -268,13 +273,14 @@ public class GearMenu extends AbstractContainerMenu {
         }
         for (int i = 0; i < 36; i++) {
             Cell cell = cell(OWN + i);
-            int x = cell != null ? cell.slotX() : i < 27 ? INVENTORY_X + i % COLUMNS * 18 : LEFT + 1 + (i - 29) * 20;
-            int y = cell != null ? cell.slotY() : i < 27 ? TOP + TITLE + 1 + i / COLUMNS * 18 : QUICK_Y;
+            int x = cell != null ? cell.slotX() : i < 27 ? INVENTORY_X + i % COLUMNS * 18 : POCKET_X + (i - 29) * 18;
+            int y = cell != null ? cell.slotY() : i < 27 ? TOP + TITLE + 1 + i / COLUMNS * 18 : POCKETS_Y + POCKET_ROW_OFFSET;
             boolean held = i >= 27;
+            int slotIndex = OWN + i;
             addSlot(new Slot(inventory, (i + 9) % 36, x, y) {
                 @Override
                 public boolean isActive() {
-                    return held || showsInventory();
+                    return held ? !away.get(slotIndex) : showsInventory();
                 }
 
                 @Override
@@ -360,6 +366,10 @@ public class GearMenu extends AbstractContainerMenu {
         return tops[group];
     }
 
+    public int pocketsTop() {
+        return pocketsTop;
+    }
+
     public int pouchX(int pouch) {
         return POCKET_X + pouch % POUCH_COLUMNS * POUCH_NEXT;
     }
@@ -386,13 +396,13 @@ public class GearMenu extends AbstractContainerMenu {
         int bag = count(IN_BAG, BAG);
         int safe = count(IN_SAFE, SAFE);
         int across = safe > 6 ? 9 : 3;
-        int[] heights = {
-                Math.max(TITLE + CARRY_CELL + 4, TITLE + (pouches + POUCH_COLUMNS - 1) / POUCH_COLUMNS * POUCH_LINE + 4),
-                Math.max(TITLE + CARRY_CELL + 4, TITLE + (bag + 8) / 9 * 18 + 5),
-                Math.max(TITLE + CARRY_CELL + 4, TITLE + (safe + across - 1) / across * 18 + 5)};
+        int rigHeight = Math.max(TITLE + CARRY_CELL + 4, TITLE + (pouches + POUCH_COLUMNS - 1) / POUCH_COLUMNS * POUCH_LINE + 4);
+        int bagHeight = Math.max(TITLE + CARRY_CELL + 4, TITLE + (bag + 8) / 9 * 18 + 5);
+        int safeHeight = Math.max(TITLE + CARRY_CELL + 4, TITLE + (safe + across - 1) / across * 18 + 5);
         tops[0] = TOP - scroll;
-        tops[1] = tops[0] + heights[0];
-        tops[2] = tops[1] + heights[1];
+        pocketsTop = tops[0] + rigHeight;
+        tops[1] = pocketsTop + POCKETS_H;
+        tops[2] = tops[1] + bagHeight;
         away.clear();
         for (int i = 0; i < PLATES; i++) {
             place(ARMOR + i, PLATE_X, tops[0] + POUCH_Y - TOP + i * 18, 16, bottom);
@@ -408,13 +418,16 @@ public class GearMenu extends AbstractContainerMenu {
                 away.set(ARMOR + CARRIED + i);
             }
         }
+        for (int i = 29; i < 36; i++) {
+            place(OWN + i, POCKET_X + (i - 29) * 18, pocketsTop + POCKET_ROW_OFFSET, 16, bottom);
+        }
         for (int i = 0; i < BAG; i++) {
             place(ARMOR + IN_BAG + i, POCKET_X + i % 9 * 18, tops[1] + TITLE + 1 + i / 9 * 18, 16, bottom);
         }
         for (int i = 0; i < SAFE; i++) {
             place(ARMOR + IN_SAFE + i, POCKET_X + i % across * 18, tops[2] + TITLE + 1 + i / across * 18, 16, bottom);
         }
-        return heights[0] + heights[1] + heights[2];
+        return rigHeight + POCKETS_H + bagHeight + safeHeight;
     }
 
     private void place(int index, int x, int y, int height, int bottom) {

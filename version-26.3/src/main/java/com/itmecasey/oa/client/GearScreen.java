@@ -56,8 +56,8 @@ public final class GearScreen extends CoreContainerScreen<GearMenu> {
     private static final List<String> BAGS = List.of("rig", "backpack", "secure");
     private static final int WIDTH = 536;
     private static final int HEIGHT = 268;
-    /** The line of current stats, under the slots of the hotbar. */
-    private static final int STATS_Y = GearMenu.QUICK_Y + 22;
+    /** The line of current stats, under the weapon cards. */
+    private static final int STATS_Y = GearMenu.WEAPON_Y + GearMenu.WEAPON_H + 8;
     private static final int VIEW_X = GearMenu.LEFT + GearMenu.NEXT;
     private static final int VIEW_W = GearMenu.CLOTHES_X - 2 - VIEW_X;
     private static final int VIEW_H = 4 * GearMenu.NEXT + GearMenu.CELL;
@@ -403,6 +403,12 @@ public final class GearScreen extends CoreContainerScreen<GearMenu> {
         return there.isEmpty() ? Component.empty() : Component.literal(there.stream().filter(Slot::hasItem).count() + "/" + there.size());
     }
 
+    /** How many of the 7 pocket (hotbar 3–9) slots hold an item. */
+    private Component usedPockets() {
+        List<Slot> pockets = menu.slots.stream().filter(s -> GearMenu.hotbar(s.index) >= 2).toList();
+        return pockets.isEmpty() ? Component.empty() : Component.literal(pockets.stream().filter(Slot::hasItem).count() + "/" + pockets.size());
+    }
+
     /** Half as large, from its top left corner and without a shadow, which light looks would smear. */
     private static void small(Canvas canvas, Component text, int x, int y, int color) {
         small(canvas, text, x, y, 0, color);
@@ -433,12 +439,22 @@ public final class GearScreen extends CoreContainerScreen<GearMenu> {
         }
         int muted = canvas.color(Color.TEXT_MUTED);
         int color = canvas.color(Color.TEXT);
+        int pocketsTop = menu.pocketsTop();
+        if (pocketsTop >= GearMenu.TOP && pocketsTop + GearMenu.TITLE <= bottom()) {
+            title(canvas, text("pockets"), usedPockets(), GearMenu.CARRY_X, pocketsTop, CARRY_W);
+        }
         for (Slot slot : menu.slots) {
+            if (menu.away(slot.index)) {
+                continue;
+            }
             GearMenu.Cell cell = menu.cell(slot.index);
             int key = GearMenu.hotbar(slot.index);
             if (key >= 0) {
                 if (cell == null) {
-                    small(canvas, Component.literal(String.valueOf(key + 1)), slot.x, slot.y, muted);
+                    if (slot.y - 6 >= GearMenu.TOP) {
+                        Component label = Component.literal(String.valueOf(key + 1));
+                        small(canvas, label, slot.x + 8, slot.y - 6, -canvas.textWidth(label) / 2, muted);
+                    }
                 } else {
                     weapon(canvas, slot, cell, key);
                 }
