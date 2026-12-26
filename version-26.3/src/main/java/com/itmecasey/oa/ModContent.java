@@ -165,10 +165,10 @@ public final class ModContent {
     private static EntityType<ThrownGrenade> grenadeType;
 
     static {
-        ITEMS.put(WORKBENCH, new BlockItem(BENCH, new Item.Properties().setId(ResourceKey.create(Registries.ITEM, id(WORKBENCH))).useBlockDescriptionPrefix()));
+        ITEMS.put(WORKBENCH, new BlockItem(BENCH, new Item.Properties().setId(ResourceKey.create(Registries.ITEM, id(WORKBENCH))).useBlockDescriptionPrefix().stacksTo(1)));
         for (TargetBlock target : List.of(PAPER_TARGET, STEEL_TARGET)) {
             String name = target.steel() ? "steel_target" : "paper_target";
-            ITEMS.put(name, new BlockItem(target, new Item.Properties().setId(ResourceKey.create(Registries.ITEM, id(name))).useBlockDescriptionPrefix()));
+            ITEMS.put(name, new BlockItem(target, new Item.Properties().setId(ResourceKey.create(Registries.ITEM, id(name))).useBlockDescriptionPrefix().stacksTo(1)));
         }
         SoundNames.ALL.forEach(name -> SOUNDS.put(name, SoundEvent.createVariableRangeEvent(id(name))));
         ITEMS.put("guide_book", new GuideBookItem(properties("guide_book").stacksTo(1)));
@@ -188,7 +188,7 @@ public final class ModContent {
         ITEMS.put("ammo_box", new AmmoBoxItem(properties("ammo_box").stacksTo(1), "", Rounds.BOX));
         for (String grenade : Grenade.builtIn().keySet().stream().filter(ModContent::own).toList()) {
             String name = grenade.substring(grenade.indexOf(':') + 1);
-            ITEMS.put(name, new GrenadeItem(properties(name).stacksTo(8)));
+            ITEMS.put(name, new GrenadeItem(properties(name).stacksTo(1)));
         }
         for (Melee melee : Melee.builtIn().values().stream().filter(melee -> own(melee.id())).toList()) {
             String name = melee.id().substring(melee.id().indexOf(':') + 1);
@@ -196,8 +196,8 @@ public final class ModContent {
         }
         ITEMS.put("flare_gun", new com.itmecasey.oa.item.FlareGunItem(properties("flare_gun").stacksTo(1)));
         ITEMS.put("rangefinder", new com.itmecasey.oa.item.RangefinderItem(properties("rangefinder").stacksTo(1)));
-        ITEMS.put("cleaning_kit", new Item(properties("cleaning_kit").stacksTo(16)));
-        ITEMS.put("armor_repair_kit", new Item(properties("armor_repair_kit").stacksTo(16)));
+        ITEMS.put("cleaning_kit", new Item(properties("cleaning_kit").stacksTo(1)));
+        ITEMS.put("armor_repair_kit", new Item(properties("armor_repair_kit").stacksTo(1)));
     }
 
     private ModContent() {
@@ -213,7 +213,7 @@ public final class ModContent {
     }
 
     private static Item item(GunPart part, ResourceKey<Item> key) {
-        return part.isRoot() ? new GunItem(new Item.Properties().setId(key).stacksTo(1)) : ClothingItem.is(part) ? new ClothingItem(new Item.Properties().setId(key)) : CarryItem.is(part) ? new CarryItem(new Item.Properties().setId(key)) : ArmorItem.is(part) ? new ArmorItem(ArmorItem.properties(new Item.Properties().setId(key), part)) : part.capacity() > 0 ? new HolderItem(new Item.Properties().setId(key).stacksTo(1)) : new Item(new Item.Properties().setId(key).stacksTo(16));
+        return part.isRoot() ? new GunItem(new Item.Properties().setId(key).stacksTo(1)) : ClothingItem.is(part) ? new ClothingItem(new Item.Properties().setId(key)) : CarryItem.is(part) ? new CarryItem(new Item.Properties().setId(key)) : ArmorItem.is(part) ? new ArmorItem(ArmorItem.properties(new Item.Properties().setId(key), part)) : part.capacity() > 0 ? new HolderItem(new Item.Properties().setId(key).stacksTo(1)) : new Item(new Item.Properties().setId(key).stacksTo(1));
     }
 
     /** Makes and registers the items of another mod's content, under its own namespace. */
@@ -223,7 +223,7 @@ public final class ModContent {
             add(mod, id, key -> new RoundItem(new Item.Properties().setId(key)));
             add(mod, Round.box(id), key -> new AmmoBoxItem(new Item.Properties().setId(key).stacksTo(1).component(ROUNDS, Collections.nCopies(Rounds.SMALL_BOX, id)), id, Rounds.SMALL_BOX));
         });
-        ids.grenades().forEach(id -> add(mod, id, key -> new GrenadeItem(new Item.Properties().setId(key).stacksTo(8))));
+        ids.grenades().forEach(id -> add(mod, id, key -> new GrenadeItem(new Item.Properties().setId(key).stacksTo(1))));
         ids.melee().forEach(id -> add(mod, id, key -> new MeleeItem(MeleeItem.properties(new Item.Properties().setId(key), Melee.all().get(id)))));
     }
 
