@@ -2612,6 +2612,11 @@
         },
         {
           "type": "minecraft:item",
+          "name": "oa:expedition_pack",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
           "name": "oa:secure_pouch",
           "weight": 2
         },

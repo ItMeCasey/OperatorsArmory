@@ -5031,6 +5031,24 @@
         0.7055
       ]
     },
+    "oa:expedition_pack": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": 0.9375,
+      "offset": [
+        0.0,
+        0.624,
+        -0.2039
+      ],
+      "size": [
+        0.7828,
+        1.2803,
+        0.7523
+      ]
+    },
     "oa:secure_pouch": {
       "rotation": [
         0,

@@ -147,4 +147,16 @@ class ArmorTest {
         assertEquals("arms", Armor.part(Armor.zone(false, .65, 0, 0)));
         assertEquals("stomach", Armor.part(Armor.zone(false, .5, -1, 0)));
     }
+
+    @Test
+    void expeditionPackHoldsOver36SlotsAndEarProtectionTiersAreTagged() {
+        GunPart pack = GunParts.all().get("oa:expedition_pack");
+        assertEquals(GunPart.Slot.BACK, pack.worn());
+        assertEquals(45, (int) pack.stat("pocket_anything"));
+        assertTrue(pack.stat("pocket_anything") > GunParts.all().get("oa:field_rucksack").stat("pocket_anything"));
+        assertTrue(pack.stat("weight") > GunParts.all().get("oa:field_rucksack").stat("weight"));
+        assertTrue(GunParts.all().get("oa:ear_plugs").has("ears_1"));
+        assertTrue(GunParts.all().get("oa:ear_protection").has("ears_2"));
+        assertTrue(GunParts.all().get("oa:headset_top").has("ears_3"));
+    }
 }

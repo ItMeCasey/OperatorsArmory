@@ -56,7 +56,7 @@ Spend: PixelLab subscription (item pictures), ElevenLabs credits (sound takes)
 - [~] Flashlights, headlamps and flares light the world on the client (not seen in game, cost unmeasured) (w:4)
 - [~] Level 3 gear: DH-7, LM-9, Longmen carrier and helmet, radio pack (not seen in game) (w:3)
 - [~] Level 4 gear: seven guns, five calibers, level 5 light plates, assault helmet, juggernaut armor, smuggler's rig (not seen in game; reuses platform models) (w:5)
-- [ ] Gear gaps left: expedition pack over 36 slots, active ear protection, precision upgrade sets, engraved display guns (w:3)
+- [~] Gear gaps left: expedition pack (45 slots, added) and active ear protection (`ear_plugs`/`ear_protection`/`headset_top`, already wired) done; precision upgrade sets (beyond `iw4_stock_precision`) and engraved display guns still left (w:3)
 
 ## Grenades
 - [x] Four frags, a flashbang and smokes in seven colors: models, icons, numbers, recipes and chest loot (w:3)

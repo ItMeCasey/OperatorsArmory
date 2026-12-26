@@ -162,6 +162,22 @@ carry("field_rucksack", "Field Rucksack", "back", 2.4, dict(anything=36), [*_car
     *pair(.85, 11.4, 17.4, 3.6, 6.8, "canvas", 5.15), *pair(.92, 15.9, 17.6, 3.5, 6.95, "canvas2", 5.15), *pair(.14, 13.4, 16.6, 4.9, 5.5, "canvas3", 6.05), *pair(.14, 14.4, 15.0, 4.8, 5.6, "gun2", 6.14), *pair(.12, 18.2, 22.6, 4.7, 5.3, "canvas3", 4.46),
     # the bedroll under it
     b(4.9, 8.5, 10.2, 3.5, 6.4, "olive"), b(4.86, 8.2, 10.5, 3.9, 6.0, "olive"), *pair(.12, 8.7, 10.0, 4.0, 5.9, "olive2", 4.94), *pair(.3, 8.05, 10.65, 3.35, 6.56, "canvas3", 2.6)])])
+carry("expedition_pack", "Expedition Pack", "back", 3.2, dict(anything=45), [*_carried("ranger", 3.3, 13.0), *_on("rear", [
+    b(4.7, 10.2, 24.4, 3.2, 7.8, "ranger"), b(4.76, 10.0, 10.9, 3.1, 7.9, "ranger2"), b(4.3, 10.8, 25.0, 2.4, 3.3, "ranger3"),
+    # external frame rails and crossbars
+    *pair(.26, 9.4, 26.8, 2.6, 3.15, "gun2", 4.55), b(4.75, 26.2, 26.7, 2.6, 3.1, "gun2"), b(4.75, 9.3, 9.8, 2.6, 3.1, "gun2"), b(4.6, 17.8, 18.2, 2.6, 3.05, "gun2"),
+    # floating top lid and sleeping mat lashed above
+    b(4.9, 24.0, 26.2, 3.2, 8.1, "ranger"), b(4.96, 23.6, 24.3, 3.2, 8.26, "ranger2"), b(3.8, 25.8, 27.0, 3.7, 7.5, "ranger"), b(3.3, 26.3, 26.55, 7.3, 7.62, "black"), *_pull(2.4, 26.4, 7.55),
+    b(4.6, 27.0, 28.8, 3.6, 6.6, "canvas"), b(4.56, 26.7, 29.1, 4.0, 6.2, "canvas"), *pair(.14, 27.2, 28.6, 4.1, 6.1, "canvas2", 4.64), *pair(.32, 26.6, 29.2, 3.45, 6.75, "ranger3", 2.4),
+    # large front bellows pockets + webbing
+    b(3.7, 10.8, 17.4, 7.7, 9.5, "ranger"), b(3.8, 16.0, 17.7, 7.6, 9.66, "ranger2"), *_webbing(3.3, (12.0, 13.4, 14.8), 9.5, "ranger"),
+    b(3.5, 18.2, 23.2, 7.7, 9.0, "ranger2"), b(3.6, 22.0, 23.4, 7.6, 9.15, "ranger3"), b(3.2, 22.6, 22.85, 8.85, 9.2, "black"), *_pull(-2.3, 22.7, 9.1),
+    *pair(.32, 10.6, 24.4, 7.7, 8.05, "ranger3", 2.3), *pair(.32, 11.4, 16.6, 9.5, 9.78, "ranger3", 2.1), *pair(.44, 14.0, 14.7, 9.65, 9.9, "gun2", 2.1), *pair(.44, 19.8, 20.5, 8.95, 9.2, "gun2", 2.3),
+    # tall dual-tier side sustainment pouches
+    *pair(.95, 10.8, 17.8, 3.7, 7.3, "ranger", 5.5), *pair(1.02, 16.3, 18.0, 3.6, 7.45, "ranger2", 5.5), *pair(.14, 12.8, 17.0, 5.2, 5.8, "ranger3", 6.45), *pair(.14, 13.9, 14.6, 5.1, 5.9, "gun2", 6.54),
+    *pair(.8, 18.6, 23.4, 3.9, 6.9, "ranger", 5.35), *pair(.86, 22.2, 23.6, 3.8, 7.05, "ranger2", 5.35), *pair(.12, 19.6, 22.8, 5.1, 5.7, "ranger3", 6.2), *pair(.12, 20.6, 21.2, 5.0, 5.8, "gun2", 6.3),
+    # bottom bedroll
+    b(5.1, 7.8, 9.6, 3.6, 6.8, "olive"), b(5.06, 7.5, 9.9, 4.0, 6.4, "olive"), *pair(.12, 8.0, 9.4, 4.1, 6.3, "olive2", 5.14), *pair(.32, 7.35, 10.05, 3.45, 6.96, "ranger3", 2.8)])])
 
 # ================================================================= Secure containers. Nobody sees them worn
 carry("secure_pouch", "Secure Pouch", "secure", .3, dict(anything=2), [
