@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| Project ID | not created yet |
+| Project ID | 1905881 |
 | Name | Operator's Armory |
 | Slug | operators-armory |
 | Summary | Build modular firearms part by part, with real ballistics, magazines and handling. |
