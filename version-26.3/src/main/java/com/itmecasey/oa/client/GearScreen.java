@@ -7,6 +7,7 @@ import com.itmecasey.oa.bench.GearActionPayload;
 import com.itmecasey.oa.gun.Armor;
 import com.itmecasey.oa.gun.ItemActionRules;
 import com.itmecasey.oa.item.Carry;
+import com.mojang.blaze3d.platform.InputConstants;
 import java.util.Locale;
 import net.minecraft.resources.Identifier;
 import java.util.function.IntSupplier;
@@ -208,7 +209,7 @@ public final class GearScreen extends CoreContainerScreen<GearMenu> {
             others.get(tab - 1).content().click(area(), event.x(), event.y(), event.button());
             return true;
         }
-        if (tab == 0 && event.button() == 1 && Carry.locked(inventory.player) && !event.hasShiftDown()) {
+        if (tab == 0 && event.button() == InputConstants.MOUSE_BUTTON_RIGHT && Carry.locked(inventory.player) && !event.hasShiftDown()) {
             Slot slot = slotAt(event.x(), event.y());
             if (slot != null && slot.isActive() && slot.hasItem() && !(slot instanceof GearMenu.Seen seen && menu.hidden(seen.number()))) {
                 openItemMenu(slot, (int) event.x(), (int) event.y());

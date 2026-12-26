@@ -14,6 +14,7 @@ import com.itmecasey.oa.gun.PartTree;
 import com.itmecasey.oa.item.ArmorItem;
 import com.itmecasey.oa.item.Load;
 import com.itmecasey.oa.item.Rounds;
+import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.math.Transformation;
 import java.util.ArrayList;
 import java.util.List;
@@ -341,7 +342,7 @@ final class ItemOverlays {
     /** Handles mouse clicks for active overlays. Returns true if consumed. */
     boolean click(double mx, double my, int button) {
         if (confirm != null) {
-            if (button == 0) {
+            if (button == InputConstants.MOUSE_BUTTON_LEFT) {
                 if (confirm.onCancel(mx, my)) {
                     confirm = null;
                 } else if (confirm.onDelete(mx, my)) {
@@ -354,7 +355,7 @@ final class ItemOverlays {
         }
         if (menu != null) {
             MenuEntry entry = menu.at(mx, my);
-            if (entry != null && button == 0) {
+            if (entry != null && button == InputConstants.MOUSE_BUTTON_LEFT) {
                 menu = null;
                 if (entry.enabled()) {
                     entry.onClick().run();
@@ -363,16 +364,16 @@ final class ItemOverlays {
             }
             if (!menu.inside(mx, my)) {
                 menu = null;
-                return button == 0;
+                return button == InputConstants.MOUSE_BUTTON_LEFT;
             }
             return true;
         }
         if (viewer != null) {
-            if (viewer.onClose(mx, my) && button == 0) {
+            if (viewer.onClose(mx, my) && button == InputConstants.MOUSE_BUTTON_LEFT) {
                 viewer = null;
                 return true;
             }
-            if (viewer.onReset(mx, my) && button == 0) {
+            if (viewer.onReset(mx, my) && button == InputConstants.MOUSE_BUTTON_LEFT) {
                 viewer.reset();
                 return true;
             }
@@ -382,19 +383,19 @@ final class ItemOverlays {
                 viewer.lastY = my;
                 return true;
             }
-            if (!viewer.inside(mx, my) && button == 0) {
+            if (!viewer.inside(mx, my) && button == InputConstants.MOUSE_BUTTON_LEFT) {
                 viewer = null;
             }
             return true;
         }
         if (inspect != null) {
-            if (inspect.onClose(mx, my) && button == 0) {
+            if (inspect.onClose(mx, my) && button == InputConstants.MOUSE_BUTTON_LEFT) {
                 inspect = null;
                 return true;
             }
             if (!inspect.inside(mx, my)) {
                 inspect = null;
-                return button == 0;
+                return button == InputConstants.MOUSE_BUTTON_LEFT;
             }
             return true;
         }
