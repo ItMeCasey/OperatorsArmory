@@ -6,6 +6,11 @@
   "automatic_culling": false,
   "shade_quads": true,
   "emissive_ambient": true,
+  "textures": {
+    "oa:item/gear_obj/tex_amber_tag": "oa:item/gear_obj/tex_amber_tag",
+    "oa:item/gear_obj/tex_anodized_gunmetal": "oa:item/gear_obj/tex_anodized_gunmetal",
+    "oa:item/gear_obj/tex_velcro_coyote": "oa:item/gear_obj/tex_velcro_coyote"
+  },
   "display": {
     "thirdperson_righthand": {
       "rotation": [

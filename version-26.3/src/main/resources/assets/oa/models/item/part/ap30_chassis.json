@@ -1,1 +1,102 @@
-{"loader":"neoforge:obj","model":"oa:models/item/gun_obj/ap30_chassis.obj","mtl_override":"oa:models/item/gun_obj/gun_obj.mtl","flip_v":true,"automatic_culling":false,"shade_quads":true,"emissive_ambient":true,"textures":{"particle":"oa:item/gun_obj/tex_gunmetal"},"display":{"thirdperson_righthand":{"rotation":[0,0,0],"translation":[0.0,2.397,1.744],"scale":[0.3875968992248062,0.3875968992248062,0.3875968992248062]},"firstperson_righthand":{"rotation":[0,-20,0],"translation":[-0.597,3.397,1.639],"scale":[0.3875968992248062,0.3875968992248062,0.3875968992248062]},"ground":{"rotation":[0,0,0],"translation":[0.0,1.397,1.744],"scale":[0.3875968992248062,0.3875968992248062,0.3875968992248062]},"fixed":{"rotation":[0,-90,0],"translation":[-2.791,0.636,0.0],"scale":[0.62015503875969,0.62015503875969,0.62015503875969]},"gui":{"rotation":[25,-50,0],"translation":[-1.336,-0.114,1.184],"scale":[0.3875968992248062,0.3875968992248062,0.3875968992248062]}}}
+{
+  "loader": "neoforge:obj",
+  "model": "oa:models/item/gun_obj/ap30_chassis.obj",
+  "mtl_override": "oa:models/item/gun_obj/gun_obj.mtl",
+  "flip_v": true,
+  "automatic_culling": false,
+  "shade_quads": true,
+  "emissive_ambient": true,
+  "textures": {
+    "oa:item/gun_obj/tex_cavity": "oa:item/gun_obj/tex_cavity",
+    "oa:item/gun_obj/tex_gunmetal": "oa:item/gun_obj/tex_gunmetal",
+    "oa:item/gun_obj/tex_od_green": "oa:item/gun_obj/tex_od_green",
+    "oa:item/gun_obj/tex_phosphate": "oa:item/gun_obj/tex_phosphate"
+  },
+  "display": {
+    "thirdperson_righthand": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        0.0,
+        2.397,
+        1.744
+      ],
+      "scale": [
+        0.3875968992248062,
+        0.3875968992248062,
+        0.3875968992248062
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        -20,
+        0
+      ],
+      "translation": [
+        -0.597,
+        3.397,
+        1.639
+      ],
+      "scale": [
+        0.3875968992248062,
+        0.3875968992248062,
+        0.3875968992248062
+      ]
+    },
+    "ground": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        0.0,
+        1.397,
+        1.744
+      ],
+      "scale": [
+        0.3875968992248062,
+        0.3875968992248062,
+        0.3875968992248062
+      ]
+    },
+    "fixed": {
+      "rotation": [
+        0,
+        -90,
+        0
+      ],
+      "translation": [
+        -2.791,
+        0.636,
+        0.0
+      ],
+      "scale": [
+        0.62015503875969,
+        0.62015503875969,
+        0.62015503875969
+      ]
+    },
+    "gui": {
+      "rotation": [
+        25,
+        -50,
+        0
+      ],
+      "translation": [
+        -1.336,
+        -0.114,
+        1.184
+      ],
+      "scale": [
+        0.3875968992248062,
+        0.3875968992248062,
+        0.3875968992248062
+      ]
+    }
+  }
+}

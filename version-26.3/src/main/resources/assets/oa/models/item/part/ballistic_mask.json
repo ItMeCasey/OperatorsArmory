@@ -6,6 +6,12 @@
   "automatic_culling": false,
   "shade_quads": true,
   "emissive_ambient": true,
+  "textures": {
+    "oa:item/gear_obj/tex_anodized_dark": "oa:item/gear_obj/tex_anodized_dark",
+    "oa:item/gear_obj/tex_cordura_ranger": "oa:item/gear_obj/tex_cordura_ranger",
+    "oa:item/gear_obj/tex_rubber_matte": "oa:item/gear_obj/tex_rubber_matte",
+    "oa:item/gear_obj/tex_webbing_olive": "oa:item/gear_obj/tex_webbing_olive"
+  },
   "display": {
     "thirdperson_righthand": {
       "rotation": [

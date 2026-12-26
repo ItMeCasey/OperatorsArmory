@@ -6,6 +6,12 @@
   "automatic_culling": false,
   "shade_quads": true,
   "emissive_ambient": true,
+  "textures": {
+    "oa:item/gear_obj/tex_anodized_dark": "oa:item/gear_obj/tex_anodized_dark",
+    "oa:item/gear_obj/tex_anodized_gunmetal": "oa:item/gear_obj/tex_anodized_gunmetal",
+    "oa:item/gear_obj/tex_cordura_charcoal": "oa:item/gear_obj/tex_cordura_charcoal",
+    "oa:item/gear_obj/tex_nvg_lens_green": "oa:item/gear_obj/tex_nvg_lens_green"
+  },
   "display": {
     "thirdperson_righthand": {
       "rotation": [

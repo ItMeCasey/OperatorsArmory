@@ -6,6 +6,11 @@
   "automatic_culling": false,
   "shade_quads": true,
   "emissive_ambient": true,
+  "textures": {
+    "oa:item/gear_obj/tex_cordura_charcoal": "oa:item/gear_obj/tex_cordura_charcoal",
+    "oa:item/gear_obj/tex_cordura_slate": "oa:item/gear_obj/tex_cordura_slate",
+    "oa:item/gear_obj/tex_webbing_coyote": "oa:item/gear_obj/tex_webbing_coyote"
+  },
   "display": {
     "thirdperson_righthand": {
       "rotation": [

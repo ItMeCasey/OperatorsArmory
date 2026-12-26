@@ -6,6 +6,16 @@
   "automatic_culling": false,
   "shade_quads": true,
   "emissive_ambient": true,
+  "textures": {
+    "oa:item/gear_obj/tex_anodized_gunmetal": "oa:item/gear_obj/tex_anodized_gunmetal",
+    "oa:item/gear_obj/tex_blade_steel": "oa:item/gear_obj/tex_blade_steel",
+    "oa:item/gear_obj/tex_brass_shell": "oa:item/gear_obj/tex_brass_shell",
+    "oa:item/gear_obj/tex_olive_drab": "oa:item/gear_obj/tex_olive_drab",
+    "oa:item/gear_obj/tex_olive_drab_dark": "oa:item/gear_obj/tex_olive_drab_dark",
+    "oa:item/gear_obj/tex_rubber_matte": "oa:item/gear_obj/tex_rubber_matte",
+    "oa:item/gear_obj/tex_smoke_blue": "oa:item/gear_obj/tex_smoke_blue",
+    "oa:item/gear_obj/tex_spoon_steel": "oa:item/gear_obj/tex_spoon_steel"
+  },
   "display": {
     "thirdperson_righthand": {
       "rotation": [

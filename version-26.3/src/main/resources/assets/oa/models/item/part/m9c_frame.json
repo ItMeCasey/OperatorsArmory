@@ -1,1 +1,101 @@
-{"loader":"neoforge:obj","model":"oa:models/item/gun_obj/m9c_frame.obj","mtl_override":"oa:models/item/gun_obj/gun_obj.mtl","flip_v":true,"automatic_culling":false,"shade_quads":true,"emissive_ambient":true,"textures":{"particle":"oa:item/gun_obj/tex_gunmetal"},"display":{"thirdperson_righthand":{"rotation":[6,-17,0],"translation":[0.38,1.721,-1.469],"scale":[0.5,0.5,0.5]},"firstperson_righthand":{"rotation":[0,0,0],"translation":[0.0,3.184,-2.612],"scale":[0.62,0.62,0.62]},"ground":{"rotation":[0,0,90],"translation":[-1.044,1.0,0.818],"scale":[0.4,0.4,0.4]},"fixed":{"rotation":[0,-90,0],"translation":[-1.943,2.48,0.0],"scale":[0.95,0.95,0.95]},"gui":{"rotation":[25,-50,0],"translation":[-1.555,1.796,2.277],"scale":[0.9922818323850904,0.9922818323850904,0.9922818323850904]}}}
+{
+  "loader": "neoforge:obj",
+  "model": "oa:models/item/gun_obj/m9c_frame.obj",
+  "mtl_override": "oa:models/item/gun_obj/gun_obj.mtl",
+  "flip_v": true,
+  "automatic_culling": false,
+  "shade_quads": true,
+  "emissive_ambient": true,
+  "textures": {
+    "oa:item/gun_obj/tex_phosphate": "oa:item/gun_obj/tex_phosphate",
+    "oa:item/gun_obj/tex_polymer_fde": "oa:item/gun_obj/tex_polymer_fde",
+    "oa:item/gun_obj/tex_steel_accent": "oa:item/gun_obj/tex_steel_accent"
+  },
+  "display": {
+    "thirdperson_righthand": {
+      "rotation": [
+        6,
+        -17,
+        0
+      ],
+      "translation": [
+        0.38,
+        1.721,
+        -1.469
+      ],
+      "scale": [
+        0.5,
+        0.5,
+        0.5
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        0.0,
+        3.184,
+        -2.612
+      ],
+      "scale": [
+        0.62,
+        0.62,
+        0.62
+      ]
+    },
+    "ground": {
+      "rotation": [
+        0,
+        0,
+        90
+      ],
+      "translation": [
+        -1.044,
+        1.0,
+        0.818
+      ],
+      "scale": [
+        0.4,
+        0.4,
+        0.4
+      ]
+    },
+    "fixed": {
+      "rotation": [
+        0,
+        -90,
+        0
+      ],
+      "translation": [
+        -1.943,
+        2.48,
+        0.0
+      ],
+      "scale": [
+        0.95,
+        0.95,
+        0.95
+      ]
+    },
+    "gui": {
+      "rotation": [
+        25,
+        -50,
+        0
+      ],
+      "translation": [
+        -1.555,
+        1.796,
+        2.277
+      ],
+      "scale": [
+        0.9922818323850904,
+        0.9922818323850904,
+        0.9922818323850904
+      ]
+    }
+  }
+}
