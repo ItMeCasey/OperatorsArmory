@@ -1,7 +1,12 @@
 package com.itmecasey.oa.client;
 
+import com.itmecasey.barelycore.api.network.BarelyCorePayloads;
 import com.itmecasey.oa.GunItem;
+import com.itmecasey.oa.api.client.ItemMenus;
+import com.itmecasey.oa.bench.GearActionPayload;
 import com.itmecasey.oa.gun.Armor;
+import com.itmecasey.oa.gun.ItemActionRules;
+import com.itmecasey.oa.item.Carry;
 import java.util.Locale;
 import net.minecraft.resources.Identifier;
 import java.util.function.IntSupplier;
@@ -71,6 +76,7 @@ public final class GearScreen extends CoreContainerScreen<GearMenu> {
     private List<GearTabs.Tab> others = List.of();
     private int tab;
     private final List<AbstractWidget> mine = new ArrayList<>();
+    private final ItemOverlays overlays = new ItemOverlays();
 
     public GearScreen(GearMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title, WIDTH, HEIGHT);
@@ -148,6 +154,9 @@ public final class GearScreen extends CoreContainerScreen<GearMenu> {
     /** The wheel works over all of the opened container, not only over the bar. */
     @Override
     public boolean mouseScrolled(double x, double y, double scrollX, double scrollY) {
+        if (overlays.scroll(x, y, scrollY)) {
+            return true;
+        }
         if (super.mouseScrolled(x, y, scrollX, scrollY)) {
             return true;
         }
@@ -179,6 +188,9 @@ public final class GearScreen extends CoreContainerScreen<GearMenu> {
 
     @Override
     public boolean keyPressed(net.minecraft.client.input.KeyEvent event) { // core-bypass: the screen's own key event
+        if (event.isEscape() && overlays.escape()) {
+            return true;
+        }
         // the key that opened it closes it; a screen would otherwise use Tab to move between its buttons
         if (OaClient.GEAR.matches(event)) {
             onClose();
@@ -189,11 +201,89 @@ public final class GearScreen extends CoreContainerScreen<GearMenu> {
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean twice) {
+        if (overlays.click(event.x(), event.y(), event.button())) {
+            return true;
+        }
         if (tab > 0 && inside(event.x(), event.y())) {
             others.get(tab - 1).content().click(area(), event.x(), event.y(), event.button());
             return true;
         }
+        if (tab == 0 && event.button() == 1 && Carry.locked(inventory.player) && !event.hasShiftDown()) {
+            Slot slot = slotAt(event.x(), event.y());
+            if (slot != null && slot.isActive() && slot.hasItem() && !(slot instanceof GearMenu.Seen seen && menu.hidden(seen.number()))) {
+                openItemMenu(slot, (int) event.x(), (int) event.y());
+                return true;
+            }
+        }
         return super.mouseClicked(event, twice);
+    }
+
+    @Override
+    public boolean mouseDragged(MouseButtonEvent event, double dx, double dy) {
+        if (overlays.drag(event.x(), event.y())) {
+            return true;
+        }
+        return super.mouseDragged(event, dx, dy);
+    }
+
+    @Override
+    public boolean mouseReleased(MouseButtonEvent event) {
+        if (overlays.release()) {
+            return true;
+        }
+        return super.mouseReleased(event);
+    }
+
+    private @org.jspecify.annotations.Nullable Slot slotAt(double mouseX, double mouseY) {
+        for (Slot slot : menu.slots) {
+            if (slot.isActive() && isHovering(slot.x, slot.y, 16, 16, mouseX, mouseY)) {
+                return slot;
+            }
+        }
+        return null;
+    }
+
+    private void openItemMenu(Slot slot, int mx, int my) {
+        ItemStack stack = slot.getItem().copy();
+        boolean locked = Carry.locked(inventory.player);
+        boolean worn = menu.isWornSlot(slot.index);
+        ItemActionRules.ItemFacts facts = menu.facts(stack, slot.index);
+        List<ItemOverlays.MenuEntry> entries = new ArrayList<>();
+        for (ItemActionRules.BuiltIn act : ItemActionRules.topActions(facts)) {
+            switch (act) {
+                case INSPECT -> entries.add(new ItemOverlays.MenuEntry(text("menu.inspect"), true, false, false,
+                        () -> overlays.openInspect(mx, my, width, height, stack, inventory.player)));
+                case VIEW -> entries.add(new ItemOverlays.MenuEntry(text("menu.view"), true, false, false,
+                        () -> overlays.openViewer(width, height, stack, inventory.player)));
+                case UNLOAD -> entries.add(new ItemOverlays.MenuEntry(text("menu.unload"), true, false, false,
+                        () -> BarelyCorePayloads.sendToServer(new GearActionPayload(menu.containerId, slot.index, GearActionPayload.UNLOAD))));
+                case EQUIP -> entries.add(new ItemOverlays.MenuEntry(text("menu.equip"), true, false, false,
+                        () -> BarelyCorePayloads.sendToServer(new GearActionPayload(menu.containerId, slot.index, GearActionPayload.EQUIP))));
+                case UNEQUIP -> entries.add(new ItemOverlays.MenuEntry(text("menu.unequip"), true, false, false,
+                        () -> BarelyCorePayloads.sendToServer(new GearActionPayload(menu.containerId, slot.index, GearActionPayload.UNEQUIP))));
+                default -> {
+                }
+            }
+        }
+        ItemMenus.Context ctx = new ItemMenus.Context(slot, stack, locked, worn, menu.containerId);
+        List<ItemMenus.Action> external = ItemMenus.actions(ctx);
+        for (int i = 0; i < external.size(); i++) {
+            ItemMenus.Action ext = external.get(i);
+            entries.add(new ItemOverlays.MenuEntry(ext.label(), ext.enabled(), i == 0, false, () -> ext.onClick().accept(ctx)));
+        }
+        entries.add(new ItemOverlays.MenuEntry(text("menu.drop"), true, true, false,
+                () -> BarelyCorePayloads.sendToServer(new GearActionPayload(menu.containerId, slot.index, GearActionPayload.DROP))));
+        entries.add(new ItemOverlays.MenuEntry(text("delete"), true, false, true,
+                () -> overlays.openDeleteConfirm(width, height, stack,
+                        () -> BarelyCorePayloads.sendToServer(new GearActionPayload(menu.containerId, slot.index, GearActionPayload.DELETE)))));
+        overlays.openMenu(mx, my, width, height, entries);
+    }
+
+    @Override
+    protected void extractTooltip(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+        if (!overlays.hasAny()) {
+            super.extractTooltip(graphics, mouseX, mouseY);
+        }
     }
 
     private static Component text(String key) {
@@ -368,6 +458,12 @@ public final class GearScreen extends CoreContainerScreen<GearMenu> {
                     canvas.fill(slot.x, slot.y + 14, slot.x + 16 * menu.percent() / 100, slot.y + 16, canvas.color(Color.ACCENT));
                 }
             }
+        }
+        if (overlays.hasAny()) {
+            canvas.raw().pose().pushMatrix();
+            canvas.raw().pose().translate(-panelLeft(), -panelTop());
+            overlays.draw(canvas, mouseX + panelLeft(), mouseY + panelTop());
+            canvas.raw().pose().popMatrix();
         }
     }
 

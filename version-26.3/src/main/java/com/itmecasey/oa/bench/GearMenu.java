@@ -4,7 +4,11 @@ import com.itmecasey.barelycore.api.menu.BarelyCoreMenu;
 import com.itmecasey.oa.GunItem;
 import com.itmecasey.oa.ModContent;
 import com.itmecasey.oa.fire.Exertion;
+import com.itmecasey.oa.gun.Feed;
 import com.itmecasey.oa.gun.GunBuild;
+import com.itmecasey.oa.gun.GunPart;
+import com.itmecasey.oa.gun.GunState;
+import com.itmecasey.oa.gun.ItemActionRules;
 import com.itmecasey.oa.gun.PartTree;
 import com.itmecasey.oa.item.ArmorItem;
 import com.itmecasey.oa.item.Carry;
@@ -16,6 +20,8 @@ import com.itmecasey.oa.item.MeleeItem;
 import com.itmecasey.oa.item.Pouches;
 import com.itmecasey.oa.item.Rounds;
 import com.itmecasey.oa.item.Wardrobe;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Prediction;
 import java.util.ArrayList;
 import java.util.BitSet;
 import java.util.List;
@@ -825,5 +831,265 @@ public class GearMenu extends AbstractContainerMenu {
     @Override
     public boolean stillValid(Player player) {
         return player.isAlive() && (other == null || other.menu().stillValid(player));
+    }
+
+    /** Whether {@code index} is an armor, clothing, or carry (rig/backpack/secure) worn slot. */
+    public boolean isWornSlot(int index) {
+        return index >= 0 && index < ARMOR || index >= ARMOR + HELD && index < ARMOR + IN_BAG;
+    }
+
+    /** Finds the path of a detachable magazine mounted on {@code tree}, or null. */
+    public static @Nullable List<String> detachableMagazinePath(PartTree tree) {
+        for (GunParts.Placed placed : GunParts.place(tree)) {
+            if (!placed.path().isEmpty()) {
+                GunPart part = GunParts.all().get(placed.part());
+                if (part != null && part.capacity() > 0 && !Feed.loose(part) && !Feed.cylinder(part)) {
+                    return placed.path();
+                }
+            }
+        }
+        return null;
+    }
+
+    /** Computes context-menu facts for {@code stack} sitting at {@code slotIndex}. */
+    public ItemActionRules.ItemFacts facts(ItemStack stack, int slotIndex) {
+        boolean isGun = GunItem.isGun(stack);
+        boolean hasDetachableMag = false;
+        int gunRounds = 0;
+        boolean hasChamber = false;
+        if (isGun) {
+            PartTree tree = GunItem.tree(stack);
+            GunState state = GunItem.state(stack);
+            hasDetachableMag = detachableMagazinePath(tree) != null;
+            gunRounds = state.rounds().size();
+            hasChamber = !state.chamber().isEmpty();
+        }
+        int capacity = Rounds.capacity(stack);
+        boolean isAmmoHolder = !isGun && capacity > 0;
+        int holderRounds = isAmmoHolder ? Rounds.in(stack).size() : 0;
+        boolean isWearable = ArmorItem.isWorn(stack) || ClothingItem.slot(stack) >= 0 || CarryItem.place(stack) >= 0;
+        return new ItemActionRules.ItemFacts(isGun, hasDetachableMag, gunRounds, hasChamber, isAmmoHolder, holderRounds, isWearable, isWornSlot(slotIndex));
+    }
+
+    /** Server-validated handler for right-click context menu actions. */
+    public static void action(GearActionPayload payload, ServerPlayer player) {
+        if (!player.isAlive() || player.isSpectator() || !(player.containerMenu instanceof GearMenu menu) || menu.containerId != payload.containerId()) {
+            return;
+        }
+        int index = payload.slot();
+        if (index < 0 || index >= menu.slots.size()) {
+            return;
+        }
+        Slot slot = menu.slots.get(index);
+        if (!slot.isActive() || !slot.hasItem() || !slot.mayPickup(player)) {
+            return;
+        }
+        switch (payload.action()) {
+            case GearActionPayload.DROP -> {
+                ItemStack stack = slot.getItem().copy();
+                slot.setByPlayer(ItemStack.EMPTY, stack);
+                slot.onTake(player, stack);
+                slot.setChanged();
+                player.drop(stack, false, Prediction.SERVER_ONLY);
+                menu.broadcastChanges();
+            }
+            case GearActionPayload.DELETE -> {
+                ItemStack stack = slot.getItem().copy();
+                slot.setByPlayer(ItemStack.EMPTY, stack);
+                slot.onTake(player, stack);
+                slot.setChanged();
+                menu.broadcastChanges();
+            }
+            case GearActionPayload.UNLOAD -> {
+                if (menu.unload(slot, player)) {
+                    menu.broadcastChanges();
+                }
+            }
+            case GearActionPayload.EQUIP -> {
+                if (menu.equip(slot, player)) {
+                    menu.broadcastChanges();
+                }
+            }
+            case GearActionPayload.UNEQUIP -> {
+                if (menu.unequip(slot, player)) {
+                    menu.broadcastChanges();
+                }
+            }
+            default -> {
+            }
+        }
+    }
+
+    private boolean unload(Slot slot, ServerPlayer player) {
+        ItemStack stack = slot.getItem();
+        if (GunItem.isGun(stack)) {
+            PartTree tree = GunItem.tree(stack);
+            GunState state = GunItem.state(stack);
+            List<String> magPath = detachableMagazinePath(tree);
+            boolean changed = false;
+            ItemStack working = stack.copy();
+            List<ItemStack> ejected = new ArrayList<>();
+            if (magPath != null) {
+                GunBuild.Change off = GunBuild.unmount(tree, magPath);
+                if (off != null) {
+                    Magazines.Changed result = Magazines.apply(working, off, ItemStack.EMPTY, List.of());
+                    working = result.gun();
+                    ejected.addAll(result.removed());
+                    changed = true;
+                }
+            }
+            GunState after = GunItem.state(working);
+            if (!after.rounds().isEmpty()) {
+                for (Rounds.Run run : Rounds.runs(after.rounds())) {
+                    ItemStack rounds = Rounds.stack(run.round(), run.count());
+                    if (!rounds.isEmpty()) {
+                        ejected.add(rounds);
+                    }
+                }
+                after = after.withRounds(List.of());
+                changed = true;
+            }
+            if (!after.chamber().isEmpty()) {
+                ItemStack chambered = Rounds.stack(after.chamber(), 1);
+                if (!chambered.isEmpty()) {
+                    ejected.add(chambered);
+                }
+                after = after.withChamber("");
+                changed = true;
+            }
+            if (!changed) {
+                return false;
+            }
+            GunItem.setState(working, after);
+            slot.setByPlayer(working, stack);
+            slot.setChanged();
+            for (ItemStack out : ejected) {
+                giveBack(out, player);
+            }
+            return true;
+        }
+        if (Rounds.capacity(stack) > 0 && !Rounds.in(stack).isEmpty()) {
+            ItemStack working = stack.copy();
+            List<ItemStack> ejected = new ArrayList<>();
+            ItemStack taken;
+            while (!(taken = Rounds.takeTop(working)).isEmpty()) {
+                ejected.add(taken);
+            }
+            if (ejected.isEmpty()) {
+                return false;
+            }
+            slot.setByPlayer(working, stack);
+            slot.setChanged();
+            for (ItemStack out : ejected) {
+                giveBack(out, player);
+            }
+            return true;
+        }
+        return false;
+    }
+
+    private void giveBack(ItemStack stack, ServerPlayer player) {
+        if (stack.isEmpty()) {
+            return;
+        }
+        moveItemStackTo(stack, ARMOR + PLATES, ARMOR + HELD, false);
+        if (!stack.isEmpty()) {
+            moveItemStackTo(stack, ARMOR + IN_BAG, OWN, false);
+        }
+        if (!stack.isEmpty()) {
+            moveItemStackTo(stack, OWN + 27, FAR, false);
+        }
+        if (!stack.isEmpty() && showsInventory()) {
+            moveItemStackTo(stack, OWN, OWN + 27, false);
+        }
+        if (!stack.isEmpty()) {
+            player.drop(stack, false, Prediction.SERVER_ONLY);
+        }
+    }
+
+    private int equipTarget(ItemStack stack, ServerPlayer player) {
+        if (ArmorItem.isWorn(stack)) {
+            GunPart part = GunParts.all().get(Rounds.id(stack));
+            if (part != null && part.worn() != null) {
+                int armorIndex = ArmorItem.SLOTS.indexOf(ArmorItem.slot(part.worn()));
+                if (armorIndex >= 0 && armorIndex < ARMOR) {
+                    return armorIndex;
+                }
+            }
+            return -1;
+        }
+        int clothing = ClothingItem.slot(stack);
+        if (clothing >= 0) {
+            return ARMOR + HELD + clothing;
+        }
+        int carry = CarryItem.place(stack);
+        if (carry >= 0 && Carry.free(player, carry)) {
+            return ARMOR + CARRIED + carry;
+        }
+        return -1;
+    }
+
+    private boolean equip(Slot from, ServerPlayer player) {
+        if (isWornSlot(from.index)) {
+            return false;
+        }
+        ItemStack stack = from.getItem();
+        int targetIndex = equipTarget(stack, player);
+        if (targetIndex < 0 || targetIndex >= slots.size()) {
+            return false;
+        }
+        Slot target = slots.get(targetIndex);
+        if (!target.mayPlace(stack)) {
+            return false;
+        }
+        ItemStack incoming = stack.copy();
+        if (!target.hasItem()) {
+            target.setByPlayer(incoming, ItemStack.EMPTY);
+            from.setByPlayer(ItemStack.EMPTY, stack);
+            target.setChanged();
+            from.setChanged();
+            playEquipSound(player, incoming);
+            return true;
+        }
+        ItemStack existing = target.getItem().copy();
+        if (!target.mayPickup(player) || !from.mayPlace(existing)) {
+            return false;
+        }
+        target.setByPlayer(incoming, existing);
+        from.setByPlayer(existing, stack);
+        target.setChanged();
+        from.setChanged();
+        playEquipSound(player, incoming);
+        return true;
+    }
+
+    private boolean unequip(Slot from, ServerPlayer player) {
+        if (!isWornSlot(from.index)) {
+            return false;
+        }
+        ItemStack original = from.getItem().copy();
+        ItemStack moving = original.copy();
+        moveItemStackTo(moving, ARMOR + PLATES, ARMOR + HELD, false);
+        if (!moving.isEmpty() && !(original.getItem() instanceof CarryItem)) {
+            moveItemStackTo(moving, ARMOR + IN_BAG, OWN, false);
+        }
+        if (!moving.isEmpty()) {
+            moveItemStackTo(moving, OWN + 27, FAR, false);
+        }
+        if (!moving.isEmpty() && showsInventory()) {
+            moveItemStackTo(moving, OWN, OWN + 27, false);
+        }
+        if (moving.getCount() == original.getCount()) {
+            return false;
+        }
+        from.setByPlayer(moving.isEmpty() ? ItemStack.EMPTY : moving, original);
+        from.onTake(player, original);
+        from.setChanged();
+        return true;
+    }
+
+    private static void playEquipSound(ServerPlayer player, ItemStack stack) {
+        String sound = stack.getItem() instanceof ClothingItem && !(stack.getItem() instanceof CarryItem) ? "clothes_on" : "armor_on";
+        player.level().playSound(null, player, ModContent.sound(sound), SoundSource.PLAYERS, 1, 1);
     }
 }

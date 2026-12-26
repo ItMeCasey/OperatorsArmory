@@ -8,6 +8,7 @@ import com.itmecasey.barelycore.api.event.BarelyCoreEvents;
 import com.itmecasey.barelycore.api.loot.BarelyCoreLoot;
 import com.itmecasey.barelycore.api.network.BarelyCorePayloads;
 import com.itmecasey.oa.bench.FieldStripPayload;
+import com.itmecasey.oa.bench.GearActionPayload;
 import com.itmecasey.oa.bench.GearMenu;
 import com.itmecasey.oa.bench.GunsmithMenu;
 import com.itmecasey.oa.bench.GunsmithRef;
@@ -119,6 +120,7 @@ public final class OperatorsArmory {
         BarelyCorePayloads.playToServer(RefitPayload.TYPE, RefitPayload.CODEC, GunsmithMenu::refit);
         BarelyCorePayloads.playToServer(InputPayload.TYPE, InputPayload.CODEC, Shooters::input);
         GearMenu.TYPE = BarelyCoreMenu.register(ModInfo.ID, "gear", ComponentSerialization.TRUSTED_OPTIONAL_STREAM_CODEC, GearMenu::new);
+        BarelyCorePayloads.playToServer(GearActionPayload.TYPE, GearActionPayload.CODEC, GearMenu::action);
         BarelyCorePayloads.playToServer(GearPayload.TYPE, GearPayload.CODEC, Gear::input);
         BarelyCorePayloads.playToServer(PinPayload.TYPE, PinPayload.CODEC, Throwers::input);
         BarelyCorePayloads.playToServer(SwingPayload.TYPE, SwingPayload.CODEC, Strikers::input);
