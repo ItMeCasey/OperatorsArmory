@@ -701,6 +701,15 @@ def build_mg51_receiver() -> MeshPart:
     # Heavy rear buffer plate + collar mating cleanly with iw4_tube (y=-0.4, z=8.6)
     p.add_beveled_box_z(-1.86, -2.55, 7.95, 1.86, 1.48, 8.70, 0.26, "phosphate")
     p.add_oct_cyl_z(0.0, -0.40, 8.48, 8.90, 1.08, 1.08, "steel", segs=12, cap0=False, cap1=True)
+    # Classic GPMG rear clubfoot collar shroud extension
+    p.add_prism_x([
+        (7.85, -2.42), (9.85, -2.12), (9.85, 1.32), (7.85, 1.46),
+    ], -1.62, 1.62, "phosphate")
+    p.add_box(-1.68, -1.45, 8.75, 1.68, 0.72, 9.25, "gunmetal")
+    # Integrated heavy forward GPMG vented handguard shroud skirt wrapping under barrel seam
+    p.add_beveled_box_z(-1.76, -2.62, -13.15, 1.76, -1.35, -6.20, 0.22, "phosphate")
+    for z_v in (-12.2, -10.4, -8.6, -6.8):
+        p.add_box(-1.82, -2.35, z_v, 1.82, -1.78, z_v + 0.85, "cavity")
     # TRUE OPEN hollow trigger guard + curved steel trigger shoe
     p.add_beveled_box_z(-0.88, -2.88, 0.80, 0.88, -2.60, 5.75, 0.14, "phosphate")
     _add_hollow_trigger_guard_x(p, z_front=1.40, z_rear=5.25, y_top=-2.62, y_bot=-4.32, xh=0.38, thick=0.30, mat="phosphate")
@@ -709,19 +718,41 @@ def build_mg51_receiver() -> MeshPart:
 
 
 def build_hmg12_receiver() -> MeshPart:
-    """LONGMEN HMG-12 (12.7x99mm) massive reinforced .50 cal HMG receiver."""
+    """LONGMEN HMG-12 (12.7x99mm) massive reinforced .50 cal HMG receiver with heavy
+    perforated barrel cooling jacket, armored trunnion & dual spade-grip rear frame."""
+    import math
     p = build_mg51_receiver()
     p.name = "hmg12_receiver"
     # Beefed-up .50 cal trunnion reinforcement jacket & steel cross-bolts
-    p.add_beveled_box_z(-2.22, -1.65, -12.60, 2.22, 1.85, -6.10, 0.30, "phosphate")
-    for z_b in (-11.6, -9.2, -6.8):
-        p.add_box(-2.30, -0.35, z_b - 0.20, 2.30, 0.05, z_b + 0.20, "steel")
+    p.add_beveled_box_z(-2.26, -1.75, -13.20, 2.26, 1.92, -5.80, 0.34, "phosphate")
+    for z_b in (-12.0, -9.4, -6.8):
+        p.add_box(-2.34, -0.35, z_b - 0.22, 2.34, 0.08, z_b + 0.22, "steel")
+    # Iconic heavy .50 BMG perforated cylindrical barrel cooling jacket extending forward
+    p.add_oct_cyl_z(0.0, 0.0, -18.80, -12.40, 1.56, 1.62, "phosphate", segs=16, cap0=True, cap1=False)
+    for z_r in (-18.4, -15.6, -12.8):
+        p.add_oct_cyl_z(0.0, 0.0, z_r - 0.18, z_r + 0.18, 1.66, 1.66, "gunmetal", segs=16, cap0=True, cap1=True)
+    # Recessed perforated cooling ports around jacket
+    for z_p in (-17.5, -16.1, -14.5, -13.3):
+        for i in range(6):
+            ang = math.radians(i * 60.0 + 30.0)
+            px, py = math.cos(ang) * 1.56, math.sin(ang) * 1.56
+            p.add_box(px - 0.22, py - 0.22, z_p - 0.38, px + 0.22, py + 0.22, z_p + 0.38, "cavity")
     # Heavy-duty top carry handle arching over the forward trunnion
-    p.add_box(-0.26, 1.80, -10.8, 0.26, 3.05, -10.1, "steel")
-    p.add_box(-0.26, 1.80, -6.8, 0.26, 3.05, -6.1, "steel")
-    p.add_oct_cyl_z(0.0, 3.05, -10.65, -6.25, 0.44, 0.44, "rubber", segs=12, cap0=True, cap1=True)
+    p.add_box(-0.28, 1.85, -11.0, 0.28, 3.22, -10.2, "steel")
+    p.add_box(-0.28, 1.85, -6.8, 0.28, 3.22, -6.0, "steel")
+    p.add_oct_cyl_z(0.0, 3.22, -10.85, -6.15, 0.48, 0.48, "rubber", segs=12, cap0=True, cap1=True)
     # Oversized .50 cal charging handle knob
-    p.add_oct_cyl_z(2.86, 0.08, 1.05, 2.50, 0.48, 0.48, "steel", segs=12, cap0=True, cap1=True)
+    p.add_oct_cyl_z(2.86, 0.08, 1.05, 2.55, 0.52, 0.52, "steel", segs=12, cap0=True, cap1=True)
+    # Heavy armored rear receiver backplate + twin spade-grip handle brackets (authentic HMG rear)
+    p.add_beveled_box_z(-2.12, -2.62, 7.60, 2.12, 1.68, 9.15, 0.28, "gunmetal")
+    for side in (-1.0, 1.0):
+        hx = side * 2.24
+        p.add_box(min(side * 1.85, hx), -0.95, 8.20, max(side * 1.85, hx), -0.35, 8.95, "steel")
+        p.add_oct_cyl_y(hx, 8.60, -2.35, 0.55, 0.42, 0.42, "rubber", segs=10, cap0=True, cap1=True)
+        p.add_oct_cyl_y(hx, 8.60, -2.45, -2.28, 0.46, 0.46, "steel", segs=10, cap0=True, cap1=False)
+        p.add_oct_cyl_y(hx, 8.60, 0.48, 0.66, 0.46, 0.46, "steel", segs=10, cap0=False, cap1=True)
+    # Center thumb-butterfly trigger bar between spade brackets
+    p.add_beveled_box_z(-0.88, -1.15, 8.92, 0.88, 0.25, 9.38, 0.14, "steel")
     return p
 
 

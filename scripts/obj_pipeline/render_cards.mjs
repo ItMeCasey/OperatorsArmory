@@ -454,13 +454,32 @@ async function run() {
   g.drawImage(expImg, ex, ey);
   drawBadge(ex + 14, ey + 14, '03 / EXPLODED PARTS (' + stats.parts.length + ')');
 
-  // 04 / 1ST-PERSON REAR POV (auto-framed from rear of weapon)
+  // 04 / 1ST-PERSON REAR POV (centered sight-line framing with per-weapon overrides)
   const adsGun = await loadGun();
   const adsScene = makeStudioScene(adsGun, 'ads');
   const aw = 268, ah = 276;
-  const adsCam = new THREE.PerspectiveCamera(38, aw / ah, 0.2, 160);
-  adsCam.position.set(bCenter.x + 1.25, bbox.max.y + 0.55, bbox.max.z + Math.max(3.8, bSize.z * 0.14));
-  adsCam.lookAt(bCenter.x, bbox.max.y - bSize.y * 0.12, bbox.min.z + bSize.z * 0.25);
+  const adsCam = new THREE.PerspectiveCamera(36, aw / ah, 0.2, 160);
+  const wid = stats.id || '';
+  if (wid === 'lm95') {
+    // Look cleanly across the top of the QBZ-95 carry handle onto the hooded front sight post
+    adsCam.position.set(bCenter.x, bbox.max.y + 0.55, bbox.max.z + 5.8);
+    adsCam.lookAt(bCenter.x, bbox.max.y - 0.52, bbox.min.z + bSize.z * 0.16);
+  } else if (wid === 'dh2') {
+    // Centered cleanly down the rear peep aperture onto the front sight hood
+    adsCam.position.set(bCenter.x, bbox.max.y - 0.22, bbox.max.z + 2.6);
+    adsCam.lookAt(bCenter.x, bbox.max.y - 0.48, bbox.min.z + bSize.z * 0.20);
+  } else if (wid === 'sg8') {
+    // Slightly elevated & back so the stock doesn't dominate the lower frame
+    adsCam.position.set(bCenter.x, bbox.max.y + 1.15, bbox.max.z + Math.max(7.2, bSize.z * 0.20));
+    adsCam.lookAt(bCenter.x, bbox.max.y - 0.35, bbox.min.z + bSize.z * 0.22);
+  } else if (wid === 'lm92' || wid === 'm9c' || wid === 'm45' || wid === 'r6' || wid === 'k9' || wid === 'k46') {
+    // Crisp dead-center iron sight picture
+    adsCam.position.set(bCenter.x, bbox.max.y + 0.16, bbox.max.z + Math.max(3.6, bSize.z * 0.22));
+    adsCam.lookAt(bCenter.x, bbox.max.y - 0.24, bbox.min.z + bSize.z * 0.12);
+  } else {
+    adsCam.position.set(bCenter.x + 1.05, bbox.max.y + 0.50, bbox.max.z + Math.max(3.8, bSize.z * 0.14));
+    adsCam.lookAt(bCenter.x, bbox.max.y - bSize.y * 0.12, bbox.min.z + bSize.z * 0.25);
+  }
   const adsImg = renderViewport(renderer, adsScene, adsCam, aw, ah, '#1a1d1a', '#101210');
   const ax = 840, ay = 596;
   drawPanelFrame(ax, ay, aw, ah, true);

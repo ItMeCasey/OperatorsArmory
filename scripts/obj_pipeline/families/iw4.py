@@ -230,23 +230,49 @@ def build_iw4_drum() -> MeshPart:
 # ---- Grip, buffer tube & stocks ----
 
 def build_iw4_grip() -> MeshPart:
+    """Ergonomic curved charcoal AR pistol grip with beavertail backstrap, palm swell,
+    finger-groove scallops, and textured rubberized side panels."""
     p = MeshPart("iw4_grip")
+    # Swept curved core with pronounced palm swell & contoured rear beavertail curve
     p.add_swept_chamfer_x([
-        (-1.12, 2.58, 1.28, 1.06),
-        (-0.82, 2.16, 0.10, 1.02),
-        (-0.18, 2.38, -1.75, 1.12),
-        (0.68, 3.12, -4.05, 1.08),
-        (1.24, 3.68, -5.58, 1.14),
-    ], "polymer_fde", ch=0.26)
-    p.add_swept_rect_x([
-        (1.88, 2.48, -0.15, 0.78),
-        (2.38, 2.98, -2.10, 0.84),
-        (3.16, 3.74, -4.60, 0.82),
-    ], "rubber")
-    p.add_swept_rect_x([
-        (1.18, 3.76, -5.56, 1.16),
-        (1.30, 3.86, -5.88, 1.14),
-    ], "rubber")
+        (-1.16, 2.74, 1.32, 0.94),   # top mating neck + slight beavertail flare
+        (-0.88, 2.38, 0.42, 0.92),   # upper web relief
+        (-0.56, 2.28, -0.58, 1.04),  # upper palm swell
+        (-0.18, 2.52, -1.78, 1.16),  # wide mid palm swell
+        (0.24, 2.86, -3.02, 1.14),   # lower palm taper
+        (0.68, 3.24, -4.25, 1.08),   # wrist pinch
+        (1.06, 3.60, -5.28, 1.12),   # flared base approach
+        (1.18, 3.74, -5.66, 1.16),   # bottom lip
+    ], "phosphate", ch=0.30)
+    # Contoured upper rear beavertail web hugging receiver lower edge
+    p.add_prism_x([
+        (1.55, 1.30), (3.15, 1.24), (2.98, 0.48), (1.92, -0.18), (1.35, 0.45),
+    ], -0.78, 0.78, "phosphate")
+    # Sculpted front finger-groove scallops (3 subtle curved ridges)
+    for y, z in ((-1.15, -0.34), (-2.42, 0.06), (-3.68, 0.48)):
+        p.add_beveled_box_z(-0.74, y - 0.28, z - 0.16, 0.74, y + 0.28, z + 0.22, 0.16, "phosphate")
+    # Textured rubberized side grip panels with horizontal anti-slip ribs
+    for side in (-1.0, 1.0):
+        x0, x1 = min(side * 0.96, side * 1.18), max(side * 0.96, side * 1.18)
+        p.add_prism_x([
+            (-0.10, -0.95), (1.88, -0.95), (2.92, -4.75), (0.98, -4.75),
+        ], x0, x1, "rubber")
+        # Subtle recessed panel frame ribs
+        rx0, rx1 = min(side * 1.14, side * 1.22), max(side * 1.14, side * 1.22)
+        for ry, rz in ((-1.65, 0.85), (-2.65, 1.18), (-3.65, 1.52)):
+            p.add_box(rx0, ry - 0.10, rz - 0.78, rx1, ry + 0.10, rz + 0.72, "gunmetal")
+    # Contoured rubber backstrap spine rib
+    p.add_swept_chamfer_x([
+        (1.88, 2.52, -0.10, 0.68),
+        (2.38, 2.98, -2.00, 0.76),
+        (3.14, 3.74, -4.55, 0.72),
+    ], "rubber", ch=0.18)
+    # Flared beveled base cap & recessed grip screw head
+    p.add_swept_chamfer_x([
+        (1.06, 3.82, -5.54, 1.20),
+        (1.18, 3.92, -5.92, 1.18),
+    ], "rubber", ch=0.22)
+    p.add_oct_cyl_y(0.0, 2.55, -5.96, -5.88, 0.24, 0.24, "steel", segs=8, cap0=True, cap1=False)
     return p
 
 

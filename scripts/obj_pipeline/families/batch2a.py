@@ -383,23 +383,24 @@ def build_dh7_lower() -> MeshPart:
     """Distinct DAEHAN OD-green 7.62x51 battle-rifle lower (SCAR/K2 styling)."""
     p = build_iw10_lower()
     p.name = "dh7_lower"
-    # OD-green stepped polymer lower side panels
-    p.add_beveled_box_z(-1.58, -2.86, -1.45, 1.58, -1.26, 5.45, 0.20, "od_green")
+    # Full OD-green lower receiver body wrapping into the magwell & buffer tower
+    p.add_beveled_box_z(-1.60, -2.92, -1.45, 1.60, -1.16, 6.20, 0.22, "od_green")
+    p.add_beveled_box_z(-1.54, -2.50, 5.55, 1.54, 0.46, 6.95, 0.24, "od_green")
     # Distinct OD-green flared magwell apron & funnel skirt
-    p.add_beveled_box_z(-1.74, -4.38, -7.24, 1.74, -1.86, -1.45, 0.24, "od_green")
-    p.add_beveled_box_z(-1.78, -5.28, -7.36, 1.78, -4.42, -1.35, 0.24, "od_green")
+    p.add_beveled_box_z(-1.76, -4.42, -7.24, 1.76, -1.55, -1.45, 0.24, "od_green")
+    p.add_beveled_box_z(-1.82, -5.32, -7.38, 1.82, -4.42, -1.32, 0.24, "od_green")
     # Recessed grip ribs along magwell skirt
     for y in (-3.95, -3.45, -2.95, -2.45):
-        p.add_box(-1.82, y, -6.60, 1.82, y + 0.16, -2.45, "phosphate", skip=("py", "ny"))
+        p.add_box(-1.84, y, -6.60, 1.84, y + 0.16, -2.45, "phosphate", skip=("py", "ny"))
     # Front OD-green contoured guard cheek + steel cross-pin accents
     p.add_box(-1.18, -4.55, -7.42, 1.18, -2.10, -7.20, "phosphate", skip=("pz",))
-    _add_pin_x(p, -2.13, -6.52, 1.84, r=0.22, mat="steel")
-    _add_pin_x(p, -1.85, 5.24, 1.68, r=0.22, mat="steel")
+    _add_pin_x(p, -2.13, -6.52, 1.86, r=0.22, mat="steel")
+    _add_pin_x(p, -1.85, 5.24, 1.72, r=0.22, mat="steel")
     # OD-green winter trigger-guard lip
-    p.add_box(-0.44, -4.60, -0.40, 0.44, -4.42, 1.98, "od_green")
+    p.add_box(-0.46, -4.60, -0.40, 0.46, -4.40, 1.98, "od_green")
     # Selector witness dots
-    p.add_box(1.56, -1.60, 1.98, 1.64, -1.42, 2.16, "amber", skip=("nx",))
-    p.add_box(-1.64, -1.60, 1.98, -1.56, -1.42, 2.16, "amber", skip=("px",))
+    p.add_box(1.58, -1.60, 1.98, 1.66, -1.42, 2.16, "amber", skip=("nx",))
+    p.add_box(-1.66, -1.60, 1.98, -1.58, -1.42, 2.16, "amber", skip=("px",))
     return p
 
 
@@ -502,9 +503,9 @@ def build_dh2_stock_adapter() -> MeshPart:
 def build_dh2_stock_folding() -> MeshPart:
     """Side-folding SCAR/K2-inspired skeleton stock with adjustable cheek riser."""
     p = MeshPart("dh2_stock_folding")
-    # Heavy machined hinge knuckle + 12-sided vertical pin
+    # Heavy machined hinge knuckle + low-glare gunmetal vertical pin (no loud amber glint)
     p.add_beveled_box_z(-1.30, -1.45, -0.08, 1.35, 1.95, 1.55, 0.30, "phosphate")
-    p.add_oct_cyl_y(1.42, 0.75, -1.30, 1.82, 0.36, 0.36, "steel", segs=12, cap0=True, cap1=True)
+    p.add_oct_cyl_y(1.36, 0.75, -1.30, 1.82, 0.30, 0.30, "gunmetal", segs=12, cap0=True, cap1=True)
     # Tapered upper spine arm
     p.add_prism_x([
         (1.42, -0.78), (10.55, -1.28), (10.55, 1.05), (1.42, 1.38)

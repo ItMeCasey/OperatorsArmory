@@ -294,17 +294,29 @@ def build_zk47_handguard_rail() -> MeshPart:
 
 
 def build_zk47_grip() -> MeshPart:
-    """Slender contoured bakelite AK pistol grip with steel ferrule & base screw."""
+    """Sculpted curved ribbed AK pistol grip in rich dark bakelite with steel ferrule & screw."""
     p = MeshPart("zk47_grip")
     p.add_beveled_box_z(-0.92, -0.25, -1.08, 0.92, 0.28, 1.38, 0.18, "phosphate")
+    # Curved ergonomic multi-station body with palm swell & gentle swept backstrap
     p.add_swept_chamfer_x([
-        (-0.95, 1.32, 0.25, 0.88),
-        (-0.52, 1.66, -1.45, 0.92),
-        (0.08, 2.20, -3.45, 0.96),
-        (0.68, 2.84, -5.18, 0.98),
-    ], "bakelite", ch=0.22)
-    # Grip screw baseplate
-    p.add_beveled_box_z(-0.84, -5.28, 0.72, 0.84, -5.06, 2.76, 0.10, "phosphate")
+        (-0.96, 1.34, 0.26, 0.80),
+        (-0.70, 1.48, -0.68, 0.88),
+        (-0.42, 1.72, -1.72, 0.98),
+        (-0.08, 2.02, -2.85, 1.00),
+        (0.28, 2.38, -3.95, 0.96),
+        (0.64, 2.78, -4.96, 0.94),
+        (0.76, 2.94, -5.26, 0.98),
+    ], "bakelite", ch=0.28)
+    # Recessed checkered panel ribs on left & right sides (classic AK bakelite feel)
+    for side in (-1.0, 1.0):
+        x0, x1 = min(side * 0.92, side * 1.03), max(side * 0.92, side * 1.03)
+        for ry, rz in ((-1.35, 0.65), (-2.15, 0.92), (-2.95, 1.18), (-3.75, 1.45), (-4.50, 1.70)):
+            p.add_box(x0, ry - 0.12, rz - 0.66, x1, ry + 0.12, rz + 0.62, "cavity")
+    # Slight front finger swell ridge
+    p.add_beveled_box_z(-0.62, -2.35, -0.34, 0.62, -1.85, 0.04, 0.16, "bakelite")
+    # Steel butt cap baseplate & recessed screw head
+    p.add_beveled_box_z(-0.88, -5.36, 0.72, 0.88, -5.12, 2.90, 0.12, "phosphate")
+    p.add_oct_cyl_y(0.0, 1.82, -5.40, -5.32, 0.22, 0.22, "steel", segs=8, cap0=True, cap1=False)
     return p
 
 
@@ -452,8 +464,14 @@ def build_vs9_receiver() -> MeshPart:
     p.add_box(-1.50, -0.94, 3.80, -1.42, -0.48, 5.95, "cavity")
     for cz in (-0.25, 3.10, 6.55):
         _add_cyl_x(p, -0.70, cz, -1.54, -1.42, 0.12, "steel", segs=8)
-    # Rear tang stub
+    # Rear tang stub & sleek VSS-style raised cheek-line receiver skirt
     p.add_beveled_box_z(-0.88, -1.85, 9.35, 0.88, 0.55, 9.72, 0.14, "blued_steel")
+    # Distinct VSS/AS-VAL brushed-steel dust-cover side bevel trim & integral rear sling ring
+    p.add_beveled_box_z(-1.26, 0.36, -3.40, -1.16, 0.68, 8.95, 0.05, "steel")
+    p.add_beveled_box_z(1.16, 0.36, 1.10, 1.26, 0.68, 8.95, 0.05, "steel")
+    p.add_oct_cyl_z(0.0, 0.62, -7.75, -7.42, 1.14, 1.14, "gunmetal", segs=16, cap0=True, cap1=True)
+    # Subtle matte dark polymer thumb-guard collar ahead of trigger guard
+    p.add_beveled_box_z(-1.18, -2.26, -7.35, 1.18, -1.85, -5.75, 0.16, "rubber")
     return p
 
 

@@ -74,21 +74,25 @@ def build_ap30_action() -> MeshPart:
 
 
 def build_ap50_action() -> MeshPart:
-    """APEX AP-50 (12.7x99mm) heavy anti-materiel reinforced bolt-action receiver."""
+    """APEX AP-50 (12.7x99mm) heavy Barrett-style anti-materiel reinforced receiver."""
     p = build_ap30_action()
     p.name = "ap50_action"
-    # Heavy reinforced .50 BMG front trunnion jacket & cooling collar
-    p.add_beveled_box_z(-1.52, -1.35, -7.25, 1.52, 1.48, -3.20, 0.30, "phosphate")
-    p.add_oct_cyl_z(0.0, 0.25, -8.35, -7.05, 1.26, 1.38, "gunmetal", segs=16, cap0=True, cap1=True)
+    # Heavy reinforced .50 BMG upper/trunnion jacket & cooling collar
+    p.add_beveled_box_z(-1.58, -1.42, -8.40, 1.58, 1.54, -2.60, 0.30, "phosphate")
+    p.add_oct_cyl_z(0.0, 0.25, -9.85, -8.25, 1.32, 1.44, "gunmetal", segs=16, cap0=True, cap1=True)
     # Heavy side stiffening rails & oversized steel cross-bolts
     for side in (-1.0, 1.0):
-        x0, x1 = min(side * 1.18, side * 1.42), max(side * 1.18, side * 1.42)
-        p.add_beveled_box_z(x0, -0.82, -6.95, x1, 0.92, -3.55, 0.10, "gunmetal")
-    for z_b in (-6.25, -4.65):
-        p.add_box(-1.60, -0.32, z_b - 0.18, 1.60, 0.04, z_b + 0.18, "steel")
+        x0, x1 = min(side * 1.24, side * 1.50), max(side * 1.24, side * 1.50)
+        p.add_beveled_box_z(x0, -0.88, -8.10, x1, 0.98, -3.20, 0.10, "gunmetal")
+    for z_b in (-7.20, -5.40, -3.60):
+        p.add_box(-1.66, -0.34, z_b - 0.18, 1.66, 0.06, z_b + 0.18, "steel")
     # Reinforced heavy scope rail extension
-    _add_precision_pic_rail(p, x_hw=1.06, y_base=1.42, y_top=1.80, z0=-7.10, z1=-5.25, n_teeth=2,
+    _add_precision_pic_rail(p, x_hw=1.10, y_base=1.46, y_top=1.82, z0=-8.25, z1=-5.25, n_teeth=3,
                             base_mat="phosphate", tooth_mat="steel")
+    # Iconic Barrett-style folding carry handle mounted off right-side bracket
+    p.add_box(1.38, 0.72, -6.70, 2.02, 1.18, -6.10, "steel")
+    p.add_box(1.38, 0.72, -3.90, 2.02, 1.18, -3.30, "steel")
+    p.add_oct_cyl_z(2.04, 0.96, -6.55, -3.45, 0.38, 0.38, "rubber", segs=12, cap0=True, cap1=True)
     return p
 
 
@@ -97,10 +101,10 @@ def build_sr338_action() -> MeshPart:
     p = build_ap30_action()
     p.name = "sr338_action"
     # Brushed steel machined Nordic side-shoulder accents & recoil lug
-    p.add_beveled_box_z(-1.32, -0.45, -5.85, 1.32, 0.95, -4.75, 0.18, "steel")
+    p.add_beveled_box_z(-1.34, -0.45, -5.95, 1.34, 1.00, -4.75, 0.18, "steel")
     for side in (-1.0, 1.0):
-        x0, x1 = min(side * 1.16, side * 1.30), max(side * 1.16, side * 1.30)
-        p.add_beveled_box_z(x0, 0.42, -4.65, x1, 0.98, 4.95, 0.10, "gunmetal")
+        x0, x1 = min(side * 1.16, side * 1.32), max(side * 1.16, side * 1.32)
+        p.add_beveled_box_z(x0, 0.42, -4.65, x1, 0.98, 4.95, 0.10, "steel")
     return p
 
 
@@ -215,11 +219,34 @@ def build_ap30_chassis() -> MeshPart:
 
 
 def build_ap50_chassis() -> MeshPart:
-    return _build_precision_chassis("ap50_chassis", "gunmetal", accent_mat="phosphate", heavy_forend=True)
+    """Heavy Barrett/M107-inspired reinforced anti-materiel chassis with extended ventilated
+    forend shroud, heavy side rails, and rear monopod frame accent."""
+    p = _build_precision_chassis("ap50_chassis", "phosphate", accent_mat="gunmetal", heavy_forend=True)
+    # Extended heavy vented anti-materiel barrel shroud envelope (distinct silhouette vs ap30!)
+    p.add_beveled_box_z(-1.58, -1.25, -22.20, 1.58, 1.25, -16.80, 0.34, "phosphate")
+    for z_s in (-21.4, -19.6, -17.8):
+        p.add_box(1.52, -0.58, z_s, 1.62, 0.58, z_s + 1.05, "cavity", skip=("nx",))
+        p.add_box(-1.62, -0.58, z_s, -1.52, 0.58, z_s + 1.05, "cavity", skip=("px",))
+    # Heavy steel front nose band
+    p.add_beveled_box_z(-1.62, -1.30, -22.35, 1.62, 1.30, -21.75, 0.30, "gunmetal")
+    # Distinct polymer_fde desert cheek/panel contrast accents along chassis body
+    for side in (-1.0, 1.0):
+        x0, x1 = min(side * 1.44, side * 1.54), max(side * 1.44, side * 1.54)
+        p.add_beveled_box_z(x0, -0.82, -5.20, x1, 0.25, 4.80, 0.06, "polymer_tan")
+    return p
 
 
 def build_sr338_chassis() -> MeshPart:
-    return _build_precision_chassis("sr338_chassis", "od_green", accent_mat="phosphate", heavy_forend=False)
+    """Sleek Nordic gunmetal & matte charcoal precision chassis (distinct from ap30 OD-green!)."""
+    p = _build_precision_chassis("sr338_chassis", "gunmetal", accent_mat="steel", heavy_forend=False)
+    # Contrasting rubberized cheek/forend grip inserts & sleek side accent flutes
+    for side in (-1.0, 1.0):
+        x0, x1 = min(side * 1.36, side * 1.44), max(side * 1.36, side * 1.44)
+        p.add_beveled_box_z(x0, -1.18, -14.8, x1, -0.32, -8.2, 0.06, "rubber")
+        p.add_beveled_box_z(x0, -0.92, -4.60, x1, 0.18, 4.20, 0.06, "steel")
+    # Sleek tapered extended forend nose cap
+    p.add_beveled_box_z(-1.26, -1.28, -19.20, 1.26, 0.42, -17.60, 0.28, "steel")
+    return p
 
 
 def build_ap30_chassis_walnut() -> MeshPart:
@@ -622,15 +649,30 @@ def build_m45_magazine() -> MeshPart:
 
 
 def build_m9c_magazine_long() -> MeshPart:
+    """Sleek parallel-walled 33-round 9x19mm extended stick magazine (shared by m9c & k9)."""
     p = MeshPart("m9c_magazine_long")
+    # Constant front-to-back depth (~2.30) sweeping smoothly rearward along the grip angle
     p.add_swept_chamfer_x([
-        (-1.42, 1.32, 4.98, 0.96),
-        (-2.30, 2.55, -4.82, 1.04),
-    ], "blued_steel", ch=0.16)
+        (-1.26, 1.04, 4.98, 0.88),
+        (-0.84, 1.46, 1.60, 0.88),
+        (-0.42, 1.88, -1.78, 0.88),
+        (-0.02, 2.28, -4.82, 0.88),
+    ], "blued_steel", ch=0.14)
+    # Subtle side reinforcing ribs / witness strip for authentic extended 9mm stick-mag look
+    for y_rib in (0.40, -1.00, -2.40, -3.80):
+        t = (4.98 - y_rib) / (4.98 - (-4.82))
+        z0 = -1.26 + t * (1.24)
+        z1 = 1.04 + t * (1.24)
+        p.add_beveled_box_z(-0.92, y_rib - 0.14, z0 + 0.18, 0.92, y_rib + 0.14, z1 - 0.18, 0.05, "phosphate")
+    # Recessed lower steel collar + slim rubberized baseplate bumper (no bell-bottom flare!)
     p.add_swept_chamfer_x([
-        (-2.36, 2.66, -4.80, 1.26),
-        (-2.36, 2.66, -5.34, 1.26),
-    ], "rubber", ch=0.18)
+        (-0.06, 2.32, -4.78, 0.94),
+        (0.02, 2.40, -5.08, 0.94),
+    ], "phosphate", ch=0.12)
+    p.add_swept_chamfer_x([
+        (-0.10, 2.46, -5.04, 1.02),
+        (-0.06, 2.50, -5.44, 1.02),
+    ], "rubber", ch=0.14)
     return p
 
 
@@ -926,38 +968,48 @@ def build_r6_barrel_long() -> MeshPart:
 
 
 def _build_r6_grip_common(name: str, mat: str) -> MeshPart:
-    """Sculpted curved revolver grip with ergonomic finger grooves, steel backstrap,
-    butt cap, brass oval medallions & steel grip screws."""
+    """True contoured rounded-backstrap revolver grip with flared butt, gentle S-curve
+    palm swell, sculpted finger grooves, recessed brass oval medallions & screw heads."""
     p = MeshPart(name)
-    # Multi-station curved palm-swell grip shell
+    # Dramatic sculpted S-curve with flared heel butt & rounded ergonomic backstrap
     p.add_swept_chamfer_x([
-        (-1.28, 1.56, 0.72, 1.06),
-        (-1.04, 1.88, -0.45, 1.18),
-        (-0.82, 2.22, -1.65, 1.28),
-        (-0.56, 2.54, -2.85, 1.32),
-        (-0.28, 2.86, -4.05, 1.28),
-        (0.06, 3.16, -5.18, 1.24),
-        (0.42, 3.44, -6.16, 1.20),
-    ], mat, ch=0.30)
-    # 3 subtle sculpted front finger grooves
-    for gy, gz in ((-1.35, -0.88), (-2.65, -0.62), (-3.95, -0.34)):
-        p.add_beveled_box_z(-0.78, gy - 0.34, gz - 0.16, 0.78, gy + 0.34, gz + 0.24, 0.18, mat)
-    # Blued-steel backstrap spine strip running down the rear curve
-    _add_open_loop_x(p, [
-        (1.52, 0.68),
-        (2.18, -1.55),
-        (2.86, -4.05),
-        (3.44, -6.08),
-    ], -0.48, 0.48, "blued_steel", half_w=0.14)
-    # Beveled heel butt cap
-    p.add_beveled_box_z(-1.12, -6.24, 0.46, 1.12, -6.02, 3.46, 0.18, "blued_steel")
-    # Brass oval medallions (upper sides) + steel grip screws (lower sides)
+        (-1.22, 1.48, 0.78, 0.94),   # slim frame-heel neck
+        (-1.02, 1.82, -0.18, 1.06),  # upper shoulder
+        (-0.86, 2.24, -1.25, 1.24),  # generous mid palm swell
+        (-0.74, 2.66, -2.35, 1.34),  # widest ergonomic swell
+        (-0.52, 2.98, -3.55, 1.28),  # gentle waist pinch
+        (-0.22, 3.24, -4.68, 1.22),  # sweeping lower curve
+        (0.18, 3.68, -5.68, 1.28),   # flared revolver butt approach
+        (0.58, 3.96, -6.24, 1.32),   # flared butt heel
+    ], mat, ch=0.40)
+    # Rounded palm-swell cheek contours (left & right)
     for side in (-1.0, 1.0):
-        mx0, mx1 = min(side * 1.16, side * 1.34), max(side * 1.16, side * 1.34)
-        p.add_beveled_box_z(mx0, -1.85, 0.36, mx1, -1.18, 1.02, 0.12, "brass")
-        sx0, sx1 = min(side * 1.22, side * 1.34), max(side * 1.22, side * 1.34)
-        p.add_box(sx0, -4.02, 1.08, sx1, -3.66, 1.44, "steel")
-        p.add_box(sx0, -3.88, 1.12, sx1, -3.80, 1.40, "cavity")
+        x0, x1 = min(side * 1.16, side * 1.36), max(side * 1.16, side * 1.36)
+        p.add_prism_x([
+            (-0.45, -1.10), (1.95, -1.10), (2.72, -4.85), (0.35, -4.85),
+        ], x0, x1, mat)
+    # 3 sculpted front finger-groove humps following the frontstrap curve
+    for gy, gz in ((-1.32, -0.86), (-2.58, -0.68), (-3.82, -0.44)):
+        p.add_beveled_box_z(-0.72, gy - 0.30, gz - 0.16, 0.72, gy + 0.30, gz + 0.24, 0.20, mat)
+    # Contoured blued-steel rounded backstrap spine hugging the rear curve
+    _add_open_loop_x(p, [
+        (1.42, 0.74),
+        (2.12, -1.18),
+        (2.74, -2.85),
+        (3.26, -4.68),
+        (3.92, -6.16),
+    ], -0.42, 0.42, "blued_steel", half_w=0.14)
+    # Beveled flared butt cap
+    p.add_beveled_box_z(-1.24, -6.34, 0.54, 1.24, -6.08, 3.98, 0.24, "blued_steel")
+    # Recessed brass oval medallions (dark ring border + brass oval) & crisp slotted grip screws
+    for side in (-1.0, 1.0):
+        rx0, rx1 = min(side * 1.20, side * 1.37), max(side * 1.20, side * 1.37)
+        p.add_beveled_box_z(rx0, -1.96, 0.36, rx1, -1.16, 1.16, 0.18, "cavity")
+        mx0, mx1 = min(side * 1.24, side * 1.40), max(side * 1.24, side * 1.40)
+        p.add_beveled_box_z(mx0, -1.86, 0.46, mx1, -1.26, 1.06, 0.15, "brass")
+        sx0, sx1 = min(side * 1.22, side * 1.39), max(side * 1.22, side * 1.39)
+        p.add_box(sx0, -4.18, 1.08, sx1, -3.72, 1.54, "steel")
+        p.add_box(sx0, -3.99, 1.14, sx1, -3.91, 1.48, "cavity")
     return p
 
 

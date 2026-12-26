@@ -2,18 +2,18 @@
 
 newmtl gunmetal
 Ka 0.12 0.12 0.12
-Kd 0.240 0.270 0.310
-Ks 0.360 0.390 0.440
-Ns 48.0
+Kd 0.300 0.330 0.380
+Ks 0.420 0.460 0.520
+Ns 52.0
 d 1.0
 illum 2
 map_Kd oa:item/gun_obj/tex_gunmetal
 
 newmtl phosphate
 Ka 0.12 0.12 0.12
-Kd 0.130 0.140 0.160
-Ks 0.220 0.240 0.270
-Ns 28.0
+Kd 0.175 0.190 0.215
+Ks 0.280 0.300 0.340
+Ns 32.0
 d 1.0
 illum 2
 map_Kd oa:item/gun_obj/tex_phosphate
@@ -128,17 +128,17 @@ map_Kd oa:item/gun_obj/tex_wood
 
 newmtl bakelite
 Ka 0.12 0.12 0.12
-Kd 0.560 0.240 0.090
-Ks 0.340 0.180 0.090
-Ns 34.0
+Kd 0.420 0.170 0.080
+Ks 0.300 0.150 0.080
+Ns 32.0
 d 1.0
 illum 2
 map_Kd oa:item/gun_obj/tex_bakelite
 
 newmtl od_green
 Ka 0.12 0.12 0.12
-Kd 0.240 0.280 0.200
-Ks 0.120 0.130 0.100
+Kd 0.260 0.300 0.210
+Ks 0.140 0.150 0.110
 Ns 16.0
 d 1.0
 illum 2
@@ -146,9 +146,9 @@ map_Kd oa:item/gun_obj/tex_od_green
 
 newmtl blued_steel
 Ka 0.12 0.12 0.12
-Kd 0.140 0.160 0.210
-Ks 0.520 0.560 0.660
-Ns 68.0
+Kd 0.190 0.220 0.280
+Ks 0.580 0.620 0.720
+Ns 72.0
 d 1.0
 illum 2
 map_Kd oa:item/gun_obj/tex_blued_steel
