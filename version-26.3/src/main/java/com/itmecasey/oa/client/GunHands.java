@@ -13,6 +13,7 @@ import com.itmecasey.oa.gun.GunPart;
 import com.itmecasey.oa.gun.GunParts;
 import com.itmecasey.oa.gun.GunStats;
 import com.itmecasey.oa.gun.Handling;
+import com.itmecasey.oa.gun.IdleAnim;
 import com.itmecasey.oa.gun.PartTree;
 import com.itmecasey.oa.item.ArmorItem;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -409,6 +410,13 @@ public final class GunHands {
         pose.translate(hand * at.x, at.y + push * .012 * (1 - t), at.z + push * Mth.lerp(t, .07, .045));
         pose.rotateDegrees(Axis.XP, push * Mth.lerp(t, 2.2F, .25F));
         float tip = mine ? smooth(Mth.lerp(partialTick, tippedBefore, tipped)) : 0;
+        if (mine && doing == Doing.NOTHING && push < 0.05F && tip <= 0.0F && t < 0.99F) {
+            double hSpeed = player.getDeltaMovement().horizontalDistance();
+            float move = Mth.clamp((float) (hSpeed / 0.10), 0.0F, 1.0F);
+            IdleAnim.Offsets idle = IdleAnim.sample((player.tickCount + partialTick) / 20.0, move, Body.stance(player).id(), t);
+            pose.translate(hand * idle.fpBobX(), idle.fpBobY(), 0.0);
+            pose.rotateDegrees(Axis.ZP, hand * idle.fpRoll());
+        }
         if (tip > 0) {
             pose.translate(-hand * .08 * tip, .04 * tip, .06 * tip);
             pose.rotateDegrees(Axis.XP, 12 * tip);

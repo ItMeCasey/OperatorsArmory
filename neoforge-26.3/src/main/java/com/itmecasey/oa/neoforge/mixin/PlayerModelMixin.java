@@ -1,6 +1,7 @@
 package com.itmecasey.oa.neoforge.mixin;
 
 import com.itmecasey.oa.client.Body;
+import com.itmecasey.oa.gun.IdleAnim;
 import com.itmecasey.oa.gun.Stance;
 import com.itmecasey.oa.neoforge.NeoForgeClient;
 import net.minecraft.client.model.HumanoidModel;
@@ -40,6 +41,16 @@ abstract class PlayerModelMixin {
             model.body.xRot = 0.0F;
             model.rightLeg.xRot *= 0.25F;
             model.leftLeg.xRot *= 0.25F;
+        }
+
+        // Subtle third-person breathing chest/shoulder/arm bob and relaxed head drift when standing still
+        float move = Mth.clamp(state.walkAnimationSpeed * 2.5F, 0.0F, 1.0F);
+        IdleAnim.Offsets idle = IdleAnim.sample(state.ageInTicks / 20.0, move, stance.id());
+        if (idle.chestPitch() != 0.0F || idle.armDrop() != 0.0F || idle.headYaw() != 0.0F) {
+            model.body.xRot += idle.chestPitch();
+            model.head.yRot += idle.headYaw();
+            model.rightArm.y += idle.armDrop();
+            model.leftArm.y += idle.armDrop();
         }
 
         if (hold == Body.HoldPose.NONE) {
