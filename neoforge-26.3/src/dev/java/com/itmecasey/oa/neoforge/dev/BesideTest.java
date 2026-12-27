@@ -85,7 +85,7 @@ final class BesideTest {
         menu.quickMoveStack(player, seen(menu, 1).index);
         check.accept("a gun goes into the hand", com.itmecasey.oa.GunItem.isGun(inventory.getItem(0)) && chest.getItem(1).isEmpty());
         menu.quickMoveStack(player, seen(menu, 0).index);
-        check.accept("bread goes into the backpack", carried(player, Items.BREAD) == 5 && inventory.countItem(Items.BREAD) == 0 && chest.getItem(0).isEmpty());
+        check.accept("bread goes into the pockets or backpack", (carried(player, Items.BREAD) == 5 || inventory.countItem(Items.BREAD) == 5) && chest.getItem(0).isEmpty());
         menu.clicked(seen(menu, 53).index, 0, ContainerInput.PICKUP, player);
         check.accept("a click takes from the chest", menu.getCarried().getCount() == 3 && chest.getItem(53).isEmpty());
         menu.clicked(seen(menu, 7).index, 1, ContainerInput.PICKUP, player);

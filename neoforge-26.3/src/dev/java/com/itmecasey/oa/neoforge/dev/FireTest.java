@@ -722,7 +722,7 @@ final class FireTest {
             check.accept("a secure container takes no " + no, !menu.getCarried().isEmpty() && menu.getSlot(safe).getItem().isEmpty());
         }
         menu.setCarried(new ItemStack(Items.EMERALD, 7));
-        click(menu, safe + 5);
+        click(menu, safe + 8);
         check.accept("but other things", menu.getCarried().isEmpty() && Pouches.contents(Carry.get(player, Carry.SECURE), Pouches.on(6, Carry.get(player, Carry.SECURE)).getLast()).getLast().getCount() == 7);
         ItemStack rucksack = Carry.get(player, Carry.BACK).copy();
         click(menu, carry + 1);
