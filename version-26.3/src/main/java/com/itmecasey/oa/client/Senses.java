@@ -143,7 +143,7 @@ public final class Senses {
         if (tier >= 2) {
             float boost = 1 + (tier == 2 ? .6F : 1.2F) * OaConfig.headsetBoost.get().floatValue();
             if (step || path.contains("door") || path.startsWith("entity.") && (path.endsWith(".ambient") || path.endsWith(".hurt")) || path.startsWith("magazine_") || path.startsWith("rack") || path.startsWith("brush_")
-                    || path.equals("twig") || path.equals("step_rattle") || path.startsWith("weather.")) {
+                    || path.equals("twig") || path.startsWith("weather.")) {
                 by *= boost;
             }
         }

@@ -183,6 +183,46 @@
       }
     ]
   },
+  "suppressed_338": {
+    "subtitle": "subtitles.oa.suppressed_338",
+    "sounds": [
+      {
+        "name": "oa:suppressed_7_62x51"
+      }
+    ]
+  },
+  "suppressed_45": {
+    "subtitle": "subtitles.oa.suppressed_45",
+    "sounds": [
+      {
+        "name": "oa:suppressed_9x19"
+      }
+    ]
+  },
+  "suppressed_12_7x99": {
+    "subtitle": "subtitles.oa.suppressed_12_7x99",
+    "sounds": [
+      {
+        "name": "oa:suppressed_7_62x51"
+      }
+    ]
+  },
+  "suppressed_4_6x30": {
+    "subtitle": "subtitles.oa.suppressed_4_6x30",
+    "sounds": [
+      {
+        "name": "oa:suppressed_9x19"
+      }
+    ]
+  },
+  "suppressed_9x39": {
+    "subtitle": "subtitles.oa.suppressed_9x39",
+    "sounds": [
+      {
+        "name": "oa:suppressed_7_62x39"
+      }
+    ]
+  },
   "shot_suppressed": {
     "subtitle": "subtitles.oa.shot_suppressed",
     "sounds": [
@@ -329,6 +369,102 @@
   },
   "magazine_in": {
     "subtitle": "subtitles.oa.magazine_in",
+    "sounds": [
+      {
+        "name": "oa:magazine_in"
+      }
+    ]
+  },
+  "mag_out_metal": {
+    "subtitle": "subtitles.oa.mag_out_metal",
+    "sounds": [
+      {
+        "name": "oa:magazine_out"
+      }
+    ]
+  },
+  "mag_out_polymer": {
+    "subtitle": "subtitles.oa.mag_out_polymer",
+    "sounds": [
+      {
+        "name": "oa:magazine_out"
+      }
+    ]
+  },
+  "mag_out_bakelite": {
+    "subtitle": "subtitles.oa.mag_out_bakelite",
+    "sounds": [
+      {
+        "name": "oa:magazine_out"
+      }
+    ]
+  },
+  "mag_out_wood": {
+    "subtitle": "subtitles.oa.mag_out_wood",
+    "sounds": [
+      {
+        "name": "oa:magazine_out"
+      }
+    ]
+  },
+  "mag_out_drum": {
+    "subtitle": "subtitles.oa.mag_out_drum",
+    "sounds": [
+      {
+        "name": "oa:magazine_out"
+      }
+    ]
+  },
+  "mag_out_box": {
+    "subtitle": "subtitles.oa.mag_out_box",
+    "sounds": [
+      {
+        "name": "oa:magazine_out"
+      }
+    ]
+  },
+  "mag_in_metal": {
+    "subtitle": "subtitles.oa.mag_in_metal",
+    "sounds": [
+      {
+        "name": "oa:magazine_in"
+      }
+    ]
+  },
+  "mag_in_polymer": {
+    "subtitle": "subtitles.oa.mag_in_polymer",
+    "sounds": [
+      {
+        "name": "oa:magazine_in"
+      }
+    ]
+  },
+  "mag_in_bakelite": {
+    "subtitle": "subtitles.oa.mag_in_bakelite",
+    "sounds": [
+      {
+        "name": "oa:magazine_in"
+      }
+    ]
+  },
+  "mag_in_wood": {
+    "subtitle": "subtitles.oa.mag_in_wood",
+    "sounds": [
+      {
+        "name": "oa:magazine_in"
+      }
+    ]
+  },
+  "mag_in_drum": {
+    "subtitle": "subtitles.oa.mag_in_drum",
+    "sounds": [
+      {
+        "name": "oa:magazine_in"
+      }
+    ]
+  },
+  "mag_in_box": {
+    "subtitle": "subtitles.oa.mag_in_box",
     "sounds": [
       {
         "name": "oa:magazine_in"
@@ -557,37 +693,6 @@
       }
     ]
   },
-  "step_rattle": {
-    "subtitle": "subtitles.oa.step_rattle",
-    "sounds": [
-      {
-        "name": "oa:step_rattle"
-      },
-      {
-        "name": "oa:step_rattle_2"
-      },
-      {
-        "name": "oa:step_rattle_3"
-      },
-      {
-        "name": "oa:step_rattle_4"
-      }
-    ]
-  },
-  "step_metal": {
-    "subtitle": "subtitles.oa.step_metal",
-    "sounds": [
-      {
-        "name": "oa:step_metal"
-      },
-      {
-        "name": "oa:step_metal_2"
-      },
-      {
-        "name": "oa:step_metal_3"
-      }
-    ]
-  },
   "brush_leaves": {
     "subtitle": "subtitles.oa.brush_leaves",
     "sounds": [
@@ -806,7 +911,8 @@
     "subtitle": "subtitles.oa.armor_on",
     "sounds": [
       {
-        "name": "oa:armor_on"
+        "name": "oa:armor_on",
+        "volume": 0.45
       }
     ]
   },
@@ -814,7 +920,8 @@
     "subtitle": "subtitles.oa.clothes_on",
     "sounds": [
       {
-        "name": "oa:clothes_on"
+        "name": "oa:clothes_on",
+        "volume": 0.45
       }
     ]
   },

@@ -62,7 +62,6 @@ public final class Movement {
         double kilograms = Exertion.kilograms(player);
         float loud = speed;
         if (kilograms > 8 && OaConfig.gearRattle.get()) {
-            play(player, "step_rattle", (float) Math.min(1, .45 + kilograms / 60) * speed);
             loud *= (float) (1 + Math.min(1, kilograms / 40));
         }
         BlockPos feet = player.blockPosition();
