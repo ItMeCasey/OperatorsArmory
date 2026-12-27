@@ -49,14 +49,14 @@ public record GunPart(String id, String gun, List<String> slots, Map<String, Soc
 
     /** Where a piece of armor is worn, after those the places for clothing under it, and last the places for what things are carried in. */
     public enum Slot {
-        HEAD, CHEST, LEGS, FEET, HAT, EYES, FACE, TOP, HANDS, RIG, BACK, SECURE;
+        HEAD, CHEST, LEGS, FEET, HAT, EYES, FACE, TOP, HANDS, EARS, RIG, BACK, SECURE;
 
         public boolean clothing() {
             return ordinal() > FEET.ordinal() && !carrying();
         }
 
         public boolean carrying() {
-            return ordinal() > HANDS.ordinal();
+            return ordinal() > EARS.ordinal();
         }
     }
 

@@ -26,10 +26,22 @@ public class ClothingItem extends Item {
         return part.worn() != null && part.worn().clothing();
     }
 
-    /** Its number in {@link Wardrobe#SLOTS}, or -1. */
+    /** Its number in {@link Wardrobe#SLOTS}, or -1. Ear protection fits both helmet sockets and the dedicated headset slot. */
     public static int slot(ItemStack stack) {
-        GunPart part = stack.getItem() instanceof ClothingItem ? GunParts.all().get(Rounds.id(stack)) : null;
-        return part == null ? -1 : Wardrobe.SLOTS.indexOf(part.worn());
+        if (stack.isEmpty()) {
+            return -1;
+        }
+        GunPart part = GunParts.all().get(Rounds.id(stack));
+        if (part == null) {
+            return -1;
+        }
+        if (stack.getItem() instanceof ClothingItem) {
+            return Wardrobe.SLOTS.indexOf(part.worn());
+        }
+        if (part.slots().contains("ear_protection")) {
+            return Wardrobe.SLOTS.indexOf(GunPart.Slot.EARS);
+        }
+        return -1;
     }
 
     /** Puts it on and gives back what was there. */

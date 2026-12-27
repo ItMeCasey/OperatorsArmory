@@ -11,6 +11,7 @@ import com.itmecasey.oa.gun.GunParts;
 import com.itmecasey.oa.item.ArmorItem;
 import com.itmecasey.oa.item.Carry;
 import com.itmecasey.oa.item.Load;
+import com.itmecasey.oa.item.Wardrobe;
 import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.List;
@@ -45,9 +46,17 @@ public final class Gear {
     private Gear() {
     }
 
-    /** Whether something with this tag is mounted on what the body wears. */
+    /** Whether something with this tag is mounted on what the body wears, or worn in a dedicated slot (e.g. headset). */
     public static boolean wears(LivingEntity body, String tag) {
-        return find(body, tag) != null;
+        if (find(body, tag) != null) {
+            return true;
+        }
+        for (ItemStack worn : Wardrobe.all(body)) {
+            if (!worn.isEmpty() && GunParts.known(com.itmecasey.oa.item.Rounds.id(worn)).has(tag)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static @Nullable EquipmentSlot find(LivingEntity body, String tag) {
@@ -180,24 +189,102 @@ public final class Gear {
         }
     }
 
-    /** A shot, for everybody near. Ear protection makes it quiet and still tells where it came from. */
+    /** A shot, for everybody near. Uses realistic inverse-distance falloff + slight pitch darkening; ear protection quiets it further while preserving direction. */
     static void loud(ServerLevel level, LivingEntity from, SoundEvent sound, float volume, float pitch) {
         double range = sound.getRange(volume);
         List<ServerPlayer> near = level.players().stream().filter(p -> p.distanceToSqr(from) < range * range).toList();
-        if (near.stream().noneMatch(p -> wears(p, "ear_protection"))) {
-            level.playSound(null, from, sound, from.getSoundSource(), volume, pitch);
+        if (near.isEmpty()) {
             return;
         }
         long seed = level.getRandom().nextLong();
         for (ServerPlayer player : near) {
-            Vec3 at = from.position();
-            float heard = volume;
+            Vec3 way = from.position().subtract(player.position());
+            double dist = way.length();
+            // Steeper curve than Minecraft's flat linear ramp so 20-40 m feels genuinely distant instead of right on top of the ear.
+            double falloff = 1.0 / (1.0 + Math.pow(dist / 12.0, 1.35));
+            double edge = dist > range * 0.8 ? Math.max(0.0, (range - dist) / (range * 0.2)) : 1.0;
+            float heard = (float) (Math.min(1.0F, volume) * falloff * edge);
             if (wears(player, "ear_protection")) {
-                Vec3 way = at.subtract(player.position());
-                heard = (float) (Math.min(1, volume) * (1 - way.length() / range) * QUIET);
-                at = player.position().add(way.length() > 2 ? way.normalize().scale(2) : way);
+                heard *= QUIET;
             }
-            player.connection.send(new ClientboundSoundPacket(BuiltInRegistries.SOUND_EVENT.wrapAsHolder(sound), from.getSoundSource(), at.x, at.y, at.z, heard, pitch, seed)); // core-bypass: the same sound at another volume for each listener
+            if (heard <= 0.005F) {
+                continue;
+            }
+            float heardPitch = (float) Math.max(0.65, pitch * (1.0 - Math.min(0.20, dist / 180.0)));
+            // Keep the virtual origin close along the true bearing so OpenAL HRTF pans cleanly without double-applying linear attenuation.
+            Vec3 at = dist > 2.0 ? player.position().add(way.normalize().scale(2.0)) : from.position();
+            player.connection.send(new ClientboundSoundPacket(BuiltInRegistries.SOUND_EVENT.wrapAsHolder(sound), from.getSoundSource(), at.x, at.y, at.z, heard, heardPitch, seed)); // core-bypass: the same sound at another volume for each listener
+        }
+    }
+
+    private static final java.util.Map<String, String> CALIBER_ALIASES = java.util.Map.ofEntries(
+            java.util.Map.entry("22_lr", "4_6x30"),
+            java.util.Map.entry("30_06", "7_62x51"),
+            java.util.Map.entry("300_blk", "7_62x39"),
+            java.util.Map.entry("38_special", "9x19"),
+            java.util.Map.entry("410_bore", "12_gauge"),
+            java.util.Map.entry("44_magnum", "357_magnum"),
+            java.util.Map.entry("50_ae", "357_magnum"),
+            java.util.Map.entry("10_gauge", "12_gauge"),
+            java.util.Map.entry("10mm", "45"),
+            java.util.Map.entry("20_gauge", "12_gauge"),
+            java.util.Map.entry("5_45x39", "5_56x45"),
+            java.util.Map.entry("5_7x28", "4_6x30"),
+            java.util.Map.entry("6_5_cm", "7_62x51"),
+            java.util.Map.entry("7_62x54r", "338"));
+
+    /**
+     * 4-layer dry gunshot crossfade (crack + punch + mech + distant).
+     * Returns false when the caliber has no layered events registered yet.
+     */
+    static boolean loudLayered(ServerLevel level, LivingEntity from, String caliberKey, float volume, float pitch) {
+        String key = CALIBER_ALIASES.getOrDefault(caliberKey, caliberKey);
+        String base = "shot_" + key + "_";
+        SoundEvent crack = ModContent.sound(base + "crack");
+        SoundEvent punch = ModContent.sound(base + "punch");
+        SoundEvent mech = ModContent.sound(base + "mech");
+        SoundEvent distant = ModContent.sound(base + "distant");
+        if (crack == null || punch == null || mech == null || distant == null) {
+            return false;
+        }
+        double maxRange = 240.0;
+        List<ServerPlayer> near = level.players().stream().filter(p -> p.distanceToSqr(from) < maxRange * maxRange).toList();
+        if (near.isEmpty()) {
+            return true;
+        }
+        long seed = level.getRandom().nextLong();
+        float gainScale = Math.min(1.0F, Math.max(0.65F, volume / 4.5F));
+        for (ServerPlayer player : near) {
+            Vec3 way = from.position().subtract(player.position());
+            double dist = way.length();
+            boolean earPro = wears(player, "ear_protection");
+            double pro = earPro ? QUIET : 1.0;
+            Vec3 at = dist > 2.0 ? player.position().add(way.normalize().scale(2.0)) : from.position();
+
+            // 1. Crack (200 Hz+ snap/bark): visceral 0-18m, tapers cleanly out by 85m
+            double crackAmt = dist < 12 ? 1.0 : dist < 85 ? Math.pow(1.0 - (dist - 12.0) / 73.0, 1.8) : 0.0;
+            // 2. Punch (sub-200 Hz chest thump): visceral 0-10m, gone by 38m (zero CQB pileup)
+            double punchAmt = dist < 8 ? 1.0 : dist < 38 ? Math.pow(1.0 - (dist - 8.0) / 30.0, 1.8) : 0.0;
+            // 3. Mech (24ms-delayed 1.2 kHz+ BCG clack): close-up gun identity 0-20m
+            double mechAmt = dist < 5 ? 1.0 : dist < 20 ? Math.pow(1.0 - (dist - 5.0) / 15.0, 1.6) : 0.0;
+            // 4. Distant (340 Hz-3.35 kHz open-air report): fades in 22-50m (zero mid-range double snap), carries out to 240m
+            double farIn = dist <= 22 ? 0.0 : dist < 50 ? (dist - 22.0) / 28.0 : 1.0;
+            double farOut = dist < 50 ? 1.0 : 1.0 / (1.0 + Math.pow((dist - 50.0) / 62.0, 1.2));
+            double farEdge = dist > 200 ? Math.max(0.0, (maxRange - dist) / 40.0) : 1.0;
+            double farAmt = farIn * farOut * farEdge;
+
+            float farPitch = (float) Math.max(0.72, pitch * (1.0 - Math.min(0.24, dist / 260.0)));
+            sendLayer(player, from, crack, (float) (0.68 * gainScale * crackAmt * pro), pitch, at, seed);
+            sendLayer(player, from, punch, (float) (0.58 * gainScale * punchAmt * pro), pitch, at, seed + 1);
+            sendLayer(player, from, mech, (float) (0.34 * gainScale * mechAmt * (earPro ? 0.45 : 1.0)), pitch, at, seed + 2);
+            sendLayer(player, from, distant, (float) (0.82 * gainScale * farAmt * pro), farPitch, at, seed + 3);
+        }
+        return true;
+    }
+
+    private static void sendLayer(ServerPlayer player, LivingEntity from, SoundEvent sound, float vol, float pitch, Vec3 at, long seed) {
+        if (vol > 0.008F) {
+            player.connection.send(new ClientboundSoundPacket(BuiltInRegistries.SOUND_EVENT.wrapAsHolder(sound), from.getSoundSource(), at.x, at.y, at.z, vol, pitch, seed)); // core-bypass: per-listener layered gunshot
         }
     }
 }

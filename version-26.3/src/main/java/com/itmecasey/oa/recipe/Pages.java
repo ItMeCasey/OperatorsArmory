@@ -100,7 +100,7 @@ public final class Pages {
             RandomSource random = RandomSource.create(0);
             for (int i = 0; i < ROLLS; i++) {
                 for (ItemStack stack : table.getRandomItems(params, random)) {
-                    if (found.stream().noneMatch(other -> ItemStack.isSameItemSameComponents(other, stack))) {
+                    if (!stack.isEmpty() && found.stream().noneMatch(other -> ItemStack.isSameItemSameComponents(other, stack))) {
                         found.add(stack.copyWithCount(1));
                     }
                 }
@@ -131,9 +131,13 @@ public final class Pages {
         List<String> order = new ArrayList<>(ModContent.items().keySet());
         for (RecipeHolder<?> holder : server.getRecipeManager().getRecipes()) {
             if (holder.value() instanceof GunsmithingRecipe recipe) {
-                List<List<ItemStack>> inputs = recipe.ingredients().stream().map(cost -> items(cost)).toList();
+                ItemStack output = recipe.result().create();
+                if (output.isEmpty()) {
+                    continue;
+                }
+                List<List<ItemStack>> inputs = recipe.ingredients().stream().map(Pages::items).toList();
                 if (inputs.stream().noneMatch(List::isEmpty)) {
-                    out.add(new Page(holder.id().identifier(), inputs, recipe.result().create()));
+                    out.add(new Page(holder.id().identifier(), inputs, output));
                 }
             }
         }
@@ -147,7 +151,7 @@ public final class Pages {
 
     @SuppressWarnings("deprecation")
     private static List<ItemStack> items(GunsmithingRecipe.Cost cost) {
-        return cost.item().items().map(item -> new ItemStack(item, cost.count())).toList();
+        return cost.item().items().map(item -> new ItemStack(item, cost.count())).filter(stack -> !stack.isEmpty()).toList();
     }
 
     public static void send(ServerPlayer player) {

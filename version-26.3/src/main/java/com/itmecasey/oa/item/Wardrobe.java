@@ -8,7 +8,7 @@ import net.minecraft.world.item.ItemStack;
 
 /** The clothing on a body. It is no equipment to the game: it has its own slots, protects from nothing and is only seen. */
 public final class Wardrobe {
-    public static final List<GunPart.Slot> SLOTS = List.of(GunPart.Slot.HAT, GunPart.Slot.EYES, GunPart.Slot.FACE, GunPart.Slot.TOP, GunPart.Slot.HANDS);
+    public static final List<GunPart.Slot> SLOTS = List.of(GunPart.Slot.HAT, GunPart.Slot.EYES, GunPart.Slot.FACE, GunPart.Slot.TOP, GunPart.Slot.HANDS, GunPart.Slot.EARS);
 
     /** Where a loader keeps it: saved with the body and known to everybody who sees it. The list is empty or has one stack for each slot. */
     public interface Store {

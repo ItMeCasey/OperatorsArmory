@@ -45,14 +45,14 @@ import org.joml.Quaternionf;
 /** The player with what they wear and their weapons, what the rig, backpack and secure container hold, and beside it the container that is open or the inventory. */
 public final class GearScreen extends CoreContainerScreen<GearMenu> {
     /** What the empty slots for clothing show, in the order of {@link com.itmecasey.oa.item.Wardrobe#SLOTS}. */
-    private static final List<Glyph> CLOTHES = List.of(Glyph.HELMET, Glyph.EYE, Glyph.PERSON, Glyph.SHIRT, new Glyph(ModInfo.ID, "glove"));
+    private static final List<Glyph> CLOTHES = List.of(Glyph.HELMET, Glyph.EYE, Glyph.PERSON, Glyph.SHIRT, new Glyph(ModInfo.ID, "glove"), Glyph.SOUND_ON);
     /** The same for the rig, the backpack and the secure container. */
     private static final List<Glyph> CARRY = List.of(new Glyph(ModInfo.ID, "rig"), Glyph.BACKPACK, Glyph.LOCK);
     /** The item that stands over the pockets of a rig that are made for one kind of thing. */
     /** A gun seen from its side. */
     private static final Quaternionf SIDE = GunView.rotation(-90, 0);
     /** What the empty places are called, in the order of {@link com.itmecasey.oa.item.ArmorItem#SLOTS} and then {@link com.itmecasey.oa.item.Wardrobe#SLOTS}. */
-    private static final List<String> PLACES = List.of("helmet", "vest", "trousers", "boots", "hat", "eyes", "face", "top", "hands");
+    private static final List<String> PLACES = List.of("helmet", "vest", "trousers", "boots", "hat", "eyes", "face", "top", "hands", "ears");
     private static final List<String> BAGS = List.of("rig", "backpack", "secure");
     private static final int WIDTH = 536;
     private static final int HEIGHT = 268;
@@ -122,7 +122,7 @@ public final class GearScreen extends CoreContainerScreen<GearMenu> {
         mine.add(addRenderableWidget(new ScrollBar(panelLeft() + GearMenu.CARRY_X + CARRY_W + 1, panelTop() + GearMenu.TOP, bottom() - GearMenu.TOP, groups)));
         content = menu.arrange(0, bottom());
         StatsWindow stats = addRenderableWidget(new StatsWindow(menu, inventory.player));
-        mine.add(addRenderableWidget(GlyphButton.plain(panelLeft() + GearMenu.LEFT, panelTop() + GearMenu.TOP + 4 * GearMenu.NEXT, GearMenu.CELL, Glyph.INFO, () -> false, stats::open, text("stats"))));
+        mine.add(addRenderableWidget(GlyphButton.plain(panelLeft() + GearMenu.LEFT + 124, panelTop() + STATS_Y + 9, 16, Glyph.INFO, () -> false, stats::open, text("stats"))));
         others = GearTabs.shown();
         tab = Math.min(tab, others.size());
         tabBar = null;
@@ -442,7 +442,7 @@ public final class GearScreen extends CoreContainerScreen<GearMenu> {
             // drawn here in the window's own pixels, as the content is told them
             canvas.raw().pose().pushMatrix();
             canvas.raw().pose().translate(-panelLeft(), -panelTop());
-            others.get(tab - 1).content().draw(canvas, area(), mouseX + panelLeft(), mouseY + panelTop(), 0);
+            others.get(tab - 1).content().draw(canvas, area(), mouseX, mouseY, 0);
             canvas.raw().pose().popMatrix();
             return;
         }

@@ -62,7 +62,7 @@ public final class ArmorLayer<S extends HumanoidRenderState, M extends HumanoidM
                 continue;
             }
             switch (Wardrobe.SLOTS.get(i)) {
-                case HAT -> {
+                case HAT, EARS -> {
                     // there is no room for it in a helmet
                     if (state.headEquipment.isEmpty()) {
                         piece(pose, collector, light, state, stack, "", model.head, 28);

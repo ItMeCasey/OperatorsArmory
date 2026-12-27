@@ -11,6 +11,7 @@ import com.itmecasey.oa.gun.PartTree;
 import com.itmecasey.oa.gun.Patterns;
 import com.itmecasey.oa.gun.Refit;
 import com.itmecasey.oa.item.ArmorItem;
+import com.itmecasey.oa.item.Carry;
 import com.itmecasey.oa.item.ClothingItem;
 import com.itmecasey.oa.item.Magazines;
 import com.itmecasey.oa.item.Rounds;
@@ -79,15 +80,21 @@ public class GunsmithMenu extends AbstractContainerMenu {
         for (int i = 0; i < 36; i++) {
             int slot = (i + 9) % 36;
             boolean locked = !atBench() && slot == ref.slot();
-            addSlot(new Slot(inventory, slot, INVENTORY_X + i % 9 * 18, INVENTORY_Y + i / 9 * 18 + (i < 27 ? 0 : 4)) {
+            boolean mainInventory = i < 27;
+            addSlot(new Slot(inventory, slot, INVENTORY_X + i % 9 * 18, INVENTORY_Y + i / 9 * 18 + (mainInventory ? 0 : 4)) {
+                @Override
+                public boolean isActive() {
+                    return !mainInventory || !Carry.locked(inventory.player);
+                }
+
                 @Override
                 public boolean mayPickup(Player player) {
-                    return !locked;
+                    return !locked && (!mainInventory || !Carry.locked(player));
                 }
 
                 @Override
                 public boolean mayPlace(ItemStack stack) {
-                    return !locked;
+                    return !locked && (!mainInventory || !Carry.locked(inventory.player));
                 }
             });
         }

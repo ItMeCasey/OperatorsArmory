@@ -132,7 +132,10 @@ public class GearMenu extends AbstractContainerMenu {
             return new Cell(LEFT, TOP + index * NEXT, CELL, CELL);
         }
         if (own >= HELD && own < CARRIED) {
-            return new Cell(CLOTHES_X, TOP + (own - HELD) * NEXT, CELL, CELL);
+            int cloth = own - HELD;
+            return cloth == Wardrobe.SLOTS.indexOf(GunPart.Slot.EARS)
+                ? new Cell(LEFT, TOP + 4 * NEXT, CELL, CELL)
+                : new Cell(CLOTHES_X, TOP + cloth * NEXT, CELL, CELL);
         }
         if (own >= CARRIED && own < IN_BAG) {
             return new Cell(CARRY_X, tops[own - CARRIED] + TITLE, CARRY_CELL, CARRY_CELL);

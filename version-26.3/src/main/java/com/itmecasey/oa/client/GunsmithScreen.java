@@ -526,7 +526,9 @@ public final class GunsmithScreen extends CoreContainerScreen<GunsmithMenu> impl
         int y = panelTop();
         Panels.panel(canvas, x, y, panelW, panelH);
         for (Slot slot : menu.slots) {
-            Panels.slot(canvas, x + slot.x - 1, y + slot.y - 1);
+            if (slot.isActive()) {
+                Panels.slot(canvas, x + slot.x - 1, y + slot.y - 1);
+            }
         }
     }
 
