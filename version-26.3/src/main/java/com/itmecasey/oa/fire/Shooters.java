@@ -312,7 +312,11 @@ public final class Shooters {
         } else if (doing == Doing.CHECK) {
             sound(player, "mode", .5F, .8F);
         } else if (doing != Doing.LOAD) {
-            gunSound(player, shooter.gun, doing == Doing.RACK || doing == Doing.CYCLE ? "rack" : "magazine_out");
+            if (doing == Doing.RACK || doing == Doing.CYCLE) {
+                gunSound(player, shooter.gun, "rack");
+            } else {
+                magazineSound(player, shooter.gun, "out");
+            }
         }
     }
 
@@ -416,6 +420,9 @@ public final class Shooters {
 
     /** One pull of the trigger. False when nothing came of it. */
     private static boolean fire(ServerPlayer player, ItemStack gun, PartTree tree, GunStats stats, boolean aiming, long now) {
+        if (!com.itmecasey.oa.api.Armory.canFire(player)) {
+            return false;
+        }
         Vec3 eye = player.getEyePosition().add(Stances.right(player).scale(shift(player)));
         return shoot(player, gun, tree, stats, eye, player.getLookAngle(), aiming, rested(player), player.hasInfiniteMaterials(), now);
     }
@@ -555,9 +562,34 @@ public final class Shooters {
     private static void effects(LivingEntity player, PartTree tree, GunStats stats, Round round, boolean aiming) {
         ServerLevel level = (ServerLevel) player.level();
         boolean quiet = GunStats.has(tree, "suppressor");
+        boolean compact = quiet && GunStats.has(tree, "suppressor_compact");
+        boolean brake = !quiet && GunStats.has(tree, "muzzle_brake");
+        boolean soft = !quiet && GunStats.has(tree, "muzzle_soft");
+        boolean subsonic = round.speed() * round.velocity() < SOUND;
         float loud = stats.noise() * round.noise();
-        SoundEvent shot = quiet ? ModContent.sound("suppressed_" + round.caliberName(), "shot_suppressed") : ModContent.sound("shot_" + GunParts.known(tree.part()).gun(), "shot_iw4");
-        Gear.loud(level, player, shot, quiet ? Math.max(.6F, loud / 24) : Math.max(1, loud / 16), .95F + level.getRandom().nextFloat() * .1F);
+        String gunId = GunParts.known(tree.part()).gun();
+        SoundEvent shot = quiet ? ModContent.sound("suppressed_" + round.caliberName(), "shot_suppressed") : ModContent.sound("shot_" + gunId, "shot_iw4");
+        float baseVol = quiet ? Math.max(.6F, loud / 24) : Math.max(1, loud / 16);
+        float muzzleVol = compact ? baseVol * 1.15F : brake ? baseVol * 1.08F : soft ? baseVol * .92F : baseVol;
+        if (quiet && subsonic) {
+            muzzleVol *= .78F;
+        }
+        float pitch = .95F + level.getRandom().nextFloat() * .1F;
+        if (compact) {
+            pitch += .08F;
+        } else if (brake) {
+            pitch += .04F;
+        } else if (soft) {
+            pitch -= .03F;
+        }
+        if (quiet && subsonic) {
+            pitch -= .07F;
+        }
+        Gear.loud(level, player, shot, muzzleVol, pitch);
+        if (quiet) {
+            // subtle mechanical action layer behind the suppressed puff so each platform keeps its identity
+            level.playSound(null, player, ModContent.sound("rack_" + gunId, "rack"), player.getSoundSource(), .22F, .98F + level.getRandom().nextFloat() * .06F);
+        }
         Muzzle muzzle = Muzzle.of(tree, aiming, player);
         // smoke is left where the barrel is now, partway if the gun is on its way up or down
         Vec3 smoke = muzzle.world(player);
@@ -652,7 +684,7 @@ public final class Shooters {
         if (racked) {
             empties(player, gun, 0);
         }
-        gunSound(player, tree, "magazine_in");
+        magazineSound(player, tree, "in");
         script(player, "reload", tree, loaded.chamber(), "", loaded.rounds().size());
     }
 
@@ -711,6 +743,25 @@ public final class Shooters {
     /** A sound of handling this gun: its own where it has one. */
     static void gunSound(LivingEntity player, PartTree gun, String name) {
         player.level().playSound(null, player, ModContent.sound(name + "_" + GunParts.known(gun.part()).gun(), name), player.getSoundSource(), .7F, 1);
+    }
+
+    private static final List<String> MAG_MATERIALS = List.of("metal", "polymer", "bakelite", "wood", "drum", "box");
+
+    /** Magazine insert/remove foley by magazine material tag, falling back to the gun's handling sound. */
+    static void magazineSound(LivingEntity player, PartTree gun, String dir) {
+        GunPart mag = GunItem.magazine(gun);
+        if (mag != null) {
+            for (String mat : MAG_MATERIALS) {
+                if (mag.has("mag_" + mat)) {
+                    SoundEvent event = ModContent.sound("mag_" + dir + "_" + mat);
+                    if (event != null) {
+                        player.level().playSound(null, player, event, player.getSoundSource(), .7F, .97F + player.getRandom().nextFloat() * .06F);
+                        return;
+                    }
+                }
+            }
+        }
+        gunSound(player, gun, "magazine_" + dir);
     }
 
     static void sound(LivingEntity player, String name, float volume, float pitch) {

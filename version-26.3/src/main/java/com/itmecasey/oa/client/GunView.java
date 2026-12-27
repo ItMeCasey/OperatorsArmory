@@ -168,8 +168,14 @@ public final class GunView extends CoreWidget implements HoverInfo {
         canvas.nextLayer();
         List<Marker> markers = markers();
         Marker over = turning || target != null ? null : nearest(markers, mouseX, mouseY, 6);
+        List<String> selected = host.selected();
         for (Marker marker : markers) {
-            line(canvas, marker, WHITE);
+            boolean active = marker == over || marker.path.equals(selected);
+            if (active) {
+                line(canvas, marker, canvas.color(Color.ACCENT));
+            } else {
+                dashedLine(canvas, marker, 0x66DCDCE0);
+            }
         }
         for (Marker lit : lit()) {
             boolean on = target != null && target.path.equals(lit.path);
@@ -182,11 +188,19 @@ public final class GunView extends CoreWidget implements HoverInfo {
             marker(canvas, marker, marker == over);
         }
         for (Marker marker : markers) {
+            boolean active = marker == over || marker.path.equals(selected);
+            boolean empty = marker.spot.part() == null;
+            if (!active && empty && markers.size() > 6) {
+                continue;
+            }
             Component name = GunsmithScreen.socketName(marker.path);
             int wide = canvas.font().width(name);
             int left = Math.clamp(Math.round(marker.x) - wide / 2, x + 2, Math.max(x + 2, x + width - wide - 2));
             int top = Math.round(marker.y) + (marker.above ? -13 : 6);
-            canvas.raw().text(canvas.font(), name, left, top, marker == over || marker.path.equals(host.selected()) ? canvas.color(Color.ACCENT) : WHITE, true);
+            if (active) {
+                canvas.fill(left - 2, top - 1, left + wide + 2, top + 9, 0xB8101214);
+            }
+            canvas.raw().text(canvas.font(), name, left, top, active ? canvas.color(Color.ACCENT) : 0xD8E8E8EC, true);
         }
         canvas.disableScissor();
     }
@@ -246,6 +260,20 @@ public final class GunView extends CoreWidget implements HoverInfo {
         float dy = marker.y - marker.atY;
         int steps = (int) Math.max(Math.abs(dx), Math.abs(dy));
         for (int i = 0; i <= steps; i++) {
+            int px = Math.round(marker.atX + (steps == 0 ? 0 : dx * i / steps));
+            int py = Math.round(marker.atY + (steps == 0 ? 0 : dy * i / steps));
+            canvas.fill(px, py, px + 1, py + 1, color);
+        }
+    }
+
+    private static void dashedLine(Canvas canvas, Marker marker, int color) {
+        float dx = marker.x - marker.atX;
+        float dy = marker.y - marker.atY;
+        int steps = (int) Math.max(Math.abs(dx), Math.abs(dy));
+        for (int i = 0; i <= steps; i++) {
+            if ((i / 3) % 2 != 0) {
+                continue;
+            }
             int px = Math.round(marker.atX + (steps == 0 ? 0 : dx * i / steps));
             int py = Math.round(marker.atY + (steps == 0 ? 0 : dy * i / steps));
             canvas.fill(px, py, px + 1, py + 1, color);

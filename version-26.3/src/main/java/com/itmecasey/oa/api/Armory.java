@@ -21,6 +21,22 @@ import org.jspecify.annotations.Nullable;
 public final class Armory {
     private static final Logger LOG = Logger.getLogger("oa");
     private static final List<Consumer<Hit>> HITS = new CopyOnWriteArrayList<>();
+    private static final List<java.util.function.Predicate<ServerPlayer>> FIRE_GUARDS = new CopyOnWriteArrayList<>();
+
+    /** Registers a guard that can prevent a player from firing (return false to block the shot). */
+    public static void onCanFire(java.util.function.Predicate<ServerPlayer> guard) {
+        FIRE_GUARDS.add(guard);
+    }
+
+    /** True when no registered mod guard blocks this player from firing. */
+    public static boolean canFire(ServerPlayer player) {
+        for (var guard : FIRE_GUARDS) {
+            if (!guard.test(player)) {
+                return false;
+            }
+        }
+        return true;
+    }
 
     /**
      * A bullet that hurt somebody. {@code zone} is {@code head}, {@code face}, {@code neck}, {@code chest}, {@code back}, {@code sides}, {@code groin}, {@code thighs} or
