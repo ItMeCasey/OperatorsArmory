@@ -243,7 +243,7 @@ public final class GunsmithScreen extends CoreContainerScreen<GunsmithMenu> impl
         // over the gun: it gets clicks first and is drawn last
         swatches = addWidget(new Swatches(panelLeft() + 12, panelTop() + TOP + viewH - Swatches.SIZE - 4, menu, i -> sendButton(GunsmithMenu.colorButton(i))));
         view = addRenderableWidget(new GunView(panelLeft() + 8, panelTop() + TOP, viewW, viewH, menu, this));
-        remove = addRenderableWidget(GlyphButton.plain(panelLeft() + sideX + SIDE - GlyphButton.SIZE, panelTop() + 149, GlyphButton.SIZE, Glyph.TRASH, () -> false, () -> {
+        remove = addRenderableWidget(GlyphButton.plain(panelLeft() + sideX + SIDE - GlyphButton.SIZE, panelTop() + 149, GlyphButton.SIZE, Glyph.MINUS, () -> false, () -> {
             int index = selectedIndex();
             if (index >= 0) {
                 sendButton(GunsmithMenu.unmountButton(index));
