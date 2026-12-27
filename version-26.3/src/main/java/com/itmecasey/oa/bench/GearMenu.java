@@ -975,7 +975,22 @@ public class GearMenu extends AbstractContainerMenu {
         boolean isWearable = ArmorItem.isWorn(stack) || ClothingItem.slot(stack) >= 0 || CarryItem.place(stack) >= 0;
         boolean canInstall = findInstallTarget(stack, slotIndex) != null;
         boolean canUse = isUsable(stack);
-        return new ItemActionRules.ItemFacts(isGun, hasDetachableMag, gunRounds, hasChamber, isAmmoHolder, holderRounds, isWearable, isWornSlot(slotIndex), canInstall, canUse);
+        boolean canStrip = hasRemovableParts(stack);
+        return new ItemActionRules.ItemFacts(isGun, hasDetachableMag, gunRounds, hasChamber, isAmmoHolder, holderRounds, isWearable, isWornSlot(slotIndex), canInstall, canUse, canStrip);
+    }
+
+    /** Whether {@code stack} (a gun or worn armor/rig) has at least one mounted optional attachment, magazine, or plate that can be removed. */
+    public static boolean hasRemovableParts(ItemStack stack) {
+        if (!GunItem.isGun(stack) && !ArmorItem.isWorn(stack)) {
+            return false;
+        }
+        PartTree tree = GunItem.tree(stack);
+        for (GunBuild.Spot spot : GunBuild.spots(tree)) {
+            if (spot.part() != null && GunBuild.unmount(tree, spot.path()) != null) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private record InstallTarget(Slot slot, GunBuild.Spot spot, GunBuild.Change change) {
@@ -1120,9 +1135,57 @@ public class GearMenu extends AbstractContainerMenu {
                     menu.broadcastChanges();
                 }
             }
+            case GearActionPayload.STRIP -> {
+                if (menu.strip(slot, player)) {
+                    menu.broadcastChanges();
+                }
+            }
             default -> {
             }
         }
+    }
+
+    private boolean strip(Slot slot, ServerPlayer player) {
+        ItemStack stack = slot.getItem();
+        if (!GunItem.isGun(stack) && !ArmorItem.isWorn(stack)) {
+            return false;
+        }
+        ItemStack working = stack.copy();
+        List<ItemStack> ejected = new ArrayList<>();
+        boolean changed = false;
+        // Repeatedly unmount optional parts (deepest first) so child attachments on rails/handguards come off cleanly.
+        for (int pass = 0; pass < 64; pass++) {
+            PartTree tree = GunItem.tree(working);
+            GunBuild.Change next = null;
+            int bestDepth = -1;
+            for (GunBuild.Spot spot : GunBuild.spots(tree)) {
+                if (spot.part() == null) {
+                    continue;
+                }
+                GunBuild.Change off = GunBuild.unmount(tree, spot.path());
+                if (off != null && spot.path().size() > bestDepth) {
+                    bestDepth = spot.path().size();
+                    next = off;
+                }
+            }
+            if (next == null) {
+                break;
+            }
+            Magazines.Changed result = Magazines.apply(working, next, ItemStack.EMPTY, List.of());
+            working = result.gun();
+            ejected.addAll(result.removed());
+            changed = true;
+        }
+        if (!changed) {
+            return false;
+        }
+        slot.setByPlayer(working, stack);
+        slot.setChanged();
+        for (ItemStack out : ejected) {
+            giveBack(out, player);
+        }
+        playEquipSound(player, working);
+        return true;
     }
 
     private boolean unload(Slot slot, ServerPlayer player) {

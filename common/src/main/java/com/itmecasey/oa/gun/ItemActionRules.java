@@ -11,6 +11,7 @@ public final class ItemActionRules {
         USE,
         INSTALL,
         UNLOAD,
+        STRIP,
         EQUIP,
         UNEQUIP,
         DROP,
@@ -32,7 +33,8 @@ public final class ItemActionRules {
             boolean isWearable,
             boolean isWorn,
             boolean canInstall,
-            boolean canUse) {
+            boolean canUse,
+            boolean canStrip) {
         public ItemFacts(
                 boolean isGun,
                 boolean hasDetachableMag,
@@ -42,7 +44,21 @@ public final class ItemActionRules {
                 int holderRounds,
                 boolean isWearable,
                 boolean isWorn) {
-            this(isGun, hasDetachableMag, gunRounds, hasChamber, isAmmoHolder, holderRounds, isWearable, isWorn, false, false);
+            this(isGun, hasDetachableMag, gunRounds, hasChamber, isAmmoHolder, holderRounds, isWearable, isWorn, false, false, false);
+        }
+
+        public ItemFacts(
+                boolean isGun,
+                boolean hasDetachableMag,
+                int gunRounds,
+                boolean hasChamber,
+                boolean isAmmoHolder,
+                int holderRounds,
+                boolean isWearable,
+                boolean isWorn,
+                boolean canInstall,
+                boolean canUse) {
+            this(isGun, hasDetachableMag, gunRounds, hasChamber, isAmmoHolder, holderRounds, isWearable, isWorn, canInstall, canUse, false);
         }
 
         public boolean canUnload() {
@@ -75,6 +91,9 @@ public final class ItemActionRules {
         }
         if (facts.canUnload()) {
             out.add(BuiltIn.UNLOAD);
+        }
+        if (facts.canStrip()) {
+            out.add(BuiltIn.STRIP);
         }
         if (facts.canEquip()) {
             out.add(BuiltIn.EQUIP);

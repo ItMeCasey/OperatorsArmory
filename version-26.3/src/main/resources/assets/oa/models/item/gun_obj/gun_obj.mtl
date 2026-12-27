@@ -77,7 +77,7 @@ Ka 0.12 0.12 0.12
 Kd 0.850 0.940 1.000
 Ks 0.950 0.980 1.000
 Ns 96.0
-d 1.0
+d 0.35
 illum 2
 map_Kd oa:item/gun_obj/tex_optic_front
 
@@ -86,7 +86,7 @@ Ka 0.12 0.12 0.12
 Kd 0.900 0.940 1.000
 Ks 0.950 0.980 1.000
 Ns 96.0
-d 1.0
+d 0.35
 illum 2
 map_Kd oa:item/gun_obj/tex_optic_rear
 

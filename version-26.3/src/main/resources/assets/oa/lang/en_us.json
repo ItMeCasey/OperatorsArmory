@@ -71,6 +71,7 @@
   "gui.oa.menu.use": "Use",
   "gui.oa.menu.install": "Install",
   "gui.oa.menu.unload": "Unload",
+  "gui.oa.menu.strip": "Strip Attachments",
   "gui.oa.menu.equip": "Equip",
   "gui.oa.menu.unequip": "Unequip",
   "gui.oa.menu.drop": "Drop",

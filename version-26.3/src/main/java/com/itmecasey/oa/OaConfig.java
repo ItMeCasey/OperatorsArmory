@@ -90,7 +90,7 @@ public final class OaConfig {
     public static Supplier<Double> clipReach = () -> 64.0;
     public static Supplier<Double> scopeReach = () -> 128.0;
     public static Supplier<Double> ringing = () -> 1.0;
-    public static Supplier<Double> movementSway = () -> 0.35;
+    public static Supplier<Double> movementSway = () -> 1.0;
     public static Supplier<Boolean> segmentedLimbs = () -> true;
     public static Supplier<Boolean> aimPunch = () -> true;
 
@@ -216,7 +216,7 @@ public final class OaConfig {
         soundDebug = b.comment("Show recent sound IDs on screen for debugging audio.").define("soundDebug", false);
         b.pop();
         ringing = b.comment("How loud ears ring after a blast, as a factor. 0 turns the ringing off.").define("ringingVolume", 1.0, 0.0, 2.0);
-        movementSway = b.comment("How much the held weapon sways and bobs with breathing and movement. 0 turns it off.").define("movementSway", 0.35, 0.0, 2.0);
+        movementSway = b.comment("How much the held weapon sways and bobs with breathing and movement. 0 turns it off.").define("movementSway", 1.0, 0.0, 2.0);
         segmentedLimbs = b.comment("Bend player elbows and knees as segmented joints in third person.").define("segmentedLimbs", true);
         aimPunch = b.comment("Camera flinch and kick when taking damage.").define("aimPunch", true);
         b.register();

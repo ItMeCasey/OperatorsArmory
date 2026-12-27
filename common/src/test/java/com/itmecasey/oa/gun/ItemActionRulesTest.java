@@ -72,4 +72,16 @@ class ItemActionRulesTest {
         ItemFacts usable = new ItemFacts(false, false, 0, false, false, 0, false, false, false, true);
         assertEquals(List.of(BuiltIn.INSPECT, BuiltIn.VIEW, BuiltIn.USE), ItemActionRules.topActions(usable));
     }
+
+    @Test
+    void stripAttachmentsAppearsForGunsAndArmorWithRemovableParts() {
+        ItemFacts gunWithParts = new ItemFacts(true, true, 10, true, false, 0, false, false, false, false, true);
+        assertEquals(List.of(BuiltIn.INSPECT, BuiltIn.VIEW, BuiltIn.UNLOAD, BuiltIn.STRIP), ItemActionRules.topActions(gunWithParts));
+
+        ItemFacts bareGun = new ItemFacts(true, false, 0, false, false, 0, false, false, false, false, false);
+        assertFalse(ItemActionRules.topActions(bareGun).contains(BuiltIn.STRIP));
+
+        ItemFacts plateCarrier = new ItemFacts(false, false, 0, false, false, 0, true, true, false, false, true);
+        assertEquals(List.of(BuiltIn.INSPECT, BuiltIn.VIEW, BuiltIn.STRIP, BuiltIn.UNEQUIP), ItemActionRules.topActions(plateCarrier));
+    }
 }

@@ -92,7 +92,7 @@ public final class Movement {
                 loud *= 1.3F;
             }
             if (isMetal(under)) {
-                play(player, "step_metal", 0.25F * speed, 0.82F + level.getRandom().nextFloat() * 0.36F);
+                play(player, "step_metal", 0.10F * speed, 0.82F + level.getRandom().nextFloat() * 0.36F);
                 loud *= 1.4F;
             }
         }
@@ -103,7 +103,6 @@ public final class Movement {
         SoundType type = under.getSoundType();
         return type == SoundType.METAL
                 || type == SoundType.COPPER
-                || type == SoundType.CHAIN
                 || type == SoundType.ANVIL
                 || type == SoundType.NETHERITE_BLOCK
                 || type == SoundType.HEAVY_CORE;

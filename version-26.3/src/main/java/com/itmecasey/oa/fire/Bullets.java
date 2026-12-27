@@ -25,6 +25,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.damagesource.CombatRules;
 import net.minecraft.world.damagesource.DamageSource;
@@ -38,7 +39,10 @@ import net.minecraft.world.entity.boss.enderdragon.EnderDragonPart;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.IronBarsBlock;
 import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.StainedGlassBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.gamerules.GameRules;
@@ -210,13 +214,24 @@ public final class Bullets {
         return flying && b.going.length() > SPENT;
     }
 
+    private static boolean isGlass(BlockState state) {
+        return state.is(BlockTags.IMPERMEABLE)
+                || state.is(Blocks.GLASS)
+                || state.is(Blocks.GLASS_PANE)
+                || state.is(Blocks.TINTED_GLASS)
+                || state.getBlock() instanceof StainedGlassBlock
+                || state.getBlock() instanceof IronBarsBlock && state.getSoundType() == SoundType.GLASS;
+    }
+
     /** Takes the bullet through the block it hit. How far that was, or -1 when it stays in it. */
     private static double through(Bullet b, BlockHitResult hit, double metersPerSecond) {
         BlockPos pos = hit.getBlockPos();
         BlockState state = b.level.getBlockState(pos);
-        Flight.Cover cover = !OaConfig.through.get() ? null : state.is(ModContent.FRAGILE) ? Flight.Cover.BRITTLE : state.is(ModContent.SOFT_COVER) ? Flight.Cover.SOFT
+        boolean glass = isGlass(state);
+        boolean fragile = glass || state.is(ModContent.FRAGILE);
+        Flight.Cover cover = !OaConfig.through.get() ? null : fragile ? Flight.Cover.BRITTLE : state.is(ModContent.SOFT_COVER) ? Flight.Cover.SOFT
                 : state.is(ModContent.WOOD_COVER) ? Flight.Cover.WOOD : state.is(ModContent.METAL_COVER) ? Flight.Cover.METAL : null;
-        if (cover == Flight.Cover.BRITTLE || !OaConfig.through.get() && state.is(ModContent.FRAGILE)) {
+        if (cover == Flight.Cover.BRITTLE || !OaConfig.through.get() && fragile) {
             shatter(b, pos);
         }
         if (cover == null) {
@@ -226,6 +241,15 @@ public final class Bullets {
         Vec3 way = b.going.normalize();
         BlockHitResult back = state.getCollisionShape(b.level, pos).clip(b.at.add(way.scale(3)), b.at, pos);
         double deep = back == null ? 0 : back.getLocation().distanceTo(b.at);
+        if (glass) {
+            // bullets pass cleanly through shattering glass with only a light velocity loss
+            double pass = Math.max(0.05, deep);
+            b.lost += cover.cost(pass) * 0.25;
+            b.going = b.going.scale(0.95);
+            b.at = b.at.add(way.scale(pass + 1e-3));
+            b.flown += pass;
+            return pass + 1e-3;
+        }
         double cost = cover.cost(deep);
         double share = Flight.through(pierce(b, metersPerSecond), cost);
         if (share <= 0) {
@@ -464,6 +488,13 @@ public final class Bullets {
             }
         }
         Vec3 out = Vec3.atLowerCornerOf(hit.getDirection().getUnitVec3i());
+        if (isGlass(state)) {
+            b.level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, state), true, false, at.x + out.x * .15, at.y + out.y * .15, at.z + out.z * .15, 10, .06, .06, .06, .12);
+            if (b.volley.land(b.level.getGameTime())) {
+                b.level.gameEvent(b.owner, GameEvent.PROJECTILE_LAND, at);
+            }
+            return;
+        }
         b.level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, state), true, false, at.x + out.x * .15, at.y + out.y * .15, at.z + out.z * .15, 7, .03, .03, .03, .06);
         int color = state.getMapColor(b.level, hit.getBlockPos()).col;
         Effects.play(b.level, "bullet_dust", at.add(out.scale(.2)), color == 0 ? Map.of() : Map.of("color", ARGB.srgbLerp(.45F, color, 0xFFFFFF) & 0xFFFFFF));

@@ -450,12 +450,34 @@ public final class GunHands {
         pose.rotateDegrees(Axis.XP, push * Mth.lerp(t, 2.2F, .25F));
         float tip = mine ? smooth(Mth.lerp(partialTick, tippedBefore, tipped)) : 0;
         if (mine && doing == Doing.NOTHING && push < 0.05F && tip <= 0.0F && t < 0.99F && inspectLeft <= 0) {
-            double hSpeed = player.getDeltaMovement().horizontalDistance();
-            float move = Mth.clamp((float) (hSpeed / 0.10), 0.0F, 1.0F);
-            IdleAnim.Offsets idle = IdleAnim.sample((player.tickCount + partialTick) / 20.0, move, Body.stance(player).id(), t);
             float swayScale = OaConfig.movementSway.get().floatValue();
-            pose.translate(hand * idle.fpBobX() * swayScale, idle.fpBobY() * swayScale, 0.0);
-            pose.rotateDegrees(Axis.ZP, hand * idle.fpRoll() * swayScale);
+            if (swayScale > 0.0F) {
+                float walkSpeed = Mth.clamp(player.walkAnimation.speed(partialTick), 0.0F, 1.5F);
+                float walkPos = player.walkAnimation.position(partialTick);
+                float moveBlend = Mth.clamp(walkSpeed / 0.6F, 0.0F, 1.0F);
+                float aimDamp = Mth.lerp(t, 1.0F, 0.15F);
+                IdleAnim.Offsets idle = IdleAnim.sample((player.tickCount + partialTick) / 20.0, moveBlend * 0.85F, Body.stance(player).id(), t);
+                double idleBoost = 1.6;
+                float bobX = (float) (idle.fpBobX() * idleBoost);
+                float bobY = (float) (idle.fpBobY() * idleBoost);
+                float roll = (float) (idle.fpRoll() * idleBoost);
+                float pitch = 0.0F;
+                float bobZ = 0.0F;
+                if (walkSpeed > 0.01F) {
+                    float sprintBoost = player.isSprinting() ? 1.45F : 1.0F;
+                    float amp = walkSpeed * sprintBoost * aimDamp;
+                    float figX = Mth.cos(walkPos * 0.6662F);
+                    float figY = Math.abs(Mth.sin(walkPos * 0.6662F)) - 0.5F;
+                    bobX += figX * 0.018F * amp;
+                    bobY += figY * 0.016F * amp;
+                    bobZ += Mth.sin(walkPos * 1.3324F) * 0.008F * amp;
+                    roll += figX * 1.35F * amp;
+                    pitch += figY * 0.9F * amp;
+                }
+                pose.translate(hand * bobX * swayScale, bobY * swayScale, bobZ * swayScale);
+                pose.rotateDegrees(Axis.ZP, hand * roll * swayScale);
+                pose.rotateDegrees(Axis.XP, pitch * swayScale);
+            }
         }
         if (mine && inspectLeft > 0 && doing == Doing.NOTHING && tip <= 0.0F && t < 0.1F) {
             float p = Mth.clamp(1.0F - (inspectLeft - partialTick) / GunInspect.INSPECT_TICKS, 0.0F, 1.0F);

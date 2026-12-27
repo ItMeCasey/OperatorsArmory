@@ -269,6 +269,8 @@ public final class GearScreen extends CoreContainerScreen<GearMenu> {
                         () -> BarelyCorePayloads.sendToServer(new GearActionPayload(menu.containerId, slot.index, GearActionPayload.INSTALL))));
                 case UNLOAD -> entries.add(new ItemOverlays.MenuEntry(text("menu.unload"), true, false, false,
                         () -> BarelyCorePayloads.sendToServer(new GearActionPayload(menu.containerId, slot.index, GearActionPayload.UNLOAD))));
+                case STRIP -> entries.add(new ItemOverlays.MenuEntry(text("menu.strip"), true, false, false,
+                        () -> BarelyCorePayloads.sendToServer(new GearActionPayload(menu.containerId, slot.index, GearActionPayload.STRIP))));
                 case EQUIP -> entries.add(new ItemOverlays.MenuEntry(text("menu.equip"), true, false, false,
                         () -> BarelyCorePayloads.sendToServer(new GearActionPayload(menu.containerId, slot.index, GearActionPayload.EQUIP))));
                 case UNEQUIP -> entries.add(new ItemOverlays.MenuEntry(text("menu.unequip"), true, false, false,
