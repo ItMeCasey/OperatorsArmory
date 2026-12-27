@@ -1,0 +1,22 @@
+{
+  "slots": [
+    "muzzle"
+  ],
+  "sockets": {},
+  "solid": [
+    [
+      -0.731,
+      -0.714,
+      -2.76,
+      0.731,
+      0.724,
+      0.0
+    ]
+  ],
+  "stats": {
+    "weight": 0.09,
+    "ergonomics": 0,
+    "recoil": -4,
+    "noise": -2
+  }
+}

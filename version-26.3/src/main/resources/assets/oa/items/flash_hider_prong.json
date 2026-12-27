@@ -1,0 +1,1 @@
+{"model":{"type":"oa:assembled","root":"oa:flash_hider_prong","parts":{"oa:flash_hider_prong":{"model":"oa:item/part/flash_hider_prong","seam":[8.0,8.0,9.66]}},"alone":[{"px":128,"sheet":"oa:item/gun_obj_icon/flash_hider_prong","sprites":{"oa:flash_hider_prong":[128]},"at":[64,64]}]}}

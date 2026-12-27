@@ -1,0 +1,37 @@
+{
+  "slots": [
+    "rail_top"
+  ],
+  "sockets": {},
+  "clamp": {
+    "faces": "up",
+    "from": -1.65,
+    "to": 1.65
+  },
+  "solid": [
+    [
+      -2.07,
+      -0.02,
+      -2.42,
+      2.09,
+      1.72,
+      2.28
+    ]
+  ],
+  "stats": {
+    "weight": 0.21,
+    "ergonomics": -1
+  },
+  "beam": {
+    "at": [
+      -0.82,
+      0.92,
+      -2.42
+    ],
+    "color": "#ff2a1a"
+  },
+  "tags": [
+    "laser",
+    "light"
+  ]
+}

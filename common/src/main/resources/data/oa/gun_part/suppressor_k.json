@@ -1,0 +1,26 @@
+{
+  "slots": [
+    "muzzle"
+  ],
+  "sockets": {},
+  "solid": [
+    [
+      -0.958,
+      -0.972,
+      -6.3,
+      0.958,
+      0.972,
+      0.0
+    ]
+  ],
+  "stats": {
+    "weight": 0.3,
+    "ergonomics": -4,
+    "recoil": -7,
+    "velocity": 5,
+    "noise": -42
+  },
+  "tags": [
+    "suppressor"
+  ]
+}

@@ -893,8 +893,7 @@
   "stats": {
     "armor": 0,
     "weight": 1.2,
-    "pocket_magazines": 2,
-    "pocket_anything": 2
+    "pocket_anything": 9
   },
   "worn": "chest"
 }

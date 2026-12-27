@@ -1,0 +1,28 @@
+{
+  "slots": [
+    "rail_under"
+  ],
+  "sockets": {},
+  "clamp": {
+    "faces": "down",
+    "from": -1.4,
+    "to": 1.4
+  },
+  "solid": [
+    [
+      -4.71,
+      -10.22,
+      -1.45,
+      4.71,
+      0.0,
+      1.4
+    ]
+  ],
+  "stats": {
+    "weight": 0.62,
+    "ergonomics": -7
+  },
+  "tags": [
+    "bipod"
+  ]
+}

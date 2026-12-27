@@ -775,9 +775,7 @@
   ],
   "stats": {
     "weight": 1.1,
-    "pocket_magazines": 4,
-    "pocket_grenades": 2,
-    "pocket_anything": 4
+    "pocket_anything": 20
   },
   "worn": "rig"
 }

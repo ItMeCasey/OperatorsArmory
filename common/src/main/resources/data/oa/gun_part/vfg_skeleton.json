@@ -1,0 +1,26 @@
+{
+  "slots": [
+    "rail_under"
+  ],
+  "sockets": {},
+  "clamp": {
+    "faces": "down",
+    "from": -1.15,
+    "to": 1.15
+  },
+  "solid": [
+    [
+      -1.22,
+      -4.85,
+      -1.15,
+      1.12,
+      0.0,
+      1.15
+    ]
+  ],
+  "stats": {
+    "weight": 0.07,
+    "ergonomics": 7,
+    "recoil": -5
+  }
+}

@@ -1,0 +1,1 @@
+{"model":{"type":"oa:assembled","root":"oa:muzzle_brake_tank","parts":{"oa:muzzle_brake_tank":{"model":"oa:item/part/muzzle_brake_tank","seam":[8.0,8.0,10.01]}},"alone":[{"px":128,"sheet":"oa:item/gun_obj_icon/muzzle_brake_tank","sprites":{"oa:muzzle_brake_tank":[128]},"at":[64,64]}]}}

@@ -1,0 +1,1 @@
+{"model":{"type":"oa:assembled","root":"oa:grip_rk_canted","parts":{"oa:grip_rk_canted":{"model":"oa:item/part/grip_rk_canted","seam":[8.05,9.81,7.75]}},"alone":[{"px":128,"sheet":"oa:item/gun_obj_icon/grip_rk_canted","sprites":{"oa:grip_rk_canted":[128]},"at":[64,64]}]}}

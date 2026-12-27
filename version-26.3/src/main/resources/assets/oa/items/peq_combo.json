@@ -1,0 +1,1 @@
+{"model":{"type":"oa:assembled","root":"oa:peq_combo","parts":{"oa:peq_combo":{"model":"oa:item/part/peq_combo","seam":[7.99,7.15,8.07]}},"alone":[{"px":128,"sheet":"oa:item/gun_obj_icon/peq_combo","sprites":{"oa:peq_combo":[128]},"at":[64,64]}]}}

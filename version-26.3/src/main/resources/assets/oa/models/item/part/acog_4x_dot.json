@@ -1,0 +1,108 @@
+{
+  "loader": "neoforge:obj",
+  "model": "oa:models/item/gun_obj/acog_4x_dot.obj",
+  "mtl_override": "oa:models/item/gun_obj/gun_obj.mtl",
+  "flip_v": true,
+  "automatic_culling": false,
+  "shade_quads": true,
+  "emissive_ambient": true,
+  "textures": {
+    "particle": "oa:item/gun_obj/tex_amber_accent",
+    "oa:item/gun_obj/tex_amber_accent": "oa:item/gun_obj/tex_amber_accent",
+    "oa:item/gun_obj/tex_cavity": "oa:item/gun_obj/tex_cavity",
+    "oa:item/gun_obj/tex_gunmetal": "oa:item/gun_obj/tex_gunmetal",
+    "oa:item/gun_obj/tex_laser_lens": "oa:item/gun_obj/tex_laser_lens",
+    "oa:item/gun_obj/tex_optic_front": "oa:item/gun_obj/tex_optic_front",
+    "oa:item/gun_obj/tex_optic_rear": "oa:item/gun_obj/tex_optic_rear",
+    "oa:item/gun_obj/tex_phosphate": "oa:item/gun_obj/tex_phosphate",
+    "oa:item/gun_obj/tex_rubber": "oa:item/gun_obj/tex_rubber",
+    "oa:item/gun_obj/tex_steel_accent": "oa:item/gun_obj/tex_steel_accent"
+  },
+  "display": {
+    "thirdperson_righthand": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        -0.048,
+        1.12,
+        0.16
+      ],
+      "scale": [
+        0.45,
+        0.45,
+        0.45
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        -20,
+        0
+      ],
+      "translation": [
+        -0.072,
+        1.68,
+        0.24
+      ],
+      "scale": [
+        0.65,
+        0.65,
+        0.65
+      ]
+    },
+    "ground": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        0,
+        0.508,
+        0
+      ],
+      "scale": [
+        0.45,
+        0.45,
+        0.45
+      ]
+    },
+    "fixed": {
+      "rotation": [
+        0,
+        -90,
+        0
+      ],
+      "translation": [
+        0.32,
+        -1.76,
+        0
+      ],
+      "scale": [
+        1.507,
+        1.507,
+        1.507
+      ]
+    },
+    "gui": {
+      "rotation": [
+        25,
+        -50,
+        0
+      ],
+      "translation": [
+        0,
+        -1.055,
+        0
+      ],
+      "scale": [
+        1.37,
+        1.37,
+        1.37
+      ]
+    }
+  }
+}

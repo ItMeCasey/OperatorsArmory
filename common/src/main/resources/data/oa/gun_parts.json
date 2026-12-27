@@ -593,7 +593,27 @@
     "oa:br410_cyl",
     "oa:ga410_receiver",
     "oa:ga410_barrel",
-    "oa:ga410_tube"
+    "oa:ga410_tube",
+    "oa:lpvo_1_6",
+    "oa:acog_4x",
+    "oa:acog_4x_dot",
+    "oa:sniper_scope_25x",
+    "oa:enclosed_dot",
+    "oa:open_dot",
+    "oa:pso_4x",
+    "oa:peq_combo",
+    "oa:peq_combo_black",
+    "oa:suppressor_k",
+    "oa:suppressor_heavy",
+    "oa:muzzle_brake_tank",
+    "oa:flash_hider_prong",
+    "oa:flash_hider_a2",
+    "oa:vfg_skeleton",
+    "oa:grip_rk_canted",
+    "oa:barricade_stop",
+    "oa:bipod_heavy",
+    "oa:grip_pod",
+    "oa:canted_dot"
   ],
   "touch": 0.16
 }

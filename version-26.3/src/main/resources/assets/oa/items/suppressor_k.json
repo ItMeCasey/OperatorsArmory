@@ -1,0 +1,1 @@
+{"model":{"type":"oa:assembled","root":"oa:suppressor_k","parts":{"oa:suppressor_k":{"model":"oa:item/part/suppressor_k","seam":[8.0,8.0,11.15]}},"alone":[{"px":128,"sheet":"oa:item/gun_obj_icon/suppressor_k","sprites":{"oa:suppressor_k":[128]},"at":[64,64]}]}}

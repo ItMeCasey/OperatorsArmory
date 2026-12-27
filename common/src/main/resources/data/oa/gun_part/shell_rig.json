@@ -679,9 +679,7 @@
   ],
   "stats": {
     "weight": 0.9,
-    "pocket_rounds": 4,
-    "pocket_grenades": 1,
-    "pocket_anything": 3
+    "pocket_anything": 16
   },
   "worn": "rig"
 }

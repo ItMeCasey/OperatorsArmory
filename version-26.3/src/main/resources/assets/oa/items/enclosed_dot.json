@@ -1,0 +1,1 @@
+{"model":{"type":"oa:assembled","root":"oa:enclosed_dot","parts":{"oa:enclosed_dot":{"model":"oa:item/part/enclosed_dot","seam":[8.05,6.53,8.0]}},"alone":[{"px":128,"sheet":"oa:item/gun_obj_icon/enclosed_dot","sprites":{"oa:enclosed_dot":[128]},"at":[64,64]}]}}

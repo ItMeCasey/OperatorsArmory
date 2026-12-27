@@ -1618,9 +1618,7 @@
   "stats": {
     "armor": 4,
     "weight": 6.2,
-    "pocket_magazines": 4,
-    "pocket_grenades": 3,
-    "pocket_anything": 6
+    "pocket_anything": 24
   },
   "worn": "chest",
   "guard": {

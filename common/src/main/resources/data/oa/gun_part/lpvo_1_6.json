@@ -1,0 +1,34 @@
+{
+  "slots": [
+    "rail_top"
+  ],
+  "sockets": {},
+  "clamp": {
+    "faces": "up",
+    "from": -2.5,
+    "to": 2.7
+  },
+  "solid": [
+    [
+      -1.52,
+      -0.02,
+      -7.38,
+      1.56,
+      3.71,
+      6.92
+    ]
+  ],
+  "stats": {
+    "weight": 0.52,
+    "ergonomics": -3,
+    "accuracy": -0.08
+  },
+  "sight": {
+    "at": [
+      0.0,
+      2.15,
+      6.85
+    ],
+    "zoom": 6
+  }
+}

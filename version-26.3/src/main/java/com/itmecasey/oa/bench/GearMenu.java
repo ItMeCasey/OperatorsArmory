@@ -392,11 +392,16 @@ public class GearMenu extends AbstractContainerMenu {
      * of the screen are taken out of play. Returns the height of all of it. For the client, which alone draws them.
      */
     public int arrange(int scroll, int bottom) {
-        int pouches = pouches().size();
+        int rigSlots = count(PLATES, POUCHES * Pouches.MOST);
         int bag = count(IN_BAG, BAG);
         int safe = count(IN_SAFE, SAFE);
         int across = safe > 6 ? 9 : 3;
-        int rigHeight = Math.max(TITLE + CARRY_CELL + 4, TITLE + (pouches + POUCH_COLUMNS - 1) / POUCH_COLUMNS * POUCH_LINE + 4);
+        boolean plates = hasPlates();
+        int rigCols = plates ? 8 : 9;
+        int rigOffset = plates ? POUCH_Y - TOP : TITLE + 1;
+        int rigRows = (rigSlots + rigCols - 1) / rigCols;
+        int platesHeight = plates ? rigOffset + PLATES * 18 + 5 : 0;
+        int rigHeight = Math.max(TITLE + CARRY_CELL + 4, Math.max(platesHeight, rigOffset + rigRows * 18 + 5));
         int bagHeight = Math.max(TITLE + CARRY_CELL + 4, TITLE + (bag + 8) / 9 * 18 + 5);
         int safeHeight = Math.max(TITLE + CARRY_CELL + 4, TITLE + (safe + across - 1) / across * 18 + 5);
         tops[0] = TOP - scroll;
@@ -407,9 +412,14 @@ public class GearMenu extends AbstractContainerMenu {
         for (int i = 0; i < PLATES; i++) {
             place(ARMOR + i, PLATE_X, tops[0] + POUCH_Y - TOP + i * 18, 16, bottom);
         }
+        int pos = 0;
         for (int i = 0; i < POUCHES * Pouches.MOST; i++) {
-            int pouch = i / Pouches.MOST;
-            place(ARMOR + PLATES + i, pouchX(pouch), pouchY(pouch) + i % Pouches.MOST * 18, 16, bottom);
+            if (exists(PLATES + i)) {
+                place(ARMOR + PLATES + i, POCKET_X + pos % rigCols * 18, tops[0] + rigOffset + pos / rigCols * 18, 16, bottom);
+                pos++;
+            } else {
+                away.set(ARMOR + PLATES + i);
+            }
         }
         for (int i = 0; i < Carry.SLOTS.size(); i++) {
             Cell cell = cell(ARMOR + CARRIED + i);
