@@ -1642,7 +1642,9 @@ final class FireTest {
         check.accept("what came off is in the inventory, the magazine with its rounds", java.util.stream.IntStream.range(0, 36).mapToObj(i -> player.getInventory().getItem(i))
                 .anyMatch(s -> s.is(ModContent.items().get("iw4_magazine")) && Rounds.in(s).size() == 30));
         GunsmithMenu.refit(new RefitPayload(GunItem.tree(before)), player);
-        check.accept("and back again (tree=" + GunItem.tree(menu.gun()).equals(GunItem.tree(before)) + " rounds=" + GunItem.state(menu.gun()).rounds().size() + " barrel=" + player.getInventory().getItem(5).getCount() + ")", GunItem.tree(menu.gun()).equals(GunItem.tree(before)) && GunItem.state(menu.gun()).rounds().size() == 30 && player.getInventory().getItem(5).getCount() == 2);
+        int barrels = player.getInventory().countItem(item("iw4_barrel_long", 1).getItem());
+        check.accept("and back again (tree=" + GunItem.tree(menu.gun()).equals(GunItem.tree(before)) + " rounds=" + GunItem.state(menu.gun()).rounds().size() + " barrels=" + barrels + ")",
+                GunItem.tree(menu.gun()).equals(GunItem.tree(before)) && GunItem.state(menu.gun()).rounds().size() == 30 && barrels == 2);
         GunsmithMenu.refit(new RefitPayload(GunParts.builds().get("zk47")), player);
         check.accept("a build of another gun does nothing", GunItem.tree(menu.gun()).equals(GunItem.tree(before)));
         menu.slots.getFirst().set(ItemStack.EMPTY);
