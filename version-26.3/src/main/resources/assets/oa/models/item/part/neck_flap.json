@@ -92,5 +92,11 @@
         0.8
       ]
     }
+  },
+  "textures": {
+    "particle": "oa:item/gear_obj/tex_cordura_olive",
+    "oa:item/gear_obj/tex_cordura_olive": "oa:item/gear_obj/tex_cordura_olive",
+    "oa:item/gear_obj/tex_cordura_olive_dark": "oa:item/gear_obj/tex_cordura_olive_dark",
+    "oa:item/gear_obj/tex_webbing_olive": "oa:item/gear_obj/tex_webbing_olive"
   }
 }

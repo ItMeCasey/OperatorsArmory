@@ -92,5 +92,14 @@
         0.8
       ]
     }
+  },
+  "textures": {
+    "particle": "oa:item/gear_obj/tex_anodized_dark",
+    "oa:item/gear_obj/tex_anodized_dark": "oa:item/gear_obj/tex_anodized_dark",
+    "oa:item/gear_obj/tex_anodized_gunmetal": "oa:item/gear_obj/tex_anodized_gunmetal",
+    "oa:item/gear_obj/tex_cordura_charcoal": "oa:item/gear_obj/tex_cordura_charcoal",
+    "oa:item/gear_obj/tex_cordura_coyote": "oa:item/gear_obj/tex_cordura_coyote",
+    "oa:item/gear_obj/tex_nvg_lens_cyan": "oa:item/gear_obj/tex_nvg_lens_cyan",
+    "oa:item/gear_obj/tex_nvg_lens_green": "oa:item/gear_obj/tex_nvg_lens_green"
   }
 }

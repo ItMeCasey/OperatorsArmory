@@ -92,5 +92,11 @@
         0.8
       ]
     }
+  },
+  "textures": {
+    "particle": "oa:item/gear_obj/tex_anodized_dark",
+    "oa:item/gear_obj/tex_anodized_dark": "oa:item/gear_obj/tex_anodized_dark",
+    "oa:item/gear_obj/tex_anodized_gunmetal": "oa:item/gear_obj/tex_anodized_gunmetal",
+    "oa:item/gear_obj/tex_visor_glass": "oa:item/gear_obj/tex_visor_glass"
   }
 }

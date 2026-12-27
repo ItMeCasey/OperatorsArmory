@@ -92,5 +92,10 @@
         0.8
       ]
     }
+  },
+  "textures": {
+    "particle": "oa:item/gear_obj/tex_amber_tag",
+    "oa:item/gear_obj/tex_amber_tag": "oa:item/gear_obj/tex_amber_tag",
+    "oa:item/gear_obj/tex_rubber_matte": "oa:item/gear_obj/tex_rubber_matte"
   }
 }
