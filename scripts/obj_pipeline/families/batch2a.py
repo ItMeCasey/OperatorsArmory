@@ -666,9 +666,13 @@ def build_lm95_carry_handle() -> MeshPart:
     # Hooded front sight tower with center post
     p.add_closed_frame_z(-0.62, 3.38, 0.62, 4.18, -0.34, 3.55, 0.34, 3.98, -1.55, -0.95, "steel")
     p.add_box(-0.07, 3.52, -1.35, 0.07, 3.92, -1.15, "steel", skip=("ny",))
-    # Rear sight block + 12-sided elevation drum
-    p.add_beveled_box_z(-0.82, 3.38, 13.80, 0.82, 4.12, 15.55, 0.16, "steel")
-    p.add_oct_cyl_z(0.92, 3.74, 14.35, 14.95, 0.24, 0.24, "steel", segs=12, cap0=True, cap1=True)
+    # High-contrast open rear peep-sight aperture ring + 12-sided elevation drum (clear Panel 04)
+    p.add_beveled_box_z(-0.82, 3.38, 13.80, 0.82, 3.66, 15.55, 0.12, "phosphate")
+    p.add_closed_frame_z(-0.62, 3.62, 0.62, 4.38, -0.26, 3.80, 0.26, 4.22, 14.35, 15.10, "steel")
+    # Dark interior aperture bevel ring + bright amber contrast alignment pips flanking peep hole
+    p.add_box(-0.58, 3.96, 14.32, -0.34, 4.06, 15.14, "amber")
+    p.add_box(0.34, 3.96, 14.32, 0.58, 4.06, 15.14, "amber")
+    p.add_oct_cyl_z(0.92, 3.74, 14.35, 14.95, 0.26, 0.26, "steel", segs=12, cap0=True, cap1=True)
     return p
 
 

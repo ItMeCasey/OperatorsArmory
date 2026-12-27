@@ -6,6 +6,7 @@ import com.itmecasey.barelycore.api.client.Canvas;
 import com.itmecasey.oa.GunItem;
 import com.itmecasey.oa.ModInfo;
 import com.itmecasey.oa.OaConfig;
+import com.itmecasey.oa.gun.EyeBox;
 import com.itmecasey.oa.gun.Feed;
 import com.itmecasey.oa.gun.GunBuild;
 import com.itmecasey.oa.gun.GunPart;
@@ -29,6 +30,10 @@ final class GunHud {
     private static final int AMBER = 0xFFF0A83C;
     private static final int BLACK = 0xFF000000;
 
+    private static final EyeBox EYE_BOX = new EyeBox();
+    private static long lastScopeNanos;
+    private static boolean wasScoped;
+
     private GunHud() {
     }
 
@@ -37,12 +42,20 @@ final class GunHud {
         LocalPlayer player = minecraft.player;
         if (!GunHands.holding(player)) {
             modeSlot = -1;
+            if (wasScoped) {
+                EYE_BOX.reset();
+                wasScoped = false;
+            }
             return;
         }
         int width = canvas.raw().guiWidth();
         int height = canvas.raw().guiHeight();
         if (GunHands.scoped(partialTick)) {
-            scope(canvas, width, height);
+            scope(canvas, player, width, height, partialTick);
+            wasScoped = true;
+        } else if (wasScoped) {
+            EYE_BOX.reset();
+            wasScoped = false;
         }
         switched(canvas, player, width / 2, height / 2 + 24);
         if (OaConfig.hud.get()) {
@@ -75,16 +88,54 @@ final class GunHud {
         }
     }
 
-    private static void scope(Canvas canvas, int width, int height) {
+    private static void scope(Canvas canvas, LocalPlayer player, int width, int height, float partialTick) {
         int size = Math.min(width, height);
         int left = (width - size) / 2;
         int top = (height - size) / 2;
+        float mag = GunHands.magnification();
+        long now = System.nanoTime();
+        double dt = wasScoped ? (now - lastScopeNanos) / 1_000_000_000.0 : 0.016;
+        lastScopeNanos = now;
+
+        // Convert world velocity into player-local strafe/forward speed for realistic ocular lag.
+        var vel = player.getDeltaMovement();
+        double rad = Math.toRadians(player.getYRot());
+        double sin = Math.sin(rad);
+        double cos = Math.cos(rad);
+        double strafe = vel.x * cos + vel.z * sin;
+        double forward = -vel.x * sin + vel.z * cos;
+        EYE_BOX.step(dt, player.getYRot(), player.getXRot(), strafe * 6.0, forward * 6.0, GunHands.kick(partialTick), Body.shake(), mag);
+
         canvas.fill(0, 0, left, height, BLACK);
         canvas.fill(left + size, 0, width, height, BLACK);
         canvas.fill(left, 0, left + size, top, BLACK);
         canvas.fill(left, top + size, left + size, height, BLACK);
+
+        // Reticle stays dead-center where the round hits; the exit-pupil shadow drifts around it.
+        int sx = Math.round((float) (EYE_BOX.x() * size));
+        int sy = Math.round((float) (EYE_BOX.y() * size));
+        float shrink = (float) (1.0 - EYE_BOX.pinch() * 0.40);
+        int shadowSize = Math.max(Math.round(size * 0.55F), Math.round(size * shrink));
+        int sLeft = (width - shadowSize) / 2 + sx;
+        int sTop = (height - shadowSize) / 2 + sy;
+
         canvas.image(ModInfo.ID, "textures/gui/scope.png", left, top, size, size, 512, WHITE);
-        Component zoom = Component.literal(String.format(Locale.ROOT, "%.0f\u00d7", GunHands.magnification()));
+        // Fill any gaps outside the shifted/pinched shadow box with solid black before drawing the radial vignette.
+        if (sLeft > left) {
+            canvas.fill(left, top, sLeft, top + size, BLACK);
+        }
+        if (sLeft + shadowSize < left + size) {
+            canvas.fill(sLeft + shadowSize, top, left + size, top + size, BLACK);
+        }
+        if (sTop > top) {
+            canvas.fill(left, top, left + size, sTop, BLACK);
+        }
+        if (sTop + shadowSize < top + size) {
+            canvas.fill(left, sTop + shadowSize, left + size, top + size, BLACK);
+        }
+        canvas.image(ModInfo.ID, "textures/gui/scope_shadow.png", sLeft, sTop, shadowSize, shadowSize, 512, WHITE);
+
+        Component zoom = Component.literal(String.format(Locale.ROOT, "%.0f\u00d7", mag));
         canvas.raw().text(canvas.font(), zoom, width / 2 + size / 4, height / 2 + size / 4, MUTED, false);
     }
 

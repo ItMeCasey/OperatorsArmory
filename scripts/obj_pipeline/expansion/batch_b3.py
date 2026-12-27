@@ -35,10 +35,23 @@ def _bar_br06():
     def rec():
         p = MeshPart("br06_rec")
         p.add_beveled_box_z(-1.18, -1.28, -5.8, 1.18, 1.38, 5.2, 0.18, "blued_steel")
+        # Side machined lightening panels & receiver rivets
+        p.add_box(-1.22, -0.68, -4.6, -1.12, 0.15, 2.8, "cavity")
+        for rz in (-5.0, -0.2, 4.2):
+            p.add_box(-1.26, -0.92, rz - 0.12, 1.26, -0.68, rz + 0.12, "steel")
+        # Ejection port & chunky bolt handle
         p.add_box(1.06, 0.15, -2.4, 1.24, 1.05, 1.2, "cavity")
+        p.add_oct_cyl_z(1.42, 0.56, -1.6, -1.0, 0.24, 0.24, "steel", segs=10)
+        # Sculpted ribbed walnut BAR forend with twin steel barrel bands
         p.add_beveled_box_z(-1.26, -1.32, -15.6, 1.26, 0.35, -5.6, 0.26, "wood")
+        for gz in (-14.2, -12.6, -11.0, -9.4, -7.8):
+            p.add_box(-1.30, -0.96, gz - 0.18, 1.30, -0.24, gz + 0.18, "wood")
+        for bz in (-15.0, -8.8):
+            p.add_beveled_box_z(-1.32, -1.38, bz - 0.32, 1.32, 0.56, bz + 0.32, 0.12, "phosphate")
+        # Top carry handle with contoured grip sleeve
         add_open_loop_x(p, [(-5.4, 1.36), (-4.8, 3.05), (-1.4, 3.05), (-0.8, 1.36)], -0.38, 0.38, "phosphate", half_w=0.18)
-        add_iron_sights(p, 1.36, 4.2, -5.2, height=0.80, mat="blued_steel", hooded=False)
+        p.add_oct_cyl_z(0.0, 3.05, -4.4, -1.8, 0.30, 0.30, "wood", segs=10, cap0=True, cap1=True)
+        add_iron_sights(p, 1.36, 4.2, -5.2, height=0.80, mat="blued_steel", hooded=True)
         add_stock_wood(p, z_front=4.8, y_top=0.68, length=12.6, drop=2.25, width=1.92, mat="wood", butt_mat="steel")
         add_trigger_guard_std(p, z_front=-0.6, z_back=2.8, y_top=-1.24, depth=1.82, mat="blued_steel")
         return p
@@ -46,6 +59,9 @@ def _bar_br06():
     def brl():
         p = MeshPart("br06_brl")
         add_barrel_detailed(p, y=0.35, z_start=0.0, z_end=-21.5, r_base=0.68, r_muzzle=0.54, mat="blued_steel", segs=14, muzzle="flash_hider")
+        # Underbarrel BAR gas cylinder & regulator nut
+        p.add_oct_cyl_z(0.0, -0.78, -14.2, -0.2, 0.36, 0.36, "phosphate", segs=10, cap0=True, cap1=True)
+        p.add_beveled_box_z(-0.48, -1.16, -15.0, 0.48, 0.72, -13.9, 0.10, "phosphate")
         return p
 
     def mag():
@@ -60,12 +76,20 @@ def _garand_ga06():
     def rec():
         p = MeshPart("ga06_rec")
         p.add_beveled_box_z(-1.08, -1.12, -5.2, 1.08, 1.18, 4.6, 0.16, "phosphate")
+        # Open-top receiver bridge, gleaming bolt & op-rod handle
         p.add_box(0.92, 0.25, -2.4, 1.12, 1.24, 1.8, "cavity")
         p.add_box(0.55, 0.35, -2.0, 0.96, 1.02, 0.8, "steel")
+        p.add_oct_cyl_z(1.26, 0.38, -2.0, -1.4, 0.20, 0.20, "steel", segs=8)
+        # Full walnut stock + upper handguard cover + twin steel barrel bands
         p.add_beveled_box_z(-1.16, -1.28, -16.8, 1.16, 0.42, -5.0, 0.26, "wood")
+        p.add_beveled_box_z(-0.98, 0.38, -16.2, 0.98, 1.14, -5.2, 0.22, "wood")
+        for bz in (-16.2, -10.4):
+            p.add_beveled_box_z(-1.22, -1.34, bz - 0.28, 1.22, 1.18, bz + 0.28, 0.12, "phosphate")
+        # Rear aperture sight ears + elevation knob
+        p.add_oct_cyl_z(-0.94, 1.32, 3.0, 3.6, 0.22, 0.22, "steel", segs=10, cap0=True, cap1=True)
         add_stock_wood(p, z_front=4.2, y_top=0.45, length=12.6, drop=2.25, width=1.84, mat="wood", butt_mat="steel")
         add_trigger_guard_std(p, z_front=-0.2, z_back=3.2, y_top=-1.18, depth=1.75, mat="phosphate")
-        add_iron_sights(p, 1.18, 3.4, -16.0, height=0.76, mat="phosphate", hooded=False)
+        add_iron_sights(p, 1.18, 3.4, -16.0, height=0.76, mat="phosphate", hooded=True)
         return p
 
     def brl():

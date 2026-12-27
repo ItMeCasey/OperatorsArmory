@@ -132,13 +132,25 @@ def _zr15_mag() -> MeshPart:
 
 def _vl9_receiver() -> MeshPart:
     p = MeshPart("vl9_receiver")
-    # Iconic VSS Vintorez silhouette: thumbhole walnut stock + stamped receiver + integral can
+    # Iconic VSS Vintorez silhouette: thumbhole walnut stock + milled receiver + integral can
     p.add_beveled_box_z(-1.02, -0.95, -5.8, 1.02, 1.18, 4.8, 0.14, "phosphate")
     p.add_beveled_box_z(-0.96, 0.92, -5.4, 0.96, 1.56, 4.6, 0.22, "gunmetal")
-    p.add_box(0.88, 0.22, -2.0, 1.06, 0.96, 1.0, "cavity")
+    # Milled receiver side lightening panels & rivet pins
+    p.add_box(-1.06, -0.45, -4.4, -0.98, 0.15, -1.6, "cavity")
+    p.add_box(0.98, -0.45, -4.4, 1.06, 0.15, -1.6, "cavity")
+    for rz in (-4.8, 3.6):
+        p.add_box(-1.08, -0.58, rz - 0.10, 1.08, -0.38, rz + 0.10, "steel")
+    # Ejection port with steel bolt carrier & charging handle knob
+    p.add_box(0.88, 0.22, -2.2, 1.06, 0.96, 1.1, "cavity")
+    p.add_box(0.92, 0.30, -1.9, 1.12, 0.82, -0.3, "steel")
+    p.add_oct_cyl_z(1.28, 0.56, -1.4, -0.9, 0.20, 0.20, "steel", segs=8)
+    # Dust-cover stiffening ribs & AK-style sweeping safety selector
+    for rz in (0.6, 1.8, 3.0):
+        p.add_box(-0.98, 1.10, rz - 0.12, 0.98, 1.38, rz + 0.12, "phosphate")
+    p.add_prism_x([(-0.4, -0.22), (3.4, 0.12), (3.4, 0.48), (-0.4, 0.14)], 1.02, 1.16, "steel")
     # Side rail optic dovetail
     p.add_beveled_box_z(-1.18, 0.05, -1.6, -1.00, 0.65, 3.2, 0.06, "gunmetal")
-    add_iron_sights(p, 1.54, 3.4, -17.5, height=0.72, mat="phosphate", hooded=False)
+    add_iron_sights(p, 1.54, 3.4, -17.5, height=0.72, mat="phosphate", hooded=True)
     add_stock_thumbhole(p, z_front=4.4, y_top=0.88, length=12.4, mat="wood", butt_mat="rubber")
     add_trigger_guard_std(p, z_front=-0.8, z_back=2.4, y_top=-0.95, depth=1.72, mat="phosphate")
     return p
@@ -147,6 +159,10 @@ def _vl9_receiver() -> MeshPart:
 def _vl9_barrel() -> MeshPart:
     p = MeshPart("vl9_barrel")
     add_barrel_detailed(p, y=0.35, z_start=0.0, z_end=-14.6, r_base=0.92, r_muzzle=0.92, mat="phosphate", segs=16, muzzle="crown")
+    # Machined suppressor expansion rings & front mounting collar
+    p.add_oct_cyl_z(0.0, 0.35, -0.9, 0.1, 0.98, 0.98, "blued_steel", segs=16, cap0=True, cap1=True)
+    for z in (-3.8, -7.2, -10.6, -13.6):
+        p.add_oct_cyl_z(0.0, 0.35, z - 0.16, z + 0.16, 0.96, 0.96, "gunmetal", segs=16, cap0=True, cap1=True)
     return p
 
 
@@ -185,21 +201,35 @@ def _sk9_mag() -> MeshPart:
 
 def _kw9_receiver() -> MeshPart:
     p = MeshPart("kw9_receiver")
-    # Compact 9A-91 style militia/spec-ops carbine
+    # Compact 9A-91 style militia/spec-ops carbine with sculpted stamped detail
     p.add_beveled_box_z(-1.02, -1.05, -5.8, 1.02, 1.25, 4.6, 0.14, "phosphate")
+    # Raised dust-cover ridge & receiver rivets
+    p.add_beveled_box_z(-0.88, 1.05, -5.4, 0.88, 1.48, 4.2, 0.14, "gunmetal")
+    for rz in (-4.8, -0.4, 3.6):
+        p.add_box(-1.08, -0.58, rz - 0.10, 1.08, -0.38, rz + 0.10, "steel")
+    # Ribbed polymer handguard with side cooling vents & front steel retainer band
     p.add_beveled_box_z(-0.98, -0.82, -10.8, 0.98, 0.98, -5.6, 0.16, "rubber")
+    for zs in (-9.8, -8.4, -7.0):
+        p.add_box(-1.02, -0.32, zs, -0.90, 0.36, zs + 0.72, "cavity")
+        p.add_box(0.90, -0.32, zs, 1.02, 0.36, zs + 0.72, "cavity")
+    p.add_beveled_box_z(-1.02, -0.86, -10.95, 1.02, 1.02, -10.45, 0.10, "phosphate")
+    # Ejection port + exposed steel bolt handle
     p.add_box(0.94, 0.18, -2.4, 1.12, 0.92, 0.8, "cavity")
-    add_iron_sights(p, 1.25, 3.8, -10.2, height=0.72, mat="phosphate", hooded=False)
-    add_ergo_grip(p, z_top=1.8, y_top=-1.00, length=4.8, rake=1.48, width=1.22, depth=1.92, mat="rubber")
+    p.add_oct_cyl_z(1.26, 0.56, -1.5, -1.0, 0.20, 0.20, "steel", segs=8)
+    add_iron_sights(p, 1.46, 3.6, -10.2, height=0.72, mat="phosphate", hooded=True)
+    add_ergo_grip(p, z_top=1.8, y_top=-1.00, length=4.8, rake=1.48, width=1.22, depth=1.92, mat="rubber", finger_grooves=True)
     add_trigger_guard_std(p, z_front=-1.4, z_back=1.6, y_top=-1.02, depth=1.72, mat="phosphate")
-    # Top-folding minimalist wire stock resting along top edge
+    # Top-folding wire stock with hinge knuckle & rubberized rear buttpad
+    p.add_beveled_box_z(-0.78, 0.42, 4.4, 0.78, 1.18, 5.15, 0.12, "blued_steel")
     add_open_loop_x(p, [(4.6, 0.85), (12.8, 0.85), (12.8, -1.85), (11.8, -1.85)], -0.32, 0.32, "steel", half_w=0.18)
+    p.add_beveled_box_z(-0.56, -2.02, 12.68, 0.56, 1.02, 13.18, 0.10, "rubber")
     return p
 
 
 def _kw9_barrel() -> MeshPart:
     p = MeshPart("kw9_barrel")
     add_barrel_detailed(p, y=0.22, z_start=0.0, z_end=-7.2, r_base=0.72, r_muzzle=0.72, mat="gunmetal", segs=16, muzzle="crown")
+    p.add_oct_cyl_z(0.0, 0.22, -4.6, -4.1, 0.78, 0.78, "phosphate", segs=16, cap0=True, cap1=True)
     return p
 
 

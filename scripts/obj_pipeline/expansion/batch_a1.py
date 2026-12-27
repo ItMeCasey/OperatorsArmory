@@ -128,42 +128,56 @@ def _ek9_mag() -> MeshPart:
 
 
 # ---------------------------------------------------------------------------
-# 3. RM-870 (Redmesa Arms, 12 gauge) — Double-Barrel Coach Gun
+# 3. RM-870 (Redmesa Arms, 12 gauge) — Classic Pump-Action Shotgun
 # ---------------------------------------------------------------------------
 def _rm870_receiver() -> MeshPart:
     p = MeshPart("rm870_receiver")
-    # Classic wide side-by-side blued-steel break-action boxlock receiver
-    p.add_beveled_box_z(-1.38, -1.05, -2.8, 1.38, 1.15, 2.2, 0.22, "blued_steel")
-    # Brass hinge pin & top lever latch
-    p.add_oct_cyl_z(0.0, -0.35, -2.4, -1.9, 1.44, 0.0, "steel", segs=6)  # small accent
-    p.add_beveled_box_z(-0.34, 1.05, 0.6, 0.34, 1.38, 3.4, 0.08, "steel")
-    # Exposed twin side hammers (iconic coach gun silhouette)
+    # Classic rounded-top blued-steel pump shotgun receiver
+    p.add_beveled_box_z(-1.14, -1.26, -5.0, 1.14, 1.44, 4.6, 0.24, "blued_steel")
+    # Receiver top radiused spine ridge & brass receiver pins
+    p.add_beveled_box_z(-0.88, 1.24, -4.8, 0.88, 1.62, 4.4, 0.20, "blued_steel")
+    for pz in (-2.4, 1.6):
+        p.add_oct_cyl_y(1.16, pz, -0.55, -0.25, 0.14, 0.14, "steel", segs=8)
+    # Recessed right-side ejection port & gleaming steel bolt body
+    p.add_box(1.02, -0.10, -2.8, 1.20, 0.90, 1.4, "cavity")
+    p.add_box(0.84, 0.02, -2.5, 1.12, 0.78, 0.2, "steel")
+    # Bottom shell lifter & loading gate recess
+    p.add_box(-0.74, -1.30, -3.8, 0.74, -1.10, 0.8, "steel")
+    # Classic ribbed walnut pump forend wrapping around underbarrel action bars
+    p.add_beveled_box_z(-1.26, -1.52, -14.2, 1.26, -0.12, -7.8, 0.28, "wood")
+    for rz in (-13.6, -12.7, -11.8, -10.9, -10.0, -9.1, -8.3):
+        p.add_beveled_box_z(-1.30, -1.56, rz - 0.16, 1.30, -0.35, rz + 0.16, 0.10, "wood")
+    # Twin blued-steel action bars linking pump forend into receiver
     for s in (-1.0, 1.0):
-        x0, x1 = sorted((s * 0.68, s * 1.02))
-        p.add_prism_x([(0.6, 0.85), (1.4, 2.15), (2.2, 1.72), (1.3, 0.55)], x0, x1, "steel")
-    # Beavertail walnut forend cradle
-    p.add_beveled_box_z(-1.32, -1.18, -11.4, 1.32, -0.05, -2.6, 0.24, "wood")
-    # Classic sculpted walnut English straight-grip stock
-    add_stock_wood(p, z_front=1.8, y_top=0.55, length=12.4, drop=2.65, width=1.82, mat="wood", butt_mat="brass")
-    # Open trigger guard with twin triggers
-    add_trigger_guard_std(p, z_front=-0.8, z_back=2.4, y_top=-0.95, depth=1.65, mat="blued_steel", trig_mat="brass")
-    add_curved_trigger(p, 0.2, -0.92, drop=1.18, mat="brass")
-    add_curved_trigger(p, 1.1, -0.92, drop=1.15, mat="brass")
+        x0, x1 = sorted((s * 0.62, s * 0.84))
+        p.add_box(x0, -0.96, -8.0, x1, -0.64, -4.8, "phosphate")
+    # Classic walnut field buttstock with rubber recoil pad
+    add_stock_wood(p, z_front=4.2, y_top=0.68, length=12.4, drop=2.35, width=1.84, mat="wood", butt_mat="rubber")
+    # Single hollow trigger guard with curved steel trigger
+    add_trigger_guard_std(p, z_front=-0.8, z_back=2.4, y_top=-1.18, depth=1.72, mat="blued_steel", trig_mat="steel")
+    add_curved_trigger(p, 0.55, -1.14, drop=1.22, mat="steel")
     return p
 
 
 def _rm870_barrel() -> MeshPart:
     p = MeshPart("rm870_barrel")
-    add_shotgun_double_barrels(p, y=0.38, z_start=0.0, z_end=-19.5, r=0.62, over_under=False, mat="blued_steel", rib_mat="gunmetal")
+    add_barrel_detailed(p, y=0.62, z_start=0.0, z_end=-21.0, r_base=0.66, r_muzzle=0.56, mat="blued_steel", segs=16, muzzle="crown")
+    # Ventilated sighting rib running along top of barrel + brass bead front sight
+    p.add_beveled_box_z(-0.24, 1.24, -20.8, 0.24, 1.54, -0.4, 0.06, "gunmetal")
+    for pz in (-19.2, -16.2, -13.2, -10.2, -7.2, -4.2, -1.6):
+        p.add_box(-0.18, 1.10, pz, 0.18, 1.32, pz + 0.62, "phosphate")
+    p.add_oct_cyl_y(0.0, -20.5, 1.52, 1.84, 0.14, 0.14, "brass", segs=10, cap0=True, cap1=True)
+    # Barrel-to-magazine support clamp band
+    p.add_beveled_box_z(-0.74, -1.12, -15.6, 0.74, 1.24, -14.6, 0.12, "phosphate")
     return p
 
 
 def _rm870_chambers() -> MeshPart:
     p = MeshPart("rm870_chambers")
-    for s in (-1.0, 1.0):
-        bx = s * 0.60
-        p.add_oct_cyl_z(bx, 0.38, -2.2, 0.0, 0.54, 0.54, "amber", segs=12, cap0=True, cap1=True)
-        p.add_oct_cyl_z(bx, 0.38, -0.15, 0.28, 0.58, 0.58, "brass", segs=12, cap0=True, cap1=True)
+    # Classic tubular underbarrel magazine + knurled end cap
+    p.add_oct_cyl_z(0.0, -0.60, -15.8, 0.0, 0.54, 0.54, "blued_steel", segs=14, cap0=True, cap1=True)
+    p.add_oct_cyl_z(0.0, -0.60, -16.3, -15.6, 0.62, 0.62, "phosphate", segs=14, cap0=True, cap1=True)
+    p.add_oct_cyl_z(0.0, -0.60, -16.4, -16.2, 0.42, 0.42, "steel", segs=10, cap0=True, cap1=True)
     return p
 
 
@@ -320,14 +334,14 @@ GUNS = [
     {
         "id": "rm870", "brand": "REDMESA ARMS", "name": "RM-870",
         "caliber": "12 gauge", "caliber_label": "12 gauge",
-        "modes": ["semi"], "reload": 28, "durability": 6200, "reliability": 2.4,
-        "stats": {"ergonomics": 52, "vertical_recoil": 360, "horizontal_recoil": 220, "rpm": 260, "noise": 84, "weight": 2.9, "accuracy": 7.5, "velocity": 395},
-        "mag_capacity": 2, "mag_weight": 0.08,
-        "sight": (0.0, 1.48, 2.4),
+        "modes": ["pump"], "reload": 14, "cycle": 11, "durability": 6400, "reliability": 2.4,
+        "stats": {"ergonomics": 48, "vertical_recoil": 330, "horizontal_recoil": 205, "rpm": 115, "noise": 84, "weight": 3.4, "accuracy": 6.4, "velocity": 410},
+        "mag_capacity": 6, "mag_weight": 0.28,
+        "sight": (0.0, 1.88, 3.6),
         "parts": {
-            "rm870_receiver": {"builder": _rm870_receiver, "role": "root", "title": "RM-870 Break Action"},
-            "rm870_barrel": {"builder": _rm870_barrel, "role": "barrel", "offset": (0.0, 0.0, -2.4), "title": "RM-870 Twin Barrels"},
-            "rm870_chambers": {"builder": _rm870_chambers, "role": "mag", "offset": (0.0, 0.0, -2.4), "title": "RM-870 Twin Chambers", "tags": ["loose"]},
+            "rm870_receiver": {"builder": _rm870_receiver, "role": "root", "title": "RM-870 Pump Receiver"},
+            "rm870_barrel": {"builder": _rm870_barrel, "role": "barrel", "offset": (0.0, 0.0, -4.8), "title": "RM-870 Vent-Rib Barrel"},
+            "rm870_chambers": {"builder": _rm870_chambers, "role": "mag", "offset": (0.0, 0.0, -4.8), "title": "RM-870 Magazine Tube", "tags": ["loose"]},
         },
     },
     {

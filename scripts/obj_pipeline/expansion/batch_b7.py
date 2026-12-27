@@ -29,7 +29,7 @@ GUNS = [
                  mag_tags=["loose"], mag_suffix="chambers"),
     make_gun_def("rm20", "REDMESA ARMS", "RM-20", "20 gauge", "20 gauge", ["pump"], 13, 6200, 2.1,
                  {"ergonomics": 52, "vertical_recoil": 235, "horizontal_recoil": 160, "rpm": 135, "noise": 76, "weight": 2.95, "accuracy": 5.6, "velocity": 400},
-                 5, 0.24, *build_shotgun_pattern(style="pump", rec_mat="blued_steel", furn_mat="wood", barrel_len=21.5, barrel_r=0.54, tube_len=14.0),
+                 5, 0.24, *build_shotgun_pattern(style="pump", rec_mat="steel", furn_mat="wood", barrel_len=19.5, barrel_r=0.50, tube_len=12.0),
                  cycle=10, mag_tags=["loose"], mag_suffix="tube"),
     make_gun_def("ib20", "IBERIA ARSENAL", "IB-20", "20 gauge", "20 gauge", ["semi"], 13, 5200, 1.9,
                  {"ergonomics": 54, "vertical_recoil": 215, "horizontal_recoil": 150, "rpm": 240, "noise": 74, "weight": 3.0, "accuracy": 5.9, "velocity": 405},
@@ -53,7 +53,7 @@ GUNS = [
                  mag_tags=["loose", "cylinder"], root_suffix="frame", mag_suffix="cyl"),
     make_gun_def("ga410", "GARRISON", "GA-410", ".410 bore", ".410 bore", ["semi"], 12, 6800, 2.3,
                  {"ergonomics": 66, "vertical_recoil": 118, "horizontal_recoil": 92, "rpm": 165, "noise": 62, "weight": 2.45, "accuracy": 5.9, "velocity": 385},
-                 6, 0.18, *build_lever_pattern(rec_mat="blued_steel", stock_mat="wood", barrel_len=16.5, barrel_r=0.40, octagonal=False, big_loop=False),
+                 6, 0.18, *build_lever_pattern(rec_mat="phosphate", stock_mat="wood", barrel_len=20.0, barrel_r=0.42, octagonal=True, big_loop=True),
                  mag_tags=["loose"], mag_suffix="tube"),
 ]
 

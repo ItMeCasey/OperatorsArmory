@@ -8,6 +8,7 @@
   "emissive_ambient": true,
   "textures": {
     "particle": "oa:item/gun_obj/tex_blued_steel",
-    "oa:item/gun_obj/tex_blued_steel": "oa:item/gun_obj/tex_blued_steel"
+    "oa:item/gun_obj/tex_blued_steel": "oa:item/gun_obj/tex_blued_steel",
+    "oa:item/gun_obj/tex_phosphate": "oa:item/gun_obj/tex_phosphate"
   }
 }

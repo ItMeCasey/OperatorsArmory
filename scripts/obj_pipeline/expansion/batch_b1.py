@@ -70,9 +70,19 @@ def _pkm_sk54():
         p = MeshPart("sk54_rec")
         p.add_beveled_box_z(-1.38, -1.48, -8.2, 1.38, 1.56, 6.2, 0.20, "phosphate")
         p.add_beveled_box_z(-1.32, 1.18, -7.8, 1.32, 2.05, 5.8, 0.22, "gunmetal")
+        # Stamped feed-cover stiffening ribs, rear hinge latch & receiver reinforcement rivets
+        for rz in (-5.6, -3.6, -1.6, 0.4, 2.4, 4.2):
+            p.add_box(-1.26, 1.98, rz - 0.14, 1.26, 2.16, rz + 0.14, "phosphate")
+        p.add_beveled_box_z(-0.56, 1.96, 4.6, 0.56, 2.38, 5.8, 0.10, "steel")
+        for rz in (-6.8, -4.4, 1.6, 4.8):
+            p.add_box(-1.46, -0.82, rz - 0.12, 1.46, -0.58, rz + 0.12, "steel")
+        # Ejection port & heavy reciprocating charging handle knob
         p.add_box(1.24, 0.15, -3.2, 1.46, 1.05, 1.8, "cavity")
+        p.add_oct_cyl_z(1.62, 0.56, -1.2, -0.5, 0.26, 0.26, "steel", segs=10)
+        # Heavy top carry handle with rubber sleeve
         add_open_loop_x(p, [(-6.8, 1.98), (-6.2, 3.65), (-2.2, 3.65), (-1.6, 1.98)], -0.44, 0.44, "phosphate", half_w=0.20)
-        add_iron_sights(p, 2.02, 4.6, -7.2, height=0.86, mat="phosphate", hooded=False)
+        p.add_oct_cyl_z(0.0, 3.65, -5.6, -2.8, 0.34, 0.34, "rubber", segs=10, cap0=True, cap1=True)
+        add_iron_sights(p, 2.14, 4.6, -7.2, height=0.86, mat="phosphate", hooded=True)
         add_ergo_grip(p, z_top=3.2, y_top=-1.42, length=5.0, rake=1.65, width=1.34, depth=2.05, mat="wood", finger_grooves=False)
         add_trigger_guard_std(p, z_front=-0.4, z_back=2.9, y_top=-1.44, depth=1.84, mat="phosphate")
         add_stock_wood(p, z_front=5.8, y_top=0.88, length=12.2, drop=2.15, width=1.96, mat="wood", butt_mat="steel")
@@ -82,6 +92,9 @@ def _pkm_sk54():
     def brl():
         p = MeshPart("sk54_brl")
         add_barrel_detailed(p, y=0.38, z_start=0.0, z_end=-21.5, r_base=0.72, r_muzzle=0.56, mat="blued_steel", segs=16, fluted=True, muzzle="flash_hider")
+        # Underbarrel PKM gas tube & gas regulator collar
+        p.add_oct_cyl_z(0.0, -0.78, -14.8, -0.1, 0.38, 0.38, "phosphate", segs=12, cap0=True, cap1=True)
+        p.add_beveled_box_z(-0.56, -1.24, -15.4, 0.56, 0.92, -14.2, 0.12, "phosphate")
         return p
 
     def mag():

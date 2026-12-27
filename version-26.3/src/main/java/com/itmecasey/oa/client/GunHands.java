@@ -360,6 +360,11 @@ public final class GunHands {
         return aim(partialTick) > .85F && Minecraft.getInstance().options.getCameraType().isFirstPerson() && power(Minecraft.getInstance().player) > 1;
     }
 
+    /** How far back the gun is kicking right now, for the eye-box shadow. */
+    static float kick(float partialTick) {
+        return Mth.lerp(partialTick, kickBefore, kick);
+    }
+
     /** How many times larger things look when the gun is all the way up. */
     static float magnification() {
         float best = power(Minecraft.getInstance().player);

@@ -408,18 +408,25 @@ def build_zk47_stock_wood() -> MeshPart:
 
 
 def build_zk47_stock_folding() -> MeshPart:
-    """AKS-74 skeletal side-folding triangle steel stock."""
+    """AKS-74 / VSS-style crisp open skeletonized side-folding triangle steel stock."""
     p = MeshPart("zk47_stock_folding")
-    p.add_beveled_box_z(-1.12, -1.25, -0.05, 1.12, 1.00, 1.20, 0.20, "blued_steel")
-    # Hinge pin
-    p.add_oct_cyl_y(-1.08, 0.55, -1.32, 1.10, 0.22, 0.22, "steel", segs=10)
-    # Tapered upper & lower stamped struts
-    p.add_prism_x([(1.05, 0.28), (14.15, 0.42), (14.15, 0.94), (1.05, 0.88)], -0.40, 0.40, "phosphate")
-    p.add_prism_x([(1.05, -1.12), (14.15, -4.82), (14.15, -4.22), (1.05, -0.52)], -0.40, 0.40, "phosphate")
-    # Mid cross-brace
-    p.add_prism_x([(8.20, -2.95), (8.65, -3.10), (8.65, 0.48), (8.20, 0.48)], -0.32, 0.32, "phosphate")
-    # Ribbed rubber buttpad
-    p.add_beveled_box_z(-1.02, -5.00, 13.85, 1.02, 1.00, 14.68, 0.20, "rubber")
+    # Compact machined folding hinge trunnion block
+    p.add_beveled_box_z(-1.04, -1.12, -0.05, 1.04, 0.96, 1.08, 0.18, "blued_steel")
+    # Exposed hinge knuckle & steel pivot pin
+    p.add_oct_cyl_y(-1.06, 0.50, -1.18, 1.06, 0.22, 0.22, "steel", segs=10, cap0=True, cap1=True)
+    # Crisp slender upper strut (flat cheek line with slight rear bevel)
+    p.add_prism_x([(0.95, 0.44), (14.25, 0.54), (14.25, 0.96), (0.95, 0.92)], -0.34, 0.34, "phosphate")
+    p.add_prism_x([(0.95, 0.90), (14.25, 0.92), (14.25, 1.04), (0.95, 1.00)], -0.24, 0.24, "steel")
+    # Crisp slender angled lower strut creating wide open triangular negative space
+    p.add_prism_x([(0.95, -1.04), (14.25, -4.84), (14.25, -4.34), (0.95, -0.58)], -0.34, 0.34, "phosphate")
+    # Slim stamped vertical mid-triangle brace strut
+    p.add_prism_x([(8.65, -3.02), (9.08, -3.14), (9.08, 0.56), (8.65, 0.56)], -0.24, 0.24, "gunmetal")
+    # Thin contoured rear buttplate frame with rubberized shoulder pad ribs
+    p.add_beveled_box_z(-0.76, -4.96, 14.12, 0.76, 1.04, 14.64, 0.16, "blued_steel")
+    for ry in (-4.25, -3.25, -2.25, -1.25, -0.25):
+        p.add_box(-0.72, ry - 0.14, 14.58, 0.72, ry + 0.14, 14.74, "rubber")
+    # Small left-side sling swivel eyelet near rear strut
+    p.add_box(-0.88, -3.72, 13.05, -0.32, -3.38, 13.55, "steel")
     return p
 
 

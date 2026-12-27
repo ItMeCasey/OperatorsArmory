@@ -743,16 +743,26 @@ def build_hmg12_receiver() -> MeshPart:
     p.add_oct_cyl_z(0.0, 3.22, -10.85, -6.15, 0.48, 0.48, "rubber", segs=12, cap0=True, cap1=True)
     # Oversized .50 cal charging handle knob
     p.add_oct_cyl_z(2.86, 0.08, 1.05, 2.55, 0.52, 0.52, "steel", segs=12, cap0=True, cap1=True)
-    # Heavy armored rear receiver backplate + twin spade-grip handle brackets (authentic HMG rear)
-    p.add_beveled_box_z(-2.12, -2.62, 7.60, 2.12, 1.68, 9.15, 0.28, "gunmetal")
+    # Heavy armored rear receiver backplate + bold dual rear SPADE GRIPS & butterfly trigger bar
+    p.add_beveled_box_z(-2.12, -2.62, 7.60, 2.12, 1.68, 9.25, 0.28, "gunmetal")
+    # Upper and lower steel spade-grip yoke crossbars extending wide clear of center mount
+    p.add_beveled_box_z(-3.45, 0.85, 8.65, 3.45, 1.42, 9.35, 0.14, "steel")
+    p.add_beveled_box_z(-3.45, -2.55, 8.65, 3.45, -1.98, 9.35, 0.14, "steel")
     for side in (-1.0, 1.0):
-        hx = side * 2.24
-        p.add_box(min(side * 1.85, hx), -0.95, 8.20, max(side * 1.85, hx), -0.35, 8.95, "steel")
-        p.add_oct_cyl_y(hx, 8.60, -2.35, 0.55, 0.42, 0.42, "rubber", segs=10, cap0=True, cap1=True)
-        p.add_oct_cyl_y(hx, 8.60, -2.45, -2.28, 0.46, 0.46, "steel", segs=10, cap0=True, cap1=False)
-        p.add_oct_cyl_y(hx, 8.60, 0.48, 0.66, 0.46, 0.46, "steel", segs=10, cap0=False, cap1=True)
-    # Center thumb-butterfly trigger bar between spade brackets
-    p.add_beveled_box_z(-0.88, -1.15, 8.92, 0.88, 0.25, 9.38, 0.14, "steel")
+        hx = side * 3.18
+        # Steel elbow brackets joining backplate to spade handle posts
+        p.add_box(min(side * 1.95, hx), 0.72, 8.35, max(side * 1.95, hx), 1.24, 9.15, "phosphate")
+        p.add_box(min(side * 1.95, hx), -2.42, 8.35, max(side * 1.95, hx), -1.90, 9.15, "phosphate")
+        # Contoured vertical spade grip handles with ribbed rubber sleeves & steel endcaps
+        p.add_oct_cyl_y(hx, 9.25, -2.18, 1.05, 0.48, 0.48, "rubber", segs=12, cap0=True, cap1=True)
+        for ry in (-1.65, -1.05, -0.45, 0.15, 0.65):
+            p.add_oct_cyl_y(hx, 9.25, ry - 0.10, ry + 0.10, 0.53, 0.53, "phosphate", segs=12, cap0=True, cap1=True)
+        p.add_oct_cyl_y(hx, 9.25, -2.42, -2.14, 0.56, 0.56, "steel", segs=12, cap0=True, cap1=False)
+        p.add_oct_cyl_y(hx, 9.25, 0.98, 1.28, 0.56, 0.56, "steel", segs=12, cap0=False, cap1=True)
+    # Center twin-wing thumb-butterfly trigger bar + pivot pin between spade grips
+    p.add_beveled_box_z(-1.62, -1.32, 9.25, 1.62, -0.15, 9.72, 0.14, "steel")
+    p.add_beveled_box_z(-1.72, -0.78, 9.52, 1.72, 0.34, 9.88, 0.10, "amber")
+    p.add_oct_cyl_z(0.0, -0.74, 9.22, 9.95, 0.24, 0.24, "phosphate", segs=10, cap0=True, cap1=True)
     return p
 
 

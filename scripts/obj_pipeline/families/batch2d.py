@@ -589,6 +589,16 @@ def build_m9c_slide() -> MeshPart:
     for z in (-6.52, -5.96, -5.40, -4.84):
         p.add_box(-1.37, 0.22, z, -1.24, 1.24, z + 0.22, "cavity")
         p.add_box(1.24, 0.22, z, 1.37, 1.24, z + 0.22, "cavity")
+    # Subtle 1911 slide front rounding/scallop cuts near muzzle (recoil-spring channel scallops)
+    p.add_prism_z([
+        (-1.30, 1.18), (1.30, 1.18),
+        (0.92, 1.94), (-0.92, 1.94),
+    ], -7.90, -6.58, "blued_steel")
+    for side in (-1.0, 1.0):
+        sx0, sx1 = min(side * 1.18, side * 1.36), max(side * 1.18, side * 1.36)
+        # Angled scallop relief strip along lower front flank near muzzle
+        p.add_box(sx0, 0.04, -7.82, sx1, 0.36, -6.68, "cavity")
+        p.add_box(sx0, 0.32, -7.80, sx1, 0.48, -6.72, "steel")
     # Rear cocking serrations (6 crisp recessed grooves)
     for z in (0.62, 1.08, 1.54, 2.00, 2.46, 2.92):
         p.add_box(-1.37, 0.22, z, -1.24, 1.24, z + 0.20, "cavity")

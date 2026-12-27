@@ -7,7 +7,7 @@
       "at": [
         0.0,
         0.0,
-        -2.4
+        -4.8
       ],
       "accepts": "rm870_barrel",
       "required": true
@@ -16,7 +16,7 @@
       "at": [
         0.0,
         0.0,
-        -2.4
+        -4.8
       ],
       "accepts": "rm870_mag",
       "required": true,
@@ -25,31 +25,32 @@
   },
   "solid": [
     [
-      -1.38,
-      -4.627,
-      -11.4,
-      1.38,
-      2.15,
-      14.92
+      -1.3,
+      -4.333,
+      -14.2,
+      1.3,
+      1.62,
+      17.32
     ]
   ],
   "stats": {
-    "ergonomics": 52,
-    "vertical_recoil": 360,
-    "horizontal_recoil": 220,
-    "rpm": 260,
+    "ergonomics": 48,
+    "vertical_recoil": 330,
+    "horizontal_recoil": 205,
+    "rpm": 115,
     "noise": 84,
-    "weight": 2.9,
-    "accuracy": 7.5,
-    "velocity": 395,
-    "reload": 28,
-    "durability": 6200,
-    "reliability": 2.4
+    "weight": 3.4,
+    "accuracy": 6.4,
+    "velocity": 410,
+    "reload": 14,
+    "durability": 6400,
+    "reliability": 2.4,
+    "cycle": 11
   },
   "gun": "rm870",
   "caliber": "12 gauge",
   "modes": [
-    "semi"
+    "pump"
   ],
   "view": {
     "at": [
@@ -70,8 +71,8 @@
   "sight": {
     "at": [
       0.0,
-      1.48,
-      2.4
+      1.88,
+      3.6
     ]
   },
   "encloses": [

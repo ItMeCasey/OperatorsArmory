@@ -35,6 +35,7 @@ BUILD_DIR = SCRIPT_DIR / "_build"
 MODIFIED_PARTS = {
     "iw4_grip": iw4.build_iw4_grip,
     "zk47_grip": batch2b.build_zk47_grip,
+    "zk47_stock_folding": batch2b.build_zk47_stock_folding,
     "vs9_receiver": batch2b.build_vs9_receiver,
     "mg51_receiver": batch2c.build_mg51_receiver,
     "hmg12_receiver": batch2c.build_hmg12_receiver,
@@ -44,6 +45,8 @@ MODIFIED_PARTS = {
     "sr338_chassis": batch2d.build_sr338_chassis,
     "r6_grip_wood": batch2d.build_r6_grip_wood,
     "r6_grip_rubber": batch2d.build_r6_grip_rubber,
+    "m9c_slide": batch2d.build_m9c_slide,
+    "lm95_carry_handle": batch2a.build_lm95_carry_handle,
     "dh7_lower": batch2a.build_dh7_lower,
     "dh2_stock_folding": batch2a.build_dh2_stock_folding,
 }
@@ -85,6 +88,16 @@ def get_polish_build_overrides() -> dict:
     """Showcase card build overrides breaking up the 3 clone clusters without
     drifting data/oa/gun_builds.json away from test/resources/rail_positions.json."""
     return {
+        "vs9": {
+            "part": "oa:vs9_receiver",
+            "parts": {
+                "barrel": {"part": "oa:vs9_barrel"},
+                "cover": {"part": "oa:zk47_cover"},
+                "stock": {"part": "oa:zk47_stock_folding"},
+                "grip": {"part": "oa:zk47_grip"},
+                "mag": {"part": "oa:vs9_magazine"},
+            },
+        },
         "mg51": {
             "part": "oa:mg51_receiver",
             "parts": {
