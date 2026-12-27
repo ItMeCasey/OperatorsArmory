@@ -1,0 +1,8 @@
+{
+  "caliber": "7.62x54R",
+  "damage": 16.0,
+  "speed": 830,
+  "penetration": 0.58,
+  "pierce": 4,
+  "drag": 0.0009
+}

@@ -1,0 +1,24 @@
+{
+  "slots": [
+    "rm410_mag"
+  ],
+  "sockets": {},
+  "solid": [
+    [
+      -0.349,
+      -0.283,
+      -2.2,
+      0.349,
+      1.183,
+      0.28
+    ]
+  ],
+  "stats": {
+    "weight": 0.06
+  },
+  "tags": [
+    "loose"
+  ],
+  "caliber": ".410 bore",
+  "capacity": 2
+}

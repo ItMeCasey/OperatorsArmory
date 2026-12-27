@@ -1,0 +1,25 @@
+{
+  "slots": [
+    "kw38_mag"
+  ],
+  "sockets": {},
+  "solid": [
+    [
+      -1.04,
+      -0.915,
+      -1.125,
+      1.04,
+      1.315,
+      1.245
+    ]
+  ],
+  "stats": {
+    "weight": 0.16
+  },
+  "tags": [
+    "loose",
+    "cylinder"
+  ],
+  "caliber": ".38 Special",
+  "capacity": 5
+}

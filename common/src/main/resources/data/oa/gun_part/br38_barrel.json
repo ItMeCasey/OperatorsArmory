@@ -1,0 +1,23 @@
+{
+  "slots": [
+    "br38_barrel"
+  ],
+  "sockets": {},
+  "solid": [
+    [
+      -0.57,
+      -0.42,
+      -8.28,
+      0.57,
+      1.384,
+      0.25
+    ]
+  ],
+  "stats": {
+    "weight": 0.35
+  },
+  "length": 8.53,
+  "encloses": [
+    "br38_mag"
+  ]
+}

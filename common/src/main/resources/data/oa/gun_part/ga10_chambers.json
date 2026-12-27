@@ -1,0 +1,24 @@
+{
+  "slots": [
+    "ga10_mag"
+  ],
+  "sockets": {},
+  "solid": [
+    [
+      -1.319,
+      -0.248,
+      -2.2,
+      1.319,
+      1.008,
+      0.28
+    ]
+  ],
+  "stats": {
+    "weight": 0.1
+  },
+  "tags": [
+    "loose"
+  ],
+  "caliber": "10 gauge",
+  "capacity": 2
+}

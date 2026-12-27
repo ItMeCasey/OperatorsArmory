@@ -1,0 +1,81 @@
+{
+  "slots": [
+    "ha22_root"
+  ],
+  "sockets": {
+    "barrel": {
+      "at": [
+        0.0,
+        0.0,
+        -5.0
+      ],
+      "accepts": "ha22_barrel",
+      "required": true
+    },
+    "mag": {
+      "at": [
+        0.0,
+        -2.0,
+        -2.9
+      ],
+      "accepts": "ha22_mag",
+      "required": true,
+      "field_strip": true
+    }
+  },
+  "solid": [
+    [
+      -1.2,
+      -6.81,
+      -13.4,
+      1.22,
+      2.448,
+      15.18
+    ]
+  ],
+  "stats": {
+    "ergonomics": 78,
+    "vertical_recoil": 20,
+    "horizontal_recoil": 30,
+    "rpm": 480,
+    "noise": 12,
+    "weight": 1.85,
+    "accuracy": 1.55,
+    "velocity": 320,
+    "reload": 34,
+    "durability": 5800,
+    "reliability": 1.6
+  },
+  "gun": "ha22",
+  "caliber": ".22 LR",
+  "modes": [
+    "semi"
+  ],
+  "view": {
+    "at": [
+      0.0,
+      -4.2,
+      4.8
+    ],
+    "scale": 0.5,
+    "third": {
+      "at": [
+        0.0,
+        -4.2,
+        4.8
+      ],
+      "scale": 0.43
+    }
+  },
+  "sight": {
+    "at": [
+      0.0,
+      2.12,
+      3.6
+    ]
+  },
+  "encloses": [
+    "ha22_barrel",
+    "ha22_mag"
+  ]
+}

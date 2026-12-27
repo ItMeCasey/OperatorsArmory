@@ -1,0 +1,11 @@
+{
+  "caliber": ".44 Magnum",
+  "damage": 16.7,
+  "speed": 430,
+  "penetration": 0.3,
+  "pierce": 3,
+  "drag": 0.0013,
+  "velocity": 0.78,
+  "recoil": 0.82,
+  "noise": 0.48
+}

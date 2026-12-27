@@ -1,0 +1,18 @@
+{
+  "loader": "neoforge:obj",
+  "model": "oa:models/item/gun_obj/kw54_action.obj",
+  "mtl_override": "oa:models/item/gun_obj/gun_obj.mtl",
+  "flip_v": true,
+  "automatic_culling": false,
+  "shade_quads": true,
+  "emissive_ambient": true,
+  "textures": {
+    "particle": "oa:item/gun_obj/tex_blued_steel",
+    "oa:item/gun_obj/tex_bakelite": "oa:item/gun_obj/tex_bakelite",
+    "oa:item/gun_obj/tex_blued_steel": "oa:item/gun_obj/tex_blued_steel",
+    "oa:item/gun_obj/tex_brass": "oa:item/gun_obj/tex_brass",
+    "oa:item/gun_obj/tex_cavity": "oa:item/gun_obj/tex_cavity",
+    "oa:item/gun_obj/tex_rubber": "oa:item/gun_obj/tex_rubber",
+    "oa:item/gun_obj/tex_steel_accent": "oa:item/gun_obj/tex_steel_accent"
+  }
+}

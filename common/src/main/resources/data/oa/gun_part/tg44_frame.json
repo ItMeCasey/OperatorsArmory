@@ -1,0 +1,81 @@
+{
+  "slots": [
+    "tg44_root"
+  ],
+  "sockets": {
+    "barrel": {
+      "at": [
+        0.0,
+        0.0,
+        -2.7
+      ],
+      "accepts": "tg44_barrel",
+      "required": true
+    },
+    "mag": {
+      "at": [
+        0.0,
+        0.0,
+        -0.1
+      ],
+      "accepts": "tg44_mag",
+      "required": true,
+      "field_strip": true
+    }
+  },
+  "solid": [
+    [
+      -1.0,
+      -6.26,
+      -2.8,
+      1.0,
+      2.4,
+      5.39
+    ]
+  ],
+  "stats": {
+    "ergonomics": 62,
+    "vertical_recoil": 295,
+    "horizontal_recoil": 170,
+    "rpm": 175,
+    "noise": 64,
+    "weight": 1.48,
+    "accuracy": 2.0,
+    "velocity": 445,
+    "reload": 12,
+    "durability": 5800,
+    "reliability": 2.2
+  },
+  "gun": "tg44",
+  "caliber": ".44 Magnum",
+  "modes": [
+    "double"
+  ],
+  "view": {
+    "at": [
+      0.0,
+      -4.2,
+      4.8
+    ],
+    "scale": 0.5,
+    "third": {
+      "at": [
+        0.0,
+        -4.2,
+        4.8
+      ],
+      "scale": 0.43
+    }
+  },
+  "sight": {
+    "at": [
+      0.0,
+      2.22,
+      1.5
+    ]
+  },
+  "encloses": [
+    "tg44_barrel",
+    "tg44_mag"
+  ]
+}

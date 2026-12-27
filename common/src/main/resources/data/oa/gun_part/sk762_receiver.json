@@ -1,0 +1,82 @@
+{
+  "slots": [
+    "sk762_root"
+  ],
+  "sockets": {
+    "barrel": {
+      "at": [
+        0.0,
+        0.0,
+        -6.2
+      ],
+      "accepts": "sk762_barrel",
+      "required": true
+    },
+    "mag": {
+      "at": [
+        0.0,
+        -1.1,
+        -2.8
+      ],
+      "accepts": "sk762_mag",
+      "required": true,
+      "field_strip": true
+    }
+  },
+  "solid": [
+    [
+      -1.24,
+      -6.44,
+      -13.65,
+      1.72,
+      2.748,
+      18.12
+    ]
+  ],
+  "stats": {
+    "ergonomics": 22,
+    "vertical_recoil": 115,
+    "horizontal_recoil": 285,
+    "rpm": 600,
+    "noise": 86,
+    "weight": 4.9,
+    "accuracy": 2.1,
+    "velocity": 745,
+    "reload": 64,
+    "durability": 7800,
+    "reliability": 2.1
+  },
+  "gun": "sk762",
+  "caliber": "7.62x39",
+  "modes": [
+    "auto",
+    "semi"
+  ],
+  "view": {
+    "at": [
+      0.0,
+      -4.2,
+      4.8
+    ],
+    "scale": 0.5,
+    "third": {
+      "at": [
+        0.0,
+        -4.2,
+        4.8
+      ],
+      "scale": 0.43
+    }
+  },
+  "sight": {
+    "at": [
+      0.0,
+      2.22,
+      3.8
+    ]
+  },
+  "encloses": [
+    "sk762_barrel",
+    "sk762_mag"
+  ]
+}

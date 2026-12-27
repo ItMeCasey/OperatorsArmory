@@ -1,0 +1,11 @@
+{
+  "caliber": ".300 BLK",
+  "damage": 12.3,
+  "speed": 320,
+  "penetration": 0.29,
+  "pierce": 3,
+  "drag": 0.0009,
+  "velocity": 0.72,
+  "recoil": 0.78,
+  "noise": 0.4
+}

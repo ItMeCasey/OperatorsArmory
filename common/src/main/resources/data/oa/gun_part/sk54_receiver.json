@@ -1,0 +1,81 @@
+{
+  "slots": [
+    "sk54_root"
+  ],
+  "sockets": {
+    "barrel": {
+      "at": [
+        0.0,
+        0.0,
+        -8.0
+      ],
+      "accepts": "sk54_barrel",
+      "required": true
+    },
+    "mag": {
+      "at": [
+        0.0,
+        -1.48,
+        -3.2
+      ],
+      "accepts": "sk54_mag",
+      "required": true,
+      "field_strip": true
+    }
+  },
+  "solid": [
+    [
+      -1.38,
+      -6.78,
+      -8.65,
+      1.46,
+      3.85,
+      18.72
+    ]
+  ],
+  "stats": {
+    "ergonomics": 12,
+    "vertical_recoil": 155,
+    "horizontal_recoil": 310,
+    "rpm": 650,
+    "noise": 94,
+    "weight": 7.5,
+    "accuracy": 2.2,
+    "velocity": 825,
+    "reload": 120,
+    "durability": 9200,
+    "reliability": 1.8
+  },
+  "gun": "sk54",
+  "caliber": "7.62x54R",
+  "modes": [
+    "auto"
+  ],
+  "view": {
+    "at": [
+      0.0,
+      -4.2,
+      4.8
+    ],
+    "scale": 0.5,
+    "third": {
+      "at": [
+        0.0,
+        -4.2,
+        4.8
+      ],
+      "scale": 0.43
+    }
+  },
+  "sight": {
+    "at": [
+      0.0,
+      2.48,
+      4.6
+    ]
+  },
+  "encloses": [
+    "sk54_barrel",
+    "sk54_mag"
+  ]
+}

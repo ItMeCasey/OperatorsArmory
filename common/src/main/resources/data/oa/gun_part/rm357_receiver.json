@@ -1,0 +1,81 @@
+{
+  "slots": [
+    "rm357_root"
+  ],
+  "sockets": {
+    "barrel": {
+      "at": [
+        0.0,
+        0.0,
+        -3.6
+      ],
+      "accepts": "rm357_barrel",
+      "required": true
+    },
+    "mag": {
+      "at": [
+        0.0,
+        0.0,
+        -3.6
+      ],
+      "accepts": "rm357_mag",
+      "required": true,
+      "field_strip": true
+    }
+  },
+  "solid": [
+    [
+      -1.08,
+      -4.378,
+      -19.2,
+      1.08,
+      1.98,
+      16.12
+    ]
+  ],
+  "stats": {
+    "ergonomics": 56,
+    "vertical_recoil": 170,
+    "horizontal_recoil": 115,
+    "rpm": 140,
+    "noise": 68,
+    "weight": 2.9,
+    "accuracy": 1.9,
+    "velocity": 530,
+    "reload": 14,
+    "durability": 6800,
+    "reliability": 2.3
+  },
+  "gun": "rm357",
+  "caliber": ".357 Magnum",
+  "modes": [
+    "semi"
+  ],
+  "view": {
+    "at": [
+      0.0,
+      -4.2,
+      4.8
+    ],
+    "scale": 0.5,
+    "third": {
+      "at": [
+        0.0,
+        -4.2,
+        4.8
+      ],
+      "scale": 0.43
+    }
+  },
+  "sight": {
+    "at": [
+      0.0,
+      1.72,
+      1.4
+    ]
+  },
+  "encloses": [
+    "rm357_barrel",
+    "rm357_mag"
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "caliber": "5.7x28",
+  "damage": 6.7,
+  "speed": 715,
+  "penetration": 0.49,
+  "pierce": 3,
+  "drag": 0.0013,
+  "velocity": 0.78,
+  "recoil": 0.82,
+  "noise": 0.48
+}

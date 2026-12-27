@@ -1,0 +1,82 @@
+{
+  "slots": [
+    "zk74u_root"
+  ],
+  "sockets": {
+    "barrel": {
+      "at": [
+        0.0,
+        0.0,
+        -5.8
+      ],
+      "accepts": "zk74u_barrel",
+      "required": true
+    },
+    "mag": {
+      "at": [
+        0.0,
+        -1.04,
+        -2.6
+      ],
+      "accepts": "zk74u_mag",
+      "required": true,
+      "field_strip": true
+    }
+  },
+  "solid": [
+    [
+      -1.14,
+      -6.3,
+      -10.6,
+      1.642,
+      2.58,
+      15.65
+    ]
+  ],
+  "stats": {
+    "ergonomics": 58,
+    "vertical_recoil": 112,
+    "horizontal_recoil": 265,
+    "rpm": 700,
+    "noise": 84,
+    "weight": 2.7,
+    "accuracy": 3.1,
+    "velocity": 735,
+    "reload": 44,
+    "durability": 6000,
+    "reliability": 1.8
+  },
+  "gun": "zk74u",
+  "caliber": "5.45x39",
+  "modes": [
+    "auto",
+    "semi"
+  ],
+  "view": {
+    "at": [
+      0.0,
+      -4.2,
+      4.8
+    ],
+    "scale": 0.5,
+    "third": {
+      "at": [
+        0.0,
+        -4.2,
+        4.8
+      ],
+      "scale": 0.43
+    }
+  },
+  "sight": {
+    "at": [
+      0.0,
+      2.16,
+      3.8
+    ]
+  },
+  "encloses": [
+    "zk74u_barrel",
+    "zk74u_mag"
+  ]
+}

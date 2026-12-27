@@ -1,0 +1,26 @@
+{
+  "slots": [
+    "vl9_barrel"
+  ],
+  "sockets": {},
+  "solid": [
+    [
+      -1.141,
+      -0.791,
+      -14.68,
+      1.141,
+      1.491,
+      0.25
+    ]
+  ],
+  "stats": {
+    "weight": 0.35
+  },
+  "tags": [
+    "suppressor"
+  ],
+  "length": 14.93,
+  "encloses": [
+    "vl9_mag"
+  ]
+}

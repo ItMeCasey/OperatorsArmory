@@ -1,0 +1,82 @@
+{
+  "slots": [
+    "iw10m_root"
+  ],
+  "sockets": {
+    "barrel": {
+      "at": [
+        0.0,
+        0.0,
+        -5.0
+      ],
+      "accepts": "iw10m_barrel",
+      "required": true
+    },
+    "mag": {
+      "at": [
+        0.0,
+        -2.0,
+        -2.9
+      ],
+      "accepts": "iw10m_mag",
+      "required": true,
+      "field_strip": true
+    }
+  },
+  "solid": [
+    [
+      -1.2,
+      -6.81,
+      -14.2,
+      1.22,
+      2.448,
+      15.46
+    ]
+  ],
+  "stats": {
+    "ergonomics": 60,
+    "vertical_recoil": 88,
+    "horizontal_recoil": 170,
+    "rpm": 780,
+    "noise": 52,
+    "weight": 2.8,
+    "accuracy": 2.1,
+    "velocity": 445,
+    "reload": 42,
+    "durability": 5000,
+    "reliability": 1.3
+  },
+  "gun": "iw10m",
+  "caliber": "10mm",
+  "modes": [
+    "auto",
+    "semi"
+  ],
+  "view": {
+    "at": [
+      0.0,
+      -4.2,
+      4.8
+    ],
+    "scale": 0.5,
+    "third": {
+      "at": [
+        0.0,
+        -4.2,
+        4.8
+      ],
+      "scale": 0.43
+    }
+  },
+  "sight": {
+    "at": [
+      0.0,
+      2.12,
+      3.6
+    ]
+  },
+  "encloses": [
+    "iw10m_barrel",
+    "iw10m_mag"
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "slots": [
+    "ha22_barrel"
+  ],
+  "sockets": {},
+  "solid": [
+    [
+      -1.05,
+      -0.7,
+      -17.84,
+      1.05,
+      1.4,
+      0.25
+    ]
+  ],
+  "stats": {
+    "weight": 0.35
+  },
+  "length": 18.09,
+  "tags": [
+    "suppressor"
+  ],
+  "encloses": [
+    "ha22_mag"
+  ]
+}

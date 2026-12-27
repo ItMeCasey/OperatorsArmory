@@ -1,0 +1,82 @@
+{
+  "slots": [
+    "kw9_root"
+  ],
+  "sockets": {
+    "barrel": {
+      "at": [
+        0.0,
+        0.0,
+        -5.8
+      ],
+      "accepts": "kw9_barrel",
+      "required": true
+    },
+    "mag": {
+      "at": [
+        0.0,
+        -1.0,
+        -2.5
+      ],
+      "accepts": "kw9_mag",
+      "required": true,
+      "field_strip": true
+    }
+  },
+  "solid": [
+    [
+      -1.02,
+      -6.16,
+      -10.8,
+      1.12,
+      1.941,
+      12.98
+    ]
+  ],
+  "stats": {
+    "ergonomics": 68,
+    "vertical_recoil": 108,
+    "horizontal_recoil": 230,
+    "rpm": 800,
+    "noise": 36,
+    "weight": 2.1,
+    "accuracy": 2.8,
+    "velocity": 280,
+    "reload": 44,
+    "durability": 4400,
+    "reliability": 1.4
+  },
+  "gun": "kw9",
+  "caliber": "9x39",
+  "modes": [
+    "auto",
+    "semi"
+  ],
+  "view": {
+    "at": [
+      0.0,
+      -4.2,
+      4.8
+    ],
+    "scale": 0.5,
+    "third": {
+      "at": [
+        0.0,
+        -4.2,
+        4.8
+      ],
+      "scale": 0.43
+    }
+  },
+  "sight": {
+    "at": [
+      0.0,
+      1.66,
+      3.8
+    ]
+  },
+  "encloses": [
+    "kw9_barrel",
+    "kw9_mag"
+  ]
+}

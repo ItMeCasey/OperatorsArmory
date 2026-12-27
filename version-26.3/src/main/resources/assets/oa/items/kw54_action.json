@@ -1,0 +1,1 @@
+{"model":{"type":"minecraft:select","property":"minecraft:display_context","cases":[{"when":"gui","model":{"type":"minecraft:model","model":"oa:item/part/kw54_action"}}],"fallback":{"type":"minecraft:model","model":"oa:item/part/kw54_action"}}}

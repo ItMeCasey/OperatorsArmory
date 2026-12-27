@@ -1,0 +1,10 @@
+{
+  "caliber": ".22 LR",
+  "damage": 3.6,
+  "speed": 330,
+  "penetration": 0.12,
+  "pierce": 1,
+  "drag": 0.0019,
+  "heat": 1.1,
+  "tracer": "#FF7A30"
+}

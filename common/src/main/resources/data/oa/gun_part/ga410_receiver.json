@@ -1,0 +1,81 @@
+{
+  "slots": [
+    "ga410_root"
+  ],
+  "sockets": {
+    "barrel": {
+      "at": [
+        0.0,
+        0.0,
+        -3.6
+      ],
+      "accepts": "ga410_barrel",
+      "required": true
+    },
+    "mag": {
+      "at": [
+        0.0,
+        0.0,
+        -3.6
+      ],
+      "accepts": "ga410_mag",
+      "required": true,
+      "field_strip": true
+    }
+  },
+  "solid": [
+    [
+      -1.08,
+      -4.378,
+      -12.6,
+      1.08,
+      1.98,
+      15.92
+    ]
+  ],
+  "stats": {
+    "ergonomics": 66,
+    "vertical_recoil": 118,
+    "horizontal_recoil": 92,
+    "rpm": 165,
+    "noise": 62,
+    "weight": 2.45,
+    "accuracy": 5.9,
+    "velocity": 385,
+    "reload": 12,
+    "durability": 6800,
+    "reliability": 2.3
+  },
+  "gun": "ga410",
+  "caliber": ".410 bore",
+  "modes": [
+    "semi"
+  ],
+  "view": {
+    "at": [
+      0.0,
+      -4.2,
+      4.8
+    ],
+    "scale": 0.5,
+    "third": {
+      "at": [
+        0.0,
+        -4.2,
+        4.8
+      ],
+      "scale": 0.43
+    }
+  },
+  "sight": {
+    "at": [
+      0.0,
+      1.68,
+      1.4
+    ]
+  },
+  "encloses": [
+    "ga410_barrel",
+    "ga410_mag"
+  ]
+}

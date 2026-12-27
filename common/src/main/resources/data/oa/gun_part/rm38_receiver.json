@@ -1,0 +1,81 @@
+{
+  "slots": [
+    "rm38_root"
+  ],
+  "sockets": {
+    "barrel": {
+      "at": [
+        0.0,
+        0.0,
+        -3.6
+      ],
+      "accepts": "rm38_barrel",
+      "required": true
+    },
+    "mag": {
+      "at": [
+        0.0,
+        0.0,
+        -3.6
+      ],
+      "accepts": "rm38_mag",
+      "required": true,
+      "field_strip": true
+    }
+  },
+  "solid": [
+    [
+      -1.08,
+      -4.378,
+      -12.6,
+      1.08,
+      1.98,
+      15.92
+    ]
+  ],
+  "stats": {
+    "ergonomics": 64,
+    "vertical_recoil": 98,
+    "horizontal_recoil": 85,
+    "rpm": 160,
+    "noise": 50,
+    "weight": 2.6,
+    "accuracy": 2.1,
+    "velocity": 360,
+    "reload": 13,
+    "durability": 6800,
+    "reliability": 2.3
+  },
+  "gun": "rm38",
+  "caliber": ".38 Special",
+  "modes": [
+    "semi"
+  ],
+  "view": {
+    "at": [
+      0.0,
+      -4.2,
+      4.8
+    ],
+    "scale": 0.5,
+    "third": {
+      "at": [
+        0.0,
+        -4.2,
+        4.8
+      ],
+      "scale": 0.43
+    }
+  },
+  "sight": {
+    "at": [
+      0.0,
+      1.68,
+      1.4
+    ]
+  },
+  "encloses": [
+    "rm38_barrel",
+    "rm38_mag"
+  ]
+}

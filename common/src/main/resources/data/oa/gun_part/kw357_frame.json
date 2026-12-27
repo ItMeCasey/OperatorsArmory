@@ -1,0 +1,81 @@
+{
+  "slots": [
+    "kw357_root"
+  ],
+  "sockets": {
+    "barrel": {
+      "at": [
+        0.0,
+        0.0,
+        -2.4
+      ],
+      "accepts": "kw357_barrel",
+      "required": true
+    },
+    "mag": {
+      "at": [
+        0.0,
+        0.0,
+        -0.1
+      ],
+      "accepts": "kw357_mag",
+      "required": true,
+      "field_strip": true
+    }
+  },
+  "solid": [
+    [
+      -0.94,
+      -5.08,
+      -2.5,
+      0.94,
+      2.219,
+      4.9
+    ]
+  ],
+  "stats": {
+    "ergonomics": 82,
+    "vertical_recoil": 310,
+    "horizontal_recoil": 190,
+    "rpm": 180,
+    "noise": 66,
+    "weight": 0.68,
+    "accuracy": 4.2,
+    "velocity": 340,
+    "reload": 13,
+    "durability": 4800,
+    "reliability": 1.9
+  },
+  "gun": "kw357",
+  "caliber": ".357 Magnum",
+  "modes": [
+    "double"
+  ],
+  "view": {
+    "at": [
+      0.0,
+      -4.2,
+      4.8
+    ],
+    "scale": 0.5,
+    "third": {
+      "at": [
+        0.0,
+        -4.2,
+        4.8
+      ],
+      "scale": 0.43
+    }
+  },
+  "sight": {
+    "at": [
+      0.0,
+      2.02,
+      1.4
+    ]
+  },
+  "encloses": [
+    "kw357_barrel",
+    "kw357_mag"
+  ]
+}

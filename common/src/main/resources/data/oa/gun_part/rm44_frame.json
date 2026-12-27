@@ -1,0 +1,81 @@
+{
+  "slots": [
+    "rm44_root"
+  ],
+  "sockets": {
+    "barrel": {
+      "at": [
+        0.0,
+        0.0,
+        -2.7
+      ],
+      "accepts": "rm44_barrel",
+      "required": true
+    },
+    "mag": {
+      "at": [
+        0.0,
+        0.0,
+        -0.1
+      ],
+      "accepts": "rm44_mag",
+      "required": true,
+      "field_strip": true
+    }
+  },
+  "solid": [
+    [
+      -1.0,
+      -6.26,
+      -2.8,
+      1.0,
+      2.4,
+      5.39
+    ]
+  ],
+  "stats": {
+    "ergonomics": 58,
+    "vertical_recoil": 310,
+    "horizontal_recoil": 180,
+    "rpm": 160,
+    "noise": 66,
+    "weight": 1.55,
+    "accuracy": 2.2,
+    "velocity": 460,
+    "reload": 12,
+    "durability": 5600,
+    "reliability": 2.2
+  },
+  "gun": "rm44",
+  "caliber": ".44 Magnum",
+  "modes": [
+    "double"
+  ],
+  "view": {
+    "at": [
+      0.0,
+      -4.2,
+      4.8
+    ],
+    "scale": 0.5,
+    "third": {
+      "at": [
+        0.0,
+        -4.2,
+        4.8
+      ],
+      "scale": 0.43
+    }
+  },
+  "sight": {
+    "at": [
+      0.0,
+      2.22,
+      1.5
+    ]
+  },
+  "encloses": [
+    "rm44_barrel",
+    "rm44_mag"
+  ]
+}

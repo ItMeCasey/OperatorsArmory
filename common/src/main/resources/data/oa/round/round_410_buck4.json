@@ -1,0 +1,10 @@
+{
+  "caliber": ".410 bore",
+  "damage": 1.1,
+  "speed": 385,
+  "penetration": 0.08,
+  "pierce": 1,
+  "drag": 0.009,
+  "pellets": 10,
+  "spread": 195
+}

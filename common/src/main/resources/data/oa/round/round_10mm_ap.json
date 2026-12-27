@@ -1,0 +1,12 @@
+{
+  "caliber": "10mm",
+  "damage": 7.6,
+  "speed": 390,
+  "penetration": 0.74,
+  "pierce": 4,
+  "drag": 0.0016,
+  "velocity": 1.08,
+  "recoil": 1.1,
+  "heat": 1.3,
+  "wear": 1.3
+}

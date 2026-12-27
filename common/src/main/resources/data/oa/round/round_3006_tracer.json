@@ -1,0 +1,10 @@
+{
+  "caliber": ".30-06",
+  "damage": 17.5,
+  "speed": 850,
+  "penetration": 0.62,
+  "pierce": 4,
+  "drag": 0.0008,
+  "heat": 1.1,
+  "tracer": "#FF7A30"
+}

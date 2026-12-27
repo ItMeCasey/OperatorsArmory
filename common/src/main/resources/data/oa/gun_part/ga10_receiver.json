@@ -1,0 +1,81 @@
+{
+  "slots": [
+    "ga10_root"
+  ],
+  "sockets": {
+    "barrel": {
+      "at": [
+        0.0,
+        0.0,
+        -3.2
+      ],
+      "accepts": "ga10_barrel",
+      "required": true
+    },
+    "mag": {
+      "at": [
+        0.0,
+        0.0,
+        -3.2
+      ],
+      "accepts": "ga10_mag",
+      "required": true,
+      "field_strip": true
+    }
+  },
+  "solid": [
+    [
+      -1.24,
+      -4.488,
+      -10.4,
+      1.24,
+      2.05,
+      16.12
+    ]
+  ],
+  "stats": {
+    "ergonomics": 34,
+    "vertical_recoil": 460,
+    "horizontal_recoil": 290,
+    "rpm": 220,
+    "noise": 92,
+    "weight": 4.4,
+    "accuracy": 6.8,
+    "velocity": 395,
+    "reload": 32,
+    "durability": 6400,
+    "reliability": 2.3
+  },
+  "gun": "ga10",
+  "caliber": "10 gauge",
+  "modes": [
+    "semi"
+  ],
+  "view": {
+    "at": [
+      0.0,
+      -4.2,
+      4.8
+    ],
+    "scale": 0.5,
+    "third": {
+      "at": [
+        0.0,
+        -4.2,
+        4.8
+      ],
+      "scale": 0.43
+    }
+  },
+  "sight": {
+    "at": [
+      0.0,
+      1.68,
+      1.4
+    ]
+  },
+  "encloses": [
+    "ga10_barrel",
+    "ga10_mag"
+  ]
+}

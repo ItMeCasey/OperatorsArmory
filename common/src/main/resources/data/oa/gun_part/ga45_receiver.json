@@ -1,0 +1,82 @@
+{
+  "slots": [
+    "ga45_root"
+  ],
+  "sockets": {
+    "barrel": {
+      "at": [
+        0.0,
+        0.0,
+        -5.8
+      ],
+      "accepts": "ga45_barrel",
+      "required": true
+    },
+    "mag": {
+      "at": [
+        0.0,
+        -0.85,
+        -3.8
+      ],
+      "accepts": "ga45_mag",
+      "required": true,
+      "field_strip": true
+    }
+  },
+  "solid": [
+    [
+      -1.12,
+      -6.18,
+      -15.2,
+      1.2,
+      2.109,
+      18.12
+    ]
+  ],
+  "stats": {
+    "ergonomics": 42,
+    "vertical_recoil": 115,
+    "horizontal_recoil": 225,
+    "rpm": 700,
+    "noise": 48,
+    "weight": 4.6,
+    "accuracy": 2.5,
+    "velocity": 310,
+    "reload": 48,
+    "durability": 6400,
+    "reliability": 1.9
+  },
+  "gun": "ga45",
+  "caliber": ".45",
+  "modes": [
+    "auto",
+    "semi"
+  ],
+  "view": {
+    "at": [
+      0.0,
+      -4.2,
+      4.8
+    ],
+    "scale": 0.5,
+    "third": {
+      "at": [
+        0.0,
+        -4.2,
+        4.8
+      ],
+      "scale": 0.43
+    }
+  },
+  "sight": {
+    "at": [
+      0.0,
+      1.82,
+      4.8
+    ]
+  },
+  "encloses": [
+    "ga45_barrel",
+    "ga45_mag"
+  ]
+}

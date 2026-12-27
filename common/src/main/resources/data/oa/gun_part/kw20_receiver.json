@@ -1,0 +1,81 @@
+{
+  "slots": [
+    "kw20_root"
+  ],
+  "sockets": {
+    "barrel": {
+      "at": [
+        0.0,
+        0.0,
+        -3.2
+      ],
+      "accepts": "kw20_barrel",
+      "required": true
+    },
+    "mag": {
+      "at": [
+        0.0,
+        0.0,
+        -3.2
+      ],
+      "accepts": "kw20_mag",
+      "required": true,
+      "field_strip": true
+    }
+  },
+  "solid": [
+    [
+      -1.24,
+      -5.41,
+      -8.2,
+      1.24,
+      2.05,
+      7.12
+    ]
+  ],
+  "stats": {
+    "ergonomics": 76,
+    "vertical_recoil": 295,
+    "horizontal_recoil": 210,
+    "rpm": 260,
+    "noise": 82,
+    "weight": 1.95,
+    "accuracy": 11.5,
+    "velocity": 360,
+    "reload": 26,
+    "durability": 5000,
+    "reliability": 2.0
+  },
+  "gun": "kw20",
+  "caliber": "20 gauge",
+  "modes": [
+    "semi"
+  ],
+  "view": {
+    "at": [
+      0.0,
+      -4.2,
+      4.8
+    ],
+    "scale": 0.5,
+    "third": {
+      "at": [
+        0.0,
+        -4.2,
+        4.8
+      ],
+      "scale": 0.43
+    }
+  },
+  "sight": {
+    "at": [
+      0.0,
+      1.68,
+      1.4
+    ]
+  },
+  "encloses": [
+    "kw20_barrel",
+    "kw20_mag"
+  ]
+}

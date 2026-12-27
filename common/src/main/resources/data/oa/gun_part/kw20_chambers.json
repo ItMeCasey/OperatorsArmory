@@ -1,0 +1,24 @@
+{
+  "slots": [
+    "kw20_mag"
+  ],
+  "sockets": {},
+  "solid": [
+    [
+      -0.99,
+      -0.091,
+      -2.2,
+      0.99,
+      0.851,
+      0.28
+    ]
+  ],
+  "stats": {
+    "weight": 0.08
+  },
+  "tags": [
+    "loose"
+  ],
+  "caliber": "20 gauge",
+  "capacity": 2
+}

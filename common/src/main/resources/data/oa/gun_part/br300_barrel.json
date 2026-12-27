@@ -1,0 +1,26 @@
+{
+  "slots": [
+    "br300_barrel"
+  ],
+  "sockets": {},
+  "solid": [
+    [
+      -1.099,
+      -0.739,
+      -21.84,
+      1.099,
+      1.459,
+      0.25
+    ]
+  ],
+  "stats": {
+    "weight": 0.35
+  },
+  "length": 22.09,
+  "tags": [
+    "suppressor"
+  ],
+  "encloses": [
+    "br300_mag"
+  ]
+}

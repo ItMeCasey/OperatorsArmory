@@ -1,0 +1,82 @@
+{
+  "slots": [
+    "br338_root"
+  ],
+  "sockets": {
+    "barrel": {
+      "at": [
+        0.0,
+        0.0,
+        -5.4
+      ],
+      "accepts": "br338_barrel",
+      "required": true
+    },
+    "mag": {
+      "at": [
+        0.0,
+        -1.75,
+        -2.4
+      ],
+      "accepts": "br338_mag",
+      "required": true,
+      "field_strip": true
+    }
+  },
+  "solid": [
+    [
+      -1.28,
+      -3.868,
+      -16.8,
+      1.98,
+      2.609,
+      17.92
+    ]
+  ],
+  "stats": {
+    "ergonomics": 28,
+    "vertical_recoil": 340,
+    "horizontal_recoil": 145,
+    "rpm": 110,
+    "noise": 96,
+    "weight": 6.1,
+    "accuracy": 0.55,
+    "velocity": 900,
+    "reload": 62,
+    "durability": 3800,
+    "reliability": 1.7,
+    "cycle": 24
+  },
+  "gun": "br338",
+  "caliber": ".338",
+  "modes": [
+    "bolt"
+  ],
+  "view": {
+    "at": [
+      0.0,
+      -4.2,
+      4.8
+    ],
+    "scale": 0.5,
+    "third": {
+      "at": [
+        0.0,
+        -4.2,
+        4.8
+      ],
+      "scale": 0.43
+    }
+  },
+  "sight": {
+    "at": [
+      0.0,
+      2.32,
+      4.0
+    ]
+  },
+  "encloses": [
+    "br338_barrel",
+    "br338_mag"
+  ]
+}

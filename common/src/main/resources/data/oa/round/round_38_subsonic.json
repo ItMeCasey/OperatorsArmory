@@ -1,0 +1,11 @@
+{
+  "caliber": ".38 Special",
+  "damage": 7.8,
+  "speed": 290,
+  "penetration": 0.14,
+  "pierce": 2,
+  "drag": 0.0014,
+  "velocity": 0.78,
+  "recoil": 0.82,
+  "noise": 0.48
+}

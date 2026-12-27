@@ -1,0 +1,81 @@
+{
+  "slots": [
+    "br410_root"
+  ],
+  "sockets": {
+    "barrel": {
+      "at": [
+        0.0,
+        0.0,
+        -2.7
+      ],
+      "accepts": "br410_barrel",
+      "required": true
+    },
+    "mag": {
+      "at": [
+        0.0,
+        0.0,
+        -0.1
+      ],
+      "accepts": "br410_mag",
+      "required": true,
+      "field_strip": true
+    }
+  },
+  "solid": [
+    [
+      -1.0,
+      -6.26,
+      -2.8,
+      1.0,
+      2.4,
+      5.39
+    ]
+  ],
+  "stats": {
+    "ergonomics": 62,
+    "vertical_recoil": 135,
+    "horizontal_recoil": 105,
+    "rpm": 190,
+    "noise": 64,
+    "weight": 2.6,
+    "accuracy": 6.2,
+    "velocity": 375,
+    "reload": 12,
+    "durability": 6200,
+    "reliability": 2.2
+  },
+  "gun": "br410",
+  "caliber": ".410 bore",
+  "modes": [
+    "double"
+  ],
+  "view": {
+    "at": [
+      0.0,
+      -4.2,
+      4.8
+    ],
+    "scale": 0.5,
+    "third": {
+      "at": [
+        0.0,
+        -4.2,
+        4.8
+      ],
+      "scale": 0.43
+    }
+  },
+  "sight": {
+    "at": [
+      0.0,
+      2.22,
+      1.5
+    ]
+  },
+  "encloses": [
+    "br410_barrel",
+    "br410_mag"
+  ]
+}

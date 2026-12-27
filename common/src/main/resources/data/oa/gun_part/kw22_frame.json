@@ -1,0 +1,81 @@
+{
+  "slots": [
+    "kw22_root"
+  ],
+  "sockets": {
+    "barrel": {
+      "at": [
+        0.0,
+        0.0,
+        -0.8
+      ],
+      "accepts": "kw22_barrel",
+      "required": true
+    },
+    "mag": {
+      "at": [
+        0.0,
+        -0.62,
+        1.6
+      ],
+      "accepts": "kw22_mag",
+      "required": true,
+      "field_strip": true
+    }
+  },
+  "solid": [
+    [
+      -0.72,
+      -4.78,
+      -4.4,
+      0.72,
+      1.743,
+      3.69
+    ]
+  ],
+  "stats": {
+    "ergonomics": 94,
+    "vertical_recoil": 38,
+    "horizontal_recoil": 48,
+    "rpm": 480,
+    "noise": 28,
+    "weight": 0.42,
+    "accuracy": 4.0,
+    "velocity": 295,
+    "reload": 26,
+    "durability": 5200,
+    "reliability": 1.5
+  },
+  "gun": "kw22",
+  "caliber": ".22 LR",
+  "modes": [
+    "semi"
+  ],
+  "view": {
+    "at": [
+      0.0,
+      -4.2,
+      4.8
+    ],
+    "scale": 0.5,
+    "third": {
+      "at": [
+        0.0,
+        -4.2,
+        4.8
+      ],
+      "scale": 0.43
+    }
+  },
+  "sight": {
+    "at": [
+      0.0,
+      1.62,
+      2.6
+    ]
+  },
+  "encloses": [
+    "kw22_barrel",
+    "kw22_mag"
+  ]
+}

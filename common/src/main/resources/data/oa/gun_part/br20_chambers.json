@@ -1,0 +1,24 @@
+{
+  "slots": [
+    "br20_mag"
+  ],
+  "sockets": {},
+  "solid": [
+    [
+      -0.471,
+      -0.54,
+      -2.2,
+      0.471,
+      1.44,
+      0.28
+    ]
+  ],
+  "stats": {
+    "weight": 0.08
+  },
+  "tags": [
+    "loose"
+  ],
+  "caliber": "20 gauge",
+  "capacity": 2
+}

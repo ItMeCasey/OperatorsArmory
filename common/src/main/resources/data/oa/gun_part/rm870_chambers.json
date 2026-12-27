@@ -1,0 +1,24 @@
+{
+  "slots": [
+    "rm870_mag"
+  ],
+  "sockets": {},
+  "solid": [
+    [
+      -1.175,
+      -0.195,
+      -2.2,
+      1.175,
+      0.955,
+      0.28
+    ]
+  ],
+  "stats": {
+    "weight": 0.08
+  },
+  "tags": [
+    "loose"
+  ],
+  "caliber": "12 gauge",
+  "capacity": 2
+}

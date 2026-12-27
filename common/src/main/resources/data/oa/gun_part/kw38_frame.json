@@ -1,0 +1,81 @@
+{
+  "slots": [
+    "kw38_root"
+  ],
+  "sockets": {
+    "barrel": {
+      "at": [
+        0.0,
+        0.0,
+        -2.7
+      ],
+      "accepts": "kw38_barrel",
+      "required": true
+    },
+    "mag": {
+      "at": [
+        0.0,
+        0.0,
+        -0.1
+      ],
+      "accepts": "kw38_mag",
+      "required": true,
+      "field_strip": true
+    }
+  },
+  "solid": [
+    [
+      -1.0,
+      -5.46,
+      -2.8,
+      1.0,
+      2.4,
+      5.39
+    ]
+  ],
+  "stats": {
+    "ergonomics": 88,
+    "vertical_recoil": 175,
+    "horizontal_recoil": 130,
+    "rpm": 210,
+    "noise": 52,
+    "weight": 0.62,
+    "accuracy": 3.8,
+    "velocity": 255,
+    "reload": 12,
+    "durability": 5200,
+    "reliability": 2.0
+  },
+  "gun": "kw38",
+  "caliber": ".38 Special",
+  "modes": [
+    "double"
+  ],
+  "view": {
+    "at": [
+      0.0,
+      -4.2,
+      4.8
+    ],
+    "scale": 0.5,
+    "third": {
+      "at": [
+        0.0,
+        -4.2,
+        4.8
+      ],
+      "scale": 0.43
+    }
+  },
+  "sight": {
+    "at": [
+      0.0,
+      2.22,
+      1.5
+    ]
+  },
+  "encloses": [
+    "kw38_barrel",
+    "kw38_mag"
+  ]
+}

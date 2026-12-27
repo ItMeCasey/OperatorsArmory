@@ -1,0 +1,81 @@
+{
+  "slots": [
+    "ga44_root"
+  ],
+  "sockets": {
+    "barrel": {
+      "at": [
+        0.0,
+        0.0,
+        -3.6
+      ],
+      "accepts": "ga44_barrel",
+      "required": true
+    },
+    "mag": {
+      "at": [
+        0.0,
+        0.0,
+        -3.6
+      ],
+      "accepts": "ga44_mag",
+      "required": true,
+      "field_strip": true
+    }
+  },
+  "solid": [
+    [
+      -1.08,
+      -4.378,
+      -12.6,
+      1.08,
+      1.98,
+      15.92
+    ]
+  ],
+  "stats": {
+    "ergonomics": 58,
+    "vertical_recoil": 195,
+    "horizontal_recoil": 130,
+    "rpm": 220,
+    "noise": 70,
+    "weight": 2.85,
+    "accuracy": 1.95,
+    "velocity": 520,
+    "reload": 14,
+    "durability": 6400,
+    "reliability": 2.1
+  },
+  "gun": "ga44",
+  "caliber": ".44 Magnum",
+  "modes": [
+    "semi"
+  ],
+  "view": {
+    "at": [
+      0.0,
+      -4.2,
+      4.8
+    ],
+    "scale": 0.5,
+    "third": {
+      "at": [
+        0.0,
+        -4.2,
+        4.8
+      ],
+      "scale": 0.43
+    }
+  },
+  "sight": {
+    "at": [
+      0.0,
+      1.68,
+      1.4
+    ]
+  },
+  "encloses": [
+    "ga44_barrel",
+    "ga44_mag"
+  ]
+}

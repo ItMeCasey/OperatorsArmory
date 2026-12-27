@@ -1,0 +1,23 @@
+{
+  "slots": [
+    "zk47u_barrel"
+  ],
+  "sockets": {},
+  "solid": [
+    [
+      -0.721,
+      -0.492,
+      -9.74,
+      0.721,
+      0.932,
+      0.25
+    ]
+  ],
+  "stats": {
+    "weight": 0.35
+  },
+  "length": 9.99,
+  "encloses": [
+    "zk47u_mag"
+  ]
+}

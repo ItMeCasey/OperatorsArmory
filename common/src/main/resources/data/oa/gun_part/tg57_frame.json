@@ -1,0 +1,82 @@
+{
+  "slots": [
+    "tg57_root"
+  ],
+  "sockets": {
+    "barrel": {
+      "at": [
+        0.0,
+        0.0,
+        -1.2
+      ],
+      "accepts": "tg57_barrel",
+      "required": true
+    },
+    "mag": {
+      "at": [
+        0.0,
+        -0.8,
+        2.5
+      ],
+      "accepts": "tg57_mag",
+      "required": true,
+      "field_strip": true
+    }
+  },
+  "solid": [
+    [
+      -0.97,
+      -6.38,
+      -7.4,
+      1.0,
+      2.318,
+      5.03
+    ]
+  ],
+  "stats": {
+    "ergonomics": 84,
+    "vertical_recoil": 102,
+    "horizontal_recoil": 165,
+    "rpm": 1050,
+    "noise": 46,
+    "weight": 0.92,
+    "accuracy": 3.2,
+    "velocity": 640,
+    "reload": 34,
+    "durability": 4600,
+    "reliability": 1.3
+  },
+  "gun": "tg57",
+  "caliber": "5.7x28",
+  "modes": [
+    "auto",
+    "semi"
+  ],
+  "view": {
+    "at": [
+      0.0,
+      -4.2,
+      4.8
+    ],
+    "scale": 0.5,
+    "third": {
+      "at": [
+        0.0,
+        -4.2,
+        4.8
+      ],
+      "scale": 0.43
+    }
+  },
+  "sight": {
+    "at": [
+      0.0,
+      2.18,
+      3.5
+    ]
+  },
+  "encloses": [
+    "tg57_barrel",
+    "tg57_mag"
+  ]
+}

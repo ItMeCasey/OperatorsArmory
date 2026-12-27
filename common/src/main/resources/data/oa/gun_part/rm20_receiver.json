@@ -1,0 +1,82 @@
+{
+  "slots": [
+    "rm20_root"
+  ],
+  "sockets": {
+    "barrel": {
+      "at": [
+        0.0,
+        0.0,
+        -5.0
+      ],
+      "accepts": "rm20_barrel",
+      "required": true
+    },
+    "mag": {
+      "at": [
+        0.0,
+        0.0,
+        -5.0
+      ],
+      "accepts": "rm20_mag",
+      "required": true,
+      "field_strip": true
+    }
+  },
+  "solid": [
+    [
+      -1.18,
+      -4.378,
+      -13.4,
+      1.24,
+      1.933,
+      16.12
+    ]
+  ],
+  "stats": {
+    "ergonomics": 52,
+    "vertical_recoil": 235,
+    "horizontal_recoil": 160,
+    "rpm": 135,
+    "noise": 76,
+    "weight": 2.95,
+    "accuracy": 5.6,
+    "velocity": 400,
+    "reload": 13,
+    "durability": 6200,
+    "reliability": 2.1,
+    "cycle": 10
+  },
+  "gun": "rm20",
+  "caliber": "20 gauge",
+  "modes": [
+    "pump"
+  ],
+  "view": {
+    "at": [
+      0.0,
+      -4.2,
+      4.8
+    ],
+    "scale": 0.5,
+    "third": {
+      "at": [
+        0.0,
+        -4.2,
+        4.8
+      ],
+      "scale": 0.43
+    }
+  },
+  "sight": {
+    "at": [
+      0.0,
+      1.68,
+      1.4
+    ]
+  },
+  "encloses": [
+    "rm20_barrel",
+    "rm20_mag"
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "slots": [
+    "ib10g_mag"
+  ],
+  "sockets": {},
+  "solid": [
+    [
+      -0.638,
+      -1.138,
+      -17.0,
+      0.638,
+      0.138,
+      0.0
+    ]
+  ],
+  "stats": {
+    "weight": 0.32
+  },
+  "tags": [
+    "loose"
+  ],
+  "caliber": "10 gauge",
+  "capacity": 5
+}

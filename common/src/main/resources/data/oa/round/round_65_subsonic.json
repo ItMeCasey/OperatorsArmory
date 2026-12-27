@@ -1,0 +1,11 @@
+{
+  "caliber": "6.5 CM",
+  "damage": 18.5,
+  "speed": 825,
+  "penetration": 0.39,
+  "pierce": 3,
+  "drag": 0.0005,
+  "velocity": 0.72,
+  "recoil": 0.78,
+  "noise": 0.4
+}

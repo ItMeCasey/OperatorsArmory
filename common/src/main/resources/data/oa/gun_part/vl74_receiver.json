@@ -1,0 +1,82 @@
+{
+  "slots": [
+    "vl74_root"
+  ],
+  "sockets": {
+    "barrel": {
+      "at": [
+        0.0,
+        0.0,
+        -7.8
+      ],
+      "accepts": "vl74_barrel",
+      "required": true
+    },
+    "mag": {
+      "at": [
+        0.0,
+        -1.75,
+        5.8
+      ],
+      "accepts": "vl74_mag",
+      "required": true,
+      "field_strip": true
+    }
+  },
+  "solid": [
+    [
+      -1.29,
+      -7.11,
+      -8.2,
+      1.32,
+      4.872,
+      11.5
+    ]
+  ],
+  "stats": {
+    "ergonomics": 54,
+    "vertical_recoil": 90,
+    "horizontal_recoil": 210,
+    "rpm": 650,
+    "noise": 74,
+    "weight": 3.2,
+    "accuracy": 2.0,
+    "velocity": 885,
+    "reload": 50,
+    "durability": 5600,
+    "reliability": 1.6
+  },
+  "gun": "vl74",
+  "caliber": "5.45x39",
+  "modes": [
+    "auto",
+    "semi"
+  ],
+  "view": {
+    "at": [
+      0.0,
+      -4.2,
+      4.8
+    ],
+    "scale": 0.5,
+    "third": {
+      "at": [
+        0.0,
+        -4.2,
+        4.8
+      ],
+      "scale": 0.43
+    }
+  },
+  "sight": {
+    "at": [
+      0.0,
+      4.52,
+      3.6
+    ]
+  },
+  "encloses": [
+    "vl74_barrel",
+    "vl74_mag"
+  ]
+}

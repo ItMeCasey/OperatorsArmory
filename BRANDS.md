@@ -19,7 +19,17 @@ Card title standard: **`BRAND - NAME  ·  CALIBER`** (guns) / **`BRAND - NAME`**
 | **Longmen** | Asia / Heavy | Heavy rifles, DMRs, LMGs & anti-materiel platforms |
 | **Apex** | US / Custom Shop | Precision bolt-action & competition rifles (`AP-30`, `AP-50`) |
 | **Garrison** | Local / Surplus | Workhorse shotguns, carbines & issued service weapons |
-| **Volga** | Slavic / River Works | Heavy-caliber suppressed & specialty rifles (`VS-9`) |
+| **Volga** | Slavic / River Works | Heavy-caliber suppressed & specialty rifles (`VS-9`, `VL-9`, `VL-63`, `VL-74`) |
+| **Nordvik** | Scandinavian | Cold-weather carbines, piston rifles, precision chassis (`MG-51`, `SR-338`, `NV-338`, `NV-65`) |
+| **Karst** | Central EU / Alpine | Compact PDWs & high-ROF submachine guns (`K-9`, `K-46`) |
+| **Bramwell Arms** | UK / Classic | Service rifles, bullpup DMRs, break-action & sporting shotguns (`BR-55`, `BR-338`, `BR-300`, `BR-06`, `BR-44`, `BR-38`, `BR-20`, `BR-410`) |
+| **Halcyon Ordnance** | NATO / Next-Gen | Polymer-cased PDWs, suppressed SMGs, futuristic carbines (`HA-338`, `HA-45`, `HA-46`, `HA-300`, `HA-57`, `HA-22`) |
+| **Sokol Mash** | Slavic / Arsenal | Heavy PK/LMG patterns, belt-fed support guns, tactical shotguns (`SK-50`, `SK-762`, `SK-9`, `SK-74`, `SK-54`, `SK-10`, `SK-410`) |
+| **Tengoku Arms** | Japan / Precision | Match-grade pistols, folding carbines, clean machined receivers (`TG-357`, `TG-46`, `TG-65`, `TG-57`, `TG-10`, `TG-50`, `TG-44`, `TG-22`) |
+| **Redmesa Arms** | US Southwest | Lever-actions, heavy revolvers, brush rifles, rugged pump shotguns (`RM-870`, `RM-357`, `RM-65`, `RM-06`, `RM-50`, `RM-44`, `RM-38`, `RM-22`, `RM-10`, `RM-20`, `RM-410`) |
+| **Korsar Works** | Eastern Border | Militia SMGs, sawn-offs, compact scrap/pocket builds (`KW-357`, `KW-9`, `KW-54`, `KW-50`, `KW-38`, `KW-22`, `KW-20`) |
+| **Iberia Arsenal** | Southern EU | Compact battle rifles, striker pistols, tube-fed tactical shotguns (`IB-101`, `IB-10`, `IB-10G`, `IB-20`) |
+| **Eisenwerk** | Germanic | Roller-delayed SMGs, heavy battle rifles, precision duty pistols (`EK-9`, `EK-45`, `EK-46`, `EK-57`, `EK-10`) |
 
 ### Weapon Accessories & Internals
 | Brand | Origin / Aesthetic | Specialty |

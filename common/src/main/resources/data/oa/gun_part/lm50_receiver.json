@@ -1,0 +1,82 @@
+{
+  "slots": [
+    "lm50_root"
+  ],
+  "sockets": {
+    "barrel": {
+      "at": [
+        0.0,
+        0.0,
+        -11.6
+      ],
+      "accepts": "lm50_barrel",
+      "required": true
+    },
+    "mag": {
+      "at": [
+        0.0,
+        -1.9,
+        6.2
+      ],
+      "accepts": "lm50_mag",
+      "required": true,
+      "field_strip": true
+    }
+  },
+  "solid": [
+    [
+      -1.78,
+      -7.71,
+      -12.05,
+      1.82,
+      4.32,
+      13.8
+    ]
+  ],
+  "stats": {
+    "ergonomics": 14,
+    "vertical_recoil": 490,
+    "horizontal_recoil": 240,
+    "rpm": 65,
+    "noise": 126,
+    "weight": 11.4,
+    "accuracy": 0.75,
+    "velocity": 890,
+    "reload": 78,
+    "durability": 2600,
+    "reliability": 1.5,
+    "cycle": 28
+  },
+  "gun": "lm50",
+  "caliber": "12.7x99",
+  "modes": [
+    "bolt"
+  ],
+  "view": {
+    "at": [
+      0.0,
+      -4.2,
+      4.8
+    ],
+    "scale": 0.5,
+    "third": {
+      "at": [
+        0.0,
+        -4.2,
+        4.8
+      ],
+      "scale": 0.43
+    }
+  },
+  "sight": {
+    "at": [
+      0.0,
+      2.95,
+      7.8
+    ]
+  },
+  "encloses": [
+    "lm50_barrel",
+    "lm50_mag"
+  ]
+}

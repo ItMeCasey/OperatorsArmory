@@ -1,0 +1,26 @@
+{
+  "slots": [
+    "lm92k_barrel"
+  ],
+  "sockets": {},
+  "solid": [
+    [
+      -1.141,
+      -0.591,
+      -9.28,
+      1.141,
+      1.691,
+      0.25
+    ]
+  ],
+  "stats": {
+    "weight": 0.35
+  },
+  "tags": [
+    "suppressor"
+  ],
+  "length": 9.53,
+  "encloses": [
+    "lm92k_mag"
+  ]
+}

@@ -1,0 +1,81 @@
+{
+  "slots": [
+    "lm88_root"
+  ],
+  "sockets": {
+    "barrel": {
+      "at": [
+        0.0,
+        0.0,
+        -13.0
+      ],
+      "accepts": "lm88_barrel",
+      "required": true
+    },
+    "mag": {
+      "at": [
+        0.0,
+        -1.7,
+        7.2
+      ],
+      "accepts": "lm88_mag",
+      "required": true,
+      "field_strip": true
+    }
+  },
+  "solid": [
+    [
+      -1.32,
+      -7.06,
+      -13.4,
+      1.32,
+      2.568,
+      12.5
+    ]
+  ],
+  "stats": {
+    "ergonomics": 42,
+    "vertical_recoil": 115,
+    "horizontal_recoil": 195,
+    "rpm": 420,
+    "noise": 82,
+    "weight": 4.2,
+    "accuracy": 1.05,
+    "velocity": 950,
+    "reload": 52,
+    "durability": 5400,
+    "reliability": 1.4
+  },
+  "gun": "lm88",
+  "caliber": "5.8x42",
+  "modes": [
+    "semi"
+  ],
+  "view": {
+    "at": [
+      0.0,
+      -4.2,
+      4.8
+    ],
+    "scale": 0.5,
+    "third": {
+      "at": [
+        0.0,
+        -4.2,
+        4.8
+      ],
+      "scale": 0.43
+    }
+  },
+  "sight": {
+    "at": [
+      0.0,
+      2.28,
+      3.0
+    ]
+  },
+  "encloses": [
+    "lm88_barrel",
+    "lm88_mag"
+  ]
+}

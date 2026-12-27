@@ -1,0 +1,25 @@
+{
+  "slots": [
+    "kw357_mag"
+  ],
+  "sockets": {},
+  "solid": [
+    [
+      -1.12,
+      -1.009,
+      -1.225,
+      1.12,
+      1.369,
+      1.345
+    ]
+  ],
+  "stats": {
+    "weight": 0.18
+  },
+  "tags": [
+    "loose",
+    "cylinder"
+  ],
+  "caliber": ".357 Magnum",
+  "capacity": 5
+}

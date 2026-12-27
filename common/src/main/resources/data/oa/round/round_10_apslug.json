@@ -1,0 +1,13 @@
+{
+  "caliber": "10 gauge",
+  "damage": 21.8,
+  "speed": 390,
+  "penetration": 0.84,
+  "pierce": 5,
+  "drag": 0.0018,
+  "velocity": 1.18,
+  "recoil": 1.15,
+  "accuracy": 0.65,
+  "heat": 1.3,
+  "wear": 1.3
+}

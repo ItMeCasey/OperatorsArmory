@@ -1,0 +1,82 @@
+{
+  "slots": [
+    "rm06_root"
+  ],
+  "sockets": {
+    "barrel": {
+      "at": [
+        0.0,
+        0.0,
+        -5.4
+      ],
+      "accepts": "rm06_barrel",
+      "required": true
+    },
+    "mag": {
+      "at": [
+        0.0,
+        -1.65,
+        -2.2
+      ],
+      "accepts": "rm06_mag",
+      "required": true,
+      "field_strip": true
+    }
+  },
+  "solid": [
+    [
+      -1.18,
+      -4.103,
+      -14.8,
+      1.92,
+      2.131,
+      17.72
+    ]
+  ],
+  "stats": {
+    "ergonomics": 40,
+    "vertical_recoil": 280,
+    "horizontal_recoil": 150,
+    "rpm": 100,
+    "noise": 88,
+    "weight": 3.7,
+    "accuracy": 0.95,
+    "velocity": 860,
+    "reload": 58,
+    "durability": 6200,
+    "reliability": 2.1,
+    "cycle": 22
+  },
+  "gun": "rm06",
+  "caliber": ".30-06",
+  "modes": [
+    "bolt"
+  ],
+  "view": {
+    "at": [
+      0.0,
+      -4.2,
+      4.8
+    ],
+    "scale": 0.5,
+    "third": {
+      "at": [
+        0.0,
+        -4.2,
+        4.8
+      ],
+      "scale": 0.43
+    }
+  },
+  "sight": {
+    "at": [
+      0.0,
+      1.84,
+      4.0
+    ]
+  },
+  "encloses": [
+    "rm06_barrel",
+    "rm06_mag"
+  ]
+}

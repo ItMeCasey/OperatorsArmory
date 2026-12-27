@@ -1,0 +1,81 @@
+{
+  "slots": [
+    "ek45_root"
+  ],
+  "sockets": {
+    "barrel": {
+      "at": [
+        0.0,
+        0.0,
+        -1.2
+      ],
+      "accepts": "ek45_barrel",
+      "required": true
+    },
+    "mag": {
+      "at": [
+        0.0,
+        -0.8,
+        2.6
+      ],
+      "accepts": "ek45_mag",
+      "required": true,
+      "field_strip": true
+    }
+  },
+  "solid": [
+    [
+      -1.03,
+      -6.61,
+      -6.2,
+      1.06,
+      2.437,
+      5.39
+    ]
+  ],
+  "stats": {
+    "ergonomics": 74,
+    "vertical_recoil": 155,
+    "horizontal_recoil": 185,
+    "rpm": 410,
+    "noise": 36,
+    "weight": 0.88,
+    "accuracy": 2.9,
+    "velocity": 280,
+    "reload": 36,
+    "durability": 5600,
+    "reliability": 1.4
+  },
+  "gun": "ek45",
+  "caliber": ".45",
+  "modes": [
+    "semi"
+  ],
+  "view": {
+    "at": [
+      0.0,
+      -4.2,
+      4.8
+    ],
+    "scale": 0.5,
+    "third": {
+      "at": [
+        0.0,
+        -4.2,
+        4.8
+      ],
+      "scale": 0.43
+    }
+  },
+  "sight": {
+    "at": [
+      0.0,
+      2.25,
+      3.6
+    ]
+  },
+  "encloses": [
+    "ek45_barrel",
+    "ek45_mag"
+  ]
+}

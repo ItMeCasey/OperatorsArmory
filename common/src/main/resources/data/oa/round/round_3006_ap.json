@@ -1,0 +1,12 @@
+{
+  "caliber": ".30-06",
+  "damage": 15.4,
+  "speed": 850,
+  "penetration": 0.97,
+  "pierce": 5,
+  "drag": 0.0008,
+  "velocity": 1.04,
+  "recoil": 1.08,
+  "heat": 1.35,
+  "wear": 1.35
+}

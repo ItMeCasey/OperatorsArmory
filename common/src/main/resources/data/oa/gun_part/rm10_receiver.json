@@ -1,0 +1,82 @@
+{
+  "slots": [
+    "rm10_root"
+  ],
+  "sockets": {
+    "barrel": {
+      "at": [
+        0.0,
+        0.0,
+        -5.0
+      ],
+      "accepts": "rm10_barrel",
+      "required": true
+    },
+    "mag": {
+      "at": [
+        0.0,
+        0.0,
+        -5.0
+      ],
+      "accepts": "rm10_mag",
+      "required": true,
+      "field_strip": true
+    }
+  },
+  "solid": [
+    [
+      -1.18,
+      -4.378,
+      -13.4,
+      1.24,
+      1.933,
+      16.12
+    ]
+  ],
+  "stats": {
+    "ergonomics": 28,
+    "vertical_recoil": 440,
+    "horizontal_recoil": 280,
+    "rpm": 100,
+    "noise": 90,
+    "weight": 4.6,
+    "accuracy": 6.2,
+    "velocity": 405,
+    "reload": 15,
+    "durability": 6200,
+    "reliability": 2.1,
+    "cycle": 13
+  },
+  "gun": "rm10",
+  "caliber": "10 gauge",
+  "modes": [
+    "pump"
+  ],
+  "view": {
+    "at": [
+      0.0,
+      -4.2,
+      4.8
+    ],
+    "scale": 0.5,
+    "third": {
+      "at": [
+        0.0,
+        -4.2,
+        4.8
+      ],
+      "scale": 0.43
+    }
+  },
+  "sight": {
+    "at": [
+      0.0,
+      1.68,
+      1.4
+    ]
+  },
+  "encloses": [
+    "rm10_barrel",
+    "rm10_mag"
+  ]
+}

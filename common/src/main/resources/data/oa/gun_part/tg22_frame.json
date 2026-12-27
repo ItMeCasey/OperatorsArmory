@@ -1,0 +1,81 @@
+{
+  "slots": [
+    "tg22_root"
+  ],
+  "sockets": {
+    "barrel": {
+      "at": [
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "accepts": "tg22_barrel",
+      "required": true
+    },
+    "mag": {
+      "at": [
+        0.0,
+        -0.6,
+        2.2
+      ],
+      "accepts": "tg22_mag",
+      "required": true,
+      "field_strip": true
+    }
+  },
+  "solid": [
+    [
+      -0.779,
+      -5.98,
+      -7.2,
+      0.779,
+      2.379,
+      5.42
+    ]
+  ],
+  "stats": {
+    "ergonomics": 90,
+    "vertical_recoil": 32,
+    "horizontal_recoil": 42,
+    "rpm": 520,
+    "noise": 24,
+    "weight": 0.92,
+    "accuracy": 2.2,
+    "velocity": 335,
+    "reload": 28,
+    "durability": 6800,
+    "reliability": 1.8
+  },
+  "gun": "tg22",
+  "caliber": ".22 LR",
+  "modes": [
+    "semi"
+  ],
+  "view": {
+    "at": [
+      0.0,
+      -4.2,
+      4.8
+    ],
+    "scale": 0.5,
+    "third": {
+      "at": [
+        0.0,
+        -4.2,
+        4.8
+      ],
+      "scale": 0.43
+    }
+  },
+  "sight": {
+    "at": [
+      0.0,
+      2.24,
+      3.6
+    ]
+  },
+  "encloses": [
+    "tg22_barrel",
+    "tg22_mag"
+  ]
+}

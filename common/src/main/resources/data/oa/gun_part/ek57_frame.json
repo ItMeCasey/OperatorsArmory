@@ -1,0 +1,81 @@
+{
+  "slots": [
+    "ek57_root"
+  ],
+  "sockets": {
+    "barrel": {
+      "at": [
+        0.0,
+        0.0,
+        -1.2
+      ],
+      "accepts": "ek57_barrel",
+      "required": true
+    },
+    "mag": {
+      "at": [
+        0.0,
+        -0.8,
+        2.5
+      ],
+      "accepts": "ek57_mag",
+      "required": true,
+      "field_strip": true
+    }
+  },
+  "solid": [
+    [
+      -0.97,
+      -6.38,
+      -6.6,
+      1.0,
+      2.318,
+      5.03
+    ]
+  ],
+  "stats": {
+    "ergonomics": 82,
+    "vertical_recoil": 92,
+    "horizontal_recoil": 130,
+    "rpm": 460,
+    "noise": 44,
+    "weight": 0.74,
+    "accuracy": 2.9,
+    "velocity": 650,
+    "reload": 34,
+    "durability": 4800,
+    "reliability": 1.4
+  },
+  "gun": "ek57",
+  "caliber": "5.7x28",
+  "modes": [
+    "semi"
+  ],
+  "view": {
+    "at": [
+      0.0,
+      -4.2,
+      4.8
+    ],
+    "scale": 0.5,
+    "third": {
+      "at": [
+        0.0,
+        -4.2,
+        4.8
+      ],
+      "scale": 0.43
+    }
+  },
+  "sight": {
+    "at": [
+      0.0,
+      2.18,
+      3.5
+    ]
+  },
+  "encloses": [
+    "ek57_barrel",
+    "ek57_mag"
+  ]
+}

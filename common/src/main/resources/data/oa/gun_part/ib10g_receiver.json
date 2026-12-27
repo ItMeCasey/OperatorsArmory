@@ -1,0 +1,81 @@
+{
+  "slots": [
+    "ib10g_root"
+  ],
+  "sockets": {
+    "barrel": {
+      "at": [
+        0.0,
+        0.0,
+        -3.6
+      ],
+      "accepts": "ib10g_barrel",
+      "required": true
+    },
+    "mag": {
+      "at": [
+        0.0,
+        0.0,
+        -3.6
+      ],
+      "accepts": "ib10g_mag",
+      "required": true,
+      "field_strip": true
+    }
+  },
+  "solid": [
+    [
+      -1.08,
+      -4.378,
+      -12.6,
+      1.08,
+      1.98,
+      15.92
+    ]
+  ],
+  "stats": {
+    "ergonomics": 32,
+    "vertical_recoil": 430,
+    "horizontal_recoil": 280,
+    "rpm": 130,
+    "noise": 92,
+    "weight": 4.3,
+    "accuracy": 7.4,
+    "velocity": 390,
+    "reload": 15,
+    "durability": 6000,
+    "reliability": 2.0
+  },
+  "gun": "ib10g",
+  "caliber": "10 gauge",
+  "modes": [
+    "semi"
+  ],
+  "view": {
+    "at": [
+      0.0,
+      -4.2,
+      4.8
+    ],
+    "scale": 0.5,
+    "third": {
+      "at": [
+        0.0,
+        -4.2,
+        4.8
+      ],
+      "scale": 0.43
+    }
+  },
+  "sight": {
+    "at": [
+      0.0,
+      1.68,
+      1.4
+    ]
+  },
+  "encloses": [
+    "ib10g_barrel",
+    "ib10g_mag"
+  ]
+}

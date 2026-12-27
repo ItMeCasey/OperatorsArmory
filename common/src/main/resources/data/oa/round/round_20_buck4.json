@@ -1,0 +1,10 @@
+{
+  "caliber": "20 gauge",
+  "damage": 1.5,
+  "speed": 395,
+  "penetration": 0.08,
+  "pierce": 1,
+  "drag": 0.009,
+  "pellets": 16,
+  "spread": 195
+}

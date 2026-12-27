@@ -1,0 +1,24 @@
+{
+  "slots": [
+    "ga44_mag"
+  ],
+  "sockets": {},
+  "solid": [
+    [
+      -0.456,
+      -0.956,
+      -15.1,
+      0.456,
+      -0.044,
+      0.0
+    ]
+  ],
+  "stats": {
+    "weight": 0.24
+  },
+  "tags": [
+    "loose"
+  ],
+  "caliber": ".44 Magnum",
+  "capacity": 8
+}

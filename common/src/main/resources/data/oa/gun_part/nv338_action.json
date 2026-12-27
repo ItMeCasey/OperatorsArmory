@@ -1,0 +1,82 @@
+{
+  "slots": [
+    "nv338_root"
+  ],
+  "sockets": {
+    "barrel": {
+      "at": [
+        0.0,
+        0.0,
+        -5.6
+      ],
+      "accepts": "nv338_barrel",
+      "required": true
+    },
+    "mag": {
+      "at": [
+        0.0,
+        -1.7,
+        -2.5
+      ],
+      "accepts": "nv338_mag",
+      "required": true,
+      "field_strip": true
+    }
+  },
+  "solid": [
+    [
+      -1.31,
+      -7.26,
+      -16.8,
+      2.49,
+      2.688,
+      16.98
+    ]
+  ],
+  "stats": {
+    "ergonomics": 24,
+    "vertical_recoil": 350,
+    "horizontal_recoil": 155,
+    "rpm": 120,
+    "noise": 98,
+    "weight": 6.4,
+    "accuracy": 0.52,
+    "velocity": 910,
+    "reload": 58,
+    "durability": 3200,
+    "reliability": 1.6,
+    "cycle": 22
+  },
+  "gun": "nv338",
+  "caliber": ".338",
+  "modes": [
+    "bolt"
+  ],
+  "view": {
+    "at": [
+      0.0,
+      -4.2,
+      4.8
+    ],
+    "scale": 0.5,
+    "third": {
+      "at": [
+        0.0,
+        -4.2,
+        4.8
+      ],
+      "scale": 0.43
+    }
+  },
+  "sight": {
+    "at": [
+      0.0,
+      2.4,
+      4.4
+    ]
+  },
+  "encloses": [
+    "nv338_barrel",
+    "nv338_mag"
+  ]
+}

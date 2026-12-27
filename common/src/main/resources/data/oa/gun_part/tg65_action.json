@@ -1,0 +1,82 @@
+{
+  "slots": [
+    "tg65_root"
+  ],
+  "sockets": {
+    "barrel": {
+      "at": [
+        0.0,
+        0.0,
+        -7.8
+      ],
+      "accepts": "tg65_barrel",
+      "required": true
+    },
+    "mag": {
+      "at": [
+        0.0,
+        -1.75,
+        5.8
+      ],
+      "accepts": "tg65_mag",
+      "required": true,
+      "field_strip": true
+    }
+  },
+  "solid": [
+    [
+      -1.29,
+      -7.11,
+      -8.2,
+      1.32,
+      3.158,
+      13.1
+    ]
+  ],
+  "stats": {
+    "ergonomics": 32,
+    "vertical_recoil": 235,
+    "horizontal_recoil": 125,
+    "rpm": 115,
+    "noise": 88,
+    "weight": 5.0,
+    "accuracy": 0.5,
+    "velocity": 845,
+    "reload": 54,
+    "durability": 3600,
+    "reliability": 1.6,
+    "cycle": 20
+  },
+  "gun": "tg65",
+  "caliber": "6.5 CM",
+  "modes": [
+    "bolt"
+  ],
+  "view": {
+    "at": [
+      0.0,
+      -4.2,
+      4.8
+    ],
+    "scale": 0.5,
+    "third": {
+      "at": [
+        0.0,
+        -4.2,
+        4.8
+      ],
+      "scale": 0.43
+    }
+  },
+  "sight": {
+    "at": [
+      0.0,
+      2.74,
+      3.6
+    ]
+  },
+  "encloses": [
+    "tg65_barrel",
+    "tg65_mag"
+  ]
+}

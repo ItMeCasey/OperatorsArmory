@@ -1,0 +1,81 @@
+{
+  "slots": [
+    "zr15_root"
+  ],
+  "sockets": {
+    "barrel": {
+      "at": [
+        0.0,
+        0.0,
+        -5.2
+      ],
+      "accepts": "zr15_barrel",
+      "required": true
+    },
+    "mag": {
+      "at": [
+        0.0,
+        -1.2,
+        -2.6
+      ],
+      "accepts": "zr15_mag",
+      "required": true,
+      "field_strip": true
+    }
+  },
+  "solid": [
+    [
+      -1.12,
+      -4.508,
+      -21.0,
+      1.12,
+      2.038,
+      17.32
+    ]
+  ],
+  "stats": {
+    "ergonomics": 46,
+    "vertical_recoil": 120,
+    "horizontal_recoil": 265,
+    "rpm": 380,
+    "noise": 80,
+    "weight": 3.85,
+    "accuracy": 2.2,
+    "velocity": 735,
+    "reload": 38,
+    "durability": 7200,
+    "reliability": 2.2
+  },
+  "gun": "zr15",
+  "caliber": "7.62x39",
+  "modes": [
+    "semi"
+  ],
+  "view": {
+    "at": [
+      0.0,
+      -4.2,
+      4.8
+    ],
+    "scale": 0.5,
+    "third": {
+      "at": [
+        0.0,
+        -4.2,
+        4.8
+      ],
+      "scale": 0.43
+    }
+  },
+  "sight": {
+    "at": [
+      0.0,
+      1.62,
+      1.4
+    ]
+  },
+  "encloses": [
+    "zr15_barrel",
+    "zr15_mag"
+  ]
+}

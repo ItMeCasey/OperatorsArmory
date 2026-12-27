@@ -1,0 +1,15 @@
+{
+  "loader": "neoforge:obj",
+  "model": "oa:models/item/gun_obj/sk54_box.obj",
+  "mtl_override": "oa:models/item/gun_obj/gun_obj.mtl",
+  "flip_v": true,
+  "automatic_culling": false,
+  "shade_quads": true,
+  "emissive_ambient": true,
+  "textures": {
+    "particle": "oa:item/gun_obj/tex_od_green",
+    "oa:item/gun_obj/tex_brass": "oa:item/gun_obj/tex_brass",
+    "oa:item/gun_obj/tex_od_green": "oa:item/gun_obj/tex_od_green",
+    "oa:item/gun_obj/tex_phosphate": "oa:item/gun_obj/tex_phosphate"
+  }
+}

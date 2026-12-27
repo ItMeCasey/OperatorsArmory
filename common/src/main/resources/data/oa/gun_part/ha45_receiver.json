@@ -1,0 +1,83 @@
+{
+  "slots": [
+    "ha45_root"
+  ],
+  "sockets": {
+    "barrel": {
+      "at": [
+        0.0,
+        0.0,
+        -8.4
+      ],
+      "accepts": "ha45_barrel",
+      "required": true
+    },
+    "mag": {
+      "at": [
+        0.0,
+        -4.4,
+        -4.2
+      ],
+      "accepts": "ha45_mag",
+      "required": true,
+      "field_strip": true
+    }
+  },
+  "solid": [
+    [
+      -1.26,
+      -5.71,
+      -8.8,
+      1.36,
+      2.867,
+      15.05
+    ]
+  ],
+  "stats": {
+    "ergonomics": 64,
+    "vertical_recoil": 78,
+    "horizontal_recoil": 175,
+    "rpm": 1200,
+    "noise": 44,
+    "weight": 2.7,
+    "accuracy": 2.6,
+    "velocity": 300,
+    "reload": 42,
+    "durability": 4800,
+    "reliability": 1.2
+  },
+  "gun": "ha45",
+  "caliber": ".45",
+  "modes": [
+    "auto",
+    "burst",
+    "semi"
+  ],
+  "view": {
+    "at": [
+      0.0,
+      -4.2,
+      4.8
+    ],
+    "scale": 0.5,
+    "third": {
+      "at": [
+        0.0,
+        -4.2,
+        4.8
+      ],
+      "scale": 0.43
+    }
+  },
+  "sight": {
+    "at": [
+      0.0,
+      2.58,
+      4.0
+    ]
+  },
+  "encloses": [
+    "ha45_barrel",
+    "ha45_mag"
+  ]
+}

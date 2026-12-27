@@ -1,0 +1,24 @@
+{
+  "slots": [
+    "rm10_mag"
+  ],
+  "sockets": {},
+  "solid": [
+    [
+      -0.647,
+      -1.219,
+      -15.3,
+      0.647,
+      0.059,
+      0.0
+    ]
+  ],
+  "stats": {
+    "weight": 0.34
+  },
+  "tags": [
+    "loose"
+  ],
+  "caliber": "10 gauge",
+  "capacity": 5
+}

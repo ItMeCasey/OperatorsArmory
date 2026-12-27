@@ -1,0 +1,81 @@
+{
+  "slots": [
+    "ga06_root"
+  ],
+  "sockets": {
+    "barrel": {
+      "at": [
+        0.0,
+        0.0,
+        -5.2
+      ],
+      "accepts": "ga06_barrel",
+      "required": true
+    },
+    "mag": {
+      "at": [
+        0.0,
+        -1.16,
+        -2.2
+      ],
+      "accepts": "ga06_mag",
+      "required": true,
+      "field_strip": true
+    }
+  },
+  "solid": [
+    [
+      -1.16,
+      -4.508,
+      -16.8,
+      1.16,
+      1.91,
+      17.52
+    ]
+  ],
+  "stats": {
+    "ergonomics": 34,
+    "vertical_recoil": 225,
+    "horizontal_recoil": 235,
+    "rpm": 300,
+    "noise": 88,
+    "weight": 4.3,
+    "accuracy": 1.6,
+    "velocity": 850,
+    "reload": 46,
+    "durability": 6800,
+    "reliability": 2.1
+  },
+  "gun": "ga06",
+  "caliber": ".30-06",
+  "modes": [
+    "semi"
+  ],
+  "view": {
+    "at": [
+      0.0,
+      -4.2,
+      4.8
+    ],
+    "scale": 0.5,
+    "third": {
+      "at": [
+        0.0,
+        -4.2,
+        4.8
+      ],
+      "scale": 0.43
+    }
+  },
+  "sight": {
+    "at": [
+      0.0,
+      1.62,
+      3.4
+    ]
+  },
+  "encloses": [
+    "ga06_barrel",
+    "ga06_mag"
+  ]
+}

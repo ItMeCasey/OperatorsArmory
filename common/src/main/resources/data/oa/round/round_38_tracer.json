@@ -1,0 +1,10 @@
+{
+  "caliber": ".38 Special",
+  "damage": 6.8,
+  "speed": 290,
+  "penetration": 0.2,
+  "pierce": 2,
+  "drag": 0.0017,
+  "heat": 1.1,
+  "tracer": "#FF7A30"
+}

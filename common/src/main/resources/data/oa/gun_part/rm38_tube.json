@@ -1,0 +1,24 @@
+{
+  "slots": [
+    "rm38_mag"
+  ],
+  "sockets": {},
+  "solid": [
+    [
+      -0.401,
+      -0.901,
+      -13.9,
+      0.401,
+      -0.099,
+      0.0
+    ]
+  ],
+  "stats": {
+    "weight": 0.22
+  },
+  "tags": [
+    "loose"
+  ],
+  "caliber": ".38 Special",
+  "capacity": 10
+}

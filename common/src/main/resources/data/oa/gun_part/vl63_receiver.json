@@ -1,0 +1,81 @@
+{
+  "slots": [
+    "vl63_root"
+  ],
+  "sockets": {
+    "barrel": {
+      "at": [
+        0.0,
+        0.0,
+        -5.8
+      ],
+      "accepts": "vl63_barrel",
+      "required": true
+    },
+    "mag": {
+      "at": [
+        0.0,
+        -0.98,
+        -2.8
+      ],
+      "accepts": "vl63_mag",
+      "required": true,
+      "field_strip": true
+    }
+  },
+  "solid": [
+    [
+      -1.12,
+      -4.078,
+      -16.8,
+      1.563,
+      2.33,
+      18.05
+    ]
+  ],
+  "stats": {
+    "ergonomics": 34,
+    "vertical_recoil": 195,
+    "horizontal_recoil": 240,
+    "rpm": 320,
+    "noise": 88,
+    "weight": 4.3,
+    "accuracy": 1.15,
+    "velocity": 830,
+    "reload": 52,
+    "durability": 5200,
+    "reliability": 1.7
+  },
+  "gun": "vl63",
+  "caliber": "7.62x54R",
+  "modes": [
+    "semi"
+  ],
+  "view": {
+    "at": [
+      0.0,
+      -4.2,
+      4.8
+    ],
+    "scale": 0.5,
+    "third": {
+      "at": [
+        0.0,
+        -4.2,
+        4.8
+      ],
+      "scale": 0.43
+    }
+  },
+  "sight": {
+    "at": [
+      0.0,
+      2.02,
+      3.6
+    ]
+  },
+  "encloses": [
+    "vl63_barrel",
+    "vl63_mag"
+  ]
+}

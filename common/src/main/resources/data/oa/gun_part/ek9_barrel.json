@@ -1,0 +1,23 @@
+{
+  "slots": [
+    "ek9_barrel"
+  ],
+  "sockets": {},
+  "solid": [
+    [
+      -0.52,
+      -0.063,
+      -6.48,
+      0.52,
+      0.963,
+      0.25
+    ]
+  ],
+  "stats": {
+    "weight": 0.35
+  },
+  "length": 6.73,
+  "encloses": [
+    "ek9_mag"
+  ]
+}

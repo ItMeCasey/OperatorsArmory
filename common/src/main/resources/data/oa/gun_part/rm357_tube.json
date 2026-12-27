@@ -1,0 +1,24 @@
+{
+  "slots": [
+    "rm357_mag"
+  ],
+  "sockets": {},
+  "solid": [
+    [
+      -0.476,
+      -0.996,
+      -15.9,
+      0.476,
+      -0.044,
+      0.0
+    ]
+  ],
+  "stats": {
+    "weight": 0.24
+  },
+  "tags": [
+    "loose"
+  ],
+  "caliber": ".357 Magnum",
+  "capacity": 8
+}

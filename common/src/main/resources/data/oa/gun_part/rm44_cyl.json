@@ -1,0 +1,25 @@
+{
+  "slots": [
+    "rm44_mag"
+  ],
+  "sockets": {},
+  "solid": [
+    [
+      -1.32,
+      -1.173,
+      -1.425,
+      1.32,
+      1.573,
+      1.545
+    ]
+  ],
+  "stats": {
+    "weight": 0.28
+  },
+  "tags": [
+    "loose",
+    "cylinder"
+  ],
+  "caliber": ".44 Magnum",
+  "capacity": 6
+}

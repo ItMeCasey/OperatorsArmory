@@ -1,0 +1,82 @@
+{
+  "slots": [
+    "kw54_root"
+  ],
+  "sockets": {
+    "barrel": {
+      "at": [
+        0.0,
+        0.0,
+        -5.4
+      ],
+      "accepts": "kw54_barrel",
+      "required": true
+    },
+    "mag": {
+      "at": [
+        0.0,
+        -1.65,
+        -2.2
+      ],
+      "accepts": "kw54_mag",
+      "required": true,
+      "field_strip": true
+    }
+  },
+  "solid": [
+    [
+      -1.18,
+      -4.103,
+      -10.2,
+      1.92,
+      2.131,
+      17.72
+    ]
+  ],
+  "stats": {
+    "ergonomics": 42,
+    "vertical_recoil": 320,
+    "horizontal_recoil": 185,
+    "rpm": 105,
+    "noise": 96,
+    "weight": 3.4,
+    "accuracy": 2.1,
+    "velocity": 790,
+    "reload": 54,
+    "durability": 5800,
+    "reliability": 2.0,
+    "cycle": 20
+  },
+  "gun": "kw54",
+  "caliber": "7.62x54R",
+  "modes": [
+    "bolt"
+  ],
+  "view": {
+    "at": [
+      0.0,
+      -4.2,
+      4.8
+    ],
+    "scale": 0.5,
+    "third": {
+      "at": [
+        0.0,
+        -4.2,
+        4.8
+      ],
+      "scale": 0.43
+    }
+  },
+  "sight": {
+    "at": [
+      0.0,
+      1.84,
+      4.0
+    ]
+  },
+  "encloses": [
+    "kw54_barrel",
+    "kw54_mag"
+  ]
+}

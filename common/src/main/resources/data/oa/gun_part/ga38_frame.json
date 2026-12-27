@@ -1,0 +1,81 @@
+{
+  "slots": [
+    "ga38_root"
+  ],
+  "sockets": {
+    "barrel": {
+      "at": [
+        0.0,
+        0.0,
+        -2.7
+      ],
+      "accepts": "ga38_barrel",
+      "required": true
+    },
+    "mag": {
+      "at": [
+        0.0,
+        0.0,
+        -0.1
+      ],
+      "accepts": "ga38_mag",
+      "required": true,
+      "field_strip": true
+    }
+  },
+  "solid": [
+    [
+      -1.0,
+      -6.26,
+      -2.8,
+      1.0,
+      2.4,
+      5.39
+    ]
+  ],
+  "stats": {
+    "ergonomics": 78,
+    "vertical_recoil": 145,
+    "horizontal_recoil": 110,
+    "rpm": 210,
+    "noise": 48,
+    "weight": 0.96,
+    "accuracy": 2.8,
+    "velocity": 290,
+    "reload": 11,
+    "durability": 6400,
+    "reliability": 2.3
+  },
+  "gun": "ga38",
+  "caliber": ".38 Special",
+  "modes": [
+    "double"
+  ],
+  "view": {
+    "at": [
+      0.0,
+      -4.2,
+      4.8
+    ],
+    "scale": 0.5,
+    "third": {
+      "at": [
+        0.0,
+        -4.2,
+        4.8
+      ],
+      "scale": 0.43
+    }
+  },
+  "sight": {
+    "at": [
+      0.0,
+      2.22,
+      1.5
+    ]
+  },
+  "encloses": [
+    "ga38_barrel",
+    "ga38_mag"
+  ]
+}

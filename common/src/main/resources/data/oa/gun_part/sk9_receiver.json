@@ -1,0 +1,82 @@
+{
+  "slots": [
+    "sk9_root"
+  ],
+  "sockets": {
+    "barrel": {
+      "at": [
+        0.0,
+        0.0,
+        -5.8
+      ],
+      "accepts": "sk9_barrel",
+      "required": true
+    },
+    "mag": {
+      "at": [
+        0.0,
+        -1.45,
+        4.2
+      ],
+      "accepts": "sk9_mag",
+      "required": true,
+      "field_strip": true
+    }
+  },
+  "solid": [
+    [
+      -1.18,
+      -6.66,
+      -5.8,
+      1.2,
+      4.142,
+      8.4
+    ]
+  ],
+  "stats": {
+    "ergonomics": 56,
+    "vertical_recoil": 98,
+    "horizontal_recoil": 220,
+    "rpm": 720,
+    "noise": 28,
+    "weight": 2.75,
+    "accuracy": 2.4,
+    "velocity": 290,
+    "reload": 50,
+    "durability": 4600,
+    "reliability": 1.5
+  },
+  "gun": "sk9",
+  "caliber": "9x39",
+  "modes": [
+    "auto",
+    "semi"
+  ],
+  "view": {
+    "at": [
+      0.0,
+      -4.2,
+      4.8
+    ],
+    "scale": 0.5,
+    "third": {
+      "at": [
+        0.0,
+        -4.2,
+        4.8
+      ],
+      "scale": 0.43
+    }
+  },
+  "sight": {
+    "at": [
+      0.0,
+      3.76,
+      4.4
+    ]
+  },
+  "encloses": [
+    "sk9_barrel",
+    "sk9_mag"
+  ]
+}

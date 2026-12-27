@@ -1,0 +1,83 @@
+{
+  "slots": [
+    "lm05_root"
+  ],
+  "sockets": {
+    "barrel": {
+      "at": [
+        0.0,
+        0.0,
+        -6.2
+      ],
+      "accepts": "lm05_barrel",
+      "required": true
+    },
+    "mag": {
+      "at": [
+        0.0,
+        -1.6,
+        4.2
+      ],
+      "accepts": "lm05_mag",
+      "required": true,
+      "field_strip": true
+    }
+  },
+  "solid": [
+    [
+      -1.24,
+      -6.76,
+      -6.2,
+      1.24,
+      4.133,
+      8.2
+    ]
+  ],
+  "stats": {
+    "ergonomics": 70,
+    "vertical_recoil": 72,
+    "horizontal_recoil": 150,
+    "rpm": 850,
+    "noise": 44,
+    "weight": 2.35,
+    "accuracy": 2.6,
+    "velocity": 480,
+    "reload": 44,
+    "durability": 5000,
+    "reliability": 1.4
+  },
+  "gun": "lm05",
+  "caliber": "5.8x21",
+  "modes": [
+    "auto",
+    "burst",
+    "semi"
+  ],
+  "view": {
+    "at": [
+      0.0,
+      -4.2,
+      4.8
+    ],
+    "scale": 0.5,
+    "third": {
+      "at": [
+        0.0,
+        -4.2,
+        4.8
+      ],
+      "scale": 0.43
+    }
+  },
+  "sight": {
+    "at": [
+      0.0,
+      3.88,
+      3.8
+    ]
+  },
+  "encloses": [
+    "lm05_barrel",
+    "lm05_mag"
+  ]
+}

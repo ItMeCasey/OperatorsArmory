@@ -1,0 +1,25 @@
+{
+  "slots": [
+    "tg357_mag"
+  ],
+  "sockets": {},
+  "solid": [
+    [
+      -1.28,
+      -1.116,
+      -1.525,
+      1.28,
+      1.556,
+      1.645
+    ]
+  ],
+  "stats": {
+    "weight": 0.26
+  },
+  "tags": [
+    "loose",
+    "cylinder"
+  ],
+  "caliber": ".357 Magnum",
+  "capacity": 6
+}

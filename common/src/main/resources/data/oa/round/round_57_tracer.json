@@ -1,0 +1,10 @@
+{
+  "caliber": "5.7x28",
+  "damage": 5.8,
+  "speed": 715,
+  "penetration": 0.68,
+  "pierce": 3,
+  "drag": 0.0015,
+  "heat": 1.1,
+  "tracer": "#FF7A30"
+}

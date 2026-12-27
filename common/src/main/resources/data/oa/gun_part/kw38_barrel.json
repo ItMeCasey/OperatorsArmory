@@ -1,0 +1,23 @@
+{
+  "slots": [
+    "kw38_barrel"
+  ],
+  "sockets": {},
+  "solid": [
+    [
+      -0.52,
+      0.107,
+      -3.28,
+      0.52,
+      1.317,
+      0.25
+    ]
+  ],
+  "stats": {
+    "weight": 0.35
+  },
+  "length": 3.53,
+  "encloses": [
+    "kw38_mag"
+  ]
+}

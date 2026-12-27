@@ -1,0 +1,10 @@
+{
+  "caliber": "20 gauge",
+  "damage": 18.0,
+  "speed": 395,
+  "penetration": 0.42,
+  "pierce": 3,
+  "drag": 0.0028,
+  "recoil": 1.08,
+  "accuracy": 0.85
+}

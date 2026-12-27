@@ -1,0 +1,82 @@
+{
+  "slots": [
+    "ek46_root"
+  ],
+  "sockets": {
+    "barrel": {
+      "at": [
+        0.0,
+        0.0,
+        -7.2
+      ],
+      "accepts": "ek46_barrel",
+      "required": true
+    },
+    "mag": {
+      "at": [
+        0.0,
+        -1.2,
+        2.5
+      ],
+      "accepts": "ek46_mag",
+      "required": true,
+      "field_strip": true
+    }
+  },
+  "solid": [
+    [
+      -1.13,
+      -6.44,
+      -11.6,
+      1.14,
+      2.638,
+      15.18
+    ]
+  ],
+  "stats": {
+    "ergonomics": 64,
+    "vertical_recoil": 68,
+    "horizontal_recoil": 135,
+    "rpm": 880,
+    "noise": 28,
+    "weight": 2.35,
+    "accuracy": 2.3,
+    "velocity": 700,
+    "reload": 40,
+    "durability": 5000,
+    "reliability": 1.4
+  },
+  "gun": "ek46",
+  "caliber": "4.6x30",
+  "modes": [
+    "auto",
+    "semi"
+  ],
+  "view": {
+    "at": [
+      0.0,
+      -4.2,
+      4.8
+    ],
+    "scale": 0.5,
+    "third": {
+      "at": [
+        0.0,
+        -4.2,
+        4.8
+      ],
+      "scale": 0.43
+    }
+  },
+  "sight": {
+    "at": [
+      0.0,
+      2.25,
+      3.8
+    ]
+  },
+  "encloses": [
+    "ek46_barrel",
+    "ek46_mag"
+  ]
+}

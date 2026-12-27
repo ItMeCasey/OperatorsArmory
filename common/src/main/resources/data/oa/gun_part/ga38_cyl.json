@@ -1,0 +1,25 @@
+{
+  "slots": [
+    "ga38_mag"
+  ],
+  "sockets": {},
+  "solid": [
+    [
+      -1.1,
+      -0.971,
+      -1.225,
+      1.1,
+      1.371,
+      1.345
+    ]
+  ],
+  "stats": {
+    "weight": 0.2
+  },
+  "tags": [
+    "loose",
+    "cylinder"
+  ],
+  "caliber": ".38 Special",
+  "capacity": 6
+}

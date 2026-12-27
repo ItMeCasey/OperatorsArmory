@@ -1,0 +1,82 @@
+{
+  "slots": [
+    "dh21_root"
+  ],
+  "sockets": {
+    "barrel": {
+      "at": [
+        0.0,
+        0.0,
+        -10.8
+      ],
+      "accepts": "dh21_barrel",
+      "required": true
+    },
+    "mag": {
+      "at": [
+        0.0,
+        -1.2,
+        -2.5
+      ],
+      "accepts": "dh21_mag",
+      "required": true,
+      "field_strip": true
+    }
+  },
+  "solid": [
+    [
+      -1.07,
+      -6.34,
+      -10.8,
+      1.07,
+      2.41,
+      13.58
+    ]
+  ],
+  "stats": {
+    "ergonomics": 72,
+    "vertical_recoil": 70,
+    "horizontal_recoil": 135,
+    "rpm": 900,
+    "noise": 46,
+    "weight": 2.05,
+    "accuracy": 2.5,
+    "velocity": 495,
+    "reload": 38,
+    "durability": 5100,
+    "reliability": 1.4
+  },
+  "gun": "dh21",
+  "caliber": "5.8x21",
+  "modes": [
+    "auto",
+    "semi"
+  ],
+  "view": {
+    "at": [
+      0.0,
+      -4.2,
+      4.8
+    ],
+    "scale": 0.5,
+    "third": {
+      "at": [
+        0.0,
+        -4.2,
+        4.8
+      ],
+      "scale": 0.43
+    }
+  },
+  "sight": {
+    "at": [
+      0.0,
+      2.15,
+      3.4
+    ]
+  },
+  "encloses": [
+    "dh21_barrel",
+    "dh21_mag"
+  ]
+}

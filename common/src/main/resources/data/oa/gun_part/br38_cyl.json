@@ -1,0 +1,25 @@
+{
+  "slots": [
+    "br38_mag"
+  ],
+  "sockets": {},
+  "solid": [
+    [
+      -1.12,
+      -0.989,
+      -1.225,
+      1.12,
+      1.389,
+      1.345
+    ]
+  ],
+  "stats": {
+    "weight": 0.22
+  },
+  "tags": [
+    "loose",
+    "cylinder"
+  ],
+  "caliber": ".38 Special",
+  "capacity": 6
+}

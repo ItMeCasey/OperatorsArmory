@@ -1,0 +1,82 @@
+{
+  "slots": [
+    "dh300_root"
+  ],
+  "sockets": {
+    "barrel": {
+      "at": [
+        0.0,
+        0.0,
+        -5.0
+      ],
+      "accepts": "dh300_barrel",
+      "required": true
+    },
+    "mag": {
+      "at": [
+        0.0,
+        -2.0,
+        -2.9
+      ],
+      "accepts": "dh300_mag",
+      "required": true,
+      "field_strip": true
+    }
+  },
+  "solid": [
+    [
+      -1.2,
+      -6.81,
+      -14.6,
+      1.22,
+      2.448,
+      15.46
+    ]
+  ],
+  "stats": {
+    "ergonomics": 58,
+    "vertical_recoil": 86,
+    "horizontal_recoil": 195,
+    "rpm": 720,
+    "noise": 66,
+    "weight": 2.8,
+    "accuracy": 1.9,
+    "velocity": 650,
+    "reload": 46,
+    "durability": 5200,
+    "reliability": 1.4
+  },
+  "gun": "dh300",
+  "caliber": ".300 BLK",
+  "modes": [
+    "auto",
+    "semi"
+  ],
+  "view": {
+    "at": [
+      0.0,
+      -4.2,
+      4.8
+    ],
+    "scale": 0.5,
+    "third": {
+      "at": [
+        0.0,
+        -4.2,
+        4.8
+      ],
+      "scale": 0.43
+    }
+  },
+  "sight": {
+    "at": [
+      0.0,
+      2.12,
+      3.6
+    ]
+  },
+  "encloses": [
+    "dh300_barrel",
+    "dh300_mag"
+  ]
+}

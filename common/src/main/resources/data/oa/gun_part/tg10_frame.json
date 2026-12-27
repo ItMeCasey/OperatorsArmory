@@ -1,0 +1,81 @@
+{
+  "slots": [
+    "tg10_root"
+  ],
+  "sockets": {
+    "barrel": {
+      "at": [
+        0.0,
+        0.0,
+        -1.2
+      ],
+      "accepts": "tg10_barrel",
+      "required": true
+    },
+    "mag": {
+      "at": [
+        0.0,
+        -0.8,
+        2.5
+      ],
+      "accepts": "tg10_mag",
+      "required": true,
+      "field_strip": true
+    }
+  },
+  "solid": [
+    [
+      -0.97,
+      -6.38,
+      -7.8,
+      1.0,
+      2.318,
+      5.03
+    ]
+  ],
+  "stats": {
+    "ergonomics": 70,
+    "vertical_recoil": 150,
+    "horizontal_recoil": 160,
+    "rpm": 410,
+    "noise": 46,
+    "weight": 1.18,
+    "accuracy": 2.1,
+    "velocity": 425,
+    "reload": 36,
+    "durability": 5400,
+    "reliability": 1.5
+  },
+  "gun": "tg10",
+  "caliber": "10mm",
+  "modes": [
+    "semi"
+  ],
+  "view": {
+    "at": [
+      0.0,
+      -4.2,
+      4.8
+    ],
+    "scale": 0.5,
+    "third": {
+      "at": [
+        0.0,
+        -4.2,
+        4.8
+      ],
+      "scale": 0.43
+    }
+  },
+  "sight": {
+    "at": [
+      0.0,
+      2.18,
+      3.5
+    ]
+  },
+  "encloses": [
+    "tg10_barrel",
+    "tg10_mag"
+  ]
+}

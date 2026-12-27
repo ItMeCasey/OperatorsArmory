@@ -1998,6 +1998,941 @@
           "part": "oa:pistol_combo"
         }
       }
+    },
+    "br55": {
+      "part": "oa:br55_receiver",
+      "parts": {
+        "barrel": {
+          "part": "oa:br55_barrel"
+        },
+        "mag": {
+          "part": "oa:br55_mag"
+        }
+      }
+    },
+    "ek9": {
+      "part": "oa:ek9_receiver",
+      "parts": {
+        "barrel": {
+          "part": "oa:ek9_barrel"
+        },
+        "mag": {
+          "part": "oa:ek9_mag"
+        }
+      }
+    },
+    "rm870": {
+      "part": "oa:rm870_receiver",
+      "parts": {
+        "barrel": {
+          "part": "oa:rm870_barrel"
+        },
+        "mag": {
+          "part": "oa:rm870_chambers"
+        }
+      }
+    },
+    "ib101": {
+      "part": "oa:ib101_receiver",
+      "parts": {
+        "barrel": {
+          "part": "oa:ib101_barrel"
+        },
+        "mag": {
+          "part": "oa:ib101_tube"
+        }
+      }
+    },
+    "lm50": {
+      "part": "oa:lm50_receiver",
+      "parts": {
+        "barrel": {
+          "part": "oa:lm50_barrel"
+        },
+        "mag": {
+          "part": "oa:lm50_mag"
+        }
+      }
+    },
+    "sk50": {
+      "part": "oa:sk50_receiver",
+      "parts": {
+        "barrel": {
+          "part": "oa:sk50_barrel"
+        },
+        "mag": {
+          "part": "oa:sk50_mag"
+        }
+      }
+    },
+    "lm88": {
+      "part": "oa:lm88_receiver",
+      "parts": {
+        "barrel": {
+          "part": "oa:lm88_barrel"
+        },
+        "mag": {
+          "part": "oa:lm88_mag"
+        }
+      }
+    },
+    "lm191": {
+      "part": "oa:lm191_receiver",
+      "parts": {
+        "barrel": {
+          "part": "oa:lm191_barrel"
+        },
+        "mag": {
+          "part": "oa:lm191_mag"
+        }
+      }
+    },
+    "nv338": {
+      "part": "oa:nv338_action",
+      "parts": {
+        "barrel": {
+          "part": "oa:nv338_barrel"
+        },
+        "mag": {
+          "part": "oa:nv338_mag"
+        }
+      }
+    },
+    "br338": {
+      "part": "oa:br338_action",
+      "parts": {
+        "barrel": {
+          "part": "oa:br338_barrel"
+        },
+        "mag": {
+          "part": "oa:br338_mag"
+        }
+      }
+    },
+    "ha338": {
+      "part": "oa:ha338_receiver",
+      "parts": {
+        "barrel": {
+          "part": "oa:ha338_barrel"
+        },
+        "mag": {
+          "part": "oa:ha338_mag"
+        }
+      }
+    },
+    "rm357": {
+      "part": "oa:rm357_receiver",
+      "parts": {
+        "barrel": {
+          "part": "oa:rm357_barrel"
+        },
+        "mag": {
+          "part": "oa:rm357_tube"
+        }
+      }
+    },
+    "tg357": {
+      "part": "oa:tg357_frame",
+      "parts": {
+        "barrel": {
+          "part": "oa:tg357_barrel"
+        },
+        "mag": {
+          "part": "oa:tg357_cyl"
+        }
+      }
+    },
+    "kw357": {
+      "part": "oa:kw357_frame",
+      "parts": {
+        "barrel": {
+          "part": "oa:kw357_barrel"
+        },
+        "mag": {
+          "part": "oa:kw357_cyl"
+        }
+      }
+    },
+    "ek45": {
+      "part": "oa:ek45_frame",
+      "parts": {
+        "barrel": {
+          "part": "oa:ek45_barrel"
+        },
+        "mag": {
+          "part": "oa:ek45_mag"
+        }
+      }
+    },
+    "ha45": {
+      "part": "oa:ha45_receiver",
+      "parts": {
+        "barrel": {
+          "part": "oa:ha45_barrel"
+        },
+        "mag": {
+          "part": "oa:ha45_mag"
+        }
+      }
+    },
+    "ga45": {
+      "part": "oa:ga45_receiver",
+      "parts": {
+        "barrel": {
+          "part": "oa:ga45_barrel"
+        },
+        "mag": {
+          "part": "oa:ga45_mag"
+        }
+      }
+    },
+    "ha46": {
+      "part": "oa:ha46_receiver",
+      "parts": {
+        "barrel": {
+          "part": "oa:ha46_barrel"
+        },
+        "mag": {
+          "part": "oa:ha46_mag"
+        }
+      }
+    },
+    "ek46": {
+      "part": "oa:ek46_receiver",
+      "parts": {
+        "barrel": {
+          "part": "oa:ek46_barrel"
+        },
+        "mag": {
+          "part": "oa:ek46_mag"
+        }
+      }
+    },
+    "tg46": {
+      "part": "oa:tg46_frame",
+      "parts": {
+        "barrel": {
+          "part": "oa:tg46_barrel"
+        },
+        "mag": {
+          "part": "oa:tg46_mag"
+        }
+      }
+    },
+    "lm92k": {
+      "part": "oa:lm92k_receiver",
+      "parts": {
+        "barrel": {
+          "part": "oa:lm92k_barrel"
+        },
+        "mag": {
+          "part": "oa:lm92k_mag"
+        }
+      }
+    },
+    "lm05": {
+      "part": "oa:lm05_receiver",
+      "parts": {
+        "barrel": {
+          "part": "oa:lm05_barrel"
+        },
+        "mag": {
+          "part": "oa:lm05_mag"
+        }
+      }
+    },
+    "dh21": {
+      "part": "oa:dh21_receiver",
+      "parts": {
+        "barrel": {
+          "part": "oa:dh21_barrel"
+        },
+        "mag": {
+          "part": "oa:dh21_mag"
+        }
+      }
+    },
+    "zk47u": {
+      "part": "oa:zk47u_receiver",
+      "parts": {
+        "barrel": {
+          "part": "oa:zk47u_barrel"
+        },
+        "mag": {
+          "part": "oa:zk47u_mag"
+        }
+      }
+    },
+    "sk762": {
+      "part": "oa:sk762_receiver",
+      "parts": {
+        "barrel": {
+          "part": "oa:sk762_barrel"
+        },
+        "mag": {
+          "part": "oa:sk762_mag"
+        }
+      }
+    },
+    "zr15": {
+      "part": "oa:zr15_receiver",
+      "parts": {
+        "barrel": {
+          "part": "oa:zr15_barrel"
+        },
+        "mag": {
+          "part": "oa:zr15_mag"
+        }
+      }
+    },
+    "vl9": {
+      "part": "oa:vl9_receiver",
+      "parts": {
+        "barrel": {
+          "part": "oa:vl9_barrel"
+        },
+        "mag": {
+          "part": "oa:vl9_mag"
+        }
+      }
+    },
+    "sk9": {
+      "part": "oa:sk9_receiver",
+      "parts": {
+        "barrel": {
+          "part": "oa:sk9_barrel"
+        },
+        "mag": {
+          "part": "oa:sk9_mag"
+        }
+      }
+    },
+    "kw9": {
+      "part": "oa:kw9_receiver",
+      "parts": {
+        "barrel": {
+          "part": "oa:kw9_barrel"
+        },
+        "mag": {
+          "part": "oa:kw9_mag"
+        }
+      }
+    },
+    "zk74": {
+      "part": "oa:zk74_receiver",
+      "parts": {
+        "barrel": {
+          "part": "oa:zk74_barrel"
+        },
+        "mag": {
+          "part": "oa:zk74_mag"
+        }
+      }
+    },
+    "zk74u": {
+      "part": "oa:zk74u_receiver",
+      "parts": {
+        "barrel": {
+          "part": "oa:zk74u_barrel"
+        },
+        "mag": {
+          "part": "oa:zk74u_mag"
+        }
+      }
+    },
+    "sk74": {
+      "part": "oa:sk74_receiver",
+      "parts": {
+        "barrel": {
+          "part": "oa:sk74_barrel"
+        },
+        "mag": {
+          "part": "oa:sk74_mag"
+        }
+      }
+    },
+    "vl74": {
+      "part": "oa:vl74_receiver",
+      "parts": {
+        "barrel": {
+          "part": "oa:vl74_barrel"
+        },
+        "mag": {
+          "part": "oa:vl74_mag"
+        }
+      }
+    },
+    "vl63": {
+      "part": "oa:vl63_receiver",
+      "parts": {
+        "barrel": {
+          "part": "oa:vl63_barrel"
+        },
+        "mag": {
+          "part": "oa:vl63_mag"
+        }
+      }
+    },
+    "zr91": {
+      "part": "oa:zr91_action",
+      "parts": {
+        "barrel": {
+          "part": "oa:zr91_barrel"
+        },
+        "mag": {
+          "part": "oa:zr91_mag"
+        }
+      }
+    },
+    "sk54": {
+      "part": "oa:sk54_receiver",
+      "parts": {
+        "barrel": {
+          "part": "oa:sk54_barrel"
+        },
+        "mag": {
+          "part": "oa:sk54_box"
+        }
+      }
+    },
+    "kw54": {
+      "part": "oa:kw54_action",
+      "parts": {
+        "barrel": {
+          "part": "oa:kw54_barrel"
+        },
+        "mag": {
+          "part": "oa:kw54_mag"
+        }
+      }
+    },
+    "ha300": {
+      "part": "oa:ha300_receiver",
+      "parts": {
+        "barrel": {
+          "part": "oa:ha300_barrel"
+        },
+        "mag": {
+          "part": "oa:ha300_mag"
+        }
+      }
+    },
+    "iw300": {
+      "part": "oa:iw300_receiver",
+      "parts": {
+        "barrel": {
+          "part": "oa:iw300_barrel"
+        },
+        "mag": {
+          "part": "oa:iw300_mag"
+        }
+      }
+    },
+    "dh300": {
+      "part": "oa:dh300_receiver",
+      "parts": {
+        "barrel": {
+          "part": "oa:dh300_barrel"
+        },
+        "mag": {
+          "part": "oa:dh300_mag"
+        }
+      }
+    },
+    "br300": {
+      "part": "oa:br300_action",
+      "parts": {
+        "barrel": {
+          "part": "oa:br300_barrel"
+        },
+        "mag": {
+          "part": "oa:br300_mag"
+        }
+      }
+    },
+    "ap65": {
+      "part": "oa:ap65_action",
+      "parts": {
+        "barrel": {
+          "part": "oa:ap65_barrel"
+        },
+        "mag": {
+          "part": "oa:ap65_mag"
+        }
+      }
+    },
+    "nv65": {
+      "part": "oa:nv65_receiver",
+      "parts": {
+        "barrel": {
+          "part": "oa:nv65_barrel"
+        },
+        "mag": {
+          "part": "oa:nv65_mag"
+        }
+      }
+    },
+    "rm65": {
+      "part": "oa:rm65_action",
+      "parts": {
+        "barrel": {
+          "part": "oa:rm65_barrel"
+        },
+        "mag": {
+          "part": "oa:rm65_mag"
+        }
+      }
+    },
+    "tg65": {
+      "part": "oa:tg65_action",
+      "parts": {
+        "barrel": {
+          "part": "oa:tg65_barrel"
+        },
+        "mag": {
+          "part": "oa:tg65_mag"
+        }
+      }
+    },
+    "ga06": {
+      "part": "oa:ga06_receiver",
+      "parts": {
+        "barrel": {
+          "part": "oa:ga06_barrel"
+        },
+        "mag": {
+          "part": "oa:ga06_clip"
+        }
+      }
+    },
+    "rm06": {
+      "part": "oa:rm06_action",
+      "parts": {
+        "barrel": {
+          "part": "oa:rm06_barrel"
+        },
+        "mag": {
+          "part": "oa:rm06_mag"
+        }
+      }
+    },
+    "br06": {
+      "part": "oa:br06_receiver",
+      "parts": {
+        "barrel": {
+          "part": "oa:br06_barrel"
+        },
+        "mag": {
+          "part": "oa:br06_mag"
+        }
+      }
+    },
+    "iw06": {
+      "part": "oa:iw06_receiver",
+      "parts": {
+        "barrel": {
+          "part": "oa:iw06_barrel"
+        },
+        "mag": {
+          "part": "oa:iw06_mag"
+        }
+      }
+    },
+    "ha57": {
+      "part": "oa:ha57_receiver",
+      "parts": {
+        "barrel": {
+          "part": "oa:ha57_barrel"
+        },
+        "mag": {
+          "part": "oa:ha57_mag"
+        }
+      }
+    },
+    "ek57": {
+      "part": "oa:ek57_frame",
+      "parts": {
+        "barrel": {
+          "part": "oa:ek57_barrel"
+        },
+        "mag": {
+          "part": "oa:ek57_mag"
+        }
+      }
+    },
+    "dh57": {
+      "part": "oa:dh57_receiver",
+      "parts": {
+        "barrel": {
+          "part": "oa:dh57_barrel"
+        },
+        "mag": {
+          "part": "oa:dh57_mag"
+        }
+      }
+    },
+    "tg57": {
+      "part": "oa:tg57_frame",
+      "parts": {
+        "barrel": {
+          "part": "oa:tg57_barrel"
+        },
+        "mag": {
+          "part": "oa:tg57_mag"
+        }
+      }
+    },
+    "ib10": {
+      "part": "oa:ib10_frame",
+      "parts": {
+        "barrel": {
+          "part": "oa:ib10_barrel"
+        },
+        "mag": {
+          "part": "oa:ib10_mag"
+        }
+      }
+    },
+    "tg10": {
+      "part": "oa:tg10_frame",
+      "parts": {
+        "barrel": {
+          "part": "oa:tg10_barrel"
+        },
+        "mag": {
+          "part": "oa:tg10_mag"
+        }
+      }
+    },
+    "iw10m": {
+      "part": "oa:iw10m_receiver",
+      "parts": {
+        "barrel": {
+          "part": "oa:iw10m_barrel"
+        },
+        "mag": {
+          "part": "oa:iw10m_mag"
+        }
+      }
+    },
+    "ek10": {
+      "part": "oa:ek10_receiver",
+      "parts": {
+        "barrel": {
+          "part": "oa:ek10_barrel"
+        },
+        "mag": {
+          "part": "oa:ek10_mag"
+        }
+      }
+    },
+    "mr50": {
+      "part": "oa:mr50_frame",
+      "parts": {
+        "barrel": {
+          "part": "oa:mr50_barrel"
+        },
+        "mag": {
+          "part": "oa:mr50_mag"
+        }
+      }
+    },
+    "tg50": {
+      "part": "oa:tg50_frame",
+      "parts": {
+        "barrel": {
+          "part": "oa:tg50_barrel"
+        },
+        "mag": {
+          "part": "oa:tg50_mag"
+        }
+      }
+    },
+    "rm50": {
+      "part": "oa:rm50_receiver",
+      "parts": {
+        "barrel": {
+          "part": "oa:rm50_barrel"
+        },
+        "mag": {
+          "part": "oa:rm50_mag"
+        }
+      }
+    },
+    "kw50": {
+      "part": "oa:kw50_receiver",
+      "parts": {
+        "barrel": {
+          "part": "oa:kw50_barrel"
+        },
+        "mag": {
+          "part": "oa:kw50_mag"
+        }
+      }
+    },
+    "rm44": {
+      "part": "oa:rm44_frame",
+      "parts": {
+        "barrel": {
+          "part": "oa:rm44_barrel"
+        },
+        "mag": {
+          "part": "oa:rm44_cyl"
+        }
+      }
+    },
+    "br44": {
+      "part": "oa:br44_receiver",
+      "parts": {
+        "barrel": {
+          "part": "oa:br44_barrel"
+        },
+        "mag": {
+          "part": "oa:br44_tube"
+        }
+      }
+    },
+    "tg44": {
+      "part": "oa:tg44_frame",
+      "parts": {
+        "barrel": {
+          "part": "oa:tg44_barrel"
+        },
+        "mag": {
+          "part": "oa:tg44_cyl"
+        }
+      }
+    },
+    "ga44": {
+      "part": "oa:ga44_receiver",
+      "parts": {
+        "barrel": {
+          "part": "oa:ga44_barrel"
+        },
+        "mag": {
+          "part": "oa:ga44_tube"
+        }
+      }
+    },
+    "ga38": {
+      "part": "oa:ga38_frame",
+      "parts": {
+        "barrel": {
+          "part": "oa:ga38_barrel"
+        },
+        "mag": {
+          "part": "oa:ga38_cyl"
+        }
+      }
+    },
+    "kw38": {
+      "part": "oa:kw38_frame",
+      "parts": {
+        "barrel": {
+          "part": "oa:kw38_barrel"
+        },
+        "mag": {
+          "part": "oa:kw38_cyl"
+        }
+      }
+    },
+    "rm38": {
+      "part": "oa:rm38_receiver",
+      "parts": {
+        "barrel": {
+          "part": "oa:rm38_barrel"
+        },
+        "mag": {
+          "part": "oa:rm38_tube"
+        }
+      }
+    },
+    "br38": {
+      "part": "oa:br38_frame",
+      "parts": {
+        "barrel": {
+          "part": "oa:br38_barrel"
+        },
+        "mag": {
+          "part": "oa:br38_cyl"
+        }
+      }
+    },
+    "tg22": {
+      "part": "oa:tg22_frame",
+      "parts": {
+        "barrel": {
+          "part": "oa:tg22_barrel"
+        },
+        "mag": {
+          "part": "oa:tg22_mag"
+        }
+      }
+    },
+    "rm22": {
+      "part": "oa:rm22_receiver",
+      "parts": {
+        "barrel": {
+          "part": "oa:rm22_barrel"
+        },
+        "mag": {
+          "part": "oa:rm22_mag"
+        }
+      }
+    },
+    "ha22": {
+      "part": "oa:ha22_receiver",
+      "parts": {
+        "barrel": {
+          "part": "oa:ha22_barrel"
+        },
+        "mag": {
+          "part": "oa:ha22_mag"
+        }
+      }
+    },
+    "kw22": {
+      "part": "oa:kw22_frame",
+      "parts": {
+        "barrel": {
+          "part": "oa:kw22_barrel"
+        },
+        "mag": {
+          "part": "oa:kw22_mag"
+        }
+      }
+    },
+    "ga10": {
+      "part": "oa:ga10_receiver",
+      "parts": {
+        "barrel": {
+          "part": "oa:ga10_barrel"
+        },
+        "mag": {
+          "part": "oa:ga10_chambers"
+        }
+      }
+    },
+    "rm10": {
+      "part": "oa:rm10_receiver",
+      "parts": {
+        "barrel": {
+          "part": "oa:rm10_barrel"
+        },
+        "mag": {
+          "part": "oa:rm10_tube"
+        }
+      }
+    },
+    "sk10": {
+      "part": "oa:sk10_receiver",
+      "parts": {
+        "barrel": {
+          "part": "oa:sk10_barrel"
+        },
+        "mag": {
+          "part": "oa:sk10_mag"
+        }
+      }
+    },
+    "ib10g": {
+      "part": "oa:ib10g_receiver",
+      "parts": {
+        "barrel": {
+          "part": "oa:ib10g_barrel"
+        },
+        "mag": {
+          "part": "oa:ib10g_tube"
+        }
+      }
+    },
+    "br20": {
+      "part": "oa:br20_receiver",
+      "parts": {
+        "barrel": {
+          "part": "oa:br20_barrel"
+        },
+        "mag": {
+          "part": "oa:br20_chambers"
+        }
+      }
+    },
+    "rm20": {
+      "part": "oa:rm20_receiver",
+      "parts": {
+        "barrel": {
+          "part": "oa:rm20_barrel"
+        },
+        "mag": {
+          "part": "oa:rm20_tube"
+        }
+      }
+    },
+    "ib20": {
+      "part": "oa:ib20_receiver",
+      "parts": {
+        "barrel": {
+          "part": "oa:ib20_barrel"
+        },
+        "mag": {
+          "part": "oa:ib20_tube"
+        }
+      }
+    },
+    "kw20": {
+      "part": "oa:kw20_receiver",
+      "parts": {
+        "barrel": {
+          "part": "oa:kw20_barrel"
+        },
+        "mag": {
+          "part": "oa:kw20_chambers"
+        }
+      }
+    },
+    "rm410": {
+      "part": "oa:rm410_receiver",
+      "parts": {
+        "barrel": {
+          "part": "oa:rm410_barrel"
+        },
+        "mag": {
+          "part": "oa:rm410_chambers"
+        }
+      }
+    },
+    "sk410": {
+      "part": "oa:sk410_receiver",
+      "parts": {
+        "barrel": {
+          "part": "oa:sk410_barrel"
+        },
+        "mag": {
+          "part": "oa:sk410_mag"
+        }
+      }
+    },
+    "br410": {
+      "part": "oa:br410_frame",
+      "parts": {
+        "barrel": {
+          "part": "oa:br410_barrel"
+        },
+        "mag": {
+          "part": "oa:br410_cyl"
+        }
+      }
+    },
+    "ga410": {
+      "part": "oa:ga410_receiver",
+      "parts": {
+        "barrel": {
+          "part": "oa:ga410_barrel"
+        },
+        "mag": {
+          "part": "oa:ga410_tube"
+        }
+      }
     }
   },
   "armor": {

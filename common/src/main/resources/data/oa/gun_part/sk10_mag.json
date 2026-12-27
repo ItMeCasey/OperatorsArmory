@@ -1,0 +1,21 @@
+{
+  "slots": [
+    "sk10_mag"
+  ],
+  "sockets": {},
+  "solid": [
+    [
+      -0.8,
+      -6.14,
+      -1.944,
+      0.8,
+      0.0,
+      1.944
+    ]
+  ],
+  "stats": {
+    "weight": 0.38
+  },
+  "caliber": "10 gauge",
+  "capacity": 5
+}

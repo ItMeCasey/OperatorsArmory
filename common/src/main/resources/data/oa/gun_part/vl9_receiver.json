@@ -1,0 +1,82 @@
+{
+  "slots": [
+    "vl9_root"
+  ],
+  "sockets": {
+    "barrel": {
+      "at": [
+        0.0,
+        0.0,
+        -5.8
+      ],
+      "accepts": "vl9_barrel",
+      "required": true
+    },
+    "mag": {
+      "at": [
+        0.0,
+        -0.95,
+        -2.8
+      ],
+      "accepts": "vl9_mag",
+      "required": true,
+      "field_strip": true
+    }
+  },
+  "solid": [
+    [
+      -1.18,
+      -4.078,
+      -17.9,
+      1.06,
+      2.231,
+      17.45
+    ]
+  ],
+  "stats": {
+    "ergonomics": 52,
+    "vertical_recoil": 92,
+    "horizontal_recoil": 200,
+    "rpm": 650,
+    "noise": 22,
+    "weight": 2.6,
+    "accuracy": 1.9,
+    "velocity": 295,
+    "reload": 48,
+    "durability": 4800,
+    "reliability": 1.6
+  },
+  "gun": "vl9",
+  "caliber": "9x39",
+  "modes": [
+    "semi",
+    "auto"
+  ],
+  "view": {
+    "at": [
+      0.0,
+      -4.2,
+      4.8
+    ],
+    "scale": 0.5,
+    "third": {
+      "at": [
+        0.0,
+        -4.2,
+        4.8
+      ],
+      "scale": 0.43
+    }
+  },
+  "sight": {
+    "at": [
+      0.0,
+      1.96,
+      3.4
+    ]
+  },
+  "encloses": [
+    "vl9_barrel",
+    "vl9_mag"
+  ]
+}

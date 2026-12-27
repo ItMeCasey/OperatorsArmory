@@ -1,0 +1,82 @@
+{
+  "slots": [
+    "ap65_root"
+  ],
+  "sockets": {
+    "barrel": {
+      "at": [
+        0.0,
+        0.0,
+        -5.4
+      ],
+      "accepts": "ap65_barrel",
+      "required": true
+    },
+    "mag": {
+      "at": [
+        0.0,
+        -1.65,
+        -2.2
+      ],
+      "accepts": "ap65_mag",
+      "required": true,
+      "field_strip": true
+    }
+  },
+  "solid": [
+    [
+      -1.29,
+      -7.01,
+      -14.8,
+      1.92,
+      2.589,
+      17.22
+    ]
+  ],
+  "stats": {
+    "ergonomics": 28,
+    "vertical_recoil": 240,
+    "horizontal_recoil": 130,
+    "rpm": 125,
+    "noise": 88,
+    "weight": 5.2,
+    "accuracy": 0.48,
+    "velocity": 835,
+    "reload": 52,
+    "durability": 3800,
+    "reliability": 1.6,
+    "cycle": 20
+  },
+  "gun": "ap65",
+  "caliber": "6.5 CM",
+  "modes": [
+    "bolt"
+  ],
+  "view": {
+    "at": [
+      0.0,
+      -4.2,
+      4.8
+    ],
+    "scale": 0.5,
+    "third": {
+      "at": [
+        0.0,
+        -4.2,
+        4.8
+      ],
+      "scale": 0.43
+    }
+  },
+  "sight": {
+    "at": [
+      0.0,
+      2.28,
+      4.0
+    ]
+  },
+  "encloses": [
+    "ap65_barrel",
+    "ap65_mag"
+  ]
+}

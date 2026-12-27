@@ -1,0 +1,82 @@
+{
+  "slots": [
+    "ha57_root"
+  ],
+  "sockets": {
+    "barrel": {
+      "at": [
+        0.0,
+        0.0,
+        -7.8
+      ],
+      "accepts": "ha57_barrel",
+      "required": true
+    },
+    "mag": {
+      "at": [
+        0.0,
+        1.85,
+        -1.2
+      ],
+      "accepts": "ha57_mag",
+      "required": true,
+      "field_strip": true
+    }
+  },
+  "solid": [
+    [
+      -1.29,
+      -7.11,
+      -8.2,
+      1.32,
+      3.158,
+      10.3
+    ]
+  ],
+  "stats": {
+    "ergonomics": 72,
+    "vertical_recoil": 58,
+    "horizontal_recoil": 125,
+    "rpm": 900,
+    "noise": 50,
+    "weight": 2.6,
+    "accuracy": 2.3,
+    "velocity": 715,
+    "reload": 46,
+    "durability": 5200,
+    "reliability": 1.5
+  },
+  "gun": "ha57",
+  "caliber": "5.7x28",
+  "modes": [
+    "auto",
+    "semi"
+  ],
+  "view": {
+    "at": [
+      0.0,
+      -4.2,
+      4.8
+    ],
+    "scale": 0.5,
+    "third": {
+      "at": [
+        0.0,
+        -4.2,
+        4.8
+      ],
+      "scale": 0.43
+    }
+  },
+  "sight": {
+    "at": [
+      0.0,
+      2.74,
+      3.6
+    ]
+  },
+  "encloses": [
+    "ha57_barrel",
+    "ha57_mag"
+  ]
+}

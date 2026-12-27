@@ -1,0 +1,12 @@
+{
+  "caliber": ".50 AE",
+  "damage": 13.3,
+  "speed": 470,
+  "penetration": 0.84,
+  "pierce": 5,
+  "drag": 0.0015,
+  "velocity": 1.08,
+  "recoil": 1.1,
+  "heat": 1.3,
+  "wear": 1.3
+}

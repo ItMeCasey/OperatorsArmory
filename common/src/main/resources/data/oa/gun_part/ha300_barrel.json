@@ -1,0 +1,26 @@
+{
+  "slots": [
+    "ha300_barrel"
+  ],
+  "sockets": {},
+  "solid": [
+    [
+      -1.303,
+      -0.953,
+      -16.64,
+      1.303,
+      1.653,
+      0.25
+    ]
+  ],
+  "stats": {
+    "weight": 0.35
+  },
+  "length": 16.89,
+  "tags": [
+    "suppressor"
+  ],
+  "encloses": [
+    "ha300_mag"
+  ]
+}

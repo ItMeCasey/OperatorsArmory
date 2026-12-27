@@ -1,0 +1,24 @@
+{
+  "slots": [
+    "rm20_mag"
+  ],
+  "sockets": {},
+  "solid": [
+    [
+      -0.485,
+      -1.059,
+      -14.3,
+      0.485,
+      -0.101,
+      0.0
+    ]
+  ],
+  "stats": {
+    "weight": 0.24
+  },
+  "tags": [
+    "loose"
+  ],
+  "caliber": "20 gauge",
+  "capacity": 5
+}

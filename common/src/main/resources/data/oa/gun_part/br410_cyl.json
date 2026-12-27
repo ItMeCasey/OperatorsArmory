@@ -1,0 +1,25 @@
+{
+  "slots": [
+    "br410_mag"
+  ],
+  "sockets": {},
+  "solid": [
+    [
+      -1.28,
+      -1.136,
+      -1.6,
+      1.28,
+      1.536,
+      1.72
+    ]
+  ],
+  "stats": {
+    "weight": 0.24
+  },
+  "tags": [
+    "loose",
+    "cylinder"
+  ],
+  "caliber": ".410 bore",
+  "capacity": 5
+}

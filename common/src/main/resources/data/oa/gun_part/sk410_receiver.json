@@ -1,0 +1,81 @@
+{
+  "slots": [
+    "sk410_root"
+  ],
+  "sockets": {
+    "barrel": {
+      "at": [
+        0.0,
+        0.0,
+        -5.8
+      ],
+      "accepts": "sk410_barrel",
+      "required": true
+    },
+    "mag": {
+      "at": [
+        0.0,
+        -1.04,
+        -2.6
+      ],
+      "accepts": "sk410_mag",
+      "required": true,
+      "field_strip": true
+    }
+  },
+  "solid": [
+    [
+      -1.14,
+      -6.3,
+      -12.0,
+      1.642,
+      2.58,
+      15.65
+    ]
+  ],
+  "stats": {
+    "ergonomics": 56,
+    "vertical_recoil": 115,
+    "horizontal_recoil": 120,
+    "rpm": 320,
+    "noise": 64,
+    "weight": 3.1,
+    "accuracy": 5.8,
+    "velocity": 390,
+    "reload": 42,
+    "durability": 5800,
+    "reliability": 1.9
+  },
+  "gun": "sk410",
+  "caliber": ".410 bore",
+  "modes": [
+    "semi"
+  ],
+  "view": {
+    "at": [
+      0.0,
+      -4.2,
+      4.8
+    ],
+    "scale": 0.5,
+    "third": {
+      "at": [
+        0.0,
+        -4.2,
+        4.8
+      ],
+      "scale": 0.43
+    }
+  },
+  "sight": {
+    "at": [
+      0.0,
+      2.16,
+      3.8
+    ]
+  },
+  "encloses": [
+    "sk410_barrel",
+    "sk410_mag"
+  ]
+}

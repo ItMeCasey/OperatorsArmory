@@ -1,0 +1,82 @@
+{
+  "slots": [
+    "zr91_root"
+  ],
+  "sockets": {
+    "barrel": {
+      "at": [
+        0.0,
+        0.0,
+        -5.4
+      ],
+      "accepts": "zr91_barrel",
+      "required": true
+    },
+    "mag": {
+      "at": [
+        0.0,
+        -1.65,
+        -2.2
+      ],
+      "accepts": "zr91_mag",
+      "required": true,
+      "field_strip": true
+    }
+  },
+  "solid": [
+    [
+      -1.18,
+      -4.103,
+      -17.2,
+      1.92,
+      2.131,
+      17.72
+    ]
+  ],
+  "stats": {
+    "ergonomics": 28,
+    "vertical_recoil": 290,
+    "horizontal_recoil": 160,
+    "rpm": 95,
+    "noise": 90,
+    "weight": 4.1,
+    "accuracy": 1.35,
+    "velocity": 865,
+    "reload": 58,
+    "durability": 7200,
+    "reliability": 2.3,
+    "cycle": 22
+  },
+  "gun": "zr91",
+  "caliber": "7.62x54R",
+  "modes": [
+    "bolt"
+  ],
+  "view": {
+    "at": [
+      0.0,
+      -4.2,
+      4.8
+    ],
+    "scale": 0.5,
+    "third": {
+      "at": [
+        0.0,
+        -4.2,
+        4.8
+      ],
+      "scale": 0.43
+    }
+  },
+  "sight": {
+    "at": [
+      0.0,
+      1.84,
+      4.0
+    ]
+  },
+  "encloses": [
+    "zr91_barrel",
+    "zr91_mag"
+  ]
+}

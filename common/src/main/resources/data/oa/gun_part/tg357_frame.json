@@ -1,0 +1,81 @@
+{
+  "slots": [
+    "tg357_root"
+  ],
+  "sockets": {
+    "barrel": {
+      "at": [
+        0.0,
+        0.0,
+        -3.1
+      ],
+      "accepts": "tg357_barrel",
+      "required": true
+    },
+    "mag": {
+      "at": [
+        0.0,
+        0.0,
+        -0.1
+      ],
+      "accepts": "tg357_mag",
+      "required": true,
+      "field_strip": true
+    }
+  },
+  "solid": [
+    [
+      -1.08,
+      -6.51,
+      -11.2,
+      1.08,
+      2.613,
+      6.09
+    ]
+  ],
+  "stats": {
+    "ergonomics": 68,
+    "vertical_recoil": 230,
+    "horizontal_recoil": 140,
+    "rpm": 190,
+    "noise": 62,
+    "weight": 1.35,
+    "accuracy": 2.1,
+    "velocity": 460,
+    "reload": 12,
+    "durability": 5800,
+    "reliability": 2.2
+  },
+  "gun": "tg357",
+  "caliber": ".357 Magnum",
+  "modes": [
+    "double"
+  ],
+  "view": {
+    "at": [
+      0.0,
+      -4.2,
+      4.8
+    ],
+    "scale": 0.5,
+    "third": {
+      "at": [
+        0.0,
+        -4.2,
+        4.8
+      ],
+      "scale": 0.43
+    }
+  },
+  "sight": {
+    "at": [
+      0.0,
+      2.38,
+      1.6
+    ]
+  },
+  "encloses": [
+    "tg357_barrel",
+    "tg357_mag"
+  ]
+}

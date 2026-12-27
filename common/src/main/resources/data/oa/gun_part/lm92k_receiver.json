@@ -1,0 +1,82 @@
+{
+  "slots": [
+    "lm92k_root"
+  ],
+  "sockets": {
+    "barrel": {
+      "at": [
+        0.0,
+        0.0,
+        -6.8
+      ],
+      "accepts": "lm92k_barrel",
+      "required": true
+    },
+    "mag": {
+      "at": [
+        0.0,
+        -1.2,
+        -3.2
+      ],
+      "accepts": "lm92k_mag",
+      "required": true,
+      "field_strip": true
+    }
+  },
+  "solid": [
+    [
+      -1.126,
+      -6.34,
+      -6.8,
+      1.126,
+      2.312,
+      14.45
+    ]
+  ],
+  "stats": {
+    "ergonomics": 68,
+    "vertical_recoil": 78,
+    "horizontal_recoil": 140,
+    "rpm": 820,
+    "noise": 24,
+    "weight": 2.15,
+    "accuracy": 2.8,
+    "velocity": 420,
+    "reload": 38,
+    "durability": 5200,
+    "reliability": 1.5
+  },
+  "gun": "lm92k",
+  "caliber": "5.8x21",
+  "modes": [
+    "auto",
+    "semi"
+  ],
+  "view": {
+    "at": [
+      0.0,
+      -4.2,
+      4.8
+    ],
+    "scale": 0.5,
+    "third": {
+      "at": [
+        0.0,
+        -4.2,
+        4.8
+      ],
+      "scale": 0.43
+    }
+  },
+  "sight": {
+    "at": [
+      0.0,
+      1.98,
+      4.2
+    ]
+  },
+  "encloses": [
+    "lm92k_barrel",
+    "lm92k_mag"
+  ]
+}

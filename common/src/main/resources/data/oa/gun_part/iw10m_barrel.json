@@ -1,0 +1,23 @@
+{
+  "slots": [
+    "iw10m_barrel"
+  ],
+  "sockets": {},
+  "solid": [
+    [
+      -0.57,
+      -0.22,
+      -13.48,
+      0.57,
+      0.92,
+      0.25
+    ]
+  ],
+  "stats": {
+    "weight": 0.35
+  },
+  "length": 13.73,
+  "encloses": [
+    "iw10m_mag"
+  ]
+}

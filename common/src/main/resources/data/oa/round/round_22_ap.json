@@ -1,0 +1,12 @@
+{
+  "caliber": ".22 LR",
+  "damage": 3.1,
+  "speed": 330,
+  "penetration": 0.52,
+  "pierce": 3,
+  "drag": 0.0019,
+  "velocity": 1.08,
+  "recoil": 1.1,
+  "heat": 1.3,
+  "wear": 1.3
+}
