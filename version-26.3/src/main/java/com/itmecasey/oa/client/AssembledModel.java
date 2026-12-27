@@ -94,14 +94,20 @@ public final class AssembledModel implements ItemModel {
             return new Mesh(ItemQuads.split(quads), () -> extents);
         }
 
-        /** The same with the texture of a pattern, which has everything in the same place. */
-        Mesh in(TextureAtlasSprite to) {
-            return new Mesh(ItemQuads.split(quads.all().stream().map(q -> painted(q, to)).toList()), extents);
+        /** The same with the texture of a pattern, which has everything in the same place. Quads using a different sprite (such as OBJ gear materials) keep their own texture and UVs. */
+        Mesh in(TextureAtlasSprite to, @Nullable Identifier patternBase) {
+            if (patternBase == null) {
+                return this;
+            }
+            return new Mesh(ItemQuads.split(quads.all().stream().map(q -> painted(q, to, patternBase)).toList()), extents);
         }
 
-        private static BakedQuad painted(BakedQuad q, TextureAtlasSprite to) {
+        private static BakedQuad painted(BakedQuad q, TextureAtlasSprite to, Identifier patternBase) {
             BakedQuad.MaterialInfo m = q.materialInfo();
             TextureAtlasSprite from = m.sprite();
+            if (!from.contents().name().equals(patternBase)) {
+                return q;
+            }
             return new BakedQuad(q.position0(), q.position1(), q.position2(), q.position3(), moved(q.packedUV0(), from, to), moved(q.packedUV1(), from, to), moved(q.packedUV2(), from, to), moved(q.packedUV3(), from, to), q.direction(),
                     new BakedQuad.MaterialInfo(to, m.layer(), m.itemRenderType(), m.itemGlintRenderType(), m.itemGlintSpecialRenderType(), m.tintIndex(), m.shadeDirectionOverride(), m.lightEmission(), m.ambientOcclusion()),
                     q.bakedNormals(), q.bakedColors());
@@ -144,11 +150,13 @@ public final class AssembledModel implements ItemModel {
     private final Map<String, Part> parts;
     private final List<Icon> alone;
     private final List<Icon> icons;
+    private final @Nullable Identifier patternBase;
     private final Map<String, TextureAtlasSprite> patterns;
     private final Map<Key, Layout> layouts = new ConcurrentHashMap<>();
     private volatile @Nullable Object laidOutWith;
 
-    private AssembledModel(String root, Map<String, Part> parts, List<Icon> alone, List<Icon> icons, Map<String, TextureAtlasSprite> patterns) {
+    private AssembledModel(String root, Map<String, Part> parts, List<Icon> alone, List<Icon> icons, @Nullable Identifier patternBase, Map<String, TextureAtlasSprite> patterns) {
+        this.patternBase = patternBase;
         this.patterns = patterns;
         this.root = root;
         this.parts = parts;
@@ -253,7 +261,7 @@ public final class AssembledModel implements ItemModel {
             if (mesh != null) {
                 // goggles are stored swung up
                 float swing = key.lowered() && gun && GunParts.known(p.part()).has("goggles") ? -90 : 0;
-                out.add(new Layer(key.pattern() == null ? mesh : mesh.in(patterns.get(key.pattern())), new Matrix4f().translation((p.x() + 8) / 16, (p.y() + 8) / 16, (p.z() + 8) / 16)
+                out.add(new Layer(key.pattern() == null ? mesh : mesh.in(patterns.get(key.pattern()), patternBase), new Matrix4f().translation((p.x() + 8) / 16, (p.y() + 8) / 16, (p.z() + 8) / 16)
                         .rotateZ((float) Math.toRadians(p.roll())).rotateX((float) Math.toRadians(swing)).translate(-part.seam().get(0) / 16, -part.seam().get(1) / 16, -part.seam().get(2) / 16),
                         motion, around));
             }
@@ -354,7 +362,7 @@ public final class AssembledModel implements ItemModel {
             });
             Map<String, TextureAtlasSprite> sprites = new HashMap<>();
             patterns.ifPresent(texture -> Patterns.NAMES.forEach(name -> sprites.put(name, baker.materials().get(new Material(texture.withSuffix("_" + name)), () -> "oa patterns").sprite())));
-            return new AssembledModel(root, models, bake(baker, alone), bake(baker, icons), sprites);
+            return new AssembledModel(root, models, bake(baker, alone), bake(baker, icons), patterns.orElse(null), sprites);
         }
 
         private static List<Icon> bake(ModelBaker baker, List<IconSheet> from) {
