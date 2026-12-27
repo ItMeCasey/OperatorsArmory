@@ -90,5 +90,8 @@
     "ergonomics": 1
   },
   "caliber": "9x19",
-  "capacity": 33
+  "capacity": 33,
+  "tags": [
+    "mag_metal"
+  ]
 }

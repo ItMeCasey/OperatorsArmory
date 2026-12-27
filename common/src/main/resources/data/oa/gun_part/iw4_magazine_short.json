@@ -97,5 +97,8 @@
     "weight": 0.1
   },
   "caliber": "5.56x45",
-  "capacity": 20
+  "capacity": 20,
+  "tags": [
+    "mag_polymer"
+  ]
 }

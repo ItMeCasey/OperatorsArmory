@@ -218,5 +218,8 @@
     "ergonomics": -18
   },
   "caliber": "7.62x51",
-  "capacity": 100
+  "capacity": 100,
+  "tags": [
+    "mag_box"
+  ]
 }

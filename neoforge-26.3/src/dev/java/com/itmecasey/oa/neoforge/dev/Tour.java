@@ -239,6 +239,9 @@ public final class Tour {
         if (only.equals("clothes")) {
             clothesPlan();
         }
+        if (only.equals("faction_clothes")) {
+            factionClothesPlan();
+        }
         if (only.equals("grenades")) {
             grenadesPlan();
         }
@@ -1229,6 +1232,60 @@ public final class Tour {
             GearMenu.open(player);
         }));
         shot(30, "theme_gear_light");
+    }
+
+    private static void factionClothesPlan() {
+        String[][][] factions = {
+            {
+                {"longstone"},
+                {"longstone_shirt_field_tan", "longstone_pants_field_tan"},
+                {"longstone_shirt_tac_sand", "longstone_pants_tac_sand"},
+                {"longstone_shirt_op_multicam", "longstone_pants_op_multicam"},
+                {"longstone_shirt_elite_command", "longstone_pants_elite_command"}
+            },
+            {
+                {"rubezh"},
+                {"rubezh_shirt_field_olive", "rubezh_pants_field_olive"},
+                {"rubezh_shirt_tac_forest", "rubezh_pants_tac_forest"},
+                {"rubezh_shirt_op_woodland", "rubezh_pants_op_woodland"},
+                {"rubezh_shirt_elite_spetsnaz", "rubezh_pants_elite_spetsnaz"}
+            },
+            {
+                {"kuroshio"},
+                {"kuroshio_shirt_field_navy", "kuroshio_pants_field_navy"},
+                {"kuroshio_shirt_tac_steel", "kuroshio_pants_tac_steel"},
+                {"kuroshio_shirt_op_digital", "kuroshio_pants_op_digital"},
+                {"kuroshio_shirt_elite_abyss", "kuroshio_pants_elite_abyss"}
+            }
+        };
+        then(20, () -> {
+            if (!Minecraft.getInstance().gui.hud.isHidden()) {
+                Minecraft.getInstance().gui.hud.toggle();
+            }
+            Minecraft.getInstance().gui.toastManager().clear();
+            command("fill -12 " + g + " 6 12 " + (g + 8) + " 6 minecraft:light_gray_concrete");
+            command("tp @s 0.5 " + g + " 0.85 0 12");
+        });
+        for (String[][] faction : factions) {
+            String key = faction[0][0];
+            then(10, () -> {
+                command("kill @e[type=mannequin]");
+            });
+            then(5, () -> {
+                double[] xs = {2.3, 1.1, -0.1, -1.3};
+                for (int i = 0; i < 4; i++) {
+                    dressed(xs[i], 3.6, 18, false, "", faction[i + 1][0], faction[i + 1][1]);
+                }
+                command("tp @s 0.5 " + g + " 0.85 0 12");
+            });
+            shot(30, "clothes_" + key);
+        }
+        then(10, () -> {
+            command("kill @e[type=mannequin]");
+            if (Minecraft.getInstance().gui.hud.isHidden()) {
+                Minecraft.getInstance().gui.hud.toggle();
+            }
+        });
     }
 
     private static void clothesPlan() {

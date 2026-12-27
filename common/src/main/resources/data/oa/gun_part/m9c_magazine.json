@@ -58,5 +58,8 @@
     "ergonomics": 4
   },
   "caliber": "9x19",
-  "capacity": 17
+  "capacity": 17,
+  "tags": [
+    "mag_metal"
+  ]
 }

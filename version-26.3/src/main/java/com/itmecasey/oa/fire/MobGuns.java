@@ -260,7 +260,11 @@ public final class MobGuns {
             Shooters.empties(mob, gun, doing == Doing.LOAD ? 4 : ticks / 3);
         }
         if (doing != Doing.LOAD) {
-            Shooters.gunSound(mob, tree, doing == Doing.RACK || doing == Doing.CYCLE ? "rack" : "magazine_out");
+            if (doing == Doing.RACK || doing == Doing.CYCLE) {
+                Shooters.gunSound(mob, tree, "rack");
+            } else {
+                Shooters.magazineSound(mob, tree, "out");
+            }
         }
     }
 
@@ -271,7 +275,7 @@ public final class MobGuns {
             case RACK, MAGAZINE_OUT -> {
                 GunItem.setState(gun, state.withJam(GunState.Jam.NONE).feed());
                 if (done == Doing.MAGAZINE_OUT) {
-                    Shooters.gunSound(mob, tree, "magazine_in");
+                    Shooters.magazineSound(mob, tree, "in");
                 }
             }
             case CYCLE -> {
@@ -354,7 +358,7 @@ public final class MobGuns {
         if (racked) {
             Shooters.empties(mob, gun, 0);
         }
-        Shooters.gunSound(mob, tree, "magazine_in");
+        Shooters.magazineSound(mob, tree, "in");
         GunState after = GunItem.state(gun);
         Shooters.script(mob, "reload", tree, after.chamber(), "", after.rounds().size());
     }

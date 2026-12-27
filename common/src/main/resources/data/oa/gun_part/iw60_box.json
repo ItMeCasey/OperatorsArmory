@@ -314,5 +314,8 @@
     "ergonomics": -4
   },
   "caliber": "5.56x45",
-  "capacity": 100
+  "capacity": 100,
+  "tags": [
+    "mag_box"
+  ]
 }

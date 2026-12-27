@@ -113,5 +113,8 @@
     "weight": 0.16
   },
   "caliber": "7.62x51",
-  "capacity": 10
+  "capacity": 10,
+  "tags": [
+    "mag_metal"
+  ]
 }

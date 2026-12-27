@@ -89,5 +89,8 @@
     "weight": 0.18
   },
   "caliber": ".338",
-  "capacity": 5
+  "capacity": 5,
+  "tags": [
+    "mag_metal"
+  ]
 }

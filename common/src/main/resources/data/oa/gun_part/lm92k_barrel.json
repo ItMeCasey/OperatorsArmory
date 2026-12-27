@@ -16,10 +16,10 @@
   "stats": {
     "weight": 0.35
   },
+  "length": 9.53,
   "tags": [
     "suppressor"
   ],
-  "length": 9.53,
   "encloses": [
     "lm92k_mag"
   ]

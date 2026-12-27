@@ -247,6 +247,656 @@
       }
     ]
   },
+  "shot_5_56x45_crack": {
+    "subtitle": "subtitles.oa.shot_5_56x45_crack",
+    "sounds": [
+      {
+        "name": "oa:shot_5_56x45_crack"
+      },
+      {
+        "name": "oa:shot_5_56x45_crack_2"
+      },
+      {
+        "name": "oa:shot_5_56x45_crack_3"
+      }
+    ]
+  },
+  "shot_5_56x45_punch": {
+    "subtitle": "subtitles.oa.shot_5_56x45_punch",
+    "sounds": [
+      {
+        "name": "oa:shot_5_56x45_punch"
+      },
+      {
+        "name": "oa:shot_5_56x45_punch_2"
+      },
+      {
+        "name": "oa:shot_5_56x45_punch_3"
+      }
+    ]
+  },
+  "shot_5_56x45_mech": {
+    "subtitle": "subtitles.oa.shot_5_56x45_mech",
+    "sounds": [
+      {
+        "name": "oa:shot_5_56x45_mech"
+      }
+    ]
+  },
+  "shot_5_56x45_distant": {
+    "subtitle": "subtitles.oa.shot_5_56x45_distant",
+    "sounds": [
+      {
+        "name": "oa:shot_5_56x45_distant"
+      },
+      {
+        "name": "oa:shot_5_56x45_distant_2"
+      },
+      {
+        "name": "oa:shot_5_56x45_distant_3"
+      }
+    ]
+  },
+  "shot_5_8x42_crack": {
+    "subtitle": "subtitles.oa.shot_5_8x42_crack",
+    "sounds": [
+      {
+        "name": "oa:shot_5_8x42_crack"
+      },
+      {
+        "name": "oa:shot_5_8x42_crack_2"
+      },
+      {
+        "name": "oa:shot_5_8x42_crack_3"
+      }
+    ]
+  },
+  "shot_5_8x42_punch": {
+    "subtitle": "subtitles.oa.shot_5_8x42_punch",
+    "sounds": [
+      {
+        "name": "oa:shot_5_8x42_punch"
+      },
+      {
+        "name": "oa:shot_5_8x42_punch_2"
+      },
+      {
+        "name": "oa:shot_5_8x42_punch_3"
+      }
+    ]
+  },
+  "shot_5_8x42_mech": {
+    "subtitle": "subtitles.oa.shot_5_8x42_mech",
+    "sounds": [
+      {
+        "name": "oa:shot_5_8x42_mech"
+      }
+    ]
+  },
+  "shot_5_8x42_distant": {
+    "subtitle": "subtitles.oa.shot_5_8x42_distant",
+    "sounds": [
+      {
+        "name": "oa:shot_5_8x42_distant"
+      },
+      {
+        "name": "oa:shot_5_8x42_distant_2"
+      },
+      {
+        "name": "oa:shot_5_8x42_distant_3"
+      }
+    ]
+  },
+  "shot_7_62x39_crack": {
+    "subtitle": "subtitles.oa.shot_7_62x39_crack",
+    "sounds": [
+      {
+        "name": "oa:shot_7_62x39_crack"
+      },
+      {
+        "name": "oa:shot_7_62x39_crack_2"
+      },
+      {
+        "name": "oa:shot_7_62x39_crack_3"
+      }
+    ]
+  },
+  "shot_7_62x39_punch": {
+    "subtitle": "subtitles.oa.shot_7_62x39_punch",
+    "sounds": [
+      {
+        "name": "oa:shot_7_62x39_punch"
+      },
+      {
+        "name": "oa:shot_7_62x39_punch_2"
+      },
+      {
+        "name": "oa:shot_7_62x39_punch_3"
+      }
+    ]
+  },
+  "shot_7_62x39_mech": {
+    "subtitle": "subtitles.oa.shot_7_62x39_mech",
+    "sounds": [
+      {
+        "name": "oa:shot_7_62x39_mech"
+      }
+    ]
+  },
+  "shot_7_62x39_distant": {
+    "subtitle": "subtitles.oa.shot_7_62x39_distant",
+    "sounds": [
+      {
+        "name": "oa:shot_7_62x39_distant"
+      },
+      {
+        "name": "oa:shot_7_62x39_distant_2"
+      },
+      {
+        "name": "oa:shot_7_62x39_distant_3"
+      }
+    ]
+  },
+  "shot_9x39_crack": {
+    "subtitle": "subtitles.oa.shot_9x39_crack",
+    "sounds": [
+      {
+        "name": "oa:shot_9x39_crack"
+      },
+      {
+        "name": "oa:shot_9x39_crack_2"
+      },
+      {
+        "name": "oa:shot_9x39_crack_3"
+      }
+    ]
+  },
+  "shot_9x39_punch": {
+    "subtitle": "subtitles.oa.shot_9x39_punch",
+    "sounds": [
+      {
+        "name": "oa:shot_9x39_punch"
+      },
+      {
+        "name": "oa:shot_9x39_punch_2"
+      },
+      {
+        "name": "oa:shot_9x39_punch_3"
+      }
+    ]
+  },
+  "shot_9x39_mech": {
+    "subtitle": "subtitles.oa.shot_9x39_mech",
+    "sounds": [
+      {
+        "name": "oa:shot_9x39_mech"
+      }
+    ]
+  },
+  "shot_9x39_distant": {
+    "subtitle": "subtitles.oa.shot_9x39_distant",
+    "sounds": [
+      {
+        "name": "oa:shot_9x39_distant"
+      },
+      {
+        "name": "oa:shot_9x39_distant_2"
+      },
+      {
+        "name": "oa:shot_9x39_distant_3"
+      }
+    ]
+  },
+  "shot_7_62x51_crack": {
+    "subtitle": "subtitles.oa.shot_7_62x51_crack",
+    "sounds": [
+      {
+        "name": "oa:shot_7_62x51_crack"
+      },
+      {
+        "name": "oa:shot_7_62x51_crack_2"
+      },
+      {
+        "name": "oa:shot_7_62x51_crack_3"
+      }
+    ]
+  },
+  "shot_7_62x51_punch": {
+    "subtitle": "subtitles.oa.shot_7_62x51_punch",
+    "sounds": [
+      {
+        "name": "oa:shot_7_62x51_punch"
+      },
+      {
+        "name": "oa:shot_7_62x51_punch_2"
+      },
+      {
+        "name": "oa:shot_7_62x51_punch_3"
+      }
+    ]
+  },
+  "shot_7_62x51_mech": {
+    "subtitle": "subtitles.oa.shot_7_62x51_mech",
+    "sounds": [
+      {
+        "name": "oa:shot_7_62x51_mech"
+      }
+    ]
+  },
+  "shot_7_62x51_distant": {
+    "subtitle": "subtitles.oa.shot_7_62x51_distant",
+    "sounds": [
+      {
+        "name": "oa:shot_7_62x51_distant"
+      },
+      {
+        "name": "oa:shot_7_62x51_distant_2"
+      },
+      {
+        "name": "oa:shot_7_62x51_distant_3"
+      }
+    ]
+  },
+  "shot_338_crack": {
+    "subtitle": "subtitles.oa.shot_338_crack",
+    "sounds": [
+      {
+        "name": "oa:shot_338_crack"
+      },
+      {
+        "name": "oa:shot_338_crack_2"
+      },
+      {
+        "name": "oa:shot_338_crack_3"
+      }
+    ]
+  },
+  "shot_338_punch": {
+    "subtitle": "subtitles.oa.shot_338_punch",
+    "sounds": [
+      {
+        "name": "oa:shot_338_punch"
+      },
+      {
+        "name": "oa:shot_338_punch_2"
+      },
+      {
+        "name": "oa:shot_338_punch_3"
+      }
+    ]
+  },
+  "shot_338_mech": {
+    "subtitle": "subtitles.oa.shot_338_mech",
+    "sounds": [
+      {
+        "name": "oa:shot_338_mech"
+      }
+    ]
+  },
+  "shot_338_distant": {
+    "subtitle": "subtitles.oa.shot_338_distant",
+    "sounds": [
+      {
+        "name": "oa:shot_338_distant"
+      },
+      {
+        "name": "oa:shot_338_distant_2"
+      },
+      {
+        "name": "oa:shot_338_distant_3"
+      }
+    ]
+  },
+  "shot_12_7x99_crack": {
+    "subtitle": "subtitles.oa.shot_12_7x99_crack",
+    "sounds": [
+      {
+        "name": "oa:shot_12_7x99_crack"
+      },
+      {
+        "name": "oa:shot_12_7x99_crack_2"
+      },
+      {
+        "name": "oa:shot_12_7x99_crack_3"
+      }
+    ]
+  },
+  "shot_12_7x99_punch": {
+    "subtitle": "subtitles.oa.shot_12_7x99_punch",
+    "sounds": [
+      {
+        "name": "oa:shot_12_7x99_punch"
+      },
+      {
+        "name": "oa:shot_12_7x99_punch_2"
+      },
+      {
+        "name": "oa:shot_12_7x99_punch_3"
+      }
+    ]
+  },
+  "shot_12_7x99_mech": {
+    "subtitle": "subtitles.oa.shot_12_7x99_mech",
+    "sounds": [
+      {
+        "name": "oa:shot_12_7x99_mech"
+      }
+    ]
+  },
+  "shot_12_7x99_distant": {
+    "subtitle": "subtitles.oa.shot_12_7x99_distant",
+    "sounds": [
+      {
+        "name": "oa:shot_12_7x99_distant"
+      },
+      {
+        "name": "oa:shot_12_7x99_distant_2"
+      },
+      {
+        "name": "oa:shot_12_7x99_distant_3"
+      }
+    ]
+  },
+  "shot_9x19_crack": {
+    "subtitle": "subtitles.oa.shot_9x19_crack",
+    "sounds": [
+      {
+        "name": "oa:shot_9x19_crack"
+      },
+      {
+        "name": "oa:shot_9x19_crack_2"
+      },
+      {
+        "name": "oa:shot_9x19_crack_3"
+      }
+    ]
+  },
+  "shot_9x19_punch": {
+    "subtitle": "subtitles.oa.shot_9x19_punch",
+    "sounds": [
+      {
+        "name": "oa:shot_9x19_punch"
+      },
+      {
+        "name": "oa:shot_9x19_punch_2"
+      },
+      {
+        "name": "oa:shot_9x19_punch_3"
+      }
+    ]
+  },
+  "shot_9x19_mech": {
+    "subtitle": "subtitles.oa.shot_9x19_mech",
+    "sounds": [
+      {
+        "name": "oa:shot_9x19_mech"
+      }
+    ]
+  },
+  "shot_9x19_distant": {
+    "subtitle": "subtitles.oa.shot_9x19_distant",
+    "sounds": [
+      {
+        "name": "oa:shot_9x19_distant"
+      },
+      {
+        "name": "oa:shot_9x19_distant_2"
+      },
+      {
+        "name": "oa:shot_9x19_distant_3"
+      }
+    ]
+  },
+  "shot_45_crack": {
+    "subtitle": "subtitles.oa.shot_45_crack",
+    "sounds": [
+      {
+        "name": "oa:shot_45_crack"
+      },
+      {
+        "name": "oa:shot_45_crack_2"
+      },
+      {
+        "name": "oa:shot_45_crack_3"
+      }
+    ]
+  },
+  "shot_45_punch": {
+    "subtitle": "subtitles.oa.shot_45_punch",
+    "sounds": [
+      {
+        "name": "oa:shot_45_punch"
+      },
+      {
+        "name": "oa:shot_45_punch_2"
+      },
+      {
+        "name": "oa:shot_45_punch_3"
+      }
+    ]
+  },
+  "shot_45_mech": {
+    "subtitle": "subtitles.oa.shot_45_mech",
+    "sounds": [
+      {
+        "name": "oa:shot_45_mech"
+      }
+    ]
+  },
+  "shot_45_distant": {
+    "subtitle": "subtitles.oa.shot_45_distant",
+    "sounds": [
+      {
+        "name": "oa:shot_45_distant"
+      },
+      {
+        "name": "oa:shot_45_distant_2"
+      },
+      {
+        "name": "oa:shot_45_distant_3"
+      }
+    ]
+  },
+  "shot_4_6x30_crack": {
+    "subtitle": "subtitles.oa.shot_4_6x30_crack",
+    "sounds": [
+      {
+        "name": "oa:shot_4_6x30_crack"
+      },
+      {
+        "name": "oa:shot_4_6x30_crack_2"
+      },
+      {
+        "name": "oa:shot_4_6x30_crack_3"
+      }
+    ]
+  },
+  "shot_4_6x30_punch": {
+    "subtitle": "subtitles.oa.shot_4_6x30_punch",
+    "sounds": [
+      {
+        "name": "oa:shot_4_6x30_punch"
+      },
+      {
+        "name": "oa:shot_4_6x30_punch_2"
+      },
+      {
+        "name": "oa:shot_4_6x30_punch_3"
+      }
+    ]
+  },
+  "shot_4_6x30_mech": {
+    "subtitle": "subtitles.oa.shot_4_6x30_mech",
+    "sounds": [
+      {
+        "name": "oa:shot_4_6x30_mech"
+      }
+    ]
+  },
+  "shot_4_6x30_distant": {
+    "subtitle": "subtitles.oa.shot_4_6x30_distant",
+    "sounds": [
+      {
+        "name": "oa:shot_4_6x30_distant"
+      },
+      {
+        "name": "oa:shot_4_6x30_distant_2"
+      },
+      {
+        "name": "oa:shot_4_6x30_distant_3"
+      }
+    ]
+  },
+  "shot_5_8x21_crack": {
+    "subtitle": "subtitles.oa.shot_5_8x21_crack",
+    "sounds": [
+      {
+        "name": "oa:shot_5_8x21_crack"
+      },
+      {
+        "name": "oa:shot_5_8x21_crack_2"
+      },
+      {
+        "name": "oa:shot_5_8x21_crack_3"
+      }
+    ]
+  },
+  "shot_5_8x21_punch": {
+    "subtitle": "subtitles.oa.shot_5_8x21_punch",
+    "sounds": [
+      {
+        "name": "oa:shot_5_8x21_punch"
+      },
+      {
+        "name": "oa:shot_5_8x21_punch_2"
+      },
+      {
+        "name": "oa:shot_5_8x21_punch_3"
+      }
+    ]
+  },
+  "shot_5_8x21_mech": {
+    "subtitle": "subtitles.oa.shot_5_8x21_mech",
+    "sounds": [
+      {
+        "name": "oa:shot_5_8x21_mech"
+      }
+    ]
+  },
+  "shot_5_8x21_distant": {
+    "subtitle": "subtitles.oa.shot_5_8x21_distant",
+    "sounds": [
+      {
+        "name": "oa:shot_5_8x21_distant"
+      },
+      {
+        "name": "oa:shot_5_8x21_distant_2"
+      },
+      {
+        "name": "oa:shot_5_8x21_distant_3"
+      }
+    ]
+  },
+  "shot_357_magnum_crack": {
+    "subtitle": "subtitles.oa.shot_357_magnum_crack",
+    "sounds": [
+      {
+        "name": "oa:shot_357_magnum_crack"
+      },
+      {
+        "name": "oa:shot_357_magnum_crack_2"
+      },
+      {
+        "name": "oa:shot_357_magnum_crack_3"
+      }
+    ]
+  },
+  "shot_357_magnum_punch": {
+    "subtitle": "subtitles.oa.shot_357_magnum_punch",
+    "sounds": [
+      {
+        "name": "oa:shot_357_magnum_punch"
+      },
+      {
+        "name": "oa:shot_357_magnum_punch_2"
+      },
+      {
+        "name": "oa:shot_357_magnum_punch_3"
+      }
+    ]
+  },
+  "shot_357_magnum_mech": {
+    "subtitle": "subtitles.oa.shot_357_magnum_mech",
+    "sounds": [
+      {
+        "name": "oa:shot_357_magnum_mech"
+      }
+    ]
+  },
+  "shot_357_magnum_distant": {
+    "subtitle": "subtitles.oa.shot_357_magnum_distant",
+    "sounds": [
+      {
+        "name": "oa:shot_357_magnum_distant"
+      },
+      {
+        "name": "oa:shot_357_magnum_distant_2"
+      },
+      {
+        "name": "oa:shot_357_magnum_distant_3"
+      }
+    ]
+  },
+  "shot_12_gauge_crack": {
+    "subtitle": "subtitles.oa.shot_12_gauge_crack",
+    "sounds": [
+      {
+        "name": "oa:shot_12_gauge_crack"
+      },
+      {
+        "name": "oa:shot_12_gauge_crack_2"
+      },
+      {
+        "name": "oa:shot_12_gauge_crack_3"
+      }
+    ]
+  },
+  "shot_12_gauge_punch": {
+    "subtitle": "subtitles.oa.shot_12_gauge_punch",
+    "sounds": [
+      {
+        "name": "oa:shot_12_gauge_punch"
+      },
+      {
+        "name": "oa:shot_12_gauge_punch_2"
+      },
+      {
+        "name": "oa:shot_12_gauge_punch_3"
+      }
+    ]
+  },
+  "shot_12_gauge_mech": {
+    "subtitle": "subtitles.oa.shot_12_gauge_mech",
+    "sounds": [
+      {
+        "name": "oa:shot_12_gauge_mech"
+      }
+    ]
+  },
+  "shot_12_gauge_distant": {
+    "subtitle": "subtitles.oa.shot_12_gauge_distant",
+    "sounds": [
+      {
+        "name": "oa:shot_12_gauge_distant"
+      },
+      {
+        "name": "oa:shot_12_gauge_distant_2"
+      },
+      {
+        "name": "oa:shot_12_gauge_distant_3"
+      }
+    ]
+  },
   "rack_iw4": {
     "subtitle": "subtitles.oa.rack_iw4",
     "sounds": [
@@ -690,20 +1340,6 @@
     "sounds": [
       {
         "name": "oa:smoke_hiss"
-      }
-    ]
-  },
-  "step_metal": {
-    "subtitle": "subtitles.oa.step_metal",
-    "sounds": [
-      {
-        "name": "oa:step_metal"
-      },
-      {
-        "name": "oa:step_metal_2"
-      },
-      {
-        "name": "oa:step_metal_3"
       }
     ]
   },

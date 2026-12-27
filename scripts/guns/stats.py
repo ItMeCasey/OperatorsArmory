@@ -111,6 +111,30 @@ for _new, _like in {"sr338_chassis": "ap30_chassis", "ap50_chassis": "ap30_chass
     STATS[_new] = dict(STATS[_like])
 MAGAZINES |= {"sr338_magazine": (".338", 5), "ap50_magazine": ("12.7x99", 5), "vs9_magazine": ("9x39", 20), "k46_magazine": ("4.6x30", 40), "m45_magazine": (".45", 12), "hmg12_box": ("12.7x99", 50)}
 TAGS["vs9_barrel"] = ("suppressor",)
+# Magazine material tags for foley sound selection (metal, polymer, bakelite, wood, drum, box)
+MAG_MATERIALS = {
+    "metal": ("ap30_magazine", "ap30_magazine_short", "ap50_magazine", "iw10_magazine", "iw10_magazine_short",
+              "m45_magazine", "m9c_magazine", "m9c_magazine_long", "m9k_magazine", "m9k_magazine_short",
+              "sg8_magazine", "sr338_magazine", "zk47_magazine", "zk47_magazine_long"),
+    "polymer": ("iw4_magazine", "iw4_magazine_short", "k46_magazine", "lm92_magazine", "lm92_magazine_long",
+                "lm95_magazine", "vs9_magazine"),
+    "bakelite": (),
+    "wood": (),
+    "drum": ("iw4_drum", "lm95_drum", "sg8_drum", "zk47_drum"),
+    "box": ("hmg12_box", "iw60_box", "iw60_box_large", "mg51_box", "mg51_box_large"),
+}
+for _mat, _parts in MAG_MATERIALS.items():
+    for _p in _parts:
+        TAGS[_p] = (*TAGS.get(_p, ()), f"mag_{_mat}")
+# Muzzle character tags for shot sound modulation
+for _p in ("suppressor_compact",):
+    TAGS[_p] = (*TAGS.get(_p, ()), "suppressor_compact")
+for _p in ("suppressor_shotgun",):
+    TAGS[_p] = (*TAGS.get(_p, ()), "suppressor_shotgun")
+for _p in ("iw4_brake", "zk47_brake", "compensator", "choke_breacher"):
+    TAGS[_p] = (*TAGS.get(_p, ()), "muzzle_brake")
+for _p in ("linear_comp", "flash_hider"):
+    TAGS[_p] = (*TAGS.get(_p, ()), "muzzle_soft")
 for _new, _like in {"sr338_action": "ap30_action", "ap50_action": "ap30_action", "vs9_receiver": "zk47_receiver", "iw7_lower": "iw10_lower", "k46_receiver": "k9_receiver", "m45_frame": "m9c_frame",
                     "hmg12_receiver": "mg51_receiver"}.items():
     for _table in (SIGHTS, TAGS, REQUIRED):

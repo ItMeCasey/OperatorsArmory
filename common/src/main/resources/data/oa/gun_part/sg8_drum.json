@@ -282,5 +282,8 @@
     "ergonomics": -12
   },
   "caliber": "12 gauge",
-  "capacity": 12
+  "capacity": 12,
+  "tags": [
+    "mag_drum"
+  ]
 }

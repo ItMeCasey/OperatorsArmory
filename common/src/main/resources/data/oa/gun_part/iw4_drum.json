@@ -282,5 +282,8 @@
     "ergonomics": -9
   },
   "caliber": "5.56x45",
-  "capacity": 60
+  "capacity": 60,
+  "tags": [
+    "mag_drum"
+  ]
 }

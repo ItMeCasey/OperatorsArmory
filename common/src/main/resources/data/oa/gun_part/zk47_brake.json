@@ -48,5 +48,8 @@
   "stats": {
     "weight": 0.07,
     "recoil": -7
-  }
+  },
+  "tags": [
+    "muzzle_brake"
+  ]
 }

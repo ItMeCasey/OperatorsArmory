@@ -1,0 +1,34 @@
+# Escape from Varga — Playtest TODOs
+
+- [ ] **Sound (`oa`):** Redo `clothes_on` (`clothing.on`) sound.
+- [ ] **Safehouse (`ot` / `oa`):** Disable shooting in the safehouse except at the firing range.
+- [ ] **Workbench (`oa` — `GunView.java`):** Clean up text labels and attaching lines — currently too busy.
+- [ ] **Camera/Weapon Sway (`oa` / `ot`):** Introduce sway back in — currently feels completely flat/none after disabling vanilla `bobView` in raids.
+- [ ] **Sound (`oa`):** Still hearing chain step sound while walking — check `item.armor.equip_chain` / `step_metal` / vanilla armor step source.
+- [ ] **Loose Loot (`oe` / `ot`):** Always spawning 2 items on the same spot (one floating, one placed on the ground) — check `Searches.put` / `TheaterLoot` / `FindEntity` vs `ItemEntity` duplicate spawn.
+- [ ] **Raid Map (`ot` — `MapScreen.java`):** Map texture appears squeezed/squashed — check aspect ratio & UV scaling for the new satellite map PNGs.
+- [ ] **Downtown Map (`ot`):** Investigate why the Downtown map looks sunken (check floor/terrain Y level in `downtown_map.py` vs sky/plot ground level).
+- [ ] **Bullets / Glass (`oa` — `Bullets.java`):** Check why bullets cannot shoot through glass (break/penetrate glass blocks & panes).
+- [ ] **Dead Bodies (`ot` — `Bodies.java` / `FighterRenderer.java`):** Dead bodies (swimming-pose `Mannequin`s) still play an idle animation — freeze pose/limb animation on corpses.
+- [ ] **Muffling (`barelyheard`):** Muffling is not working in game — verify `Echo.apply(source)` is actually invoked on active sources and check `SoundEngineMixin` / `latest.log` for HRTF/EFX status.
+- [ ] **Advancements (`ot`):** Pressing `L` still opens the vanilla Advancements screen inside raids — suppress/cancel `AdvancementsScreen` when `RaidWorld.current()` in `NeoForgeClient.java`.
+- [ ] **Item Icon (`oe` / `ot` — `Steel Plate`):** `Steel Plate` currently renders as a full 3D block cube in the inventory instead of a flat item icon (screenshot `media_1798344705725_ee740403.png`).
+- [ ] **Weather (`ot`):** Rain starts and then instantly stops — check `Sky.java` / `SkyPayload` / raid weather sync resetting rain state.
+- [ ] **Optics / Sights (`oa`):** Some sights/optics cannot be seen through — check glass/lens transparency (`tex_optic_front` / `tex_optic_rear` / solid backing plates) on sights (`acog_4x`, `enclosed_dot`, `open_dot`, `canted_dot`, `lpvo_1_6`, `pso_4x`, etc.).
+- [ ] **In-Raid Attachment Removal (`oa`):** Add a mechanism to remove/detach attachments (and magazines/plates) directly in raid without needing a workbench (e.g., via the item context menu / `Strip` / `Remove Attachments` or clickable slots in the 3D Inspect/View window).
+- [ ] **Indoor Rain (`ot`):** Rain passes through roofs indoors — check roof blocks/collision/heightmap (`MOTION_BLOCKING`) or custom block light/occlusion properties.
+- [ ] **Body Looting (`ot` / `oe`):** Bodies need to be searched progressively just like bags and crates (search timer/reveal instead of showing everything immediately).
+- [ ] **Interaction Distance (`ot` — `RaidInteract.java`):** Contextual interact menu pops up too far away (`REACH = 4.0`). Reduce so players must be within ~1 block of the target before it shows.
+- [ ] **Lamp Posts (`ot`):** Lamp head and vertical stub are floating detached from the main pole (screenshot `media_1798345141918_16de5efe.jpg`) — fix arm/block placement or rotation in map builder / blockstate.
+- [ ] **Helmet / Head Geometry (`oa`):** Stray floating pixels/geometry near the player's head and lower-left waist (screenshot `media_1798345423283_1780c114.png`) — check helmet/headset/gear `.obj` meshes for detached slivers or UV bleed.
+- [ ] **Med Stacking (`oi` — `Content.java`):** Non-durability single-use meds should stack `3`–`5` (e.g., bandages `5`, auto-injectors/pens/tourniquets/food/drinks `3`–`4`; multi-use kits with `uses > 1` stay durability/stack `1`).
+- [ ] **Icon Audit (`oa` / `ot` / `oe` / `oi`):** Audit every single item icon across all 4 Varga mods (missing PNGs, broken `models/item/` or `items/*.json` refs, sprite sheet bounds) and fix any missing or broken icons.
+- [x] **Shift+Click Loot Priority (`oa` — `GearMenu.java` / quick-move):** Fixed in `ba1e0a7c` (`QuickMoveRules.java` + `GearMenu.java` + `QuickMoveRulesTest.java`).
+- [x] **Player Window Tabs Anchor (`oa` — `GearScreen.java` / draggable panel):** Fixed in `ba1e0a7c` (relative `tabOffsetX[]` + live `setX`/`setY` sync in `updateWidgets()`).
+- [x] **Chain Step Sound (`oa` / `ot`):** Fixed in `oa` `ba1e0a7c` (restored missing `step_metal` in `sounds.json`), `ot` `cf72aee` (7 `MapBlocks.java` blocks `SoundType.CHAIN` → `SoundType.METAL`), and `ot` `c5ae782` (removed `minecraft:block.chain.step` from `downtown`, `factory`, `harbor`, `metro` `raid_mood/*.json`).
+- [x] **Wall/Floor Sound Muffling (`barelyheard`):** Fixed in `2669905` (exact 3D DDA raycast, glass/closed-door checks, filtered wet reverb send, exponential attenuation `-9.4 dB` / `-16.8 dB HF` per wall/floor, float cache key match).
+- [x] **Stray First-Shot One-Tap (`ot` / `oa`):** Fixed in `cf72aee` (lowered opening-burst aim `0.48×` height with `yOff ≤ 0.0` + `Fighter.capOpeningShot` capping first hit/same-tick pellets at `35%` max HP and never below `6` HP).
+- [x] **Dead Bodies Death Animation (`ot` — `Fighter.java`):** Fixed in `f640edb` (defers `Mannequin` corpse spawn + `discard()` until `deathTime >= DeathAnim.SETTLE_TICKS` (18 ticks) so the full 4-variant fall plays out; `AvatarRendererMixin` still freezes settled corpses).
+- [x] **Body Search UI (`ot` — `Bodies.java` / `BodySearchMenu`):** Fixed in `f640edb` (routes through `oa`'s `GearMenu.open(player, title, menu, known, total, percent)` with sequential revealed slots `0..known-1`, showing the player+loot dual panel and native `?` progress reveal).
+- [x] **Tasks UI (`oe`):** Fixed in `39af59a` (hides all locked/unavailable tasks, requires explicit **Accept** in `TaskProgress` / `TaskPayload` / `Tasks.java` / `TaskList.java`, with `Accept` → `Active` → `Hand in` states).
+- [ ] **Gunsmith Inventory (`oa` — `GunsmithScreen` / `WorkbenchScreen`):** The Gunsmith inventory is showing the locked player inventory instead of the player's **stash** inventory.

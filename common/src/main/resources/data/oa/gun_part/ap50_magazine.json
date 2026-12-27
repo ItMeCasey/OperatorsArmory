@@ -90,5 +90,8 @@
     "ergonomics": -3
   },
   "caliber": "12.7x99",
-  "capacity": 5
+  "capacity": 5,
+  "tags": [
+    "mag_metal"
+  ]
 }

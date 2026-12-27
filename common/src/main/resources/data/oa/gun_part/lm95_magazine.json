@@ -114,5 +114,8 @@
     "ergonomics": -2
   },
   "caliber": "5.8x42",
-  "capacity": 30
+  "capacity": 30,
+  "tags": [
+    "mag_polymer"
+  ]
 }

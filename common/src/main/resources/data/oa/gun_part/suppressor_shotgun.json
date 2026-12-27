@@ -85,6 +85,7 @@
     "pattern": -8
   },
   "tags": [
-    "suppressor"
+    "suppressor",
+    "suppressor_shotgun"
   ]
 }

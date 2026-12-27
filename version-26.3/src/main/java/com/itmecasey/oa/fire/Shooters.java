@@ -585,7 +585,9 @@ public final class Shooters {
         if (quiet && subsonic) {
             pitch -= .07F;
         }
-        Gear.loud(level, player, shot, muzzleVol, pitch);
+        if (quiet || !Gear.loudLayered(level, player, round.caliberName(), muzzleVol, pitch)) {
+            Gear.loud(level, player, shot, muzzleVol, pitch);
+        }
         if (quiet) {
             // subtle mechanical action layer behind the suppressed puff so each platform keeps its identity
             level.playSound(null, player, ModContent.sound("rack_" + gunId, "rack"), player.getSoundSource(), .22F, .98F + level.getRandom().nextFloat() * .06F);

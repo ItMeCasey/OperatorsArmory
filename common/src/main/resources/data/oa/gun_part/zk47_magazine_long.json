@@ -378,5 +378,8 @@
     "ergonomics": -7
   },
   "caliber": "7.62x39",
-  "capacity": 45
+  "capacity": 45,
+  "tags": [
+    "mag_metal"
+  ]
 }

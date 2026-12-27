@@ -58,5 +58,8 @@
     "ergonomics": -1,
     "recoil": -4,
     "noise": -18
-  }
+  },
+  "tags": [
+    "muzzle_soft"
+  ]
 }

@@ -282,5 +282,8 @@
     "ergonomics": -10
   },
   "caliber": "7.62x39",
-  "capacity": 75
+  "capacity": 75,
+  "tags": [
+    "mag_drum"
+  ]
 }

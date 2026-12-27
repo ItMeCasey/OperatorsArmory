@@ -58,5 +58,8 @@
     "ergonomics": 4
   },
   "caliber": ".45",
-  "capacity": 12
+  "capacity": 12,
+  "tags": [
+    "mag_metal"
+  ]
 }

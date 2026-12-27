@@ -218,5 +218,8 @@
     "ergonomics": -8
   },
   "caliber": "12.7x99",
-  "capacity": 50
+  "capacity": 50,
+  "tags": [
+    "mag_box"
+  ]
 }

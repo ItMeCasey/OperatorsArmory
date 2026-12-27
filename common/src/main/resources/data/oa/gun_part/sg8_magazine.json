@@ -66,5 +66,8 @@
     "ergonomics": -3
   },
   "caliber": "12 gauge",
-  "capacity": 5
+  "capacity": 5,
+  "tags": [
+    "mag_metal"
+  ]
 }

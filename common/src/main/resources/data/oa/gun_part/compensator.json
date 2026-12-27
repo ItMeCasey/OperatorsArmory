@@ -122,5 +122,8 @@
     "ergonomics": -2,
     "recoil": -12,
     "noise": 14
-  }
+  },
+  "tags": [
+    "muzzle_brake"
+  ]
 }
