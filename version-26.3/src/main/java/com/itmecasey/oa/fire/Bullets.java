@@ -145,11 +145,13 @@ public final class Bullets {
             }
             Vec3 eye = player.getEyePosition();
             double along = Math.clamp(eye.subtract(start).dot(way) / length, 0, 1);
-            double near = eye.distanceTo(start.add(way.scale(along)));
+            Vec3 passAt = start.add(way.scale(along));
+            double near = eye.distanceTo(passAt);
             // still coming is not yet past
             if (near < 2.5 && along < 1) {
                 b.passed.add(player.getUUID());
-                com.itmecasey.barelycore.api.network.BarelyCorePayloads.sendToPlayer(player, new NearMissPayload((float) (1 - near / 2.5)));
+                com.itmecasey.barelycore.api.network.BarelyCorePayloads.sendToPlayer(player,
+                        new NearMissPayload((float) (1 - near / 2.5), passAt.x, passAt.y, passAt.z));
             }
         }
     }

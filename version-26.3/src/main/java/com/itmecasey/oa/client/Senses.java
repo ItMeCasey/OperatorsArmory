@@ -60,13 +60,13 @@ public final class Senses {
         }
     }
 
-    static void nearMiss(float closeness) {
+    static void nearMiss(float closeness, double x, double y, double z) {
         Minecraft minecraft = Minecraft.getInstance();
         LocalPlayer player = minecraft.player;
         if (player == null) {
             return;
         }
-        minecraft.level.playLocalSound(player.getX(), player.getEyeY(), player.getZ(), ModContent.sound("crack"), SoundSource.PLAYERS, .4F + .6F * closeness, .9F + player.getRandom().nextFloat() * .2F, false);
+        minecraft.level.playLocalSound(x, y, z, ModContent.sound("crack"), SoundSource.PLAYERS, .4F + .6F * closeness, .9F + player.getRandom().nextFloat() * .2F, false);
         float jerk = (float) (closeness * OaConfig.flinch.get());
         // a jerk of the head in no particular direction
         player.setXRot(player.getXRot() + (player.getRandom().nextFloat() - .5F) * 2 * jerk);
