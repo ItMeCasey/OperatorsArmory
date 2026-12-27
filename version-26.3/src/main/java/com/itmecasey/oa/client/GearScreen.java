@@ -559,6 +559,7 @@ public final class GearScreen extends CoreContainerScreen<GearMenu> {
     }
 
     /** Readable labeled tabs across the GearScreen header in Departures/Terminal charcoal + amber style. */
+    // core-bypass: custom labeled icon tab bar styled for GearScreen header
     private static final class LabeledTabBar extends AbstractWidget {
         private static final int TAB_HEIGHT = 16;
         private static final int TAB_GAP = 2;

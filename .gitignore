@@ -38,4 +38,6 @@ sound-review/
 
 # The asset pack: reference only, large, and it shows real brand names
 art/pack/
+art/obj_work/
 scripts/obj_pipeline/_build/
+scripts/gear_obj_pipeline/_build/
