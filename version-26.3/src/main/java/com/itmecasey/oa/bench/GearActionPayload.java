@@ -14,6 +14,8 @@ public record GearActionPayload(int containerId, int slot, int action) implement
     public static final int UNLOAD = 2;
     public static final int EQUIP = 3;
     public static final int UNEQUIP = 4;
+    public static final int INSTALL = 5;
+    public static final int USE = 6;
 
     public static final Type<GearActionPayload> TYPE = new Type<>(Ids.id("gear_action"));
     public static final StreamCodec<RegistryFriendlyByteBuf, GearActionPayload> CODEC = StreamCodec.composite(

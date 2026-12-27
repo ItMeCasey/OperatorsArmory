@@ -8,6 +8,8 @@ public final class ItemActionRules {
     public enum BuiltIn {
         INSPECT,
         VIEW,
+        USE,
+        INSTALL,
         UNLOAD,
         EQUIP,
         UNEQUIP,
@@ -28,7 +30,21 @@ public final class ItemActionRules {
             boolean isAmmoHolder,
             int holderRounds,
             boolean isWearable,
-            boolean isWorn) {
+            boolean isWorn,
+            boolean canInstall,
+            boolean canUse) {
+        public ItemFacts(
+                boolean isGun,
+                boolean hasDetachableMag,
+                int gunRounds,
+                boolean hasChamber,
+                boolean isAmmoHolder,
+                int holderRounds,
+                boolean isWearable,
+                boolean isWorn) {
+            this(isGun, hasDetachableMag, gunRounds, hasChamber, isAmmoHolder, holderRounds, isWearable, isWorn, false, false);
+        }
+
         public boolean canUnload() {
             return isGun && (hasDetachableMag || gunRounds > 0 || hasChamber)
                     || isAmmoHolder && holderRounds > 0;
@@ -51,6 +67,12 @@ public final class ItemActionRules {
         List<BuiltIn> out = new ArrayList<>();
         out.add(BuiltIn.INSPECT);
         out.add(BuiltIn.VIEW);
+        if (facts.canUse()) {
+            out.add(BuiltIn.USE);
+        }
+        if (facts.canInstall()) {
+            out.add(BuiltIn.INSTALL);
+        }
         if (facts.canUnload()) {
             out.add(BuiltIn.UNLOAD);
         }

@@ -263,6 +263,10 @@ public final class GearScreen extends CoreContainerScreen<GearMenu> {
                         () -> overlays.openInspect(mx, my, width, height, stack, inventory.player)));
                 case VIEW -> entries.add(new ItemOverlays.MenuEntry(text("menu.view"), true, false, false,
                         () -> overlays.openViewer(width, height, stack, inventory.player)));
+                case USE -> entries.add(new ItemOverlays.MenuEntry(text("menu.use"), true, false, false,
+                        () -> BarelyCorePayloads.sendToServer(new GearActionPayload(menu.containerId, slot.index, GearActionPayload.USE))));
+                case INSTALL -> entries.add(new ItemOverlays.MenuEntry(text("menu.install"), true, false, false,
+                        () -> BarelyCorePayloads.sendToServer(new GearActionPayload(menu.containerId, slot.index, GearActionPayload.INSTALL))));
                 case UNLOAD -> entries.add(new ItemOverlays.MenuEntry(text("menu.unload"), true, false, false,
                         () -> BarelyCorePayloads.sendToServer(new GearActionPayload(menu.containerId, slot.index, GearActionPayload.UNLOAD))));
                 case EQUIP -> entries.add(new ItemOverlays.MenuEntry(text("menu.equip"), true, false, false,

@@ -63,4 +63,13 @@ class ItemActionRulesTest {
         assertEquals(new Bounds(4, 4), ItemActionRules.clamp(-10, -5, 90, 60, 480, 270, 4));
         assertEquals(new Bounds(4, 4), ItemActionRules.clamp(20, 20, 500, 300, 480, 270, 4));
     }
+
+    @Test
+    void installAndUseAppearInExpectedOrder() {
+        ItemFacts part = new ItemFacts(false, false, 0, false, true, 10, false, false, true, false);
+        assertEquals(List.of(BuiltIn.INSPECT, BuiltIn.VIEW, BuiltIn.INSTALL, BuiltIn.UNLOAD), ItemActionRules.topActions(part));
+
+        ItemFacts usable = new ItemFacts(false, false, 0, false, false, 0, false, false, false, true);
+        assertEquals(List.of(BuiltIn.INSPECT, BuiltIn.VIEW, BuiltIn.USE), ItemActionRules.topActions(usable));
+    }
 }

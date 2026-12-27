@@ -973,7 +973,97 @@ public class GearMenu extends AbstractContainerMenu {
         boolean isAmmoHolder = !isGun && capacity > 0;
         int holderRounds = isAmmoHolder ? Rounds.in(stack).size() : 0;
         boolean isWearable = ArmorItem.isWorn(stack) || ClothingItem.slot(stack) >= 0 || CarryItem.place(stack) >= 0;
-        return new ItemActionRules.ItemFacts(isGun, hasDetachableMag, gunRounds, hasChamber, isAmmoHolder, holderRounds, isWearable, isWornSlot(slotIndex));
+        boolean canInstall = findInstallTarget(stack, slotIndex) != null;
+        boolean canUse = isUsable(stack);
+        return new ItemActionRules.ItemFacts(isGun, hasDetachableMag, gunRounds, hasChamber, isAmmoHolder, holderRounds, isWearable, isWornSlot(slotIndex), canInstall, canUse);
+    }
+
+    private record InstallTarget(Slot slot, GunBuild.Spot spot, GunBuild.Change change) {
+    }
+
+    private @Nullable InstallTarget findInstallTarget(ItemStack partStack, int fromSlot) {
+        if (partStack.isEmpty() || GunItem.isGun(partStack) || ArmorItem.isWorn(partStack)) {
+            return null;
+        }
+        String partId = Rounds.id(partStack);
+        if (partId.isEmpty() || !GunParts.all().containsKey(partId)) {
+            return null;
+        }
+        for (int i = 0; i < slots.size(); i++) {
+            if (i == fromSlot) {
+                continue;
+            }
+            Slot candidate = slots.get(i);
+            if (!candidate.isActive() || !candidate.hasItem()) {
+                continue;
+            }
+            ItemStack target = candidate.getItem();
+            if (!GunItem.isGun(target) && !ArmorItem.isWorn(target)) {
+                continue;
+            }
+            PartTree tree = GunItem.tree(target);
+            for (GunBuild.Spot spot : GunBuild.spots(tree)) {
+                if (spot.part() != null) {
+                    continue;
+                }
+                GunBuild.Change change = GunBuild.mount(tree, spot, partId);
+                if (change != null) {
+                    return new InstallTarget(candidate, spot, change);
+                }
+            }
+        }
+        return null;
+    }
+
+    private boolean isUsable(ItemStack stack) {
+        if (stack.isEmpty() || GunItem.isGun(stack) || ArmorItem.isWorn(stack)) {
+            return false;
+        }
+        return stack.get(DataComponents.CONSUMABLE) != null
+                || stack.get(DataComponents.FOOD) != null
+                || stack.getUseDuration(inventory.player) > 0;
+    }
+
+    private boolean install(Slot from, ServerPlayer player) {
+        ItemStack stack = from.getItem();
+        InstallTarget found = findInstallTarget(stack, from.index);
+        if (found == null) {
+            return false;
+        }
+        ItemStack single = stack.copyWithCount(1);
+        Magazines.Changed result = Magazines.apply(found.slot().getItem().copy(), found.change(), single, List.of());
+        found.slot().setByPlayer(result.gun(), found.slot().getItem());
+        found.slot().setChanged();
+        ItemStack left = stack.copy();
+        left.shrink(1);
+        from.setByPlayer(left.isEmpty() ? ItemStack.EMPTY : left, stack);
+        from.setChanged();
+        for (ItemStack removed : result.removed()) {
+            giveBack(removed, player);
+        }
+        playEquipSound(player, single);
+        return true;
+    }
+
+    private boolean useItem(Slot from, ServerPlayer player) {
+        ItemStack stack = from.getItem();
+        if (!isUsable(stack)) {
+            return false;
+        }
+        ItemStack single = stack.copyWithCount(1);
+        ItemStack result = single.finishUsingItem(player.level(), player);
+        ItemStack left = stack.copy();
+        left.shrink(1);
+        if (left.isEmpty()) {
+            from.setByPlayer(result.isEmpty() ? ItemStack.EMPTY : result, stack);
+        } else {
+            from.setByPlayer(left, stack);
+            if (!result.isEmpty()) {
+                giveBack(result, player);
+            }
+        }
+        from.setChanged();
+        return true;
     }
 
     /** Server-validated handler for right-click context menu actions. */
@@ -1017,6 +1107,16 @@ public class GearMenu extends AbstractContainerMenu {
             }
             case GearActionPayload.UNEQUIP -> {
                 if (menu.unequip(slot, player)) {
+                    menu.broadcastChanges();
+                }
+            }
+            case GearActionPayload.INSTALL -> {
+                if (menu.install(slot, player)) {
+                    menu.broadcastChanges();
+                }
+            }
+            case GearActionPayload.USE -> {
+                if (menu.useItem(slot, player)) {
                     menu.broadcastChanges();
                 }
             }
