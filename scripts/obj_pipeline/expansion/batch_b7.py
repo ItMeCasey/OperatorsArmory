@@ -49,7 +49,7 @@ GUNS = [
                  10, 0.22, *build_ak_pattern(body_mat="phosphate", cover_mat="gunmetal", hg_mat="rubber", stock_kind="triangle", grip_mat="rubber", mag_mat="phosphate", mag_style="box", barrel_len=16.5, barrel_r=0.42, muzzle="crown")),
     make_gun_def("br410", "BRAMWELL ARMS", "BR-410", ".410 bore", ".410 bore", ["double"], 12, 6200, 2.2,
                  {"ergonomics": 62, "vertical_recoil": 135, "horizontal_recoil": 105, "rpm": 190, "noise": 64, "weight": 2.6, "accuracy": 6.2, "velocity": 375},
-                 5, 0.24, *build_revolver_pattern(frame_mat="brass", grip_mat="wood", barrel_len=14.8, barrel_r=0.42, underlug=False, cyl_len=3.2, cyl_r=1.28),
+                 5, 0.24, *build_revolver_pattern(frame_mat="brass", grip_mat="wood", barrel_len=10.8, barrel_r=0.62, underlug=True, cyl_len=3.2, cyl_r=1.28, vented_rib=True),
                  mag_tags=["loose", "cylinder"], root_suffix="frame", mag_suffix="cyl"),
     make_gun_def("ga410", "GARRISON", "GA-410", ".410 bore", ".410 bore", ["semi"], 12, 6800, 2.3,
                  {"ergonomics": 66, "vertical_recoil": 118, "horizontal_recoil": 92, "rpm": 165, "noise": 62, "weight": 2.45, "accuracy": 5.9, "velocity": 385},

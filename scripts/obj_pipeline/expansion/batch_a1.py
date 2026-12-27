@@ -31,6 +31,7 @@ from obj_pipeline.expansion.primitives import (
     add_rail_slots,
     add_shotgun_double_barrels,
     add_stock_ar,
+    add_stock_bullpup_tail,
     add_stock_pdw,
     add_stock_precision,
     add_stock_wood,
@@ -44,14 +45,14 @@ from obj_pipeline.expansion.primitives import (
 def _br55_receiver() -> MeshPart:
     p = MeshPart("br55_receiver")
     # Sculpted OD green monolithic bullpup shell extending cleanly behind grip
-    p.add_beveled_box_z(-1.32, -2.05, -7.8, 1.32, 1.65, 11.2, 0.24, "od_green")
+    p.add_beveled_box_z(-1.32, -2.05, -7.8, 1.32, 1.65, 8.8, 0.24, "od_green")
     # Upper machined gunmetal trunnion & receiver spine
-    p.add_beveled_box_z(-1.12, 0.85, -8.4, 1.12, 2.05, 9.8, 0.16, "gunmetal")
-    # Recessed right-side ejection port & rubber cheek pad at rear
+    p.add_beveled_box_z(-1.12, 0.85, -8.4, 1.12, 2.05, 8.4, 0.16, "gunmetal")
+    # Recessed right-side ejection port & contoured bullpup buttstock tail with cheek riser & ribbed buttpad
     p.add_box(1.18, 0.35, 3.8, 1.38, 1.30, 6.4, "cavity")
-    p.add_beveled_box_z(-1.26, 1.35, 4.2, 1.26, 2.25, 10.6, 0.18, "rubber")
-    # Integrated rear buttpad
-    p.add_beveled_box_z(-1.38, -2.85, 11.0, 1.38, 1.92, 11.9, 0.18, "rubber")
+    add_stock_bullpup_tail(p, z_front=8.6, y_top=1.62, y_bot=-2.02, length=3.4, width=2.48, mat="od_green", butt_mat="rubber", cheek_mat="rubber")
+    # Angled bullpup magwell skirt guiding forward-curved magazine cleanly
+    p.add_prism_x([(4.6, -1.92), (7.8, -1.92), (7.4, -2.68), (4.3, -2.68)], -0.96, 0.96, "phosphate")
     # Elevated full-length Picatinny optic rail & backup iron sights
     add_pic_rail(p, 0.72, 2.02, 2.48, -7.4, 4.0, base_mat="phosphate", tooth_mat="gunmetal")
     add_iron_sights(p, 2.46, 3.4, -7.0, height=0.82, mat="phosphate", hooded=True)
@@ -91,11 +92,11 @@ def _ek9_receiver() -> MeshPart:
     p = MeshPart("ek9_receiver")
     # Sleek stamped-steel boxy upper receiver
     p.add_beveled_box_z(-1.05, -0.45, -7.8, 1.05, 1.48, 6.2, 0.16, "phosphate")
-    # Iconic tubular cocking tube riding above barrel
-    p.add_oct_cyl_z(0.0, 1.72, -13.2, 0.8, 0.52, 0.52, "gunmetal", segs=14, cap0=True, cap1=True)
+    # Iconic tubular cocking tube seated flush along top of receiver in dark phosphate
+    p.add_oct_cyl_z(0.0, 1.34, -13.0, 0.6, 0.48, 0.48, "phosphate", segs=14, cap0=True, cap1=True)
     # Angled cocking handle locked on left slot
-    p.add_box(-1.12, 1.56, -11.4, -0.46, 1.88, -10.8, "steel")
-    p.add_oct_cyl_z(-1.26, 1.72, -11.3, -10.9, 0.24, 0.24, "rubber", segs=10)
+    p.add_box(-1.06, 1.18, -11.4, -0.42, 1.50, -10.8, "gunmetal")
+    p.add_oct_cyl_z(-1.20, 1.34, -11.3, -10.9, 0.22, 0.22, "rubber", segs=10)
     # Contoured triangular polymer forend
     p.add_beveled_box_z(-1.08, -1.12, -12.6, 1.08, 0.92, -6.2, 0.20, "rubber")
     # Lower polymer trigger housing & flared magwell
@@ -213,16 +214,16 @@ def _ib101_tube() -> MeshPart:
 # ---------------------------------------------------------------------------
 def _lm50_receiver() -> MeshPart:
     p = MeshPart("lm50_receiver")
-    # Massive monolithic bullpup steel slab chassis
-    p.add_beveled_box_z(-1.68, -2.05, -12.0, 1.68, 1.92, 12.8, 0.28, "phosphate")
+    # Massive monolithic bullpup steel chassis with sculpted ergonomic rear tail
+    p.add_beveled_box_z(-1.68, -2.05, -12.0, 1.68, 1.92, 9.8, 0.28, "phosphate")
     # OD green upper shroud panels & recessed ejection port
-    p.add_beveled_box_z(-1.74, -0.65, -11.2, 1.74, 1.25, 10.6, 0.22, "od_green")
+    p.add_beveled_box_z(-1.74, -0.65, -11.2, 1.74, 1.25, 9.2, 0.22, "od_green")
     p.add_box(1.58, 0.15, 2.6, 1.82, 1.28, 7.6, "cavity")
     # Heavy elevated Picatinny optic rail & backup irons
     add_pic_rail(p, 0.92, 1.88, 2.48, -11.2, 8.6, base_mat="gunmetal", tooth_mat="steel")
     add_iron_sights(p, 2.44, 7.8, -10.8, height=0.90, mat="phosphate", hooded=False)
-    # Thick shock-absorbing buttpad & adjustable rear monopod
-    p.add_beveled_box_z(-1.78, -2.95, 12.6, 1.78, 2.02, 13.8, 0.24, "rubber")
+    # Rounded heavy anti-materiel buttstock tail with cheek riser, ribbed recoil pad & monopod
+    add_stock_bullpup_tail(p, z_front=9.6, y_top=1.88, y_bot=-2.02, length=3.8, width=3.12, mat="phosphate", butt_mat="rubber", cheek_mat="rubber")
     p.add_oct_cyl_z(0.0, -3.55, 9.6, 10.6, 0.42, 0.42, "steel", segs=10)
     # Carry handle bridge on top-front
     add_open_loop_x(p, [(-9.5, 2.38), (-8.8, 4.10), (-3.8, 4.10), (-3.1, 2.38)], -0.48, 0.48, "phosphate", half_w=0.22)
@@ -300,7 +301,7 @@ GUNS = [
         "parts": {
             "br55_receiver": {"builder": _br55_receiver, "role": "root", "title": "BR-55 Receiver"},
             "br55_barrel": {"builder": _br55_barrel, "role": "barrel", "offset": (0.0, 0.0, -9.8), "title": "BR-55 Barrel"},
-            "br55_mag": {"builder": _br55_mag, "role": "mag", "offset": (0.0, -1.9, 6.2), "title": "BR-55 Magazine"},
+            "br55_mag": {"builder": _br55_mag, "role": "mag", "offset": (0.0, -2.4, 6.1), "title": "BR-55 Magazine"},
         },
     },
     {

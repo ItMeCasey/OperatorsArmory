@@ -280,34 +280,96 @@ def build_ir_patch():
 
 
 # --- Visors, Face Shields, Masks & Neck Flap (4) ---
+def _vertical_curved_shield(m: GearMesh, mat: str, ring_pts_xz, y_top: float, y_bot: float, thick: float = 0.24, tilt_bot_z: float = -0.18, x_scale_bot: float = 0.96, segs_y: int = 3):
+    """Build a solid, watertight, vertically standing curved visor/shield plate using horizontal lofted profiles."""
+    # Offset each inner/outer ring along the curve's outward XZ normal
+    n = len(ring_pts_xz)
+    normals = []
+    for i in range(n):
+        p_prev = ring_pts_xz[max(0, i - 1)]
+        p_next = ring_pts_xz[min(n - 1, i + 1)]
+        dx = p_next[0] - p_prev[0]
+        dz = p_next[1] - p_prev[1]
+        length = (dx * dx + dz * dz) ** 0.5 or 1.0
+        # Curve goes from -X to +X along front (-Z), so outward normal points toward -Z / ±X
+        nx, nz = dz / length, -dx / length
+        normals.append((nx, nz))
+
+    for s in range(segs_y):
+        t0 = s / segs_y
+        t1 = (s + 1) / segs_y
+        ya = y_top + (y_bot - y_top) * t0
+        yb = y_top + (y_bot - y_top) * t1
+        # Slight protective forward curve bow at mid-height
+        bow0 = -0.22 * (1.0 - (2.0 * t0 - 1.0) ** 2)
+        bow1 = -0.22 * (1.0 - (2.0 * t1 - 1.0) ** 2)
+        xs0 = 1.0 + (x_scale_bot - 1.0) * t0
+        xs1 = 1.0 + (x_scale_bot - 1.0) * t1
+        zt0 = tilt_bot_z * t0 + bow0
+        zt1 = tilt_bot_z * t1 + bow1
+        # Build one closed quad prism per segment along the arc
+        for i in range(n - 1):
+            p0, p1 = ring_pts_xz[i], ring_pts_xz[i + 1]
+            n0, n1 = normals[i], normals[i + 1]
+            r_top = [
+                (p0[0] * xs0, ya, p0[1] + zt0),
+                (p1[0] * xs0, ya, p1[1] + zt0),
+                (p1[0] * xs0 + n1[0] * thick, ya, p1[1] + n1[1] * thick + zt0),
+                (p0[0] * xs0 + n0[0] * thick, ya, p0[1] + n0[1] * thick + zt0),
+            ]
+            r_bot = [
+                (p0[0] * xs1, yb, p0[1] + zt1),
+                (p1[0] * xs1, yb, p1[1] + zt1),
+                (p1[0] * xs1 + n1[0] * thick, yb, p1[1] + n1[1] * thick + zt1),
+                (p0[0] * xs1 + n0[0] * thick, yb, p0[1] + n0[1] * thick + zt1),
+            ]
+            m.add_loft(mat, [r_bot, r_top], uv_scale=0.12)
+
+
 def build_visor():
     m = GearMesh("visor")
-    # Curved wrap-around ballistic visor mounted to ARC rail hinges
-    pts = [
-        (-4.72, 1.25, -1.95), (-4.72, 1.25, -4.35), (-3.75, 1.25, -5.22),
-        (3.75, 1.25, -5.22), (4.72, 1.25, -4.35), (4.72, 1.25, -1.95),
+    # Curved wrap-around ballistic visor standing VERTICALLY in front of the eyes
+    pts_xz = [
+        (-4.68, -2.05), (-4.68, -4.35), (-3.65, -5.28),
+        (0.0, -5.58),
+        (3.65, -5.28), (4.68, -4.35), (4.68, -2.05),
     ]
-    m.add_curved_ribbon("visor_glass", pts, half_width=1.35, thickness=0.22, normal_hint=(0, 1, 0))
-    # Top frame rail & side hinges
-    m.add_curved_ribbon("anodized_dark", [(x, 2.60, z) for (x, _, z) in pts], half_width=0.28, thickness=0.28, normal_hint=(0, 1, 0))
+    # Vertical tinted ballistic glass plate
+    _vertical_curved_shield(m, "visor_glass", pts_xz, y_top=2.35, y_bot=0.05, thick=0.22, tilt_bot_z=-0.16, x_scale_bot=0.98, segs_y=3)
+    # Top hinged brow frame rail wrapping snugly over the top edge
+    _vertical_curved_shield(m, "anodized_dark", pts_xz, y_top=2.82, y_bot=2.28, thick=0.34, tilt_bot_z=0.0, x_scale_bot=1.0, segs_y=1)
+    # Subtle lower rim trim lip
+    _vertical_curved_shield(m, "anodized_dark", pts_xz, y_top=0.12, y_bot=-0.08, thick=0.26, tilt_bot_z=-0.18, x_scale_bot=0.98, segs_y=1)
+    # Side ARC rail pivot hinges seated flush against the frame
     for side in (-1, 1):
-        m.add_box("anodized_gunmetal", min(side * 4.58, side * 5.08), 1.95, -2.45, max(side * 4.58, side * 5.08), 2.85, -1.45)
+        x0, x1 = sorted((side * 4.56, side * 5.14))
+        m.add_box("anodized_gunmetal", x0, 1.85, -2.65, x1, 2.95, -1.55)
+        m.add_cylinder("anodized_dark", (side * 4.55, 2.40, -2.10), (side * 5.20, 2.40, -2.10), 0.34, 0.34, segs=8)
     return m
 
 
 def build_face_shield():
     m = GearMesh("face_shield")
-    pts_top = [
-        (-4.95, 2.55, -2.45), (-4.95, 2.55, -4.85), (-3.85, 2.55, -5.75),
-        (3.85, 2.55, -5.75), (4.95, 2.55, -4.85), (4.95, 2.55, -2.45),
+    # Heavy full-face armored ballistic shield standing VERTICALLY across the entire face
+    pts_xz = [
+        (-4.92, -2.35), (-4.92, -4.75), (-3.80, -5.72),
+        (0.0, -6.08),
+        (3.80, -5.72), (4.92, -4.75), (4.92, -2.35),
     ]
-    pts_mid = [(x, 0.25, z - 0.10) for (x, _, z) in pts_top]
-    pts_bot = [(x * 0.96, -2.95, z - 0.15) for (x, _, z) in pts_top]
-    m.add_curved_ribbon("visor_glass", pts_mid, half_width=2.65, thickness=0.26, normal_hint=(0, 1, 0))
-    m.add_curved_ribbon("anodized_dark", pts_top, half_width=0.38, thickness=0.36, normal_hint=(0, 1, 0))
-    m.add_curved_ribbon("anodized_dark", pts_bot, half_width=0.30, thickness=0.32, normal_hint=(0, 1, 0))
+    # Vertical protective glass shield plate
+    _vertical_curved_shield(m, "visor_glass", pts_xz, y_top=2.35, y_bot=-2.65, thick=0.28, tilt_bot_z=-0.22, x_scale_bot=0.95, segs_y=4)
+    # Heavy armored top brow bar
+    _vertical_curved_shield(m, "anodized_dark", pts_xz, y_top=3.02, y_bot=2.28, thick=0.46, tilt_bot_z=0.0, x_scale_bot=1.0, segs_y=1)
+    # Heavy lower armored chin bumper frame
+    _vertical_curved_shield(m, "anodized_dark", pts_xz, y_top=-2.52, y_bot=-3.12, thick=0.42, tilt_bot_z=-0.24, x_scale_bot=0.95, segs_y=1)
+    # Side vertical frame struts locking top & bottom bars together around the glass
     for side in (-1, 1):
-        m.add_box("anodized_gunmetal", min(side * 4.78, side * 5.42), 1.85, -3.15, max(side * 4.78, side * 5.42), 3.05, -1.95)
+        x0, x1 = sorted((side * 4.86, side * 5.22))
+        m.add_box("anodized_dark", x0, -3.05, -2.75, x1, 2.95, -2.22)
+        # Heavy side ARC rail hinge blocks
+        hx0, hx1 = sorted((side * 4.78, side * 5.52))
+        m.add_box("anodized_gunmetal", hx0, 1.85, -3.15, hx1, 3.10, -1.85)
+        m.add_cylinder("anodized_dark", (side * 4.75, 2.48, -2.45), (side * 5.60, 2.48, -2.45), 0.40, 0.40, segs=8)
     return m
 
 

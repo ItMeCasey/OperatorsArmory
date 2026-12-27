@@ -28,6 +28,7 @@ from obj_pipeline.expansion.primitives import (
     add_iron_sights,
     add_open_loop_x,
     add_pic_rail,
+    add_stock_bullpup_tail,
     add_stock_thumbhole,
     add_stock_triangle,
     add_stock_wood,
@@ -157,12 +158,14 @@ def _vl9_mag() -> MeshPart:
 
 def _sk9_receiver() -> MeshPart:
     p = MeshPart("sk9_receiver")
-    # Groza-style bullpup 9x39mm assault rifle with OD hull & tall carry handle
-    p.add_beveled_box_z(-1.12, -1.45, -5.8, 1.12, 1.32, 7.8, 0.20, "od_green")
-    p.add_box(1.02, 0.15, 2.2, 1.20, 0.98, 5.4, "cavity")
-    add_open_loop_x(p, [(-5.0, 1.30), (-4.2, 3.25), (5.0, 3.25), (5.8, 1.30)], -0.46, 0.46, "phosphate", half_w=0.20)
-    add_iron_sights(p, 3.35, 4.4, -3.6, height=0.72, mat="phosphate", hooded=True)
-    p.add_beveled_box_z(-1.18, -2.15, 7.6, 1.18, 1.55, 8.4, 0.16, "rubber")
+    # Groza-style bullpup 9x39mm assault rifle with OD hull, tall carry handle & sculpted tail
+    p.add_beveled_box_z(-1.12, -1.45, -5.8, 1.12, 1.32, 5.6, 0.20, "od_green")
+    p.add_box(1.02, 0.15, 2.2, 1.20, 0.98, 5.0, "cavity")
+    add_open_loop_x(p, [(-5.0, 1.30), (-4.2, 3.25), (4.6, 3.25), (5.4, 1.30)], -0.46, 0.46, "phosphate", half_w=0.20)
+    add_iron_sights(p, 3.35, 4.0, -3.6, height=0.72, mat="phosphate", hooded=True)
+    add_stock_bullpup_tail(p, z_front=5.4, y_top=1.30, y_bot=-1.42, length=3.0, width=2.22, mat="od_green", butt_mat="rubber", cheek_mat="rubber")
+    # Angled bullpup magwell skirt guiding forward-curved magazine cleanly
+    p.add_prism_x([(3.2, -1.35), (6.0, -1.35), (5.7, -2.02), (2.9, -2.02)], -0.88, 0.88, "phosphate")
     add_ergo_grip(p, z_top=-2.0, y_top=-1.40, length=4.9, rake=1.35, width=1.24, depth=1.92, mat="bakelite", finger_grooves=False)
     add_trigger_guard_std(p, z_front=-5.2, z_back=-1.8, y_top=-1.42, depth=1.78, mat="phosphate")
     return p
@@ -264,7 +267,7 @@ GUNS = [
         "parts": {
             "sk9_receiver": {"builder": _sk9_receiver, "role": "root", "title": "SK-9 Bullpup Receiver"},
             "sk9_barrel": {"builder": _sk9_barrel, "role": "barrel", "offset": (0.0, 0.0, -5.8), "title": "SK-9 Suppressed Barrel", "tags": ["suppressor"]},
-            "sk9_mag": {"builder": _sk9_mag, "role": "mag", "offset": (0.0, -1.45, 4.2), "title": "SK-9 20rd Magazine"},
+            "sk9_mag": {"builder": _sk9_mag, "role": "mag", "offset": (0.0, -1.9, 4.4), "title": "SK-9 20rd Magazine"},
         },
     },
     {

@@ -274,10 +274,11 @@ def add_barrel_detailed(
             p.add_box(sx - 0.08, sy - 0.08, z_end - 1.75, sx + 0.08, sy + 0.08, z_end - 0.35, "cavity")
         p.add_oct_cyl_z(x, y, z_end - 2.04, z_end - 1.88, r_muzzle * 0.68, r_muzzle * 0.68, "cavity", segs=10)
     elif muzzle == "suppressor":
-        p.add_oct_cyl_z(x, y, z_end - 6.80, z_end + 0.65, r_muzzle * 2.15, r_muzzle * 2.15, muzzle_mat, segs=16, cap0=True, cap1=True)
-        p.add_oct_cyl_z(x, y, z_end + 0.35, z_end + 1.05, r_muzzle * 2.32, r_muzzle * 2.32, "gunmetal", segs=16, cap0=True, cap1=True)
-        p.add_oct_cyl_z(x, y, z_end - 6.95, z_end - 6.45, r_muzzle * 1.92, r_muzzle * 2.10, "steel", segs=16, cap0=True, cap1=True)
-        p.add_oct_cyl_z(x, y, z_end - 7.04, z_end - 6.88, r_muzzle * 0.72, r_muzzle * 0.72, "cavity", segs=12)
+        sup_r = min(r_muzzle * 1.68, 0.92)
+        p.add_oct_cyl_z(x, y, z_end - 5.80, z_end + 0.55, sup_r, sup_r, muzzle_mat, segs=16, cap0=True, cap1=True)
+        p.add_oct_cyl_z(x, y, z_end + 0.25, z_end + 0.95, sup_r * 1.09, sup_r * 1.09, "gunmetal", segs=16, cap0=True, cap1=True)
+        p.add_oct_cyl_z(x, y, z_end - 5.95, z_end - 5.45, sup_r * 0.90, sup_r * 0.98, "phosphate", segs=16, cap0=True, cap1=True)
+        p.add_oct_cyl_z(x, y, z_end - 6.02, z_end - 5.88, min(sup_r * 0.36, r_muzzle * 0.72), min(sup_r * 0.36, r_muzzle * 0.72), "cavity", segs=12)
     else:
         # Recessed target bore crown
         p.add_oct_cyl_z(x, y, z_end - 0.08, z_end + 0.06, r_muzzle * 0.64, r_muzzle * 0.64, "cavity", segs=12)
@@ -534,6 +535,75 @@ def add_stock_precision(
     p.add_beveled_box_z(-0.74, y_top - 3.65, z_front + 1.8, 0.74, y_top - 2.85, z1 - 0.5, 0.12, accent_mat)
     p.add_box(-0.28, y_top - 2.95, z_front + 4.8, 0.28, y_top - 0.90, z_front + 5.6, "steel")
     p.add_beveled_box_z(-0.96, y_top - 4.05, z1 - 0.55, 0.96, y_top + 0.45, z1 + 0.42, 0.16, "rubber")
+
+
+def add_stock_bullpup_tail(
+    p: MeshPart,
+    z_front: float,
+    y_top: float,
+    y_bot: float,
+    length: float = 3.6,
+    width: float = 2.32,
+    mat: str = "od_green",
+    butt_mat: str = "rubber",
+    cheek_mat: str = "rubber",
+    precision: bool = False,
+) -> None:
+    """Rounded ergonomic bullpup buttstock tail with cheek riser, contoured toe sweep & ribbed rubber buttpad.
+
+    Eliminates flat vertical shoebox slabs at the rear of bullpups.
+    """
+    hw = width * 0.5
+    z1 = z_front + length
+    ym = (y_top + y_bot) * 0.5
+    if precision:
+        # Skeletonized precision bullpup chassis tail + adjustable cheek riser + ribbed buttpad
+        p.add_beveled_box_z(-hw * 0.78, y_top - 1.15, z_front - 0.3, hw * 0.78, y_top + 0.08, z1 - 0.5, 0.16, "gunmetal")
+        # Adjustable raised cheekpiece with steel support pillars
+        p.add_beveled_box_z(-hw * 0.82, y_top + 0.12, z_front + 0.25, hw * 0.82, y_top + 0.82, z1 - 0.75, 0.18, mat)
+        for zp in (z_front + 0.85, z1 - 1.35):
+            p.add_box(-0.22, y_top - 0.15, zp - 0.22, 0.22, y_top + 0.22, zp + 0.22, "steel")
+        # Lower angled bag-rider strut + open thumb/shoulder hook cutout
+        p.add_prism_x(
+            [(z_front - 0.2, y_bot + 0.95), (z_front + 0.6, y_bot + 0.15), (z1 - 0.3, y_bot - 0.35), (z1 - 0.3, y_bot + 0.55), (z_front + 0.5, y_bot + 1.25)],
+            -hw * 0.72, hw * 0.72, "gunmetal",
+        )
+        # Heavy curved rear pillar + ribbed rubber recoil pad
+        p.add_beveled_box_z(-hw * 0.84, y_bot - 0.35, z1 - 0.85, hw * 0.84, y_top + 0.10, z1 - 0.15, 0.18, mat)
+    else:
+        # Rounded contoured ergonomic bullpup tail sweeping cleanly from hull to curved recoil pad
+        p.add_prism_x(
+            [
+                (z_front - 0.25, y_top + 0.05),
+                (z_front + length * 0.52, y_top + 0.18),
+                (z1 - 0.35, y_top - 0.18),
+                (z1 - 0.10, ym),
+                (z1 - 0.45, y_bot - 0.42),
+                (z_front + length * 0.55, y_bot - 0.12),
+                (z_front - 0.25, y_bot + 0.08),
+            ],
+            -hw, hw, mat,
+        )
+        # Sculpted rounded cheek rest sitting smoothly along the upper comb
+        p.add_beveled_box_z(-hw * 0.88, y_top - 0.18, z_front - 0.15, hw * 0.88, y_top + 0.56, z1 - 0.72, 0.22, cheek_mat)
+    # Ribbed rounded rubber recoil buttpad
+    pad_top = y_top + (0.28 if precision else 0.04)
+    pad_bot = y_bot - (0.52 if precision else 0.58)
+    p.add_prism_x(
+        [
+            (z1 - 0.52, pad_top - 0.12),
+            (z1 + 0.42, pad_top - 0.28),
+            (z1 + 0.58, ym),
+            (z1 + 0.32, pad_bot + 0.18),
+            (z1 - 0.58, pad_bot),
+        ],
+        -hw * 0.94, hw * 0.94, butt_mat,
+    )
+    # Crisp horizontal recoil pad grip ribs
+    n_ribs = 4
+    for r in range(n_ribs):
+        ry = pad_bot + 0.48 + r * ((pad_top - pad_bot - 0.96) / max(n_ribs - 1, 1))
+        p.add_box(-hw * 0.86, ry - 0.10, z1 + 0.38, hw * 0.86, ry + 0.10, z1 + 0.62, "cavity")
 
 
 def add_stock_skeleton(

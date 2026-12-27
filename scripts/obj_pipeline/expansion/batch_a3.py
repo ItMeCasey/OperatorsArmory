@@ -65,65 +65,74 @@ def _rm357_tube() -> MeshPart:
 
 def _tg357_frame() -> MeshPart:
     p = MeshPart("tg357_frame")
-    # Heavy stainless target revolver frame with open cylinder window
-    p.add_beveled_box_z(-0.98, 1.32, -2.8, 0.98, 2.02, 2.4, 0.14, "steel")  # top strap
-    p.add_beveled_box_z(-0.98, -1.62, -2.8, 0.98, -0.92, 2.4, 0.14, "steel")  # bottom strap
-    p.add_beveled_box_z(-1.05, -1.58, -3.2, 1.05, 1.98, -1.65, 0.14, "steel")  # front ring
-    p.add_beveled_box_z(-1.08, -1.62, 1.45, 1.08, 2.05, 2.85, 0.16, "steel")  # recoil shield
+    # Sleek r6-proportioned stainless target revolver frame
+    p.add_beveled_box_z(-0.76, 1.34, -2.6, 0.76, 1.88, 2.2, 0.14, "steel")  # slim top strap
+    p.add_beveled_box_z(-0.74, -1.56, -2.6, 0.74, -1.04, 2.2, 0.12, "steel")  # slim bottom strap
+    p.add_beveled_box_z(-0.82, -1.52, -2.8, 0.82, 1.84, -1.62, 0.16, "steel")  # front crane post
+    p.add_beveled_box_z(-0.84, -1.56, 1.48, 0.84, 1.88, 2.65, 0.22, "steel")  # rounded recoil shield
     # Exposed target hammer
-    p.add_prism_x([(1.9, 1.35), (2.7, 2.55), (3.4, 2.15), (2.4, 0.95)], -0.26, 0.26, "phosphate")
-    # Adjustable target iron sights
-    add_iron_sights(p, 1.96, 1.6, -10.8, height=0.68, mat="phosphate", accent_mat="amber")
+    p.add_prism_x([(1.95, 1.32), (2.72, 2.38), (3.25, 2.02), (2.35, 0.96)], -0.22, 0.22, "phosphate")
+    # Low adjustable target rear sight notch
+    add_iron_sights(p, 1.84, 1.75, -2.25, height=0.44, mat="phosphate", accent_mat="amber")
     # Contoured rubber target grip + open trigger guard
-    add_ergo_grip(p, z_top=2.0, y_top=-0.95, length=5.2, rake=1.85, width=1.42, depth=2.12, mat="rubber", finger_grooves=True)
-    add_trigger_guard_std(p, z_front=-1.8, z_back=1.4, y_top=-1.52, depth=1.95, mat="steel", trig_mat="phosphate")
+    add_ergo_grip(p, z_top=2.05, y_top=-1.00, length=5.1, rake=1.82, width=1.22, depth=1.92, mat="rubber", finger_grooves=True)
+    add_trigger_guard_std(p, z_front=-1.7, z_back=1.45, y_top=-1.48, depth=1.58, mat="steel", trig_mat="phosphate")
     return p
 
 
 def _tg357_barrel() -> MeshPart:
     p = MeshPart("tg357_barrel")
     # Heavy stainless full-underlug vented-rib barrel
-    add_barrel_detailed(p, y=0.68, z_start=0.0, z_end=-9.2, r_base=0.56, r_muzzle=0.52, mat="steel", segs=14, muzzle="crown")
-    p.add_beveled_box_z(-0.50, -0.58, -9.0, 0.50, 0.45, 0.0, 0.10, "steel")  # full underlug
-    p.add_beveled_box_z(-0.42, 1.15, -9.0, 0.42, 1.85, 0.0, 0.08, "steel")  # top rib
-    for zv in (-2.0, -4.4, -6.8):
-        p.add_box(-0.46, 1.24, zv - 0.65, 0.46, 1.62, zv + 0.65, "cavity")
+    add_barrel_detailed(p, y=0.52, z_start=0.20, z_end=-8.6, r_base=0.60, r_muzzle=0.56, mat="steel", segs=16, muzzle="crown")
+    p.add_beveled_box_z(-0.48, -0.58, -8.45, 0.48, 0.36, 0.20, 0.12, "steel")  # full underlug
+    p.add_oct_cyl_z(0.0, -0.34, -7.8, 0.18, 0.18, 0.18, "phosphate", segs=10)  # ejector rod
+    p.add_beveled_box_z(-0.34, 1.06, -8.45, 0.34, 1.44, 0.20, 0.08, "steel")  # top rib
+    for zv in (-1.6, -4.0, -6.4):
+        p.add_box(-0.38, 1.12, zv - 0.65, 0.38, 1.38, zv + 0.65, "cavity")
+    p.add_beveled_box_z(-0.14, 1.40, -8.42, 0.14, 1.78, -7.25, 0.04, "phosphate")
+    p.add_box(-0.07, 1.56, -8.44, 0.07, 1.79, -8.12, "amber")
     return p
 
 
 def _tg357_cyl() -> MeshPart:
     p = MeshPart("tg357_cyl")
-    add_revolver_cylinder(p, y=0.22, z_c=0.0, length=3.05, radius=1.28, mat="steel", brass_rims=True)
+    add_revolver_cylinder(p, y=0.14, z_c=0.0, length=2.95, radius=1.24, mat="steel", brass_rims=True)
     return p
 
 
 def _kw357_frame() -> MeshPart:
     p = MeshPart("kw357_frame")
-    # Compact snub-nose pocket blued revolver
-    p.add_beveled_box_z(-0.88, 1.18, -2.2, 0.88, 1.78, 1.9, 0.14, "blued_steel")
-    p.add_beveled_box_z(-0.88, -1.42, -2.2, 0.88, -0.82, 1.9, 0.14, "blued_steel")
-    p.add_beveled_box_z(-0.92, -1.38, -2.5, 0.92, 1.75, -1.45, 0.12, "blued_steel")
-    p.add_beveled_box_z(-0.94, -1.42, 1.18, 0.94, 1.82, 2.35, 0.16, "blued_steel")
-    add_iron_sights(p, 1.72, 1.4, -2.0, height=0.52, mat="blued_steel", accent_mat="brass")
-    # Compact walnut boot grip
-    add_ergo_grip(p, z_top=1.55, y_top=-0.82, length=3.9, rake=1.45, width=1.24, depth=1.78, mat="wood", finger_grooves=False)
-    add_trigger_guard_std(p, z_front=-1.4, z_back=1.2, y_top=-1.35, depth=1.68, mat="blued_steel", trig_mat="steel")
+    # Sleek r6-proportioned compact .357 blued revolver frame
+    p.add_beveled_box_z(-0.70, 1.18, -2.3, 0.70, 1.66, 2.0, 0.14, "blued_steel")
+    p.add_beveled_box_z(-0.68, -1.42, -2.3, 0.68, -0.94, 2.0, 0.12, "blued_steel")
+    p.add_beveled_box_z(-0.76, -1.38, -2.5, 0.76, 1.62, -1.42, 0.14, "blued_steel")
+    p.add_beveled_box_z(-0.78, -1.42, 1.24, 0.78, 1.66, 2.32, 0.20, "blued_steel")
+    p.add_prism_x([(1.65, 1.15), (2.35, 2.05), (2.82, 1.72), (2.05, 0.85)], -0.20, 0.20, "phosphate")
+    add_iron_sights(p, 1.62, 1.55, -2.05, height=0.38, mat="blued_steel", accent_mat="amber")
+    # Contoured walnut boot grip
+    add_ergo_grip(p, z_top=1.68, y_top=-0.88, length=4.2, rake=1.58, width=1.14, depth=1.74, mat="wood", finger_grooves=False)
+    add_trigger_guard_std(p, z_front=-1.45, z_back=1.22, y_top=-1.34, depth=1.48, mat="blued_steel", trig_mat="steel")
     return p
 
 
 def _kw357_barrel() -> MeshPart:
     p = MeshPart("kw357_barrel")
-    add_barrel_detailed(p, y=0.55, z_start=0.0, z_end=-3.6, r_base=0.48, r_muzzle=0.44, mat="blued_steel", segs=14, muzzle="crown")
-    p.add_oct_cyl_z(0.0, -0.28, -2.6, 0.0, 0.24, 0.24, "steel", segs=10)  # ejector rod
-    # Ramp front sight welded cleanly onto snub barrel
-    p.add_beveled_box_z(-0.14, 0.90, -3.45, 0.14, 1.48, -2.25, 0.04, "blued_steel")
-    p.add_box(-0.07, 1.24, -3.46, 0.07, 1.49, -3.10, "amber")
+    # Balanced 4" full-underlug ventilated-rib barrel
+    add_barrel_detailed(p, y=0.46, z_start=0.20, z_end=-6.4, r_base=0.54, r_muzzle=0.50, mat="blued_steel", segs=16, muzzle="crown")
+    p.add_beveled_box_z(-0.42, -0.52, -6.28, 0.42, 0.30, 0.20, 0.10, "blued_steel")  # full underlug
+    p.add_oct_cyl_z(0.0, -0.28, -5.6, 0.18, 0.17, 0.17, "steel", segs=10)  # ejector rod
+    p.add_beveled_box_z(-0.30, 0.94, -6.28, 0.30, 1.28, 0.20, 0.06, "blued_steel")  # top rib
+    for zv in (-1.6, -3.9):
+        p.add_box(-0.34, 1.00, zv - 0.55, 0.34, 1.22, zv + 0.55, "cavity")
+    # Crisp low ramp front sight welded onto rib
+    p.add_beveled_box_z(-0.13, 1.24, -6.25, 0.13, 1.60, -5.18, 0.04, "blued_steel")
+    p.add_box(-0.07, 1.40, -6.26, 0.07, 1.61, -5.94, "amber")
     return p
 
 
 def _kw357_cyl() -> MeshPart:
     p = MeshPart("kw357_cyl")
-    add_revolver_cylinder(p, y=0.18, z_c=0.0, length=2.45, radius=1.12, mat="blued_steel", brass_rims=True)
+    add_revolver_cylinder(p, y=0.10, z_c=0.0, length=2.45, radius=1.12, mat="blued_steel", brass_rims=True)
     return p
 
 
@@ -159,10 +168,13 @@ def _ek45_mag() -> MeshPart:
 
 def _ha45_receiver() -> MeshPart:
     p = MeshPart("ha45_receiver")
-    # Vector-style low-bore-axis swept housing SMG
+    # Vector-style low-bore-axis swept housing SMG with forward-angled magwell & Super V recoil block
     p.add_beveled_box_z(-1.26, -0.35, -8.8, 1.26, 1.68, 5.2, 0.18, "polymer_tan")
-    p.add_prism_x([(-8.4, -0.35), (-3.0, -0.35), (-1.4, -4.45), (-6.8, -4.45)], -1.16, 1.16, "polymer_tan")
-    p.add_beveled_box_z(-1.22, -2.15, -8.8, 1.22, -0.25, -5.6, 0.16, "gunmetal")
+    # Angled forward-sweeping Vector magwell aligned cleanly with forward-cant (-Z) magazine
+    p.add_prism_x([(-6.8, -0.35), (-2.2, -0.35), (-3.8, -4.45), (-8.4, -4.45)], -1.16, 1.16, "polymer_tan")
+    # Recessed lower Super V recoil system housing & angled rail shroud
+    p.add_beveled_box_z(-1.22, -2.15, -9.2, 1.22, -0.25, -5.8, 0.16, "gunmetal")
+    p.add_box(-0.98, -3.85, -8.65, 0.98, -2.10, -7.05, "phosphate")
     p.add_box(1.16, 0.25, -2.8, 1.36, 1.18, 0.6, "cavity")
     add_pic_rail(p, 0.72, 1.64, 2.12, -8.4, 4.8, base_mat="phosphate", tooth_mat="gunmetal")
     add_iron_sights(p, 2.08, 4.0, -7.8, height=0.82, mat="phosphate", hooded=False)
@@ -274,7 +286,7 @@ GUNS = [
         "parts": {
             "ha45_receiver": {"builder": _ha45_receiver, "role": "root", "title": "HA-45 Low-Bore Receiver"},
             "ha45_barrel": {"builder": _ha45_barrel, "role": "barrel", "offset": (0.0, 0.0, -8.4), "title": "HA-45 Barrel"},
-            "ha45_mag": {"builder": _ha45_mag, "role": "mag", "offset": (0.0, -4.4, -4.2), "title": "HA-45 Angled Magazine"},
+            "ha45_mag": {"builder": _ha45_mag, "role": "mag", "offset": (0.0, -4.4, -6.1), "title": "HA-45 Angled Magazine"},
         },
     },
     {

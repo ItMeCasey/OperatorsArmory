@@ -50,7 +50,7 @@ GUNS = [
                  cycle=20, root_suffix="action"),
     make_gun_def("tg65", "TENGOKU ARMS", "TG-65", "6.5 CM", "6.5 Creedmoor", ["bolt"], 54, 3600, 1.6,
                  {"ergonomics": 32, "vertical_recoil": 235, "horizontal_recoil": 125, "rpm": 115, "noise": 88, "weight": 5.0, "accuracy": 0.50, "velocity": 845},
-                 10, 0.28, *build_bullpup_pattern(hull_mat="od_green", top_mat="gunmetal", mag_style="box", barrel_len=22.0, barrel_r=0.72, fluted=True, muzzle="brake", bipod=True, hull_len=12.4),
+                 10, 0.28, *build_bullpup_pattern(hull_mat="od_green", top_mat="gunmetal", mag_style="box", barrel_len=22.0, barrel_r=0.72, fluted=True, muzzle="brake", bipod=True, hull_len=12.4, precision_stock=True),
                  cycle=20, root_suffix="action"),
 ]
 

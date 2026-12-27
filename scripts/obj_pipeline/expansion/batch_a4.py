@@ -27,6 +27,7 @@ from obj_pipeline.expansion.primitives import (
     add_open_loop_x,
     add_pic_rail,
     add_rail_slots,
+    add_stock_bullpup_tail,
     add_stock_pdw,
     add_stock_skeleton,
     add_trigger_guard_std,
@@ -40,10 +41,13 @@ def _ha46_receiver() -> MeshPart:
     p.add_box(0.92, 0.15, -2.4, 1.12, 0.95, 0.6, "cavity")
     # Integrated small forward handstop
     p.add_beveled_box_z(-0.56, -2.05, -5.8, 0.56, -1.00, -4.4, 0.12, "rubber")
-    add_pic_rail(p, 0.62, 1.34, 1.78, -5.8, 4.2, base_mat="phosphate", tooth_mat="gunmetal")
-    add_iron_sights(p, 1.74, 3.4, -5.2, height=0.68, mat="phosphate", hooded=False)
+    # Slimmed top Picatinny rail for clean unobstructed Panel 04 sight line
+    add_pic_rail(p, 0.48, 1.34, 1.66, -5.8, 3.8, base_mat="phosphate", tooth_mat="gunmetal")
+    add_iron_sights(p, 1.64, 3.2, -5.2, height=0.78, mat="phosphate", hooded=False)
     add_ergo_grip(p, z_top=1.0, y_top=-0.95, length=5.0, rake=1.05, width=1.22, depth=1.95, mat="polymer_fde", cap_mat="rubber")
     add_trigger_guard_std(p, z_front=-2.4, z_back=0.8, y_top=-0.98, depth=1.78, mat="polymer_fde")
+    # Sleek collapsible twin-wire PDW stock with rubber buttpad
+    add_stock_pdw(p, z_front=4.6, y_top=0.92, length=8.6, mat="gunmetal", butt_mat="rubber")
     return p
 
 
@@ -76,7 +80,7 @@ def _ek46_receiver() -> MeshPart:
 
 def _ek46_barrel() -> MeshPart:
     p = MeshPart("ek46_barrel")
-    add_barrel_detailed(p, y=0.22, z_start=0.0, z_end=-7.4, r_base=0.78, r_muzzle=0.78, mat="phosphate", segs=16, muzzle="suppressor", muzzle_mat="gunmetal")
+    add_barrel_detailed(p, y=0.22, z_start=0.0, z_end=-5.6, r_base=0.44, r_muzzle=0.40, mat="phosphate", segs=16, muzzle="suppressor", muzzle_mat="phosphate")
     return p
 
 
@@ -140,12 +144,12 @@ def _lm92k_mag() -> MeshPart:
 
 def _lm05_receiver() -> MeshPart:
     p = MeshPart("lm05_receiver")
-    # Compact bullpup micro-SMG with tall carry handle & chunky polymer hull
-    p.add_beveled_box_z(-1.18, -1.68, -6.2, 1.18, 1.42, 7.6, 0.22, "polymer_tan")
+    # Compact bullpup micro-SMG with tall carry handle & sculpted rear buttstock tail
+    p.add_beveled_box_z(-1.18, -1.68, -6.2, 1.18, 1.42, 5.4, 0.22, "polymer_tan")
     add_open_loop_x(p, [(-5.4, 1.38), (-4.6, 3.05), (4.6, 3.05), (5.4, 1.38)], -0.52, 0.52, "phosphate", half_w=0.22)
     add_pic_rail(p, 0.56, 3.16, 3.52, -4.4, 4.4, base_mat="phosphate", tooth_mat="gunmetal")
     add_iron_sights(p, 3.48, 3.8, -3.8, height=0.68, mat="phosphate", hooded=False)
-    p.add_beveled_box_z(-1.24, -2.25, 7.4, 1.24, 1.55, 8.2, 0.16, "rubber")
+    add_stock_bullpup_tail(p, z_front=5.2, y_top=1.40, y_bot=-1.64, length=3.0, width=2.28, mat="polymer_tan", butt_mat="rubber", cheek_mat="rubber")
     add_ergo_grip(p, z_top=-1.8, y_top=-1.60, length=4.8, rake=1.25, width=1.24, depth=1.88, mat="rubber", panel_mat="polymer_tan")
     add_trigger_guard_std(p, z_front=-4.8, z_back=-1.6, y_top=-1.62, depth=1.78, mat="polymer_tan")
     return p
@@ -196,7 +200,7 @@ GUNS = [
         "caliber": "4.6x30", "caliber_label": "4.6×30mm",
         "modes": ["auto", "semi"], "reload": 36, "durability": 4600, "reliability": 1.3,
         "stats": {"ergonomics": 78, "vertical_recoil": 74, "horizontal_recoil": 140, "rpm": 950, "noise": 52, "weight": 1.55, "accuracy": 2.9, "velocity": 680},
-        "mag_capacity": 20, "mag_weight": 0.14, "sight": (0.0, 2.15, 3.4),
+        "mag_capacity": 20, "mag_weight": 0.14, "sight": (0.0, 2.08, 3.2),
         "parts": {
             "ha46_receiver": {"builder": _ha46_receiver, "role": "root", "title": "HA-46 Polymer Receiver"},
             "ha46_barrel": {"builder": _ha46_barrel, "role": "barrel", "offset": (0.0, 0.0, -6.0), "title": "HA-46 Barrel"},

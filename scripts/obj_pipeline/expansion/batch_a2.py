@@ -27,6 +27,7 @@ from obj_pipeline.expansion.primitives import (
     add_pic_rail,
     add_rail_slots,
     add_stock_ar,
+    add_stock_bullpup_tail,
     add_stock_precision,
     add_stock_skeleton,
     add_stock_wood,
@@ -36,11 +37,10 @@ from obj_pipeline.expansion.primitives import (
 
 def _lm88_receiver() -> MeshPart:
     p = MeshPart("lm88_receiver")
-    # Sleek long bullpup DMR hull in matte gunmetal with walnut cheekpiece & buttstock trim
-    p.add_beveled_box_z(-1.18, -1.78, -9.2, 1.18, 1.38, 11.8, 0.22, "phosphate")
-    p.add_beveled_box_z(-1.26, -0.45, 3.2, 1.26, 1.56, 11.4, 0.22, "wood")
-    p.add_beveled_box_z(-1.24, 1.20, 4.4, 1.24, 2.02, 10.6, 0.16, "rubber")
-    p.add_beveled_box_z(-1.32, -2.55, 11.6, 1.32, 1.72, 12.5, 0.18, "rubber")
+    # Sleek long bullpup DMR hull in matte gunmetal with walnut cheekpiece & sculpted buttstock tail
+    p.add_beveled_box_z(-1.18, -1.78, -9.2, 1.18, 1.38, 9.2, 0.22, "phosphate")
+    p.add_beveled_box_z(-1.26, -0.45, 3.2, 1.26, 1.56, 8.9, 0.22, "wood")
+    add_stock_bullpup_tail(p, z_front=9.0, y_top=1.42, y_bot=-1.76, length=3.6, width=2.34, mat="wood", butt_mat="rubber", cheek_mat="rubber")
     # Slotted slim forend shroud
     p.add_beveled_box_z(-1.08, -1.55, -13.4, 1.08, 0.92, -8.8, 0.18, "gunmetal")
     add_rail_slots(p, 1.08, -0.82, -0.10, -13.0, -9.2, n_slots=3)

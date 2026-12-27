@@ -23,6 +23,7 @@ from .primitives import (
     add_revolver_cylinder,
     add_shotgun_double_barrels,
     add_stock_ar,
+    add_stock_bullpup_tail,
     add_stock_pdw,
     add_stock_precision,
     add_stock_skeleton,
@@ -124,14 +125,26 @@ def build_bullpup_pattern(
     hull_mat="od_green", top_mat="gunmetal", grip_mat="rubber", mag_mat="phosphate",
     mag_style="curved", barrel_len=12.4, barrel_r=0.52, muzzle="flash_hider",
     carry_handle=False, fluted=False, bipod=False, hull_len=10.8,
+    precision_stock=False,
 ):
     def rec():
         p = MeshPart("bp_rec")
-        p.add_beveled_box_z(-1.24, -1.85, -7.8, 1.24, 1.56, hull_len, 0.24, hull_mat)
-        p.add_beveled_box_z(-1.08, 0.82, -8.2, 1.08, 1.92, hull_len - 1.4, 0.16, top_mat)
-        p.add_box(1.12, 0.30, 3.2, 1.32, 1.22, 6.0, "cavity")
-        p.add_beveled_box_z(-1.28, -2.65, hull_len - 0.2, 1.28, 1.82, hull_len + 0.7, 0.18, "rubber")
-        if carry_handle:
+        body_end = hull_len - 2.6
+        p.add_beveled_box_z(-1.24, -1.85, -7.8, 1.24, 1.56, body_end, 0.24, hull_mat)
+        p.add_beveled_box_z(-1.08, 0.82, -8.2, 1.08, 1.92, body_end - 0.4, 0.16, top_mat)
+        p.add_box(1.12, 0.30, 3.0, 1.32, 1.22, min(body_end - 0.6, 7.6), "cavity")
+        add_stock_bullpup_tail(
+            p, z_front=body_end, y_top=1.54, y_bot=-1.82,
+            length=3.8 if precision_stock else 3.2,
+            width=2.34, mat=hull_mat, butt_mat="rubber", cheek_mat="rubber",
+            precision=precision_stock,
+        )
+        if mag_style == "top_p90":
+            # P90-style recessed magazine bed + elevated crisp sight bridge ABOVE the magazine
+            add_open_loop_x(p, [(-7.4, 1.88), (-6.8, 3.28), (-2.6, 3.28), (-2.0, 1.88)], -0.44, 0.44, "phosphate", half_w=0.18)
+            add_pic_rail(p, 0.56, 3.28, 3.60, -7.0, -2.4, base_mat="phosphate", tooth_mat="gunmetal")
+            add_iron_sights(p, 3.56, -2.8, -6.6, height=0.66, mat="phosphate", hooded=True)
+        elif carry_handle:
             add_open_loop_x(p, [(-6.8, 1.88), (-6.0, 3.65), (4.4, 3.65), (5.2, 1.88)], -0.48, 0.48, "phosphate", half_w=0.22)
             add_pic_rail(p, 0.60, 3.74, 4.12, -5.8, 4.2, base_mat="phosphate", tooth_mat="gunmetal")
             add_iron_sights(p, 4.08, 3.6, -5.2, height=0.72, mat="phosphate", hooded=True)
@@ -153,16 +166,19 @@ def build_bullpup_pattern(
     def mag():
         p = MeshPart("bp_mag")
         if mag_style == "top_p90":
-            p.add_beveled_box_z(-0.98, 0.0, -7.2, 0.98, 1.05, 5.8, 0.14, "amber")
-            p.add_beveled_box_z(-1.02, 0.10, -7.0, 1.02, 0.96, -5.4, 0.10, "phosphate")
+            # Sleek lowered/recessed translucent amber P90 top magazine clear of the sight bridge
+            p.add_beveled_box_z(-0.88, 0.0, -5.8, 0.88, 0.68, 5.4, 0.12, "amber")
+            p.add_beveled_box_z(-0.92, 0.06, -5.6, 0.92, 0.62, -4.0, 0.08, "phosphate")
         elif mag_style == "box":
             add_box_mag(p, z_top=0.0, y_top=0.0, height=5.0, depth=2.55, width=1.18, mat=mag_mat, accent_mat="gunmetal")
         else:
             add_curved_mag(p, z_top=0.0, y_top=0.0, height=5.8, depth=2.55, width=1.18, curve=1.55, mat=mag_mat, rib_mat="phosphate")
         return p
 
+    if mag_style == "top_p90":
+        return rec, brl, mag, (0.0, 0.0, -7.8), (0.0, 1.88, 0.8), (0.0, 3.96, -2.8)
     sy = 4.52 if carry_handle else 2.74
-    mo = (0.0, 1.85, -1.2) if mag_style == "top_p90" else (0.0, -1.75, 5.8)
+    mo = (0.0, -1.75, 5.8)
     return rec, brl, mag, (0.0, 0.0, -7.8), mo, (0.0, sy, 3.6)
 
 
@@ -324,36 +340,71 @@ def build_pistol_pattern(
 
 def build_revolver_pattern(
     frame_mat="blued_steel", grip_mat="wood", barrel_len=6.8,
-    barrel_r=0.48, underlug=True, snub=False, cyl_len=2.65, cyl_r=1.18,
+    barrel_r=0.58, underlug=True, snub=False, cyl_len=2.65, cyl_r=1.18,
+    vented_rib=False,
 ):
+    """Sleek r6-proportioned revolver builder with slimmed rounded straps, 18-sided fluted cylinder,
+    full underlug, ejector rod, optional ventilated rib & low crisp ramp front sight."""
+    z_front = -(cyl_len * 0.5 + 0.18)
+    z_back = cyl_len * 0.5 + 0.16
+    win_top = cyl_r + 0.08
+    win_bot = -cyl_r - 0.02
+
     def rec():
         p = MeshPart("rev_rec")
-        p.add_beveled_box_z(-0.92, 1.24, -2.5, 0.92, 1.88, 2.1, 0.14, frame_mat)
-        p.add_beveled_box_z(-0.92, -1.52, -2.5, 0.92, -0.88, 2.1, 0.14, frame_mat)
-        p.add_beveled_box_z(-0.98, -1.48, -2.8, 0.98, 1.84, -1.55, 0.14, frame_mat)
-        p.add_beveled_box_z(-1.00, -1.52, 1.32, 1.00, 1.92, 2.55, 0.16, frame_mat)
-        p.add_prism_x([(1.8, 1.25), (2.5, 2.40), (3.2, 2.02), (2.2, 0.88)], -0.24, 0.24, "phosphate")
-        add_iron_sights(p, 1.84, 1.5, -2.1, height=0.58, mat="phosphate", accent_mat="amber")
-        add_ergo_grip(p, z_top=1.8, y_top=-0.90, length=4.2 if snub else 5.0, rake=1.55, width=1.28, depth=1.92, mat=grip_mat, finger_grooves=(grip_mat == "rubber"))
-        add_trigger_guard_std(p, z_front=-1.6, z_back=1.3, y_top=-1.46, depth=1.82, mat=frame_mat)
+        # Slim top strap hugging cylinder window cleanly
+        p.add_beveled_box_z(-0.74, win_top, z_front - 0.90, 0.74, win_top + 0.54, z_back + 0.65, 0.14, frame_mat)
+        # Slim bottom frame strap
+        p.add_beveled_box_z(-0.72, win_bot - 0.48, z_front - 0.90, 0.72, win_bot + 0.04, z_back + 0.65, 0.12, frame_mat)
+        # Slim forward crane/breech post framing cylinder face
+        p.add_beveled_box_z(-0.80, win_bot - 0.44, z_front - 1.05, 0.80, win_top + 0.50, z_front + 0.06, 0.16, frame_mat)
+        # Rounded recoil shield curving neatly behind cylinder
+        p.add_beveled_box_z(-0.82, win_bot - 0.48, z_back - 0.06, 0.82, win_top + 0.54, z_back + 1.02, 0.22, frame_mat)
+        # Exposed contoured hammer spur
+        p.add_prism_x([(z_back + 0.42, win_top - 0.10), (z_back + 1.18, win_top + 0.92), (z_back + 1.62, win_top + 0.62), (z_back + 0.92, win_top - 0.35)], -0.22, 0.22, "phosphate")
+        # Low adjustable target rear sight notch
+        add_iron_sights(p, win_top + 0.50, z_back + 0.18, z_front - 0.65, height=0.42, mat="phosphate", accent_mat="amber")
+        # Contoured ergonomic S-curved revolver grip matching r6
+        add_ergo_grip(p, z_top=z_back + 0.42, y_top=win_bot + 0.08, length=4.3 if snub else 5.0, rake=1.78, width=1.18, depth=1.86, mat=grip_mat, finger_grooves=(grip_mat == "rubber"))
+        add_trigger_guard_std(p, z_front=z_front - 0.15, z_back=z_back - 0.05, y_top=win_bot - 0.42, depth=1.55, mat=frame_mat)
         return p
 
     def brl():
         p = MeshPart("rev_brl")
-        add_barrel_detailed(p, y=0.62, z_start=0.0, z_end=-barrel_len, r_base=barrel_r, r_muzzle=barrel_r * 0.92, mat=frame_mat, segs=14, muzzle="crown")
+        by = 0.46
+        # Flush 16-sided barrel tube with recessed bore crown
+        add_barrel_detailed(p, y=by, z_start=0.20, z_end=-barrel_len, r_base=barrel_r, r_muzzle=barrel_r * 0.94, mat=frame_mat, segs=16, muzzle="crown")
+        # Full underlug shroud or exposed ejector rod
         if underlug:
-            p.add_beveled_box_z(-barrel_r * 0.88, -0.42, -barrel_len + 0.2, barrel_r * 0.88, 0.42, 0.0, 0.08, frame_mat)
-        # Ramp front sight welded cleanly onto barrel tip
-        p.add_beveled_box_z(-0.14, 0.62 + barrel_r * 0.72, -barrel_len + 0.2, 0.14, 0.62 + barrel_r * 1.65, -barrel_len + 1.5, 0.04, frame_mat)
-        p.add_box(-0.07, 0.62 + barrel_r * 1.32, -barrel_len + 0.2, 0.07, 0.62 + barrel_r * 1.66, -barrel_len + 0.56, "amber")
+            p.add_beveled_box_z(-barrel_r * 0.78, -0.58, -barrel_len + 0.18, barrel_r * 0.78, by - 0.10, 0.20, 0.12, frame_mat)
+            rod_z0 = min(-barrel_len + 0.45, -1.5)
+            p.add_oct_cyl_z(0.0, -0.34, rod_z0, 0.16, 0.17, 0.17, "steel", segs=10, cap0=True, cap1=True)
+        else:
+            rod_len = min(barrel_len - 0.45, max(2.2, barrel_len * 0.72))
+            p.add_oct_cyl_z(0.0, by - barrel_r - 0.18, -rod_len, 0.18, 0.18, 0.18, "steel", segs=10, cap0=True, cap1=True)
+            p.add_oct_cyl_z(0.0, by - barrel_r - 0.18, -rod_len - 0.22, -rod_len + 0.08, 0.22, 0.22, "phosphate", segs=10)
+        # Top sight rib (ventilated with open pillars on magnum/long models)
+        rib_top = by + barrel_r + (0.34 if vented_rib else 0.18)
+        p.add_beveled_box_z(-0.28, rib_top - 0.22, -barrel_len + 0.12, 0.28, rib_top, 0.20, 0.06, frame_mat)
+        if vented_rib and barrel_len >= 5.5:
+            n_vents = 2 if barrel_len < 8.5 else 3
+            step = (barrel_len - 1.2) / n_vents
+            for i in range(n_vents + 1):
+                pz = -0.35 - i * step
+                p.add_box(-0.24, by + barrel_r * 0.60, pz - 0.24, 0.24, rib_top - 0.16, pz + 0.24, frame_mat)
+        else:
+            p.add_box(-0.24, by + barrel_r * 0.60, -barrel_len + 0.18, 0.24, rib_top - 0.16, 0.18, frame_mat)
+        # Low crisp front ramp sight with amber fiber-optic dot
+        p.add_beveled_box_z(-0.13, rib_top - 0.02, -barrel_len + 0.18, 0.13, rib_top + 0.36, -barrel_len + 1.15, 0.04, "phosphate")
+        p.add_box(-0.07, rib_top + 0.14, -barrel_len + 0.16, 0.07, rib_top + 0.37, -barrel_len + 0.44, "amber")
         return p
 
     def mag():
         p = MeshPart("rev_cyl")
-        add_revolver_cylinder(p, y=0.20, z_c=0.0, length=cyl_len, radius=cyl_r, mat=frame_mat, brass_rims=True)
+        add_revolver_cylinder(p, y=0.06, z_c=0.0, length=cyl_len, radius=cyl_r, mat=frame_mat, brass_rims=True)
         return p
 
-    return rec, brl, mag, (0.0, 0.0, -2.7), (0.0, 0.0, -0.1), (0.0, 2.22, 1.5)
+    return rec, brl, mag, (0.0, 0.0, z_front - 0.90), (0.0, 0.0, 0.0), (0.0, win_top + 0.80, z_back + 0.18)
 
 
 def build_lever_pattern(
@@ -403,7 +454,8 @@ def build_shotgun_pattern(
                 p.add_prism_x([(0.6, 0.85), (1.3, 2.05), (2.1, 1.68), (1.2, 0.55)], x0, x1, "steel")
             p.add_beveled_box_z(-1.24, -1.18, -10.4 if style != "sawn" else -8.2, 1.24, -0.05, -3.4, 0.24, furn_mat)
             if style == "sawn":
-                add_ergo_grip(p, z_top=2.2, y_top=0.15, length=5.2, rake=2.65, width=1.64, depth=2.15, mat=furn_mat, finger_grooves=False)
+                # Crisp compact English/coach-style wood shoulder stock with brass buttplate
+                add_stock_wood(p, z_front=2.8, y_top=0.52, length=9.6, drop=2.15, width=1.72, mat=furn_mat, butt_mat="brass")
             else:
                 add_stock_wood(p, z_front=2.8, y_top=0.58, length=12.6, drop=2.45, width=1.80, mat=furn_mat, butt_mat="rubber")
             add_trigger_guard_std(p, z_front=-0.8, z_back=2.4, y_top=-1.05, depth=1.65, mat=rec_mat, trig_mat="brass")
