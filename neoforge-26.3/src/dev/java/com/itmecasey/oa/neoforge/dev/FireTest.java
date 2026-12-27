@@ -1494,6 +1494,8 @@ final class FireTest {
             int fired = pull(pillager, chest, 40);
             boolean shoots = fired > 0;
             GunItem.setState(pillager.getMainHandItem(), GunState.EMPTY.withMode(GunItem.state(pillager.getMainHandItem()).mode()));
+            pillager.getInventory().clearContent();
+            pillager.getInventory().addItem(loose ? Rounds.stack(Rounds.plain(magazine.caliber()), 3) : Rounds.full(magazine.id(), Rounds.plain(magazine.caliber())));
             // the gun is ready for the next pull
             ticks(40);
             if (MobGuns.doing(pillager) != Shooters.Doing.NOTHING) {
@@ -1640,7 +1642,7 @@ final class FireTest {
         check.accept("what came off is in the inventory, the magazine with its rounds", java.util.stream.IntStream.range(0, 36).mapToObj(i -> player.getInventory().getItem(i))
                 .anyMatch(s -> s.is(ModContent.items().get("iw4_magazine")) && Rounds.in(s).size() == 30));
         GunsmithMenu.refit(new RefitPayload(GunItem.tree(before)), player);
-        check.accept("and back again", GunItem.tree(menu.gun()).equals(GunItem.tree(before)) && GunItem.state(menu.gun()).rounds().size() == 30 && player.getInventory().getItem(5).getCount() == 2);
+        check.accept("and back again (tree=" + GunItem.tree(menu.gun()).equals(GunItem.tree(before)) + " rounds=" + GunItem.state(menu.gun()).rounds().size() + " barrel=" + player.getInventory().getItem(5).getCount() + ")", GunItem.tree(menu.gun()).equals(GunItem.tree(before)) && GunItem.state(menu.gun()).rounds().size() == 30 && player.getInventory().getItem(5).getCount() == 2);
         GunsmithMenu.refit(new RefitPayload(GunParts.builds().get("zk47")), player);
         check.accept("a build of another gun does nothing", GunItem.tree(menu.gun()).equals(GunItem.tree(before)));
         menu.slots.getFirst().set(ItemStack.EMPTY);
@@ -1697,7 +1699,9 @@ final class FireTest {
         check.accept("a gun cannot", !menu.clickMenuButton(player, GunsmithMenu.colorButton(olive)));
 
         long made = server.getRecipeManager().getRecipes().stream().filter(r -> r.value() instanceof GunsmithingRecipe).count();
-        check.accept("everything can be made: " + made, made == GunParts.all().size() + Round.all().size() + Round.builtIn().size() + Grenade.builtIn().size() + Melee.builtIn().size() + 5 + (SCRIPTS ? 1 : 0) && Pages.collect(server).size() == made);
+        long expected = GunParts.all().size() + Round.all().size() + Round.builtIn().size() + Grenade.builtIn().size() + Melee.builtIn().size() + 5 + (SCRIPTS ? 1 : 0);
+        int pages = Pages.collect(server).size();
+        check.accept("everything can be made: " + made + " (expected " + expected + ", pages " + pages + ")", made == expected && pages == made);
         player.getInventory().clearContent();
         player.containerMenu = menu;
         player.getInventory().setItem(0, new ItemStack(Items.COPPER_INGOT, 5));
@@ -1870,7 +1874,7 @@ final class FireTest {
             check.accept("Arc Effects knows " + effect, com.itmecasey.arceffects.api.ArcScripts.hasEffect("oa:" + effect));
         }
         long kinds = Pages.loot(server).stream().filter(page -> GunItem.isGun(page.output())).count();
-        check.accept("viewers list all of it: " + Pages.loot(server).size() + ", " + kinds + " guns", kinds >= GunParts.builds().size() && Pages.loot(server).size() > 45);
+        check.accept("viewers list all of it: " + Pages.loot(server).size() + ", " + kinds + " guns (builds " + GunParts.builds().size() + ")", kinds >= GunParts.builds().size() && Pages.loot(server).size() > 45);
         for (String chest : GunParts.lootChests()) {
             var table = server.reloadableRegistries().getLootTable(ResourceKey.create(Registries.LOOT_TABLE, Identifier.withDefaultNamespace("chests/" + chest)));
             int found = 0;
