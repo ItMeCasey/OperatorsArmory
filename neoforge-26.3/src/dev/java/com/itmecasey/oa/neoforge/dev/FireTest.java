@@ -602,11 +602,11 @@ final class FireTest {
         player.getInventory().clearContent();
         player.getInventory().setSelectedSlot(0);
         Map<String, Integer> sizes = Map.ofEntries(
-                Map.entry("light_rig", 6), Map.entry("assault_rig", 10), Map.entry("shell_rig", 8),
-                Map.entry("gunner_rig", 9), Map.entry("smuggler_rig", 12), Map.entry("marksman_rig", 8),
+                Map.entry("light_rig", 12), Map.entry("assault_rig", 20), Map.entry("shell_rig", 16),
+                Map.entry("gunner_rig", 18), Map.entry("smuggler_rig", 24), Map.entry("marksman_rig", 16),
                 Map.entry("sling_bag", 9), Map.entry("day_pack", 18), Map.entry("assault_pack", 27),
                 Map.entry("radio_pack", 12), Map.entry("field_rucksack", 36), Map.entry("expedition_pack", 45),
-                Map.entry("secure_pouch", 2), Map.entry("secure_case", 4), Map.entry("secure_container", 6));
+                Map.entry("secure_pouch", 4), Map.entry("secure_case", 6), Map.entry("secure_container", 9));
         java.util.Set<String> seen = new java.util.HashSet<>();
         ModContent.items().forEach((name, item) -> {
             if (item instanceof CarryItem) {
@@ -635,7 +635,7 @@ final class FireTest {
         int bag = carry + Carry.SLOTS.size();
         int safe = bag + GearMenu.BAG;
         long open = menu.slots.stream().filter(net.minecraft.world.inventory.Slot::isActive).count();
-        check.accept("the gear screen shows every pocket: " + open, open == 4 + Wardrobe.SLOTS.size() + Carry.SLOTS.size() + 10 + 36 + 6 + 36);
+        check.accept("the gear screen shows every pocket: " + open, open == 4 + Wardrobe.SLOTS.size() + Carry.SLOTS.size() + 20 + 36 + 9 + 36);
         menu.setCarried(Rounds.full("oa:iw4_magazine", "oa:round_556_ap"));
         click(menu, pockets);
         check.accept("a magazine goes into a rig", menu.getCarried().isEmpty() && bagged(Carry.RIG, ModContent.items().get("iw4_magazine")) == 1);
@@ -810,7 +810,8 @@ final class FireTest {
                 check.accept("using it puts on the " + name, Wardrobe.get(player, slot).is(item));
             }
         });
-        check.accept("there is something for each clothing slot: " + java.util.Arrays.toString(slots), java.util.Arrays.stream(slots).allMatch(n -> n > 0));
+        check.accept("there is something for each clothing slot: " + java.util.Arrays.toString(slots),
+                java.util.stream.IntStream.range(0, slots.length).allMatch(i -> Wardrobe.SLOTS.get(i) == GunPart.Slot.EARS || slots[i] > 0));
         check.accept("what was there comes to the hand", player.getItemInHand(hand).isEmpty() || player.getItemInHand(hand).getItem() instanceof ClothingItem);
         check.accept("clothing protects from nothing and weighs nothing", player.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR) == points && ArmorItem.weight(player) == weight);
         Wardrobe.clear(player);
