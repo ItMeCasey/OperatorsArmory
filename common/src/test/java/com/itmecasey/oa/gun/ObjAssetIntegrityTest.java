@@ -140,6 +140,21 @@ class ObjAssetIntegrityTest {
                         Path modelJson = root.resolve("models").resolve(sheet.substring(3) + ".json");
                         if (!Files.exists(modelJson)) {
                             errors.add(root.relativize(p) + ": missing sheet model " + sheet);
+                        } else {
+                            JsonObject sd = JsonParser.parseString(Files.readString(modelJson)).getAsJsonObject();
+                            if (!sd.has("elements") || !sd.get("elements").isJsonArray()) {
+                                errors.add(root.relativize(p) + ": sheet model " + sheet + " has no elements[] array");
+                            } else if (el.getAsJsonObject().has("sprites") && el.getAsJsonObject().get("sprites").isJsonObject()) {
+                                int count = sd.getAsJsonArray("elements").size();
+                                for (Map.Entry<String, JsonElement> sp : el.getAsJsonObject().getAsJsonObject("sprites").entrySet()) {
+                                    for (JsonElement idxEl : sp.getValue().getAsJsonArray()) {
+                                        int idx = idxEl.getAsInt();
+                                        if (idx < 0 || idx >= count) {
+                                            errors.add(root.relativize(p) + ": sprite index " + idx + " out of bounds (len=" + count + ") in " + sheet);
+                                        }
+                                    }
+                                }
+                            }
                         }
                     }
                 }

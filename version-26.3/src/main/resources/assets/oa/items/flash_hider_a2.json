@@ -1,1 +1,1 @@
-{"model":{"type":"oa:assembled","root":"oa:flash_hider_a2","parts":{"oa:flash_hider_a2":{"model":"oa:item/part/flash_hider_a2","seam":[8.0,7.99,9.38]}},"alone":[{"px":128,"sheet":"oa:item/gun_obj_icon/flash_hider_a2","sprites":{"oa:flash_hider_a2":[128]},"at":[64,64]}]}}
+{"model":{"type":"oa:assembled","root":"oa:flash_hider_a2","parts":{"oa:flash_hider_a2":{"model":"oa:item/part/flash_hider_a2","seam":[8.0,7.99,9.38]}},"alone":[{"px":128,"sheet":"oa:item/gun_obj_icon/flash_hider_a2","sprites":{"oa:flash_hider_a2":[0]},"at":[64,64]}]}}

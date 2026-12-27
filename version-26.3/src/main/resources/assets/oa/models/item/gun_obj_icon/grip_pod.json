@@ -1,6 +1,32 @@
 {
-  "parent": "minecraft:item/generated",
+  "gui_light": "front",
   "textures": {
-    "layer0": "oa:item/gun_obj_icon/grip_pod"
-  }
+    "sprites": "oa:item/gun_obj_icon/grip_pod",
+    "particle": "oa:item/gun_obj_icon/grip_pod"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        8
+      ],
+      "to": [
+        16,
+        16,
+        8
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#sprites"
+        }
+      }
+    }
+  ]
 }

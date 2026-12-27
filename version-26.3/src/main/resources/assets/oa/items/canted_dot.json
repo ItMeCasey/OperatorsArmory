@@ -1,1 +1,1 @@
-{"model":{"type":"oa:assembled","root":"oa:canted_dot","parts":{"oa:canted_dot":{"model":"oa:item/part/canted_dot","seam":[6.88,6.49,8.0]}},"alone":[{"px":128,"sheet":"oa:item/gun_obj_icon/canted_dot","sprites":{"oa:canted_dot":[128]},"at":[64,64]}]}}
+{"model":{"type":"oa:assembled","root":"oa:canted_dot","parts":{"oa:canted_dot":{"model":"oa:item/part/canted_dot","seam":[6.88,6.49,8.0]}},"alone":[{"px":128,"sheet":"oa:item/gun_obj_icon/canted_dot","sprites":{"oa:canted_dot":[0]},"at":[64,64]}]}}

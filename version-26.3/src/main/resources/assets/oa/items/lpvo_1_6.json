@@ -1,1 +1,1 @@
-{"model":{"type":"oa:assembled","root":"oa:lpvo_1_6","parts":{"oa:lpvo_1_6":{"model":"oa:item/part/lpvo_1_6","seam":[7.98,6.16,8.23]}},"alone":[{"px":128,"sheet":"oa:item/gun_obj_icon/lpvo_1_6","sprites":{"oa:lpvo_1_6":[128]},"at":[64,64]}]}}
+{"model":{"type":"oa:assembled","root":"oa:lpvo_1_6","parts":{"oa:lpvo_1_6":{"model":"oa:item/part/lpvo_1_6","seam":[7.98,6.16,8.23]}},"alone":[{"px":128,"sheet":"oa:item/gun_obj_icon/lpvo_1_6","sprites":{"oa:lpvo_1_6":[0]},"at":[64,64]}]}}

@@ -1,6 +1,32 @@
 {
-  "parent": "minecraft:item/generated",
+  "gui_light": "front",
   "textures": {
-    "layer0": "oa:item/gun_obj_icon/canted_dot"
-  }
+    "sprites": "oa:item/gun_obj_icon/canted_dot",
+    "particle": "oa:item/gun_obj_icon/canted_dot"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        8
+      ],
+      "to": [
+        16,
+        16,
+        8
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#sprites"
+        }
+      }
+    }
+  ]
 }

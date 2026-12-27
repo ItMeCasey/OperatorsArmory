@@ -1,1 +1,1 @@
-{"model":{"type":"oa:assembled","root":"oa:acog_4x_dot","parts":{"oa:acog_4x_dot":{"model":"oa:item/part/acog_4x_dot","seam":[7.88,5.8,8.4]}},"alone":[{"px":128,"sheet":"oa:item/gun_obj_icon/acog_4x_dot","sprites":{"oa:acog_4x_dot":[128]},"at":[64,64]}]}}
+{"model":{"type":"oa:assembled","root":"oa:acog_4x_dot","parts":{"oa:acog_4x_dot":{"model":"oa:item/part/acog_4x_dot","seam":[7.88,5.8,8.4]}},"alone":[{"px":128,"sheet":"oa:item/gun_obj_icon/acog_4x_dot","sprites":{"oa:acog_4x_dot":[0]},"at":[64,64]}]}}

@@ -1,1 +1,1 @@
-{"model":{"type":"oa:assembled","root":"oa:sniper_scope_25x","parts":{"oa:sniper_scope_25x":{"model":"oa:item/part/sniper_scope_25x","seam":[7.94,5.73,9.3]}},"alone":[{"px":128,"sheet":"oa:item/gun_obj_icon/sniper_scope_25x","sprites":{"oa:sniper_scope_25x":[128]},"at":[64,64]}]}}
+{"model":{"type":"oa:assembled","root":"oa:sniper_scope_25x","parts":{"oa:sniper_scope_25x":{"model":"oa:item/part/sniper_scope_25x","seam":[7.94,5.73,9.3]}},"alone":[{"px":128,"sheet":"oa:item/gun_obj_icon/sniper_scope_25x","sprites":{"oa:sniper_scope_25x":[0]},"at":[64,64]}]}}
