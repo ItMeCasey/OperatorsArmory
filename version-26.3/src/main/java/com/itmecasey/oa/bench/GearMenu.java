@@ -5,21 +5,28 @@ import com.itmecasey.oa.GunItem;
 import com.itmecasey.oa.ModContent;
 import com.itmecasey.oa.fire.Exertion;
 import com.itmecasey.oa.gun.Feed;
+import com.itmecasey.oa.gun.Grenade;
 import com.itmecasey.oa.gun.GunBuild;
 import com.itmecasey.oa.gun.GunPart;
 import com.itmecasey.oa.gun.GunState;
 import com.itmecasey.oa.gun.ItemActionRules;
 import com.itmecasey.oa.gun.PartTree;
+import com.itmecasey.oa.gun.QuickMoveRules;
+import com.itmecasey.oa.gun.Round;
+import com.itmecasey.oa.item.AmmoBoxItem;
 import com.itmecasey.oa.item.ArmorItem;
 import com.itmecasey.oa.item.Carry;
 import com.itmecasey.oa.item.CarryItem;
 import com.itmecasey.oa.item.ClothingItem;
 import com.itmecasey.oa.gun.GunParts;
+import com.itmecasey.oa.item.GrenadeItem;
 import com.itmecasey.oa.item.Magazines;
 import com.itmecasey.oa.item.MeleeItem;
 import com.itmecasey.oa.item.Pouches;
+import com.itmecasey.oa.item.RoundItem;
 import com.itmecasey.oa.item.Rounds;
 import com.itmecasey.oa.item.Wardrobe;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Prediction;
 import java.util.ArrayList;
@@ -877,22 +884,20 @@ public class GearMenu extends AbstractContainerMenu {
             if (!slot.mayPickup(player)) {
                 return ItemStack.EMPTY;
             }
-            // a weapon goes into the hand rather than the bag
-            boolean weapon = GunItem.isGun(stack) || stack.getItem() instanceof MeleeItem;
-            if (weapon) {
-                moveItemStackTo(stack, OWN + 27, FAR, false);
-            }
-            intoGear(stack);
-            moveItemStackTo(stack, OWN + 27, FAR, false);
+            intoGear(stack, null);
         } else {
             if (other != null && slot.mayPickup(player)) {
                 putAway(stack);
             }
             if (stack.getCount() == before.getCount()) {
                 if (index < OWN) {
-                    moveItemStackTo(stack, OWN, FAR, false);
+                    QuickMoveRules.Target from = groupOf(index);
+                    intoGear(stack, from);
+                    if (!stack.isEmpty() && from != QuickMoveRules.Target.POCKETS && from != QuickMoveRules.Target.WEAPON_SLOTS) {
+                        moveItemStackTo(stack, OWN, FAR, false);
+                    }
                 } else {
-                    intoGear(stack);
+                    intoGear(stack, groupOf(index));
                 }
             }
         }
@@ -907,11 +912,78 @@ public class GearMenu extends AbstractContainerMenu {
         return before;
     }
 
-    /** Onto the body before into a pocket: every pocket takes anything, so a hat would end up in the first one. */
-    private void intoGear(ItemStack stack) {
-        moveItemStackTo(stack, 0, ARMOR, false);
-        moveItemStackTo(stack, ARMOR + HELD, ARMOR + IN_BAG, false);
-        moveItemStackTo(stack, 0, OWN, false);
+    private QuickMoveRules.@Nullable Target groupOf(int index) {
+        if (index >= 0 && index < ARMOR || index >= ARMOR + HELD && index < ARMOR + IN_BAG) {
+            return QuickMoveRules.Target.EQUIP;
+        }
+        if (index >= ARMOR + PLATES && index < ARMOR + HELD) {
+            return QuickMoveRules.Target.RIG;
+        }
+        if (index >= ARMOR + IN_BAG && index < ARMOR + IN_SAFE) {
+            return QuickMoveRules.Target.BACKPACK;
+        }
+        if (index >= ARMOR + IN_SAFE && index < OWN) {
+            return QuickMoveRules.Target.SECURE;
+        }
+        if (index >= OWN && index < OWN + 27) {
+            return QuickMoveRules.Target.INVENTORY;
+        }
+        if (index >= OWN + 27 && index < OWN + 29) {
+            return QuickMoveRules.Target.WEAPON_SLOTS;
+        }
+        if (index >= OWN + 29 && index < FAR) {
+            return QuickMoveRules.Target.POCKETS;
+        }
+        return null;
+    }
+
+    private QuickMoveRules.Kind classify(ItemStack stack) {
+        boolean isGunOrMelee = GunItem.isGun(stack) || stack.getItem() instanceof MeleeItem;
+        String id = Rounds.id(stack);
+        boolean isCombatSupply = !isGunOrMelee && (Rounds.capacity(stack) > 0
+                || stack.getItem() instanceof AmmoBoxItem
+                || stack.getItem() instanceof RoundItem
+                || Round.of(id) != null
+                || stack.getItem() instanceof GrenadeItem
+                || Grenade.of(id) != null);
+        boolean isFoodOrConsumable = !isGunOrMelee && !isCombatSupply && !ArmorItem.isWorn(stack)
+                && (stack.get(DataComponents.FOOD) != null || stack.get(DataComponents.CONSUMABLE) != null);
+        Identifier key = BuiltInRegistries.ITEM.getKey(stack.getItem());
+        return QuickMoveRules.classify(isGunOrMelee, isCombatSupply, isFoodOrConsumable, key.getNamespace(), key.getPath());
+    }
+
+    private boolean isWearable(ItemStack stack) {
+        return ArmorItem.isWorn(stack) || ClothingItem.slot(stack) >= 0 || CarryItem.place(stack) >= 0;
+    }
+
+    /** Moves an item into player gear using {@link QuickMoveRules} priority, falling back cleanly when preferred slots are full. */
+    private void intoGear(ItemStack stack, QuickMoveRules.@Nullable Target skip) {
+        QuickMoveRules.Kind kind = classify(stack);
+        boolean wearable = isWearable(stack);
+        for (QuickMoveRules.Target target : QuickMoveRules.priority(kind, wearable)) {
+            if (stack.isEmpty()) {
+                return;
+            }
+            if (target == skip) {
+                continue;
+            }
+            switch (target) {
+                case EQUIP -> {
+                    moveItemStackTo(stack, 0, ARMOR, false);
+                    moveItemStackTo(stack, ARMOR + HELD, ARMOR + IN_BAG, false);
+                }
+                case WEAPON_SLOTS -> moveItemStackTo(stack, OWN + 27, OWN + 29, false);
+                case RIG -> moveItemStackTo(stack, ARMOR + PLATES, ARMOR + HELD, false);
+                case POCKETS -> moveItemStackTo(stack, OWN + 29, FAR, false);
+                case BACKPACK -> moveItemStackTo(stack, ARMOR + IN_BAG, ARMOR + IN_SAFE, false);
+                case SECURE -> moveItemStackTo(stack, ARMOR + IN_SAFE, OWN, false);
+                case INVENTORY -> {
+                    if (showsInventory()) {
+                        moveItemStackTo(stack, OWN, OWN + 27, false);
+                    }
+                }
+            }
+        }
     }
 
     /** Into the opened container, also where it is not seen: first onto what is there already, then into empty slots. */

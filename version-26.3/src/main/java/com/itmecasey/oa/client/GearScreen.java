@@ -151,6 +151,10 @@ public final class GearScreen extends CoreContainerScreen<GearMenu> {
             rebuildWidgets();
         }
         mine.forEach(widget -> widget.visible = tab == 0);
+        if (tabBar != null) {
+            tabBar.setX(panelLeft());
+            tabBar.setY(Math.max(2, panelTop() - LabeledTabBar.TAB_HEIGHT));
+        }
         content = menu.arrange(Math.round(groups.value() / 18F) * 18, bottom());
         int row = Math.round(scroller.value() / 18F);
         if (row != asked) {
@@ -576,7 +580,7 @@ public final class GearScreen extends CoreContainerScreen<GearMenu> {
         private final List<LabeledTab> tabs;
         private final IntSupplier selected;
         private final IntConsumer onSelect;
-        private final int[] tabX;
+        private final int[] tabOffsetX;
         private final int[] tabW;
 
         LabeledTabBar(int x, int y, int maxWidth, List<LabeledTab> tabs, IntSupplier selected, IntConsumer onSelect) {
@@ -584,7 +588,7 @@ public final class GearScreen extends CoreContainerScreen<GearMenu> {
             this.tabs = tabs;
             this.selected = selected;
             this.onSelect = onSelect;
-            this.tabX = new int[tabs.size()];
+            this.tabOffsetX = new int[tabs.size()];
             this.tabW = new int[tabs.size()];
             layout(maxWidth);
         }
@@ -619,9 +623,9 @@ public final class GearScreen extends CoreContainerScreen<GearMenu> {
                     }
                 }
             }
-            int cursor = getX();
+            int cursor = 0;
             for (int i = 0; i < count; i++) {
-                tabX[i] = cursor;
+                tabOffsetX[i] = cursor;
                 cursor += tabW[i] + TAB_GAP;
             }
         }
@@ -630,8 +634,10 @@ public final class GearScreen extends CoreContainerScreen<GearMenu> {
             if (my < getY() || my >= getY() + TAB_HEIGHT) {
                 return -1;
             }
+            int baseX = getX();
             for (int i = 0; i < tabs.size(); i++) {
-                if (mx >= tabX[i] && mx < tabX[i] + tabW[i]) {
+                int x = baseX + tabOffsetX[i];
+                if (mx >= x && mx < x + tabW[i]) {
                     return i;
                 }
             }
@@ -646,10 +652,11 @@ public final class GearScreen extends CoreContainerScreen<GearMenu> {
         void draw(Canvas canvas, int mouseX, int mouseY) {
             int current = selected.getAsInt();
             int hovered = tabAt(mouseX, mouseY);
+            int baseX = getX();
             int y = getY();
             for (int i = 0; i < tabs.size(); i++) {
                 LabeledTab tab = tabs.get(i);
-                int x = tabX[i];
+                int x = baseX + tabOffsetX[i];
                 int w = tabW[i];
                 boolean isActive = i == current;
                 boolean isHover = i == hovered && !isActive;
