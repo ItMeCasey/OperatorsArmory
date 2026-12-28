@@ -91,7 +91,7 @@ public final class Movement {
                 play(player, "glass_clink", .9F * speed);
                 loud *= 1.3F;
             }
-            if (isMetal(under)) {
+            if (isMetal(under, level, player.getOnPos(), player)) {
                 play(player, "step_metal", 0.10F * speed, 0.82F + level.getRandom().nextFloat() * 0.36F);
                 loud *= 1.4F;
             }
@@ -99,8 +99,8 @@ public final class Movement {
         Noise.heard(level, player, loud * OaConfig.footstepNoise.get() * OaConfig.noise.get());
     }
 
-    private static boolean isMetal(BlockState under) {
-        SoundType type = under.getSoundType();
+    private static boolean isMetal(BlockState under, Level level, net.minecraft.core.BlockPos pos, Player player) {
+        SoundType type = under.getSoundType(level, pos, player);
         return type == SoundType.METAL
                 || type == SoundType.COPPER
                 || type == SoundType.ANVIL
