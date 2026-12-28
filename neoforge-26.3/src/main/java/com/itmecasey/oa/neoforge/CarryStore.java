@@ -59,8 +59,20 @@ final class CarryStore implements Carry.Store {
     @Override
     public void set(LivingEntity body, List<ItemStack> worn, List<ItemStack> seen) {
         body.setData(CARRIED, worn);
-        if (!ItemStack.listMatches(seen, seen(body))) {
+        if (!sameList(seen, seen(body))) {
             body.setData(SEEN, seen);
         }
+    }
+
+    private static boolean sameList(List<ItemStack> a, List<ItemStack> b) {
+        if (a.size() != b.size()) {
+            return false;
+        }
+        for (int i = 0; i < a.size(); i++) {
+            if (!ItemStack.matches(a.get(i), b.get(i))) {
+                return false;
+            }
+        }
+        return true;
     }
 }
