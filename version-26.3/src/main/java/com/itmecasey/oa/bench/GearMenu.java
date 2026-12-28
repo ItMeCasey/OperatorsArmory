@@ -1084,7 +1084,7 @@ public class GearMenu extends AbstractContainerMenu {
                 continue;
             }
             Slot candidate = slots.get(i);
-            if (!candidate.isActive() || !candidate.hasItem()) {
+            if (!candidate.isActive() || !candidate.hasItem() || candidate instanceof Seen || !candidate.mayPickup(inventory.player)) {
                 continue;
             }
             ItemStack target = candidate.getItem();
@@ -1110,8 +1110,7 @@ public class GearMenu extends AbstractContainerMenu {
             return false;
         }
         return stack.get(DataComponents.CONSUMABLE) != null
-                || stack.get(DataComponents.FOOD) != null
-                || stack.getUseDuration(inventory.player) > 0;
+                || stack.get(DataComponents.FOOD) != null;
     }
 
     private boolean install(Slot from, ServerPlayer player) {

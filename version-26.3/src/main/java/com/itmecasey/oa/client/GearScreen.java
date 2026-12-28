@@ -16,7 +16,6 @@ import com.itmecasey.oa.ModInfo;
 import com.itmecasey.oa.api.client.GearTabs;
 import java.util.ArrayList;
 import java.util.function.IntConsumer;
-import java.util.function.IntSupplier;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.gui.components.AbstractWidget;
