@@ -106,7 +106,7 @@ public final class Senses {
             crept += player.getKnownMovement().horizontalDistance();
             if (crept > 1.4) {
                 crept = 0;
-                BlockPos under = player.getOnPos();
+                net.minecraft.core.BlockPos under = player.getOnPos();
                 var ground = minecraft.level.getBlockState(under).getSoundType(minecraft.level, under, player);
                 minecraft.level.playLocalSound(player.getX(), player.getY(), player.getZ(), ground.getStepSound(), SoundSource.PLAYERS, (float) (.12 * OaConfig.ownSteps.get()), ground.getPitch(), false);
             }

@@ -63,7 +63,7 @@ public final class Noise {
     private static void walk(ServerLevel level, @Nullable LivingEntity from, Vec3 at, double radius) {
         long until = level.getGameTime() + OaConfig.searchSeconds.get() * 20;
         for (Mob mob : level.getEntitiesOfClass(Mob.class, AABB.ofSize(at, radius * 2, Math.min(radius, 48) * 2, radius * 2))) {
-            if (mob != from && mob instanceof Enemy && !mob.getType().is(DEAF) && mob instanceof PathfinderMob walker && free(walker) && walker.distanceToSqr(at) <= radius * radius && (SEARCHING.containsKey(walker) || SEARCHING.size() < OaConfig.mostSearching.get())) {
+            if (mob != from && mob instanceof Enemy && !mob.getType().builtInRegistryHolder().is(DEAF) && mob instanceof PathfinderMob walker && free(walker) && walker.distanceToSqr(at) <= radius * radius && (SEARCHING.containsKey(walker) || SEARCHING.size() < OaConfig.mostSearching.get())) {
                 SEARCHING.put(walker, new Heard(at, until));
             }
         }
