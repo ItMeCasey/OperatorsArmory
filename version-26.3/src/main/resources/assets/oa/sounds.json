@@ -1742,5 +1742,12 @@
         "name": "oa:rack_iw4"
       }
     ]
+  },
+  "step_metal": {
+    "sounds": [
+      "oa:step_metal",
+      "oa:step_metal_2",
+      "oa:step_metal_3"
+    ]
   }
 }
