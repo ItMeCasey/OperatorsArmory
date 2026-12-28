@@ -99,7 +99,7 @@ public final class Movement {
         Noise.heard(level, player, loud * OaConfig.footstepNoise.get() * OaConfig.noise.get());
     }
 
-    private static boolean isMetal(BlockState under, Level level, net.minecraft.core.BlockPos pos, Player player) {
+    private static boolean isMetal(BlockState under, ServerLevel level, BlockPos pos, ServerPlayer player) {
         SoundType type = under.getSoundType(level, pos, player);
         return type == SoundType.METAL
                 || type == SoundType.COPPER
