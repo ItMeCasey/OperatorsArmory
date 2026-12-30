@@ -214,20 +214,20 @@ public final class Bullets {
         return flying && b.going.length() > SPENT;
     }
 
-    private static boolean isGlass(BlockState state) {
+    private static boolean isGlass(BlockState state, ServerLevel level, BlockPos pos) {
         return state.is(BlockTags.IMPERMEABLE)
                 || state.is(Blocks.GLASS)
                 || state.is(Blocks.GLASS_PANE)
                 || state.is(Blocks.TINTED_GLASS)
                 || state.getBlock() instanceof StainedGlassBlock
-                || state.getBlock() instanceof IronBarsBlock && state.getSoundType() == SoundType.GLASS;
+                || state.getBlock() instanceof IronBarsBlock && state.getSoundType(level, pos, null) == SoundType.GLASS;
     }
 
     /** Takes the bullet through the block it hit. How far that was, or -1 when it stays in it. */
     private static double through(Bullet b, BlockHitResult hit, double metersPerSecond) {
         BlockPos pos = hit.getBlockPos();
         BlockState state = b.level.getBlockState(pos);
-        boolean glass = isGlass(state);
+        boolean glass = isGlass(state, b.level, pos);
         boolean fragile = glass || state.is(ModContent.FRAGILE);
         Flight.Cover cover = !OaConfig.through.get() ? null : fragile ? Flight.Cover.BRITTLE : state.is(ModContent.SOFT_COVER) ? Flight.Cover.SOFT
                 : state.is(ModContent.WOOD_COVER) ? Flight.Cover.WOOD : state.is(ModContent.METAL_COVER) ? Flight.Cover.METAL : null;
@@ -488,7 +488,7 @@ public final class Bullets {
             }
         }
         Vec3 out = Vec3.atLowerCornerOf(hit.getDirection().getUnitVec3i());
-        if (isGlass(state)) {
+        if (isGlass(state, b.level, hit.getBlockPos())) {
             b.level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, state), true, false, at.x + out.x * .15, at.y + out.y * .15, at.z + out.z * .15, 10, .06, .06, .06, .12);
             if (b.volley.land(b.level.getGameTime())) {
                 b.level.gameEvent(b.owner, GameEvent.PROJECTILE_LAND, at);

@@ -44,7 +44,7 @@ public final class Pouches {
                 case MAGAZINES -> part != null && part.capacity() > 0 && !Feed.loose(part);
                 case ROUNDS -> Round.of(Rounds.id(stack)) != null;
                 case GRENADES -> stack.getItem() instanceof GrenadeItem;
-                case ANYTHING -> !holding(stack) && stack.getItem().canFitInsideContainerItems();
+                case ANYTHING -> !holding(stack) && stack.canFitInsideContainerItems();
             };
         }
     }
