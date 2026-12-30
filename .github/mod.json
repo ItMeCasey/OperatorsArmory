@@ -17,5 +17,13 @@
       "MOD_SELFTEST": "1"
     },
     "timeout": 600
+  },
+  "tasks": [
+    "build",
+    "apiJar"
+  ],
+  "maven_api": {
+    "artifact": "oa-api",
+    "package": "com/itmecasey/oa/api/"
   }
 }

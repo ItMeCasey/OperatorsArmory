@@ -154,3 +154,12 @@ var generateModMetadata = tasks.register('generateModMetadata', ProcessResources
     into 'build/generated/sources/modMetadata'
 }
 sourceSets.main.resources.srcDir generateModMetadata
+
+// Public API jar containing only com.itmecasey.oa.api.
+tasks.register('apiJar', Jar) {
+    archiveClassifier = 'api'
+    from(sourceSets.main.output) {
+        include 'com/itmecasey/oa/api/**'
+    }
+}
+tasks.named('assemble') { dependsOn('apiJar') }
